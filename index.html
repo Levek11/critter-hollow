@@ -122,6 +122,9 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 .chip.on{background:var(--leaf);color:#fff}
 .sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 2px var(--paper2)}
 .sw.on{box-shadow:0 0 0 3px var(--ink)}
+.steps{display:flex;align-items:center;gap:10px;margin-bottom:8px;opacity:.85}.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--paper2)}.dots i.on{background:var(--leaf)}
+.chips.big{gap:8px;margin:12px 0 6px}.chips.big .chip{min-height:48px;padding:10px 18px;font-size:18px}.chips.big .sw{width:48px;height:48px}
+.tabs.nav{margin-top:16px}.tabs.nav .b{min-height:50px;font-size:18px}
 label{font:600 15px Fredoka,sans-serif;display:block;margin-top:6px}
 input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid var(--paper2);background:#fff;color:var(--ink);margin:6px 0 8px}
 .catch{text-align:center}
@@ -491,13 +494,20 @@ function hud(){$('bells').textContent=S.bells.toLocaleString();const nh=$('nh'),
 
 /* creator */
 let draft=null;
-function openCreator(){draft=Object.assign({},S.me||DEF);drawCreator()}
-function drawCreator(){const first=!S.me;openModal('creator',`<h2>${first?'Welcome to Critter Hollow':'Change my look'}</h2><p class="sub">${first?'Make your critter. You can change this anytime from the menu.':'Tweak your critter.'}</p>
- <label for="nm">Name</label><input type="text" id="nm" maxlength="14" placeholder="Your name" value="${esc(draft.name)}">
- <label>Animal</label><div class="chips">${SPECIES.map(([k,n])=>`<button class="chip${draft.sp===k?' on':''}" data-a="sp" data-v="${k}">${n}</button>`).join('')}</div>
- <label>Fur</label><div class="chips">${FURS.map(c=>`<button class="sw${draft.fur===c?' on':''}" style="background:${c}" data-a="fur" data-v="${c}" aria-label="Fur color"></button>`).join('')}</div>
- <label>Shirt</label><div class="chips">${SHIRTS.map(c=>`<button class="sw${draft.shirt===c?' on':''}" style="background:${c}" data-a="shirt" data-v="${c}" aria-label="Shirt color"></button>`).join('')}</div>
- <button class="b big" data-a="movein">${first?'Move in':'Done'}</button>`,true);rebuildMe(draft)}
+function openCreator(){draft=Object.assign({},S.me||DEF);cStep=0;drawCreator()}
+let cStep=0;
+const CSTEPS=[['sp','Which animal are you?','You can change this anytime from the menu.'],['fur','Pick your fur color',''],['shirt','Pick a shirt',''],['name',"What's your name?",'This is what your neighbors will call you.']];
+function drawCreator(){const first=!S.me,[k,q,sub]=CSTEPS[cStep],last=cStep===CSTEPS.length-1;
+ const dots=CSTEPS.map((_,i)=>`<i class="${i<=cStep?'on':''}"></i>`).join('');
+ let body='';
+ if(k==='sp')body=`<div class="chips big">${SPECIES.map(([v,n])=>`<button class="chip${draft.sp===v?' on':''}" data-a="sp" data-v="${v}">${n}</button>`).join('')}</div>`;
+ if(k==='fur')body=`<div class="chips big">${FURS.map(c=>`<button class="sw${draft.fur===c?' on':''}" style="background:${c}" data-a="fur" data-v="${c}" aria-label="Fur color"></button>`).join('')}</div>`;
+ if(k==='shirt')body=`<div class="chips big">${SHIRTS.map(c=>`<button class="sw${draft.shirt===c?' on':''}" style="background:${c}" data-a="shirt" data-v="${c}" aria-label="Shirt color"></button>`).join('')}</div>`;
+ if(k==='name')body=`<input type="text" id="nm" maxlength="14" placeholder="Your name" value="${esc(draft.name)}" autocomplete="off">`;
+ openModal('creator',`<div class="steps"><span class="dots">${dots}</span><small>${first?'Welcome to Critter Hollow · ':''}Step ${cStep+1} of ${CSTEPS.length}</small></div>
+ <h2>${q}</h2>${sub?`<p class="sub">${sub}</p>`:''}${body}
+ <div class="tabs nav">${cStep>0?'<button class="b alt" data-a="cback">Back</button>':''}<button class="b" data-a="${last?'movein':'cnext'}">${last?(first?'Move in':'Done'):'Next'}</button></div>`,true);
+ rebuildMe(draft)}
 
 /* bag */
 let bagSel=-1;
@@ -550,9 +560,11 @@ function showCatch(f){const rare=f.r<=1.2;openModal('catch',`<div class="catch">
 
 const H={
  close:()=>{closeModal();bagSel=-1},
- sp:v=>{draft.name=$('nm').value;draft.sp=v;drawCreator()},
- fur:v=>{draft.name=$('nm').value;draft.fur=v;drawCreator()},
- shirt:v=>{draft.name=$('nm').value;draft.shirt=v;drawCreator()},
+ sp:v=>{draft.sp=v;sfx('pop');drawCreator()},
+ fur:v=>{draft.fur=v;sfx('pop');drawCreator()},
+ shirt:v=>{draft.shirt=v;sfx('pop');drawCreator()},
+ cnext:()=>{if($('nm'))draft.name=$('nm').value;cStep=Math.min(cStep+1,CSTEPS.length-1);sfx('pop');drawCreator()},
+ cback:()=>{if($('nm'))draft.name=$('nm').value;cStep=Math.max(cStep-1,0);drawCreator()},
  movein:()=>{const n=$('nm').value.trim();if(!n){$('nm').focus();$('nm').placeholder='Pick a name first';return}draft.name=n;const first=!S.me;S.me=Object.assign({},draft);closeModal();save();sfx('yay');if(first&&!S.intro)intro()},
  slot:v=>{bagSel=+v;sfx('pop');openBag()},
  toss:()=>{const s=S.inv[bagSel];if(!s)return;removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;save();openBag()},
