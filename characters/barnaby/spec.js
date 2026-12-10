@@ -1,4 +1,4 @@
-window.CHARACTER={id:'barnaby',name:'Mayor Barnaby',title:'Mayor Barnaby',subtitle:'The bear who runs Town Hall',pronoun:'him',line:"Welcome to Critter Hollow! My door is always open.",
+window.CHARACTER={id:'barnaby',name:'Mayor Barnaby',title:'Mayor Barnaby',subtitle:'The bear who runs Town Hall',pronoun:'him',scale:1.03,line:"Welcome to Critter Hollow! My door is always open.",
  colors:{fur:'#95522a',foot:'#8a4a22',paw:'#95522a',dark:'#3b2216',pink:'#f1a7a5',tail:'#d9b07a'},
  head:{scale:[1.1,.95,.97]},ears:'bear',tail:'bear',arms:'paw',feet:'paw',
  eyes:{x:20,y:84,rx:30,ry:44,brow:'#5a3418',browY:68},

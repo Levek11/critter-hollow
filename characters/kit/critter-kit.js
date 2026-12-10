@@ -253,6 +253,7 @@ function create(THREE,spec,opt){opt=opt||{};
   const[eye,brow]=EXPR[st.expr];
   if(['normal','excited','worried','side','surprised'].includes(eye)){st.blinkT-=dt;if(st.blinkT<=0&&!st.blinking){st.blinking=.13;drawEyes(eye,brow,true)}if(st.blinking){st.blinking-=dt;if(st.blinking<=0){st.blinking=0;st.blinkT=2+Math.random()*3;drawEyes(eye,brow,false)}}}
   if(st.talking){st.talkT+=dt;const seq=['talkA','talkB','closed','talkC','talkA','closed'],fr=Math.floor(st.talkT/.11);if(fr!==st.lastF){st.lastF=fr;drawMouth(seq[fr%seq.length])}}}
+ if(spec.scale)root.scale.setScalar(spec.scale);
  setOutfit(0);setPose('idle');
  return{root,hips,head,arms,legs,chest,spec,update,setExpr,setMouth,setPose,setOutfit,talk,setEmote,state:st,
   get outfit(){return outfit},EXPR,EXPRN,MOUTHS,POSES:BASE_POSES.concat((spec.poses||[]).map(k=>[k,EXTRA_POSES[k]])).concat([['react','React']])}}
