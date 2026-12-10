@@ -191,7 +191,7 @@ const NB=[
   lines:["Hey {n}! I just ran fifty laps around the pond. Okay, five. Okay, one.","Shaking trees is great exercise. Arms of steel!","The ocean's where the big fish are. Red snapper! You've gotta be quick, though.","You look strong today, {n}. Keep it up!","My house is right by the beach so I can do sand sprints. Haven't yet. Soon."],
   am:"Rise and shine, {n}! Best part of the day!",pm:"Rainbow trout bite in the evening. Just saying!"},
  {n:'Maple',sp:'fox',fur:'#e0874a',shirt:'#b388eb',hx:15,hz:10,wall:'#f6e6f0',roof:'#7a5fae',
-  lines:["{n}, darling, your house needs more lamps. Trust me.","I'm painting the river today. It keeps moving, which is very rude.","Mocha's pancakes are the only reason I get out of bed. Don't tell anyone.","Does my tail look fluffier today? Be honest. Actually, don't.","Clover gave me a 'daisy.' It's a stick. I love it anyway."],
+  lines:["{n}, darling, your house needs more lamps. Trust me.","I'm painting the river today. It keeps moving, which is very rude.","Waddle's pancakes are the only reason I get out of bed. Don't tell anyone.","Does my tail look fluffier today? Be honest. Actually, don't.","Clover gave me a 'daisy.' It's a stick. I love it anyway."],
   am:"Morning, {n}. I need tea before I'm fabulous.",pm:"The squid come out at night by the beach. Mysterious, like me."}
 ];
 const ITEMS={};
@@ -207,7 +207,7 @@ const TITLES=['Shop Helper','Stock Keeper','Cashier','Assistant Manager','Shop M
 const FRL=[[0,'Acquaintance'],[8,'Friend'],[20,'Good friend'],[40,'Best friend']];
 const LIKEW={dish:'home-cooked food',fish:'fish',furn:'furniture',fruit:'fruit'};
 NB.push({n:'Juniper',sp:'cat',fur:'#8c8f99',shirt:'#7bc47f',hx:-20,hz:-21,wall:'#e8f1e4',roof:'#4f8a5a',likes:'fruit',
-  lines:["Oh, hello {n}. I was just reading by the pond.","Some fish only come out at night. I read that somewhere. Probably here.","It's quiet here. I like that.","I'm trying to read every book in Town Hall. The mayor keeps lending me more.","A cocoa from Mocha's and a good book. That's a perfect afternoon."],
+  lines:["Oh, hello {n}. I was just reading by the pond.","Some fish only come out at night. I read that somewhere. Probably here.","It's quiet here. I like that.","I'm trying to read every book in Town Hall. The mayor keeps lending me more.","A cocoa from Waddles and a good book. That's a perfect afternoon."],
   am:"Morning, {n}. Tea and a book, that's my plan.",pm:"Stargazing tonight, I think. Want to join?"});
 NB[0].likes='dish';NB[1].likes='fish';NB[2].likes='furn';
 const CAFE=[
@@ -218,7 +218,7 @@ const CAFE=[
  {k:'soup',n:'Garden Soup',cost:420,fill:45,en:5,kind:'dish',c:'#e0874a'},
  {k:'pancakes',n:'Pancake Stack',cost:650,fill:70,kind:'dish',c:'#e6b86a'}];
 CAFE.forEach(d=>ITEMS[d.k]={n:d.n,p:Math.round(d.cost*.3),kind:d.kind,c:d.c,fill:d.fill||0,en:d.en||0});
-const MAYOR='Mayor Barnaby',BARISTA='Mocha';
+const MAYOR='Mayor Barnaby',BARISTA='Waddle';
 
 const NEW=[
  {n:'Pepper',sp:'mouse',fur:'#a8754b',shirt:'#f49ac1',wall:'#fdeef3',roof:'#e86a5a',likes:'dish',
@@ -393,7 +393,7 @@ for(const nb of NB){makeBuilding(nb.hx,nb.hz,4,4,2.6,nb.wall,nb.roof,nb.n+"'s");
 const SHOPDOOR={x:-4,z:-13.6},HOUSEDOOR={x:17,z:-10.6};
 /* café */
 const CAFEP={x:3.2,z:-12.5},CAFEDOOR={x:3.2,z:-9.3};
-const cafeB=makeBuilding(CAFEP.x,CAFEP.z,5.6,5,2.9,'#fff1dc','#c95b4a',"Mocha's Café");
+const cafeB=makeBuilding(CAFEP.x,CAFEP.z,5.6,5,2.9,'#fff1dc','#c95b4a',"Waddles Café");
 {const st=canvasTex(128,32,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#fff6e0':'#e0574a';c.fillRect(i*16,0,16,h)}c.fillStyle='#e0574a';for(let i=0;i<8;i++){c.beginPath();c.arc(i*16+8,h-6,8,0,Math.PI);c.fill()}},[2,1]);
  const aw=new THREE.Mesh(new THREE.BoxGeometry(5.9,.06,1.1),[M('#c94b3e'),M('#c94b3e'),new THREE.MeshLambertMaterial({map:st}),M('#c94b3e'),M('#c94b3e'),M('#c94b3e')]);aw.position.set(0,2.2,3.0);aw.rotation.x=.38;aw.castShadow=true;cafeB.add(aw);
  const cup=new THREE.Group();cup.add(mesh(cyl(.3,.24,.42,14),M('#fff6e0'),0,0,0),mesh(new THREE.TorusGeometry(.13,.045,6,12),M('#fff6e0'),.3,.02,0));cup.position.set(2.15,3.35,2.55);cafeB.add(cup);
@@ -519,7 +519,7 @@ const INT={};
  [['#8e6bc4',-2.3],['#e6b86a',-1.85],['#e86a5a',-1.4]].forEach(([c,x])=>{const m=mesh(cyl(.13,.1,.16,10),M('#f6d27a'),x,1.2,-D/2+1.5);g.add(m,mesh(sph(.14,10,8),M(c),x,1.3,-D/2+1.5))});
  g.add(mesh(box(.65,.75,.5),M('#c9c2b5'),1.9,1.47,-D/2+1.4),mesh(box(.7,.12,.55),M('#e0574a'),1.9,1.9,-D/2+1.4),mesh(cyl(.07,.07,.2,8),M('#4a3a2a'),1.9,1.25,-D/2+1.72));
  g.add(mesh(box(.5,.3,.4),M('#5aa9e6'),.4,1.25,-D/2+1.5));
- const mb=canvasTex(512,224,(c,w,h)=>{c.fillStyle='#3f4a3f';c.fillRect(0,0,w,h);c.strokeStyle='#a8734a';c.lineWidth=14;c.strokeRect(0,0,w,h);c.fillStyle='#fff6e0';c.font='700 40px Fredoka, sans-serif';c.textAlign='center';c.fillText("Mocha's Café",w/2,52);c.font='600 22px Fredoka, sans-serif';
+ const mb=canvasTex(512,224,(c,w,h)=>{c.fillStyle='#3f4a3f';c.fillRect(0,0,w,h);c.strokeStyle='#a8734a';c.lineWidth=14;c.strokeRect(0,0,w,h);c.fillStyle='#fff6e0';c.font='700 40px Fredoka, sans-serif';c.textAlign='center';c.fillText("Waddles Café",w/2,52);c.font='600 22px Fredoka, sans-serif';
   CAFE.forEach((d,i)=>{const x=i<3?30:270,y=96+(i%3)*42;c.textAlign='left';c.fillText(d.n,x,y);c.textAlign='right';c.fillText(String(d.cost),x+215,y)})});
  g.add(new THREE.Mesh(new THREE.PlaneGeometry(4,1.75),new THREE.MeshBasicMaterial({map:mb})));g.children[g.children.length-1].position.set(0,2.65,-D/2+.03);
  backWin(g,-4.4,D);backWin(g,4.4,D);
@@ -671,17 +671,17 @@ function showCatch(f){const rare=f.r<=1.2;openModal('catch',`<div class="catch">
 const coffeeLeft=()=>S.cafe.d===S.day?Math.max(0,2-S.cafe.c):2;
 function cafeHello(){const h=S.mins/60,n=S.me.name;if(h<10)return`Good morning, ${n}! The coffee's fresh.`;if(h>=19)return`Evening, ${n}! We close at 10, so order up.`;return[`Welcome to the café, ${n}! What can I get you?`,`Back again? The pancakes are extra fluffy today.`,`Hi ${n}! Take a seat anywhere. Well, after you order.`][Math.floor(Math.random()*3)]}
 function openCafe(){const full=S.inv.length>=MAXSLOTS;
- openModal('cafe',`<h2>Mocha's Café</h2><p class="sub">You have ${S.bells.toLocaleString()} bells · Food ${Math.round(S.needs.hunger)}% · Energy ${Math.round(S.needs.energy)}%</p>${CAFE.map(d=>{const cant=S.bells<d.cost,noCof=d.k==='coffee'&&!coffeeLeft();
+ openModal('cafe',`<h2>Waddles Café</h2><p class="sub">You have ${S.bells.toLocaleString()} bells · Food ${Math.round(S.needs.hunger)}% · Energy ${Math.round(S.needs.energy)}%</p>${CAFE.map(d=>{const cant=S.bells<d.cost,noCof=d.k==='coffee'&&!coffeeLeft();
   return`<div class="row"><div class="ico">${icon(d.k)}</div><div class="nm"><b>${esc(d.n)}</b> <span class="pr">${d.cost}</span><br><small>${[d.fill?'+'+d.fill+' food':'',d.en?'+'+d.en+' energy':''].filter(Boolean).join(' · ')}${d.k==='coffee'?` · ${coffeeLeft()} left today`:''}</small></div><button class="b" data-a="cafe" data-v="${d.k}|here" ${cant||noCof?'disabled':''}>${d.kind==='drink'?'Drink':'Eat'}</button><button class="b alt" data-a="cafe" data-v="${d.k}|go" ${cant||full?'disabled':''}>To go</button></div>`}).join('')}
  <p class="note">"To go" puts it in your bag for later.</p><button class="b big alt" data-a="close">Thanks, ${esc(BARISTA)}!</button>`)}
 function consume(k){const it=ITEMS[k],N=S.needs;let en=it.en||0;if(k==='coffee'){if(!coffeeLeft())en=0;else{if(S.cafe.d!==S.day)S.cafe={d:S.day,c:0};S.cafe.c++}}
  const f=Math.min(100-N.hunger,it.fill||0),e=Math.min(100-N.energy,en);N.hunger+=f;N.energy+=e;return[Math.round(f),Math.round(e)]}
-const MAYOR_L=["Running a town is hard work. Mostly I sign things. Very important things!","Have you tried Mocha's pancakes? Strictly for official taste-testing, of course.","Hazel tells me business is booming. That's thanks to you, {n}!","Someday I'd like a museum in town. Or a bandstand. Or both!","Every new neighbor makes Critter Hollow a little cozier.","My hat? It's the official mayor hat. I wear it to bed. Officially."];
+const MAYOR_L=["Running a town is hard work. Mostly I sign things. Very important things!","Have you tried Waddle's pancakes? Strictly for official taste-testing, of course.","Hazel tells me business is booming. That's thanks to you, {n}!","Someday I'd like a museum in town. Or a bandstand. Or both!","Every new neighbor makes Critter Hollow a little cozier.","My hat? It's the official mayor hat. I wear it to bed. Officially."];
 function talkMayor(){const n=S.me.name,h=S.mins/60,f=t=>t.replace(/\{n\}/g,n);sfx('pop');
  if(!S.metMayor){S.metMayor=1;save();say(MAYOR,[`Well, hello there! You must be ${n}. I'm ${MAYOR}, mayor of *Critter Hollow*!`,"Town Hall is where I keep things running. Ribbon cuttings, rules about napping in the plaza, that sort of thing.","If you ever want to know what's going on in town, check the notice board by the door.","And my door is always open. Literally. The hinge is broken."],mayorMenu);return}
  const line=f(MAYOR_L[Math.floor(Math.random()*MAYOR_L.length)]);say(MAYOR,[h<10?`Good morning, ${n}! The town looks lovely today.`:h>=19?`Working late again, ${n}. The paperwork never sleeps.`:line].concat(h<10||h>=19?[line]:[]),mayorMenu)}
 function mayorMenu(){openModal('talk',`<h2>${esc(MAYOR)}</h2><p class="sub">Mayor of Critter Hollow</p><button class="b big" data-a="mchat">Keep chatting</button><button class="b big alt" data-a="mnews">Town news</button><button class="b big alt" data-a="close">Bye!</button>`)}
-function openNews(){const rows=[[`Hazel's Goods`,`Hazel buys fish & fruit, sells furniture, and hires helpers 8 AM–5 PM.`],[`Mocha's Café`,`Open 6 AM–10 PM. Coffee, cocoa, muffins and more.`],[`Town Hall`,`${MAYOR} is in every day.`]];
+function openNews(){const rows=[[`Hazel's Goods`,`Hazel buys fish & fruit, sells furniture, and hires helpers 8 AM–5 PM.`],[`Waddles Café`,`Open 6 AM–10 PM. Coffee, cocoa, muffins and more.`],[`Town Hall`,`${MAYOR} is in every day.`]];
  const res=NB.map(n=>`${esc(n.n)} the ${n.sp}`).join(', ');const lot=movedIn<0?'<p class="note">Someone is moving into the empty lot soon!</p>':'';
  openModal('news',`<h2>Notice board</h2><p class="sub">Critter Hollow · Day ${S.day}</p>${rows.map(([a,b])=>`<div class="stat"><b>${a}</b><br><small>${b}</small></div>`).join('')}<h3>Neighbors</h3><p>${res}.</p>${lot}<button class="b big alt" data-a="close">Close</button>`)}
 const H={
@@ -752,7 +752,7 @@ function sleep(){const h=S.mins/60;
 function pickFurn(i){const it=S.house[i];if(!it)return;if(!addItem(it.k)){toast('Your bag is full!');return}S.house.splice(i,1);renderHouse();save();sfx('pop');toast(ITEMS[it.k].n+' put in your bag.')}
 function openEdit(i){const it=S.house[i];openModal('edit',`<h2>${esc(ITEMS[it.k].n)}</h2><div class="tabs"><button class="b" data-a="turn" data-v="${i}">Turn</button><button class="b alt" data-a="pickup" data-v="${i}">Pick up</button></div><button class="b big alt" data-a="close">Done</button>`)}
 function intro(){S.intro=1;save();const n=S.me.name;
- say('Hazel',[`Hoo! You must be ${n}. Welcome to *Critter Hollow*!`,"I'm Hazel. I run the shop up the path. Bring me fish and fruit, and I'll pay you in bells.","Here's a fishing rod to get you started. Face the water and tap the big button to cast. When the bobber dips, tap fast!","Fruit trees drop apples if you give them a shake. Your house is across the bridge to the east. Buy furniture from me and place it inside.","Oh, and say hi to your neighbors Clover, Bruno, Maple and Juniper. They're a lovely bunch!","When you're hungry, Mocha's Café is right next door. And do stop by Town Hall to meet Mayor Barnaby. He loves visitors.","One more thing: keep an eye on your food and energy. Eat apples, cook at home, and sleep in a bed at night. And if you want steady work, I'm always hiring!"])}
+ say('Hazel',[`Hoo! You must be ${n}. Welcome to *Critter Hollow*!`,"I'm Hazel. I run the shop up the path. Bring me fish and fruit, and I'll pay you in bells.","Here's a fishing rod to get you started. Face the water and tap the big button to cast. When the bobber dips, tap fast!","Fruit trees drop apples if you give them a shake. Your house is across the bridge to the east. Buy furniture from me and place it inside.","Oh, and say hi to your neighbors Clover, Bruno, Maple and Juniper. They're a lovely bunch!","When you're hungry, Waddles Café is right next door. And do stop by Town Hall to meet Mayor Barnaby. He loves visitors.","One more thing: keep an eye on your food and energy. Eat apples, cook at home, and sleep in a bed at night. And if you want steady work, I'm always hiring!"])}
 
 /* ---------------- input ---------------- */
 const keys={};

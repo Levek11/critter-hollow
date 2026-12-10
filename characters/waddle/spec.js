@@ -1,4 +1,4 @@
-window.CHARACTER={id:'mocha',name:'Mocha',title:'Mocha the penguin',subtitle:'Café owner · Critter Hollow',pronoun:'Mocha',line:"Welcome in! The pancakes are extra fluffy today.",tag:'Mocha',
+window.CHARACTER={id:'waddle',name:'Waddle',title:'Waddle the penguin',subtitle:'Café owner · Critter Hollow',pronoun:'Waddle',line:"Welcome in! The pancakes are extra fluffy today.",tag:'Waddle',
  colors:{fur:'#3d4359',foot:'#f2b52f',leg:'#f2b52f',belly:'#f6ecd6',tail:'#3d4359',dark:'#2a1a12'},
  head:{scale:[1.08,.96,1.0]},body:{girth:1.06},ears:'none',tail:'penguin',arms:'flipper',feet:'bird',
  eyes:{x:19,y:84,rx:30,ry:44,brow:'#2e3344',browY:68},
