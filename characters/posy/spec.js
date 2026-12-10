@@ -1,0 +1,16 @@
+window.CHARACTER={id:'posy',name:'Posy',title:'Posy the lamb',subtitle:'Neighbor · Critter Hollow',pronoun:'her',line:"Hello! I'm knitting scarves for everyone this winter. What's your favorite color?",
+ colors:{fur:'#f8efdd',wool:'#f3e8d2',wool2:'#ebdfc6',ear:'#f6d3cc',paw:'#7a5038',foot:'#6b4430',tail:'#f3e8d2',dark:'#6b4430',pink:'#f4a7a6'},
+ head:{scale:[1.06,.96,.97]},ears:'lamb',wool:true,tail:'puff',arms:'paw',feet:'hoof',
+ eyes:{x:19,y:87,rx:27,ry:39,brow:'#7a5038',browY:71},
+ face:{type:'muzzle',color:'#f8efdd',r:.19,y:-.15,z:.35,scale:[1.3,.82,.75],nose:.045,noseY:-.08,noseZ:.52,teeth:'plain',mouthY:102,followFur:true,
+  paint(g,ep,s){const[x,y]=ep(s*33,101);g.fillStyle='rgba(246,160,150,.7)';g.beginPath();g.ellipse(x,y,17,10,0,0,7);g.fill()}},
+ poses:['reading','drinking','basket'],
+ outfits:[
+ {n:'Rose cardigan',type:'cardigan',a:'#b07083',b:'#935869',skirt:'#5e5a36'},
+ {n:'Sky cardigan',type:'cardigan',a:'#86a6c9',b:'#6a8bb0',skirt:'#5e5a36'},
+ {n:'Blossom cardigan',type:'cardigan',a:'#e7a6ae',b:'#cc8890',skirt:'#5e5a36'},
+ {n:'Gray lamb, fern cardigan',type:'cardigan',a:'#6f8f62',b:'#58764c',skirt:'#5e5a36',fur:'#b5b0ab',wool:'#8f8a86',wool2:'#9c9792'},
+ {n:'Honey cardigan',type:'cardigan',a:'#d6ad4c',b:'#b88f32',skirt:'#5e5a36'},
+ {n:'Forest cardigan',type:'cardigan',a:'#4f6f4a',b:'#3d5a39',skirt:'#5e5a36'},
+ {n:'Cocoa lamb, honey cardigan',type:'cardigan',a:'#d6ad4c',b:'#b88f32',skirt:'#5e5a36',fur:'#6b4c3a',wool:'#4a3428',wool2:'#57402f'},
+ {n:'Peach cardigan',type:'cardigan',a:'#e8bfa0',b:'#cfa282',skirt:'#5e5a36'}]};
