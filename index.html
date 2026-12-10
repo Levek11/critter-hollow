@@ -552,7 +552,7 @@ const INT={};
  const mayor=makeCritter({sp:'bear',fur:'#8a5a3b',shirt:'#3a4f8f'});
  const bt=new THREE.Group();for(const s of[-1,1]){const w=mesh(new THREE.ConeGeometry(.08,.16,8),M('#e0453a'),s*.08,0,0);w.rotation.z=-s*Math.PI/2;bt.add(w)}bt.add(mesh(sph(.045,8,6),M('#c0302a')));bt.position.set(0,.76,.25);mayor.g.add(bt);
  const hat=new THREE.Group();hat.add(mesh(cyl(.33,.33,.04,18),M('#2b2320'),0,0,0),mesh(cyl(.21,.22,.36,16),M('#2b2320'),0,.19,0),mesh(cyl(.225,.225,.08,16),M('#c0453a'),0,.06,0));hat.position.set(0,.43,-.02);hat.rotation.z=.08;mayor.head.add(hat);
- mayor.g.scale.setScalar(1.04);mayor.g.position.set(0,0,-D/2+.8);g.add(mayor.g);
+ mayor.g.scale.setScalar(1.08);mayor.g.position.set(0,0,-D/2+.8);g.add(mayor.g);
  INT.hall={g,W,D,obs,circ,door:HALLDOOR,npc:mayor,board:{x:-W/2+.9,z:2.4}}}
 let houseObjs=[];
 function renderHouse(){while(furnG.children.length)furnG.remove(furnG.children[0]);houseObjs=S.house.map(it=>{const g=makeFurn(it.k);g.position.set(it.x,0,it.z);g.rotation.y=it.r*Math.PI/2;furnG.add(g);return g})}
