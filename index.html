@@ -283,7 +283,7 @@ function bend(m){if(!m||m.userData.bent)return;m.userData.bent=1;const cv=!!m.us
  m.customProgramCacheKey=()=>cv?'carve':'bend';m.needsUpdate=true}
 const carveM=m=>{m.userData.carve=1;return m};
 const WY=-.8;
-function bendAll(){scene.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(bend)})}
+function bendAll(){scene.traverse(o=>{o.frustumCulled=false;const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(bend)})}
 const town=new THREE.Group(),home=new THREE.Group();scene.add(town,home);home.visible=false;
 
 /* ---------------- characters ---------------- */
