@@ -1,4 +1,4 @@
-window.CHARACTER={id:'posy',name:'Posy',title:'Posy the lamb',subtitle:'Neighbor · Critter Hollow',pronoun:'her',line:"Hello! I'm knitting scarves for everyone this winter. What's your favorite color?",
+window.CHARACTER={id:'pearl',name:'Pearl',title:'Pearl the lamb',subtitle:'Neighbor · Critter Hollow',pronoun:'her',line:"Hello! I'm knitting scarves for everyone this winter. What's your favorite color?",
  colors:{fur:'#f8efdd',wool:'#f3e8d2',wool2:'#ebdfc6',ear:'#f6d3cc',paw:'#7a5038',foot:'#6b4430',tail:'#f3e8d2',dark:'#6b4430',pink:'#f4a7a6'},
  head:{scale:[1.06,.96,.97]},ears:'lamb',wool:true,tail:'puff',arms:'paw',feet:'hoof',
  eyes:{x:19,y:87,rx:27,ry:39,brow:'#7a5038',browY:71},
