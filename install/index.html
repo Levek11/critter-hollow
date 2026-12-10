@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Install Critter Hollow</title>
+<meta name="theme-color" content="#3f8fe6">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="icon" type="image/png" href="../assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Sky-to-meadow install card: logo on a blue sky, steps on cream paper tags. */
+:root{--paper:#fff6e0;--paper2:#f6e7c4;--ink:#4a3a2a;--leaf:#5aa05a;--leafd:#3f7d43}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;background:linear-gradient(#3f8fe6,#a9dcff 55%,#7ccf5e 55%,#4ea640);padding:calc(18px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:0 auto}
+.logo{display:block;width:min(420px,92%);margin:0 auto 8px}
+.card{background:var(--paper);border-radius:26px;padding:20px;box-shadow:0 5px 0 rgba(74,58,42,.2);margin-top:14px}
+h1{font:700 24px Fredoka,sans-serif;margin:0 0 6px}
+h2{font:700 19px Fredoka,sans-serif;margin:0 0 8px}
+ol{margin:0;padding-left:0;list-style:none;counter-reset:s}
+li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:2px dashed var(--paper2)}
+li:last-child{border:0}
+li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;font:700 15px Fredoka,sans-serif}
+.btn{display:block;text-align:center;text-decoration:none;background:var(--leaf);color:#fff;font:700 20px Fredoka,sans-serif;padding:15px;border-radius:999px;box-shadow:0 4px 0 var(--leafd);margin-top:14px}
+.sub{opacity:.75;margin:0}
+.code{font:700 22px Fredoka,sans-serif;letter-spacing:3px}
+svg{width:20px;height:20px;vertical-align:-4px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+ <img class="logo" src="../assets/logo.png" alt="Critter Hollow">
+ <div class="card">
+  <h1>Play full screen from your Home Screen</h1>
+  <p class="sub" id="joinNote">Add Critter Hollow to your phone like an app. It opens full screen, with no browser bars.</p>
+ </div>
+ <div class="card" id="ios">
+  <h2>iPhone (Safari)</h2>
+  <ol>
+   <li>Tap <b>Open the game</b> below. It opens in Safari.</li>
+   <li>Tap the <b>Share</b> button <svg viewBox="0 0 24 24" fill="none" stroke="#3a7be0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> at the bottom of Safari.</li>
+   <li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+   <li>Close Safari and open <b>Critter Hollow</b> from your Home Screen. Make your critter there.</li>
+  </ol>
+ </div>
+ <div class="card" id="android">
+  <h2>Android (Chrome)</h2>
+  <ol>
+   <li>Tap <b>Open the game</b> below.</li>
+   <li>Tap the <b>⋮</b> menu in the top corner.</li>
+   <li>Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Add</b>.</li>
+   <li>Open <b>Critter Hollow</b> from your Home Screen.</li>
+  </ol>
+ </div>
+ <div class="card">
+  <h2>Playing together</h2>
+  <p class="sub">Each phone needs the same town code. In the game, open <b>Menu → Share link</b> and send it to your partner. They open the link, add it to their Home Screen, and you'll see each other in town.</p>
+  <a class="btn" id="go" href="../">Open the game</a>
+ </div>
+</main>
+<script>
+{const q=new URLSearchParams(location.search).get('room');
+ if(q&&/^[A-Za-z0-9]{4,8}$/.test(q)){const c=q.toUpperCase();document.getElementById('go').href='../?room='+c;
+  const n=document.getElementById('joinNote');n.textContent='';n.append('You’re invited to town ');const b=document.createElement('span');b.className='code';b.textContent=c;n.append(b,'. Add the game to your Home Screen to move in.')}
+ const ua=navigator.userAgent;if(/Android/i.test(ua))document.getElementById('ios').classList.add('hide');else if(/iPhone|iPad|iPod/i.test(ua))document.getElementById('android').classList.add('hide');}
+</script>
+</body>
+</html>
