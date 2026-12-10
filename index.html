@@ -462,7 +462,10 @@ const me={x:S.pos.x,z:S.pos.z,rot:0,phase:0,speed:0,crit:null};
 let loc=S.pos.loc==='home'?'home':'town';
 const rod=new THREE.Group();{const r=mesh(cyl(.02,.03,1.5,6),M('#8a5a3b'),0,.75,0);rod.add(r);rod.position.set(.32,.72,.15);rod.rotation.x=.95;rod.visible=false}
 const DEF={name:'',sp:'cat',fur:FURS[0],shirt:SHIRTS[1]};
-function rebuildMe(o){if(me.crit){me.crit.g.parent&&me.crit.g.parent.remove(me.crit.g)}me.crit=makeCritter(o);me.crit.g.add(rod);scene.add(me.crit.g)}
+const silM=new THREE.MeshBasicMaterial({color:'#fbe9c2',depthFunc:THREE.GreaterDepth,depthWrite:false});
+function addSil(c,col){const m=col?new THREE.MeshBasicMaterial({color:col,depthFunc:THREE.GreaterDepth,depthWrite:false}):silM;const list=[];c.g.traverse(o=>{if(o.isMesh)list.push(o)});
+ for(const o of list){o.renderOrder=2;const sh=new THREE.Mesh(o.geometry,m);sh.renderOrder=1;sh.castShadow=sh.receiveShadow=false;o.add(sh)}return c}
+function rebuildMe(o){if(me.crit){me.crit.g.parent&&me.crit.g.parent.remove(me.crit.g)}me.crit=addSil(makeCritter(o));me.crit.g.add(rod);scene.add(me.crit.g)}
 rebuildMe(S.me||DEF);
 
 /* fishing gear */
@@ -788,7 +791,7 @@ function setStatus(){const n=$('net'),ps=Object.values(Net.partners);
 $('net').onclick=()=>{if(S.me&&!busy())openMenu(false)};
 function onLive(all){all=all||{};const ids=Object.keys(all).filter(k=>all[k]&&all[k].n).sort();Net.host=ids.filter(k=>k!==Net.pid).every(k=>k>Net.pid);
  const seen={};for(const id of ids){if(id===Net.pid)continue;const d=all[id];seen[id]=1;let p=Net.partners[id];const look=[d.sp,d.fur,d.shirt,d.n].join('|');
-  if(!p||p.look!==look){if(p){scene.remove(p.crit.g)}if(!p)toast(`${d.n} is here!`);const crit=makeCritter({sp:d.sp,fur:d.fur,shirt:d.shirt});crit.g.add(makeTag(d.n));scene.add(crit.g);
+  if(!p||p.look!==look){if(p){scene.remove(p.crit.g)}if(!p)toast(`${d.n} is here!`);const crit=addSil(makeCritter({sp:d.sp,fur:d.fur,shirt:d.shirt}),'#cfe6ff');crit.g.add(makeTag(d.n));scene.add(crit.g);
    const bob=bobber.clone();bob.visible=false;scene.add(bob);
    p=Net.partners[id]={crit,look,name:d.n,x:d.x,z:d.z,rot:d.r,phase:0,bob:p?p.bob:bob};if(p.bob!==bob)scene.remove(bob)}
   Object.assign(p,{tx:d.x,tz:d.z,trot:d.r,loc:d.l?'home':'town',moving:!!d.m,f:d.f||0,name:d.n})}
