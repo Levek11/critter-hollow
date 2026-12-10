@@ -744,7 +744,7 @@ function update(dt,T){
  else if(loc==='home'){const k=Math.max(1,room()[1]/8);camT.set(me.x*.5,.6,me.z*.3);camP.set(me.x*.5,9.5*k,me.z*.3+10*k)}
  else{const L=innerWidth>innerHeight;camT.set(me.x,1.1,me.z-(L?1.2:3.4));camP.set(me.x,L?7.2:7.8,me.z+(L?9.4:11.8))}
  if(!camInit){camera.position.copy(camP);camInit=true}else camera.position.lerp(camP,Math.min(1,dt*6));
- camera.lookAt(camT);
+ if(creating)camera.lookAt(camT);else camera.lookAt(camera.position.x+camT.x-camP.x,camera.position.y+camT.y-camP.y,camera.position.z+camT.z-camP.z);
  sun.position.set(me.x+9,18,me.z+7);sun.target.position.set(me.x,0,me.z);
  // fishing
  if(F.on){F.t+=dt;let y=WY+.05+Math.sin(T*3)*.02;
@@ -756,7 +756,7 @@ function update(dt,T){
  // action button
  const a=busy()?null:getAct();const key=a?a.l+'|'+(a.l2||'')+'|'+!!a.hot:'';
  if(key!==cur){cur=key;$('actL').textContent=a?a.l:'·';$('act').className='act'+(a?'':' off')+(a&&a.hot?' hot':'');$('act2').textContent=a&&a.l2?a.l2:'';$('act2').classList.toggle('hide',!(a&&a.l2))}
- applySky(T);hud();if(loc==='town'){CZ.value=me.z;seaW.map.offset.x+=dt*.02;riverW.map.offset.y-=dt*.05;pondWM.map.offset.x+=dt*.01}
+ applySky(T);hud();if(loc==='town'){CZ.value=modalKind==='creator'?me.z:camera.position.z-(camP.z-me.z);seaW.map.offset.x+=dt*.02;riverW.map.offset.y-=dt*.05;pondWM.map.offset.x+=dt*.01}
  saveT+=dt;if(saveT>6&&S.me){saveT=0;save()}
 }
 let bendT=0;
