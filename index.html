@@ -629,7 +629,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]
 addEventListener('keyup',e=>{keys[e.code]=0});
 const joy={id:null,cx:0,cy:0,x:0,y:0};
 const jz=$('joyzone'),jb=$('joy'),kn=$('knob');
-jz.addEventListener('pointerdown',e=>{if(busy())return;e.preventDefault();joy.id=e.pointerId;jz.setPointerCapture(e.pointerId);joy.cx=e.clientX;joy.cy=e.clientY;jb.style.left=(e.clientX-62)+'px';jb.style.top=(e.clientY-62)+'px';jb.style.bottom='auto';moveJoy(e)});
+jz.addEventListener('pointerdown',e=>{if(busy())return;const r=jb.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;if(Math.hypot(e.clientX-cx,e.clientY-cy)>r.width*.95)return;e.preventDefault();joy.id=e.pointerId;jz.setPointerCapture(e.pointerId);joy.cx=cx;joy.cy=cy;moveJoy(e)});
 function moveJoy(e){let dx=e.clientX-joy.cx,dy=e.clientY-joy.cy;const d=Math.hypot(dx,dy),R=52;if(d>R){dx*=R/d;dy*=R/d}joy.x=dx/R;joy.y=dy/R;kn.style.transform=`translate(${dx}px,${dy}px)`}
 jz.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)moveJoy(e)});
 const endJoy=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;kn.style.transform=''};
