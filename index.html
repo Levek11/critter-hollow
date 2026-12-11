@@ -383,12 +383,13 @@ const bankT=(r,sd)=>canvasTex(128,64,(g,w,h)=>{g.fillStyle='#8f5f3c';g.fillRect(
 const wv=t=>.12*Math.sin(t*.9)+.07*Math.sin(t*2.3+1);
 const PROF=[[0,0],[.07,-.025],[.15,-.08],[.23,-.18],[.3,-.34],[.36,-.58],[.42,-1.05]];
 function bankStrip(pts,sd){const P=PROF.length,pos=[],uv=[],idx=[];let acc=0;
- pts.forEach((q,i)=>{if(i)acc+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);PROF.forEach(([o,y],j)=>{pos.push(q[0]+q[2]*o,y,q[1]+q[3]*o);uv.push(acc/2,1-j/(P-1))})});
+ pts.forEach((q,i)=>{if(i)acc+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);const y0=q[4]||0,ys=q[5]??1;PROF.forEach(([o,y],j)=>{pos.push(q[0]+q[2]*o,y0+y*ys,q[1]+q[3]*o);uv.push(acc/2,1-j/(P-1))})});
  for(let i=0;i<pts.length-1;i++)for(let j=0;j<P-1;j++){const a=i*P+j,b=a+P;idx.push(a,b,a+1,b,b+1,a+1)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:bankT([1,1],sd),side:THREE.DoubleSide}));m.receiveShadow=true;town.add(m);return m}
-{const W=[],E=[],WS=[],ES=[],UW=[],UE=[],PD=[];for(let z=-27.5;z<=25.6;z+=.5){(z<=BEACH+.5?W:WS).push([7.6+wv(z),z,1,0]);(z<=BEACH+.5?E:ES).push([11.4+wv(z+50),z,-1,0]);if(z>BEACH&&z<BEACH+.6){WS.push([7.6+wv(z),z,1,0]);ES.push([11.4+wv(z+50),z,-1,0])}}
- for(let z=-80;z<=-28.4;z+=.5){UW.push([7.6+wv(z),z,1,0]);UE.push([11.4+wv(z+50),z,-1,0])}
+const sandY=z=>z<25.6?0:-(z-25.6)*.32;
+{const W=[],E=[],WS=[],ES=[],UW=[],UE=[],PD=[];for(let z=-27.5;z<=SHORE+.4;z+=.25){if(z<20&&(z*4)%2)continue;const y0=sandY(z),ys=Math.max(.04,Math.min(1,(y0-WY+.05)/.85));(z<=BEACH+.5?W:WS).push([7.6+wv(z),z,1,0,y0,ys]);(z<=BEACH+.5?E:ES).push([11.4+wv(z+50),z,-1,0,y0,ys]);if(z>BEACH&&z<BEACH+.6){WS.push([7.6+wv(z),z,1,0]);ES.push([11.4+wv(z+50),z,-1,0])}}
+ for(let z=-80;z<=-28.8;z+=.5){UW.push([7.6+wv(z),z,1,0]);UE.push([11.4+wv(z+50),z,-1,0])}
  for(let a=0;a<=Math.PI*2+.001;a+=Math.PI/48){const r=4.4+.12*Math.sin(a*5)+.07*Math.sin(a*9+1);PD.push([POND.x+Math.cos(a)*r,POND.z+Math.sin(a)*r,-Math.cos(a),-Math.sin(a)])}
  [W,E,PD].forEach(p=>bankStrip(p));[WS,ES].forEach(p=>bankStrip(p,1));[UW,UE].forEach(p=>{bankStrip(p).position.y=CLH})}
 function strip(cx,cz,len,w,rot,y){const t=canvasTex(256,64,(g,W,H)=>{g.fillStyle='#d49a58';g.fillRect(0,13,W,38);for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x,14,10,0,7);g.fill();g.beginPath();g.arc(x+8,50,10,0,7);g.fill()}
@@ -411,7 +412,7 @@ const cliffTex=canvasTex(256,256,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0
   g.fillStyle='#57ab45';g.fillRect(0,0,W,15);for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x,16,7,0,7);g.fill()}});
 cliffTex.wrapS=THREE.RepeatWrapping;
 const cliffTopTex=grass.clone();cliffTopTex.repeat.set(1,1);cliffTopTex.needsUpdate=true;
-const cliffMat=new THREE.MeshLambertMaterial({map:cliffTex}),cliffTopMat=carveM(new THREE.MeshLambertMaterial({map:cliffTopTex,color:"#dcead2"}));
+const cliffMat=new THREE.MeshLambertMaterial({map:cliffTex,side:THREE.DoubleSide}),cliffTopMat=carveM(new THREE.MeshLambertMaterial({map:cliffTopTex,color:"#dcead2"}));
 // rounded profile: soft fillet where the ground meets the wall, bulging face, rounded grassy shoulder on top
 const CPROF=[[-.95,-1.6],[-.8,-.02],[-.5,.07],[-.25,.26],[-.09,.58],[0,1.0],[.1,1.8],[.19,2.55],[.27,3.05],[.38,3.42],[.55,3.66],[.8,3.78],[1.12,CLH]];
 const CPS=(()=>{const a=[0];for(let i=1;i<CPROF.length;i++)a.push(a[i-1]+Math.hypot(CPROF[i][0]-CPROF[i-1][0],CPROF[i][1]-CPROF[i-1][1]));return a})(),CPL=CPS[CPS.length-1];
@@ -429,6 +430,11 @@ function cliffPath(segs){const out=[];for(const sg of segs){if(sg.arc){const[cx,
  const right=cliffPath([{line:[11.4,-CLX,C,-CLX]},{arc:[C,-C,R,-Math.PI/2,0]},{line:[CLX,-C,CLX,70]}]);
  for(const pts of[left,right]){const P=cliffLine(pts);
   ribbon(P,CPROF,cliffMat,(X,Z,acc,y,j)=>[acc/3.2,1-(CPL-CPS[j])*.108],cliffBulge);
+  {const[x,z,nx,nz,acc]=pts===left?P[P.length-1]:P[0],pos=[],uv=[],idx=[],om=CPROF[CPROF.length-1][0]+.3;
+   const ring=CPROF.map(([o,y])=>[o+cliffBulge(acc,y),y]).concat([[om,CLH],[om,-1.6]]);
+   ring.forEach(([o,y])=>{pos.push(x+nx*o,y,z+nz*o);uv.push(o*.3,1-(CLH-y)*.108)});
+   const c=ring.length;pos.push(x+nx*.4,1,z+nz*.4);uv.push(.1,.6);for(let i=0;i<c;i++)idx.push(c,i,(i+1)%c);
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();town.add(new THREE.Mesh(g,cliffMat))}
   const T=P.map(q=>q.slice());if(pts===left)T[T.length-1][0]+=.5;else T[0][0]-=.5;
   ribbon(T,TPROF.map(o=>[o,CLH+.002]),cliffTopMat,(X,Z)=>[X*G,Z*G])}
  // waterfall where the river drops off the top cliff
