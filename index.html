@@ -265,7 +265,7 @@ const MAYOR='Mayor Barnaby',BARISTA='Waddle';
 const LOT={x:21,z:14.3};
 const WALLS=[['Cream','#fbefd9','#f3dfbd'],['Mint','#dff3e4','#c9e8d1'],['Sky','#dcebfa','#c5dcf3'],['Rose','#fbe1e4','#f3c9cf'],['Lavender','#ece3f7','#ddd0f0'],['Sunny','#fff3c4','#f7e39b']];
 const FLOORS=[['Oak','#c99a6b'],['Walnut','#8f6544'],['Birch','#e3c9a0'],['Tile','#e9e4da'],['Moss','#9cc28a']];
-const SIZES=[[10,8,'Small'],[14,10,'Medium'],[18,12,'Large'],[22,14,'Grand']],EXPAND=[0,6000,15000,32000];
+const SIZES=[[8,7,'Small'],[11,8.5,'Medium'],[14,10,'Large'],[17,11.5,'Grand']],BEDR={w:4.4,d:4.6},EXPAND=[0,6000,15000,32000];
 
 function icon(k){const it=ITEMS[k],c=it.c;
  if(it.kind==='fish')return`<svg viewBox="0 0 40 24"><path d="M3 12Q14 1 26 8L37 3 35 12 37 21 26 16Q14 23 3 12Z" fill="${c}" stroke="#4a3a2a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="11" r="1.8" fill="#2b2320"/></svg>`;
@@ -772,7 +772,7 @@ cliffForest();
 // rocks & lamps
 for(const[x,z,s]of[[-22,-15.5,.7],[11.5,12.5,.5],[24.5,5.5,.8],[-7,20,.6]]){const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3})}
 for(const[x,z]of[[8.4,6]]){const bm=new THREE.MeshLambertMaterial({color:'#fff2c0',emissive:'#000000'});bulbMats.push(bm);town.add(mesh(cyl(.07,.09,2.2,8),M('#4a3a2a'),x,1.1,z),mesh(sph(.22,10,8),bm,x,2.3,z,false));circles.push({x,z,r:.35})}
-const lotSign=new THREE.Group();{lotSign.add(mesh(cyl(.06,.06,1.2,6),M('#8a5a3b'),0,.6,0));lotSign.add(mesh(box(1.1,.6,.08),M('#fff6e0'),0,1.15,0));lotSign.add(flat(4,4,path,0,0,.014));lotSign.position.set(LOT.x,0,LOT.z);town.add(lotSign)}
+const lotSign=new THREE.Group();
 // flowers (instanced)
 {const N=90,FL=['#ffffff','#f49ac1','#f3c84b','#e86a5a','#b388eb'],bl=new THREE.InstancedMesh(sph(.13,8,6),new THREE.MeshLambertMaterial(),N),lf=new THREE.InstancedMesh(sph(.16,8,6),M('#4f9a45'),N),m=new THREE.Matrix4(),c=new THREE.Color();let i=0,tries=0;
  while(i<N&&tries<2000){tries++;const x=srnd()*52-26,z=srnd()*44-26;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>19||(x>12&&x<22&&z>-11&&z<-1.5)||(x>8&&x<18.5&&z>-19.6&&z<-14.5)||(x>-26&&x<-13&&z>-6.5&&z<-1)||(Math.abs(x-LOT.x)<3.2&&Math.abs(z-LOT.z)<3.6)||SLOTS.some(q=>Math.abs(x-q.x)<3.4&&Math.abs(z-q.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
@@ -792,9 +792,9 @@ const NBSTYLE=['cottage','classic','garden','forest','country'];
 function addNbHouse(nb){let h=0;for(const c of nb.id)h=(h*31+c.charCodeAt(0))>>>0;const k=NBSTYLE[h%5],lv=(h>>>3)%2;
  nb.house=makeHouse(k,lv,nb.hx,nb.hz+2,{roof:nb.roof,wall:nb.wall,sign:nb.n+"'s"});town.add(nb.house);nb.box=Object.assign({},nb.house.userData.box);boxes.push(nb.box);nb.door=nb.house.userData.door}
 let movedIn=-1;
-function clearNeighbors(){for(const nb of NB){town.remove(nb.c.g);if(nb.house)town.remove(nb.house);const i=boxes.indexOf(nb.box);if(i>=0)boxes.splice(i,1)}NB.length=0;movedIn=-1;if(!lotSign.parent)town.add(lotSign);bendAll()}
+function clearNeighbors(){for(const nb of NB){town.remove(nb.c.g);if(nb.house)town.remove(nb.house);const i=boxes.indexOf(nb.box);if(i>=0)boxes.splice(i,1)}NB.length=0;movedIn=-1;bendAll()}
 function buildNeighbors(){clearNeighbors();if(!S.cast)return;S.cast.nb.forEach((id,i)=>{if(!id||!SLOTS[i])return;const nb=nbFrom(id,SLOTS[i].x,SLOTS[i].z);addNbHouse(nb);spawnCrit(nb);NB.push(nb)});if(S.newcomer)moveIn(S.newcomer);bendAll()}
-function moveIn(id){if(movedIn>=0||!ROSTER[id])return;movedIn=1;const nb=nbFrom(id,LOT.x,LOT.z);addNbHouse(nb);town.remove(lotSign);spawnCrit(nb);NB.push(nb);bendAll()}
+function moveIn(id){return;if(movedIn>=0||!ROSTER[id])return;movedIn=1;const nb=nbFrom(id,LOT.x,LOT.z);addNbHouse(nb);town.remove(lotSign);spawnCrit(nb);NB.push(nb);bendAll()}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function takenChars(){const t=new Set();if(S.me&&S.me.c)t.add(S.me.c);for(const k in Net.claims)if(Net.claims[k]&&Net.claims[k]!==Net.pid)t.add(k);for(const id in Net.partners){const c=Net.partners[id].c;if(c)t.add(c)}return t}
 function makeCast(legacy){const t=takenChars(),pool=PLAYABLE.filter(c=>!t.has(c));const order=legacy?['clover','bruno','maple','juniper','pepper'].filter(c=>pool.includes(c)).concat(shuffle(pool.filter(c=>!['clover','bruno','maple','juniper','pepper'].includes(c)))):shuffle(pool);S.cast={nb:order.slice(0,4),nc:order[4]||null}}
@@ -819,11 +819,23 @@ function buildRoom(){
  roomG.add(mesh(new THREE.BoxGeometry(W,.2,D),new THREE.MeshLambertMaterial({map:ft}),0,-.1,0,false));
  const wt=canvasTex(64,64,(g,w,h)=>{g.fillStyle=wl[1];g.fillRect(0,0,w,h);g.fillStyle=wl[2];g.fillRect(0,0,12,h)},[W,3]);
  const wm=new THREE.MeshLambertMaterial({map:wt});
- roomG.add(mesh(new THREE.BoxGeometry(W+.4,4,.2),wm,0,2,-D/2-.1,false),mesh(new THREE.BoxGeometry(.2,4,D+.2),wm,-W/2-.1,2,0,false),mesh(new THREE.BoxGeometry(.2,4,D+.2),wm,W/2+.1,2,0,false));
+ roomG.add(mesh(new THREE.BoxGeometry(W+.4,4,.2),wm,0,2,-D/2-.1,false));
+ // side walls with a doorway into each bedroom
+ const BW=BEDR.w,BD=BEDR.d,gz=-D/2+BD/2,gw=1.5,fr=M('#9b6a44');
+ for(const sx of[-1,1]){const x=sx*(W/2+.1),z0=-D/2,z1=gz-gw/2,z2=gz+gw/2,z3=D/2+.1;
+  roomG.add(mesh(new THREE.BoxGeometry(.2,4,z1-z0),wm,x,2,(z0+z1)/2,false),mesh(new THREE.BoxGeometry(.2,4,z3-z2),wm,x,2,(z2+z3)/2,false),mesh(new THREE.BoxGeometry(.2,1.4,gw),wm,x,3.3,gz,false));
+  roomG.add(mesh(box(.3,2.6,.14),fr,x,1.3,z1+.05,false),mesh(box(.3,2.6,.14),fr,x,1.3,z2-.05,false),mesh(box(.3,.14,gw),fr,x,2.6,gz,false));
+  // bedroom: floor, back + outer walls, low front wall, window, bed
+  const cx=sx*(W/2+BW/2+.1);roomG.add(mesh(new THREE.BoxGeometry(BW+.2,.2,BD),new THREE.MeshLambertMaterial({map:ft}),cx,-.1,-D/2+BD/2,false));
+  roomG.add(mesh(new THREE.BoxGeometry(BW+.4,4,.2),wm,cx,2,-D/2-.1,false),mesh(new THREE.BoxGeometry(.2,4,BD+.2),wm,sx*(W/2+BW+.3),2,-D/2+BD/2,false),mesh(new THREE.BoxGeometry(BW+.4,.7,.2),wm,cx,.35,-D/2+BD+.1,false));
+  roomG.add(mesh(box(1.1,1,.05),skyWin,cx+sx*.9,2.4,-D/2+.02,false),mesh(box(1.3,.12,.2),M('#ffffff'),cx+sx*.9,1.85,-D/2+.05,false));
+  const bed=makeFurn('bed');bed.position.set(cx-sx*.7,0,-D/2+1.3);roomG.add(bed)}
  const xs=W>=14?[-W*.3,0,W*.3]:[-W*.26,W*.26];
  for(const x of xs)roomG.add(mesh(box(1.5,1.3,.05),skyWin,x,2.3,-D/2+.02,false),mesh(box(1.7,.12,.2),M('#ffffff'),x,1.6,-D/2+.05,false));
  roomG.add(flat(1.6,.9,M('#9b6a44'),0,D/2-.5,.02));
- homeLight.distance=W*1.7}
+ homeLight.distance=(W+BEDR.w*2)*1.4;clampFurn()}
+const homeBeds=()=>{const[W,D]=room();return[-1,1].map(sx=>({x:sx*(W/2+BEDR.w/2+.1)-sx*.7,z:-D/2+1.3}))};
+function clampFurn(){const[W,D]=room();let ch=false;for(const it of S.house){const f=FURNBY[it.k];if(!f)continue;const nx=clamp(it.x,-W/2+.1+f.w/2,W/2-.1-f.w/2),nz=clamp(it.z,-D/2+.1+f.d/2,D/2-1.4);if(nx!==it.x||nz!==it.z){it.x=nx;it.z=nz;ch=true}}if(ch&&typeof renderHouse==='function'){try{renderHouse()}catch(e){}}}
 const homeLight=new THREE.PointLight(0xffd9a0,.9,17);homeLight.position.set(0,3.6,.5);home.add(homeLight);
 const furnG=new THREE.Group();home.add(furnG);
 
@@ -1022,7 +1034,6 @@ function mapItems(){const L=[];const inPos=(d)=>({x:d.x,z:d.z-1.2});
  for(const id in Net.partners){const p=Net.partners[id];if(p)L.push({k:'p'+id,n:p.n||'Partner',ic:'pal',...(({home:HOUSEDOOR,cafe:CAFEDOOR,hall:HALLDOOR})[p.loc]||{x:p.x||0,z:p.z||0}),pin:1})}
  L.push({k:'home',n:'Your house',ic:'house',col:'#3fae5a',...inPos(HOUSEDOOR)});
  NB.forEach(nb=>L.push({k:'nb_'+nb.id,n:nb.n,ic:'house',col:'#2f7fe0',...inPos(nb.door||{x:nb.hx,z:nb.hz+2.7})}));
- if(movedIn<0)L.push({k:'lot',n:'Empty lot',ic:'lot',x:LOT.x,z:LOT.z});
  L.push({k:'hall',n:'Town Hall',ic:'hall',x:HALLP.x,z:HALLP.z},{k:'shop',n:"Hazel's Goods",ic:'shop',x:SHOPDOOR.x,z:SHOPDOOR.z-3},{k:'cafe',n:'Waddles Café',ic:'cafe',x:CAFEP.x,z:CAFEP.z});
  return L}
 function mapPct(x,z){return[(x-MAPB.x0)/(MAPB.x1-MAPB.x0)*100,(z-MAPB.z0)/(MAPB.z1-MAPB.z0)*100]}
@@ -1139,7 +1150,7 @@ $('menuBtn').onclick=()=>{if(!S.me||busy())return;openMenu(false)};
 function xp(k,n){const a=lvl(k);S.sk[k]=(S.sk[k]||0)+n;const b=lvl(k);if(b>a){setTimeout(()=>{sfx('yay');toast(`${SK.find(q=>q[0]===k)[1]} skill is now level ${b}!`)},500);if(k==='work'&&b>a)setTimeout(()=>toast(`Promoted to ${TITLES[b-1]}!`),2900)}}
 function addFr(nb,n){const a=frLv(nb.n);S.fr[nb.n]=(S.fr[nb.n]||0)+n;const b=frLv(nb.n);if(b>a)setTimeout(()=>toast(`You and ${nb.n} are now ${FRL[b][1].toLowerCase()}s!`),400)}
 function newDay(){S.day++;refreshTrees();
- if(!S.newcomer&&S.day>=4&&S.cast&&S.cast.nc){ensureCast();S.newcomer=S.cast.nc;moveIn(S.newcomer);const nm=ROSTER[S.newcomer].name;setTimeout(()=>toast(`${nm} just moved into the empty lot!`),2800)}}
+}
 function sleep(){const h=S.mins/60;
  if(h>=20||h<5)fade('Zzz…',()=>{if(h>=20)newDay();S.mins=420;S.needs.energy=100;S.needs.hunger=Math.max(0,S.needs.hunger-15);netClock();save();setTimeout(()=>toast(`Good morning! It's day ${S.day}.`),800)});
  else if(S.needs.energy>85)toast("You're not sleepy. Beds work best after 8 PM.");
@@ -1178,6 +1189,7 @@ function getAct(){
  if(F.on)return{l:F.state==='bite'?'Reel in!':'Reel in',f:reel,hot:F.state==='bite'};
  if(loc==='home'){
   if(me.z>room()[1]/2-.9&&Math.abs(me.x)<1.4)return{l:'Go outside',f:goOut};
+  {const p=fwd(.9);if(homeBeds().some(b=>Math.abs(p.x-b.x)<1.3&&Math.abs(p.z-b.z)<1.7))return{l:'Sleep',f:sleep}}
   const i=nearFurn();if(i>=0){const it=S.house[i];
    if(it.k==='bed')return{l:'Sleep',f:sleep,l2:'Edit',f2:()=>openEdit(i)};
    if(it.k==='stove')return{l:'Cook',f:openCook,l2:'Edit',f2:()=>openEdit(i)};
@@ -1253,7 +1265,9 @@ function applySky(T){lerpSeg(S.mins/60);const I=skyI,night=I<.4;
 let last=performance.now(),saveT=0,camInit=false,warnH=0,warnE=0;const camT=new THREE.Vector3(),camP=new THREE.Vector3(),tip=new THREE.Vector3();
 function blocked(x,z,self){
  if(!self&&INT[loc]){const I=INT[loc];if(x<-I.W/2+.3||x>I.W/2-.3||z<-I.D/2+.4||z>I.D/2-.1)return true;for(const b of I.obs)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return true;for(const c of I.circ)if((x-c.x)**2+(z-c.z)**2<c.r*c.r)return true;return false}
- if(!self&&loc==='home'){const[W,D]=room();if(x<-W/2+.3||x>W/2-.3||z<-D/2+.4||z>D/2-.1)return true;for(const it of S.house){const f=FURNBY[it.k];if(f.flat)continue;const r=Math.max(f.w,f.d)*.42;if((x-it.x)**2+(z-it.z)**2<r*r&&(me.x-it.x)**2+(me.z-it.z)**2>=r*r)return true}return false}
+ if(!self&&loc==='home'){const[W,D]=room(),BW=BEDR.w,BD=BEDR.d,gz=-D/2+BD/2,ax=Math.abs(x);
+  const inLiving=ax<W/2-.3&&z>-D/2+.4&&z<D/2-.1,inBed=ax>W/2+.4&&ax<W/2+BW-.1&&z>-D/2+.4&&z<-D/2+BD-.35,inDoor=ax>=W/2-.35&&ax<=W/2+.45&&Math.abs(z-gz)<.5;
+  if(!inLiving&&!inBed&&!inDoor)return true;for(const b of homeBeds())if(Math.abs(x-b.x)<.95&&Math.abs(z-b.z)<1.35)return true;for(const it of S.house){const f=FURNBY[it.k];if(f.flat)continue;const r=Math.max(f.w,f.d)*.42;if((x-it.x)**2+(z-it.z)**2<r*r&&(me.x-it.x)**2+(me.z-it.z)**2>=r*r)return true}return false}
  if(x<-26.6||x>26.6||z<-26.6||z>27.6)return true;
  for(const[a,b]of[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]])if(waterType(x+a,z+b))return true;
  for(const b of boxes)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return true;
@@ -1297,7 +1311,7 @@ function update(dt,T){
  if(loc==='town')drawHallClock();
  // camera
  if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L,L?.5:-.9,me.z);camP.set(me.x+L,L?1.6:2.6,me.z+(L?5.2:6.8))}
- else if(loc!=='town'){const k=Math.max(1,curRoom()[1]/8);camT.set(me.x*.5,.6,me.z*.3);camP.set(me.x*.5,9.5*k,me.z*.3+10*k)}
+ else if(loc!=='town'){const tw=room()[0]+BEDR.w*2,k=Math.max(1,curRoom()[1]/8,loc==='home'?tw/(innerWidth<innerHeight?12:17):0),fx=loc==='home'?(innerWidth<innerHeight?.6:.8):.5;camT.set(me.x*fx,.6,me.z*.3);camP.set(me.x*fx,9.5*k,me.z*.3+10*k)}
  else{const L=innerWidth>innerHeight;camT.set(me.x,1.1,me.z-(L?1.2:3.4));camP.set(me.x,L?7.2:7.8,me.z+(L?9.4:11.8))}
  if(!camInit){camera.position.copy(camP);camInit=true}else camera.position.lerp(camP,Math.min(1,dt*6));
  if(creating)camera.lookAt(camT);else camera.lookAt(camera.position.x+camT.x-camP.x,camera.position.y+camT.y-camP.y,camera.position.z+camT.z-camP.z);
