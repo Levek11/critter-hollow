@@ -469,7 +469,8 @@ function bend(m){if(!m||m.userData.bent)return;m.userData.bent=1;const cv=!!m.us
  m.customProgramCacheKey=()=>cv?'carve':'bend';m.needsUpdate=true}
 const carveM=m=>{m.userData.carve=1;return m};
 const WY=-.8;
-function markOcc(root){const cache=new Map();root.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||o.userData.noOcc)return;const m=o.material;if(m.userData.occ)return;if(m.transparent&&!m.alphaTest)return;
+const occMeshes=[];
+function markOcc(root){const cache=new Map();root.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||o.userData.noOcc)return;occMeshes.push(o);const m=o.material;if(m.userData.occ)return;if(m.transparent&&!m.alphaTest)return;
  let c=cache.get(m.uuid);if(!c){c=m.clone();c.userData=Object.assign({},m.userData,{bent:0,occ:1});c.stencilWrite=true;c.stencilRef=1;c.stencilFunc=THREE.AlwaysStencilFunc;c.stencilZPass=THREE.ReplaceStencilOp;cache.set(m.uuid,c)}o.material=c})}
 function bendAll(){scene.traverse(o=>{if(o.userData.occ&&!o.userData.occDone){o.userData.occDone=1;markOcc(o)}});scene.traverse(o=>{o.frustumCulled=false;const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(bend)})}
 const town=new THREE.Group(),home=new THREE.Group();scene.add(town,home);home.visible=false;
@@ -1197,8 +1198,11 @@ const silHull=col=>new THREE.MeshBasicMaterial({color:col,depthFunc:THREE.Greate
 const silHullMe=silHull('#d8ccb0');
 function addSil(c,col){const hm=col?silHull(col):silHullMe;const list=[];c.g.traverse(o=>{if(o.isMesh&&!(o.material&&o.material.transparent)&&o.visible)list.push(o)});
  for(const o of list){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const ws=new THREE.Vector3();o.getWorldScale(ws);const r=g.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z)/Math.max(.001,c.g.scale.x);if(r<.035)continue;
-  o.renderOrder=10;const mk=new THREE.Mesh(g,silMask);mk.renderOrder=8;mk.castShadow=mk.receiveShadow=false;mk.userData.noOcc=1;o.add(mk);
-  const k=1+Math.min(.3,.04/Math.max(r,.05)),hl=new THREE.Mesh(g,hm);hl.scale.setScalar(k);hl.position.copy(g.boundingSphere.center).multiplyScalar(1-k);hl.renderOrder=9;hl.castShadow=hl.receiveShadow=false;hl.userData.noOcc=1;o.add(hl)}return c}
+  o.renderOrder=10;const mk=new THREE.Mesh(g,silMask);(c.sil=c.sil||[]).push(mk);mk.renderOrder=8;mk.castShadow=mk.receiveShadow=false;mk.userData.noOcc=1;o.add(mk);
+  const k=1+Math.min(.3,.04/Math.max(r,.05)),hl=new THREE.Mesh(g,hm);hl.scale.setScalar(k);hl.position.copy(g.boundingSphere.center).multiplyScalar(1-k);hl.renderOrder=9;hl.castShadow=hl.receiveShadow=false;hl.userData.noOcc=1;o.add(hl);c.sil.push(hl)}return c}
+const silRay=new THREE.Raycaster(),silV=new THREE.Vector3();let silT=0;
+function hiddenBehind(x,y,z){silV.set(x,y,z);const d=camera.position.distanceTo(silV);silRay.set(camera.position,silV.clone().sub(camera.position).normalize());silRay.far=d-.45;const live=occMeshes.filter(o=>{let p=o,top=o;while(p){if(!p.visible)return false;top=p;p=p.parent}return top===scene});return silRay.intersectObjects(live,false).length>0}
+function setSil(c,on){if(!c||!c.sil||c.silOn===on)return;c.silOn=on;for(const m of c.sil)m.visible=on}
 function rebuildMe(o){o=o||DEF;if(me.crit){me.crit.g.parent&&me.crit.g.parent.remove(me.crit.g)}me.crit=addSil(makeKit(o.c||LEG[o.sp]||'gus',o.o|0));scene.add(me.crit.g);bendAll()}
 rebuildMe(S.me&&S.me.c?S.me:DEF);
 
@@ -1551,8 +1555,8 @@ function blocked(x,z,self){
   if(!inRoom&&!inDoor)return true;for(const it of S.house){if((it.rm||'living')!==homeRoom)continue;const f=FURNBY[it.k];if(!f)continue;const[fw,fd]=fpOf(it.k,it.r),hx=fw*TS/2-.12,hz=fd*TS/2-.12;if(Math.abs(x-it.x)<hx&&Math.abs(z-it.z)<hz&&!(Math.abs(me.x-it.x)<hx&&Math.abs(me.z-it.z)<hz))return true}return false}
  if(x<-26.6||x>26.6||z<-26.6||z>27.6)return true;
  for(const[a,b]of[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]])if(waterType(x+a,z+b))return true;
- for(const b of boxes)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return true;
- for(const c of circles)if((x-c.x)**2+(z-c.z)**2<c.r*c.r)return true;
+ {const pr=self?0:.32;for(const b of boxes)if(x>b.x0-pr&&x<b.x1+pr&&z>b.z0-pr&&z<b.z1+pr)return true;
+ for(const c of circles)if((x-c.x)**2+(z-c.z)**2<(c.r+pr*.6)**2)return true}
  if(!self&&mayorOut()&&(x-MT.x)**2+(z-MT.z)**2<.45&&(me.x-MT.x)**2+(me.z-MT.z)**2>=.45)return true;
  if(!asleep())for(const nb of NB){if(nb===self)continue;const ox=self?self.x:me.x,oz=self?self.z:me.z;if((x-nb.x)**2+(z-nb.z)**2<.45&&(ox-nb.x)**2+(oz-nb.z)**2>=.45)return true}
  if(self&&(x-me.x)**2+(z-me.z)**2<.8)return true;
@@ -1572,6 +1576,7 @@ function update(dt,T){
   const want=Math.atan2(nx,nz);let d=want-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*14);me.phase+=dt*sp*2.3;me.speed=mag}
  else{me.speed=0;me.phase*=.85}
  homePlacePreview();
+ silT-=dt;if(silT<=0){silT=.12;const tw=loc==='town';setSil(me.crit,tw&&hiddenBehind(me.x,.7,me.z));for(const id in Net.partners){const p=Net.partners[id];if(p&&p.crit)setSil(p.crit,tw&&p.loc==='town'&&hiddenBehind(p.x,.7,p.z))}}
  if(loc==='home'&&!homeGo){const[W,D]=homeDims();if(Math.abs(me.x)>W/2-.05&&Math.abs(me.z-DOORZ(D))<.6){homeGo=1;setTimeout(()=>homeGo=0,1800);goHomeRoom(homeRoom!=='living'?'living':me.x<0?'left':'right')}}
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
