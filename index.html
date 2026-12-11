@@ -271,7 +271,70 @@ function makeBed(sid,dbl){const st=BEDSTYLES.find(s=>s.id===sid)||BEDSTYLES[0],G
  else if(sid==='rattan'){const rm=new THREE.MeshLambertMaterial({map:panelTex('woven',st.wood)});panel(W+.12,1.2,.22,rm,hz,0,.12);panel(W+.12,.68,.1,rm,fz,0,.1);for(const a of[-1,1])add(box(.06,.2,L-.2),rm,a*(W/2),mY-.1,0)}
  return G}
 
-const FURN=BEDFURN;
+/* ---------------- couches & chairs (same series as the beds) ---------------- */
+const SERIES=BEDSTYLES;
+const SEATCFG={
+ classic:{n:'Classic',t:'roll',fab:'solid',fc:['#b8602e'],feet:'bun',fc2:'#8f4520'},
+ country:{n:'Country',t:'frame',fab:'gingham',fc:['#f4ecd6','#8faa4a'],arm:'slat'},
+ modern:{n:'Modern',t:'box',fab:'solid',fc:['#efe7d6'],feet:'peg',pil:'#9bb44a'},
+ vintage:{n:'Vintage',t:'roll',fab:'tuft',fc:['#6f8a2e'],feet:'bun',tuft:1},
+ coastal:{n:'Coastal',t:'frame',fab:'stripe',fc:['#ffffff','#4f8fd0'],arm:'slat'},
+ cabin:{n:'Cabin',t:'frame',fab:'solid',fc:['#b8443a'],arm:'log',back:'trees'},
+ garden:{n:'Floral',t:'roll',fab:'floral',fc:['#f7ecd6','#ef8a7a','#8aaa6a'],feet:'bun'},
+ midcentury:{n:'Mid-Century',t:'frame',fab:'tuft',fc:['#e0702e'],arm:'angle'},
+ patchwork:{n:'Patchwork',t:'roll',fab:'patch',fc:['#5b8fcf','#d24a3c','#f2c43c','#8aa84a','#a46cc0','#f3e3c3'],feet:'bun'},
+ rattan:{n:'Rattan',t:'tub',fab:'solid',fc:['#f4ead2'],pil:'leaf'}};
+const SEATFURN=[];SERIES.forEach(s=>{const c=SEATCFG[s.id];SEATFURN.push({k:'sofa_'+s.id,n:c.n+' Couch',p:Math.round(s.p*1.1/100)*100,w:2.3,d:1.05,seat:s.id,n2:2},{k:'chair_'+s.id,n:c.n+' Chair',p:Math.round(s.p*.6/50)*50,w:1.15,d:1.05,seat:s.id,n2:1})});
+function fabricTex(sid){const k='fab'+sid;if(bedTexC[k])return bedTexC[k];const c=SEATCFG[sid],f=c.fc;const t=canvasTex(128,128,(g,W,H)=>{g.fillStyle=f[0];g.fillRect(0,0,W,H);
+ if(c.fab==='solid'||c.fab==='tuft'){for(let i=0;i<160;i++){g.fillStyle=i%2?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)';g.fillRect(Math.random()*W,Math.random()*H,3,2)}
+  if(c.fab==='tuft'){g.fillStyle='rgba(0,0,0,.25)';for(let y=16;y<H;y+=32)for(let x=(y/32%2)*16+16;x<W;x+=32){g.beginPath();g.arc(x,y,3,0,7);g.fill()}g.strokeStyle='rgba(0,0,0,.08)';g.lineWidth=2;for(let y=16;y<H;y+=32){g.beginPath();for(let x=0;x<=W;x+=16)g.lineTo(x,y+((x/16)%2?16:0));g.stroke()}}}
+ else if(c.fab==='gingham'){for(let i=0;i<8;i++){g.fillStyle='rgba(120,160,60,.55)';g.fillRect(i*16,0,8,H);g.fillRect(0,i*16,W,8)}}
+ else if(c.fab==='stripe'){g.fillStyle=f[1];for(let x=0;x<W;x+=32)g.fillRect(x,0,16,H)}
+ else if(c.fab==='floral'){for(let i=0;i<10;i++){const x=(i*41)%W+10,y=(i*67)%H+10;g.fillStyle=f[2];g.beginPath();g.ellipse(x+8,y+6,6,3,.6,0,7);g.fill();g.fillStyle=f[1];for(let q=0;q<5;q++){g.beginPath();g.arc(x+Math.cos(q*1.26)*5,y+Math.sin(q*1.26)*5,4.2,0,7);g.fill()}g.fillStyle='#f7d36a';g.beginPath();g.arc(x,y,2.4,0,7);g.fill()}}
+ else if(c.fab==='patch'){const s=W/4;for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=f[(x*5+y*3)%f.length];g.fillRect(x*s,y*s,s,s);if((x+y)%3===0){g.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<4;k++)g.fillRect(x*s+k*8+2,y*s,3,s)}g.strokeStyle='rgba(255,255,255,.6)';g.setLineDash([3,3]);g.strokeRect(x*s+3,y*s+3,s-6,s-6);g.setLineDash([])}}
+});t.wrapS=t.wrapT=THREE.RepeatWrapping;return bedTexC[k]=t}
+function treeTex(){if(bedTexC.trees)return bedTexC.trees;return bedTexC.trees=canvasTex(128,64,(g,W,H)=>{g.fillStyle='#efe2c4';g.fillRect(0,0,W,H);g.strokeStyle='#8a5228';g.lineWidth=4;g.strokeRect(3,3,W-6,H-6);for(let i=0;i<3;i++){const x=24+i*40;g.fillStyle='#3f7a3a';g.beginPath();g.moveTo(x,10);g.lineTo(x+14,46);g.lineTo(x-14,46);g.closePath();g.fill();g.fillStyle='#6b4226';g.fillRect(x-3,46,6,8)}})}
+function makeSeat(sid,n){const c=SEATCFG[sid]||SEATCFG.classic,st=SERIES.find(s=>s.id===sid)||SERIES[0],G=new THREE.Group(),W=n===2?2.2:1.05,D=1.0,wood=M(st.wood),wdk=M(shade(st.wood,.78));
+ const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);G.add(o);return o};
+ const fab=new THREE.MeshLambertMaterial({map:fabricTex(sid)}),fabD=c.fab==='solid'||c.fab==='tuft'?M(shade(c.fc[0],.86)):fab;
+ const rbox=(w,h,d,m,x,y,z)=>{const o=add(new THREE.BoxGeometry(w,h,d,2,2,2),m,x,y,z);return o};
+ const cushions=(x0,x1,y,z,d,th=.18,m=fab)=>{const nc=n===2?2:1,cw=(x1-x0)/nc;for(let i=0;i<nc;i++){const cx=x0+cw*(i+.5);rbox(cw-.04,th,d,m,cx,y,z);add(sph(.08,6,4),m,cx,y,z).scale.set(cw*5.5,th*5,d*5.5)}};
+ if(c.t==='roll'||c.t==='box'){const armW=c.t==='box'?.2:.26,armH=c.t==='box'?.62:.66,seatY=.42;
+  rbox(W,.3,D,fabD,0,.27,0);
+  cushions(-W/2+armW,W/2-armW,seatY+.08,.06,D-.24);
+  const bh=c.t==='box'?.62:.7;rbox(W-.06,bh,.26,fab,0,.42+bh/2,-D/2+.13);
+  if(c.t==='roll'){const nb=n===2?2:1,bw=(W-armW*2)/nb;for(let i=0;i<nb;i++){const b=add(sph(.3,14,10),fab,-W/2+armW+bw*(i+.5),.42+bh+.02,-D/2+.16);b.scale.set(bw/.62,.42,.45)}}
+  for(const s of[-1,1]){rbox(armW,armH-.12,D,fab,s*(W/2-armW/2),(armH-.12)/2+.12,0);if(c.t==='roll'){const r=add(cyl(.17,.17,D,14),fab,s*(W/2-armW/2+.02),armH,0,Math.PI/2);r.scale.set(1,1,1)}}
+  if(c.feet==='bun')for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])add(sph(.07,8,6),M('#6b4226'),a*(W/2-.12),.06,b*(D/2-.12));
+  else for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])add(cyl(.035,.025,.14,8),M('#4a3428'),a*(W/2-.12),.07,b*(D/2-.12));
+  if(c.pil){for(const s of n===2?[-1,1]:[0]){const p=add(box(.42,.4,.12),M(c.pil),s*(W/2-armW-.28),.8,-D/2+.32,-.25,s*.3,0)}}}
+ else if(c.t==='frame'){const seatY=.45,legs=c.arm==='angle';
+  // wooden base/frame
+  add(box(W,.1,D),wood,0,seatY-.12,0);
+  if(legs){for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const l=add(box(.07,.46,.07),wood,a*(W/2-.08),.2,b*(D/2-.1));l.rotation.x=-b*.16}}
+  else if(c.arm==='log'){for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])add(cyl(.1,.11,b<0?1.05:.75,10),wood,a*(W/2-.05),(b<0?1.05:.75)/2,b*(D/2-.1));add(cyl(.08,.08,W,10),wood,0,1.05,-D/2+.1,0,0,Math.PI/2)}
+  else for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])add(box(.1,b<0?1.0:.7,.1),wood,a*(W/2-.05),(b<0?1.0:.7)/2,b*(D/2-.08));
+  // arms
+  for(const s of[-1,1]){const ax=s*(W/2-.05);
+   if(c.arm==='slat'){add(box(.14,.06,D+.04),wood,ax,.72,0);for(let i=0;i<3;i++)add(box(.05,.3,.05),wood,ax,.55,-D/2+.25+i*.25);add(box(.1,.06,D),wood,ax,.4,0)}
+   else if(c.arm==='log'){add(cyl(.08,.08,D,10),wood,ax,.75,0,Math.PI/2)}
+   else if(c.arm==='angle'){const a=add(box(.09,.06,D+.12),wood,ax,.66,.03);a.rotation.x=.08;add(box(.07,.3,.07),wood,ax,.5,D/2-.12)}}
+  if(c.arm!=='log'&&c.arm!=='angle')add(box(W-.1,.9,.06),c.fab==='stripe'?M(shade(st.wood,.92)):wood,0,.62,-D/2+.07);
+  if(c.arm==='angle')add(box(W-.1,.12,.08),wood,0,.42,-D/2+.1);
+  // cushions
+  const inner=W-.2;cushions(-inner/2,inner/2,seatY+.04,.04,D-.22,.17);
+  const nb=n===2?2:1,bw=inner/nb;for(let i=0;i<nb;i++){const bx=-inner/2+bw*(i+.5);const b=rbox(bw-.04,c.back==='trees'?.5:.5,.16,c.back==='trees'?new THREE.MeshLambertMaterial({map:treeTex()}):fab,bx,.84,-D/2+.2);b.rotation.x=-.12}}
+ else if(c.t==='tub'){const rm=new THREE.MeshLambertMaterial({map:panelTex('woven',st.wood)});
+  rbox(W,.32,D,rm,0,.22,0);
+  const back=add(new THREE.CylinderGeometry(W/2+.04,W/2,.62,24,1,true,Math.PI*.5,Math.PI),rm,0,.68,0);back.scale.set(1,1,D/W*1.05);back.material=rm;back.material.side=THREE.DoubleSide;
+  for(const s of[-1,1])add(new THREE.TorusGeometry(.1,.06,6,12,Math.PI),rm,s*(W/2-.04),.66,0,0,Math.PI/2,0).scale.set(1,1,1);
+  cushions(-W/2+.14,W/2-.14,.47,.08,D-.3,.16);
+  const nb=n===2?2:1,bw=(W-.3)/nb;for(let i=0;i<nb;i++)rbox(bw-.06,.42,.14,fab,-(W-.3)/2+bw*(i+.5),.78,-D/2+.24).rotation.x=-.15;
+  for(const s of n===2?[-1,1]:[0]){const p=add(box(.36,.34,.1),new THREE.MeshLambertMaterial({map:pillowLeaf()}),s*(W/2-.42),.82,-D/2+.34,-.2,s*.3,0)}}
+ return G}
+function pillowLeaf(){if(bedTexC.pleaf)return bedTexC.pleaf;return bedTexC.pleaf=canvasTex(64,64,(g,W,H)=>{g.fillStyle='#e8eec8';g.fillRect(0,0,W,H);g.fillStyle='#6aa04a';for(const[x,y,a]of[[22,24,.6],[42,40,-.6],[40,20,2.2]]){g.beginPath();g.ellipse(x,y,12,6,a,0,7);g.fill()}})}
+
+const FURN=BEDFURN.concat(SEATFURN);
 const OLDFURN={chair:300,table:600,rug:400,fern:350,lamp:500,radio:700,shelf:900,tank:1200,stove:1200,bed:1500,sofa:1800};
 const WORKERS=['barnaby','hazel','waddle'];
 const PLAYABLE=['gus','clover','bruno','juniper','maple','pepper','daisy','ziggy','coco','pearl','biscuit','chestnut','truffle','fern'];
@@ -295,7 +358,7 @@ const SLOTS=[{x:24,z:-17.7},{x:-18.5,z:13.8},{x:3,z:14.3},{x:-19,z:-23.2}];
 const NB=[];
 const ITEMS={};
 FISH.forEach(f=>ITEMS[f.k]={n:f.n,p:f.p,kind:f.junk?'junk':'fish',c:f.c});
-FURN.forEach(f=>ITEMS[f.k]={n:f.n,p:Math.round(f.p/2),kind:'furn',c:BEDSTYLES.find(x=>x.id===f.bed).c});
+FURN.forEach(f=>ITEMS[f.k]={n:f.n,p:Math.round(f.p/2),kind:'furn',c:f.bed?BEDSTYLES.find(x=>x.id===f.bed).c:(SEATCFG[f.seat].fc[1]&&SEATCFG[f.seat].fab!=='floral'?SEATCFG[f.seat].fc[1]:SEATCFG[f.seat].fc[0]==='#f7ecd6'?'#ef8a7a':SEATCFG[f.seat].fc[0])});
 ITEMS.apple={n:'Apple',p:100,kind:'fruit',c:'#e0453a',fill:15};
 const FURNBY=Object.fromEntries(FURN.map(f=>[f.k,f]));
 const DISH=[{k:'slices',n:'Apple Slices',need:[['apple',1]],fill:20,p:150,c:'#f6d27a'},{k:'grilled',n:'Grilled Fish',need:[['fish',1]],fill:35,p:300,c:'#d98a4a'},{k:'pie',n:'Apple Pie',need:[['apple',3]],fill:55,p:550,c:'#d9a35a'},{k:'stew',n:'Fish & Apple Stew',need:[['fish',1],['apple',2]],fill:80,p:800,c:'#c96a3a'}];
@@ -326,6 +389,7 @@ function icon(k){const it=ITEMS[k],c=it.c;
  if(it.kind==='dish')return`<svg viewBox="0 0 24 24"><path d="M3 11h18a9 7 0 0 1-18 0z" fill="#fff6e0" stroke="#4a3a2a" stroke-width="1.5"/><ellipse cx="12" cy="11" rx="8" ry="2.3" fill="${c}"/><path d="M9 7q1.5-2 0-4M14 7q1.5-2 0-4" stroke="#b8a68a" stroke-width="1.3" fill="none"/></svg>`;
  if(it.kind==='drink')return`<svg viewBox="0 0 24 24"><path d="M5 8h12l-1.5 12h-9z" fill="#fff6e0" stroke="#4a3a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 11h2a2 2 0 0 1 0 4h-2.4" fill="none" stroke="#4a3a2a" stroke-width="1.5"/><ellipse cx="11" cy="8.6" rx="5.6" ry="1.5" fill="${c}"/><path d="M9 5q1.5-2 0-4M13 5q1.5-2 0-4" stroke="#b8a68a" stroke-width="1.3" fill="none"/></svg>`;
  if(it.kind==='junk')return`<svg viewBox="0 0 24 24"><path d="M7 3h6v10l7 3v4H4V3z" fill="${c}" stroke="#4a3a2a" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+ if(FURNBY[k]&&FURNBY[k].seat){const two=FURNBY[k].n2===2,w=two?20:12,x=(24-w)/2;return`<svg viewBox="0 0 24 24"><rect x="${x+1.5}" y="5" width="${w-3}" height="8" rx="2.5" fill="${c}" stroke="#4a3a2a" stroke-width="1.4"/><rect x="${x}" y="11" width="${w}" height="6" rx="2" fill="${c}" stroke="#4a3a2a" stroke-width="1.4"/><rect x="${x-.5}" y="9" width="3.4" height="8.5" rx="1.6" fill="${c}" stroke="#4a3a2a" stroke-width="1.3"/><rect x="${x+w-2.9}" y="9" width="3.4" height="8.5" rx="1.6" fill="${c}" stroke="#4a3a2a" stroke-width="1.3"/><path d="M${x+1.5} 17.5v3M${x+w-1.5} 17.5v3" stroke="#4a3a2a" stroke-width="1.5" stroke-linecap="round"/></svg>`}
  if(FURNBY[k]&&FURNBY[k].bed)return`<svg viewBox="0 0 24 24"><rect x="3" y="5" width="${FURNBY[k].dbl?18:12}" height="10" rx="2" fill="#a87146" stroke="#4a3a2a" stroke-width="1.4"/><rect x="3" y="11" width="${FURNBY[k].dbl?18:12}" height="7" rx="1.5" fill="${c}" stroke="#4a3a2a" stroke-width="1.4"/><rect x="5" y="8" width="${FURNBY[k].dbl?6:8}" height="2.6" rx="1.2" fill="#fff"/>${FURNBY[k].dbl?'<rect x="13" y="8" width="6" height="2.6" rx="1.2" fill="#fff"/>':''}<path d="M4 18v3M${FURNBY[k].dbl?20:14} 18v3" stroke="#4a3a2a" stroke-width="1.5" stroke-linecap="round"/></svg>`;
  return`<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="2" fill="${c}" stroke="#4a3a2a" stroke-width="1.5"/><path d="M5 16v4M19 16v4M5 9V5h14v4" stroke="#4a3a2a" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`}
 
@@ -915,7 +979,7 @@ function clampFurn(){let ch=false;for(const it of S.house){const f=FURNBY[it.k];
 const homeLight=new THREE.PointLight(0xffd9a0,.35,17);homeLight.position.set(0,3.6,.5);home.add(homeLight);
 const furnG=new THREE.Group();home.add(furnG);
 
-function makeFurn(k){{const F0=FURNBY[k];if(F0&&F0.bed){const g=makeBed(F0.bed,F0.dbl);addBlob(g,F0.w*1.2,F0.d*1.15,.012,true);g.traverse(o=>{if(o.isMesh&&o.material!==blobMat)o.castShadow=false});return g}}const g=new THREE.Group(),wood=M('#b5835a'),dk=M('#8a5a3b'),wh=M('#fbf7ef');
+function makeFurn(k){{const F0=FURNBY[k];if(F0&&(F0.bed||F0.seat)){const g=F0.bed?makeBed(F0.bed,F0.dbl):makeSeat(F0.seat,F0.n2);addBlob(g,F0.w*1.2,F0.d*1.15,.012,true);g.traverse(o=>{if(o.isMesh&&o.material!==blobMat)o.castShadow=false});return g}}const g=new THREE.Group(),wood=M('#b5835a'),dk=M('#8a5a3b'),wh=M('#fbf7ef');
  const add=(geo,m,x,y,z)=>{g.add(mesh(geo,m,x,y,z));};
  if(k==='chair'){add(box(.7,.1,.7),wood,0,.45,0);for(const[a,b]of[[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]])add(box(.08,.45,.08),dk,a,.22,b);add(box(.7,.7,.1),wood,0,.85,-.3)}
  if(k==='table'){add(cyl(.62,.62,.08,20),wood,0,.76,0);add(cyl(.07,.07,.74,8),dk,0,.37,0);add(cyl(.32,.32,.05,14),dk,0,.03,0)}
@@ -1068,7 +1132,7 @@ function openBag(){const inv=S.inv;let det='';
  openModal('bag',`<h2>Bag</h2><p class="sub">${inv.length}/${MAXSLOTS} slots · tap an item</p><div class="grid">${slots.join('')}</div>${det}<button class="b big alt" data-a="close">Close</button>`)}
 
 /* shop */
-let shopTab='sell';
+let shopTab='sell',buyCat='bed';
 function openShop(){const sellable=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]}));
  const quick=S.inv.filter(s=>['fish','fruit','junk','dish'].includes(ITEMS[s.k].kind)).reduce((a,s)=>a+ITEMS[s.k].p*s.n,0);
  let body='';
@@ -1077,7 +1141,7 @@ function openShop(){const sellable=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]}));
   body=`<p>You're Hazel's <b>${TITLES[L-1]}</b>${L<5?` · next promotion at work level ${L+1}`:''}.</p><div class="stat"><div class="top"><span>One shift</span><b>${pay().toLocaleString()} bells</b></div><small>Takes 3 hours · uses 25 energy and 15 food · up to 2 shifts a day</small></div>${why?`<p class="note">${why}</p>`:''}<button class="b big" data-a="shift" ${why?'disabled':''}>Work a shift</button>`}
  else if(shopTab==='house'){const lv=S.homeLv,nx=SIZES[lv+1];
   body=`<p>Your house is <b>${SIZES[lv][2].toLowerCase()}</b> (${SIZES[lv][0]}×${SIZES[lv][1]}). Your furniture stays where it is when it grows.</p>${nx?`<button class="b big" data-a="expand" ${S.bells<EXPAND[lv+1]?'disabled':''}>Expand to ${nx[2].toLowerCase()} (${nx[0]}×${nx[1]}) · ${EXPAND[lv+1].toLocaleString()} bells</button>`:'<p class="note">This is the biggest house Hazel can build. Fancy!</p>'}<h3 style="margin:14px 0 4px">Outside of your house</h3><p class="note">Bigger houses unlock new styles. Switching style is free.</p><div class="cgrid">${Object.entries(HSTYLES).map(([k,v])=>{const ok=v.unlock<=lv,on=(S.hstyle||'cottage')===k;return`<button class="cpick ${on?'on':''}" data-a="hstyle" data-v="${k}" ${ok?'':'disabled'} style="padding:8px 4px;${ok?'':'opacity:.5'}"><span class="dot" style="background:${v.roof};width:22px;height:22px;margin:0 0 4px"></span>${v.n}<small style="font-weight:500">${ok?(on?'Your house':'Free'):'Needs '+SIZES[v.unlock][2].toLowerCase()}</small></button>`}).join('')}</div><p class="note">Change wallpaper and floors anytime from Menu → Walls &amp; floor.</p>`}
- else body=FURN.map(f=>`<div class="row"><div class="ico">${icon(f.k)}</div><div class="nm"><b>${esc(f.n)}</b></div><span class="pr">${f.p.toLocaleString()}</span><button class="b" data-a="buy" data-v="${f.k}" ${S.bells<f.p||(S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===f.k&&x.n<10))?'disabled':''}>Buy</button></div>`).join('');
+ else body=`<div class="tabs">${[['bed','Beds'],['sofa','Couches'],['chair','Chairs']].map(([k,n])=>`<button class="b ${buyCat===k?'':'alt'}" data-a="bcat" data-v="${k}">${n}</button>`).join('')}</div>`+FURN.filter(f=>f.k.startsWith(buyCat+'_')).map(f=>`<div class="row"><div class="ico">${icon(f.k)}</div><div class="nm"><b>${esc(f.n)}</b></div><span class="pr">${f.p.toLocaleString()}</span><button class="b" data-a="buy" data-v="${f.k}" ${S.bells<f.p||(S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===f.k&&x.n<10))?'disabled':''}>Buy</button></div>`).join('');
  openModal('shop',`<h2>Hazel's Goods</h2><p class="sub">You have ${S.bells.toLocaleString()} bells</p><div class="tabs">${[['sell','Sell'],['buy','Buy'],['work','Work'],['house','House']].map(([k,n])=>`<button class="b ${shopTab===k?'':'alt'}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</div>${body}<button class="b big alt" data-a="close">Leave</button>`)}
 
 /* ---------------- town map (Wild World style) ---------------- */
@@ -1186,6 +1250,7 @@ const H={
   const[W,D]=homeDims(),r=((Math.round(me.rot/(Math.PI/2))+2)%4+4)%4,fw=r%2?f.d:f.w,fd=r%2?f.w:f.d,x=clamp(Math.round((me.x+fx2*1.6)*2)/2,-W/2+.1+fw/2,W/2-.1-fw/2),z=clamp(Math.round((me.z+fz*1.6)*2)/2,-D/2+.1+fd/2,D/2-(homeRoom==='living'?1.4:.4));
   S.house.push({k:s.k,x,z,r,rm:homeRoom});removeItem(s.k,1);bagSel=-1;renderHouse();save();closeModal();sfx('pop');toast(f.n+' placed!')},
  tab:v=>{shopTab=v;openShop()},
+ bcat:v=>{buyCat=v;openShop()},
  eat:()=>{const s=S.inv[bagSel];if(!s)return;const it=ITEMS[s.k];
   if(it.en){if(S.needs.hunger>=97&&S.needs.energy>=97){toast("You're full!");return}const[f,e]=consume(s.k);removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;sfx('pop');toast(`Yum! ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`);save();hud();openBag();return}
   if(S.needs.hunger>=97){toast("You're full!");return}const add=Math.round(it.fill*(it.kind==='dish'&&!CAFE.some(c=>c.k===s.k)?1+.1*(lvl('cooking')-1):1));S.needs.hunger=Math.min(100,S.needs.hunger+add);removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;sfx('pop');toast(`Yum! +${add} food`);save();hud();openBag()},
