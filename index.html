@@ -962,11 +962,37 @@ cliffForest();
 for(const[x0,z0,s]of[[-22,-15.5,.7],[11.5,12.5,.5],[24.5,5.5,.8],[-7,20,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3})}
 for(const[x,z]of[[tc(8.4),tc(6)]]){const bm=new THREE.MeshLambertMaterial({color:'#fff2c0',emissive:'#000000'});bulbMats.push(bm);town.add(mesh(cyl(.07,.09,2.2,8),M('#4a3a2a'),x,1.1,z),mesh(sph(.22,10,8),bm,x,2.3,z,false));circles.push({x,z,r:.35})}
 const lotSign=new THREE.Group();
-// flowers (instanced)
-{const N=90,FL=['#ffffff','#f49ac1','#f3c84b','#e86a5a','#b388eb'],bl=new THREE.InstancedMesh(sph(.13,8,6),new THREE.MeshLambertMaterial(),N),lf=new THREE.InstancedMesh(sph(.16,8,6),M('#4f9a45'),N),m=new THREE.Matrix4(),c=new THREE.Color();let i=0,tries=0;
- const ftaken=new Set();while(i<N&&tries<2000){tries++;const x=tc(srnd()*52-26),z=tc(srnd()*44-26);if(ftaken.has(x+','+z))continue;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>19||(x>12&&x<22&&z>-11&&z<-1.5)||(x>8&&x<18.5&&z>-19.6&&z<-14.5)||(x>-26&&x<-13&&z>-6.5&&z<-1)||(Math.abs(x-LOT.x)<3.2&&Math.abs(z-LOT.z)<3.6)||SLOTS.some(q=>Math.abs(x-q.x)<3.4&&Math.abs(z-q.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
-  ftaken.add(x+','+z);m.makeTranslation(x,.2,z);bl.setMatrixAt(i,m);bl.setColorAt(i,c.set(FL[i%5]));m.makeScale(1,.4,1).setPosition(x,.06,z);lf.setMatrixAt(i,m);i++}
- bl.count=lf.count=i;town.add(bl,lf)}
+// flowers (10 kinds from the flower sheet, instanced per kind and part)
+const FLOWERS=[
+ {k:'rose',c:['#d8302e','#f4efe2','#f2c94a','#f29ab4'],n:3},{k:'tulip',c:['#e2452f','#f5c330','#ef8a28'],n:3},{k:'pansy',c:['#f4c632','#d33b37','#9b78c9'],n:3,mid:'#6a1f1c'},
+ {k:'cosmos',c:['#fbf6ea','#f6cf45','#f2913a','#f39ab8'],n:3,mid:'#f2b52c'},{k:'lily',c:['#fbf4dc','#f6d24a','#f2913a','#d8402f'],n:2,mid:'#e0802a'},
+ {k:'hyacinth',c:['#8a6ad8','#f09ac0','#f4eedc','#4a6fd4'],n:3},{k:'windflower',c:['#d8302e','#f6f1e6','#f39ab8','#8a62c8'],n:2,mid:'#2a2230'},
+ {k:'viola',c:['#f4ecd0','#f6cf3a','#a7a24a'],n:3,mid:'#e0a52a'},{k:'mum',c:['#f6efd8','#f6cf45','#f2a0b8','#9a7ac4'],n:2},{k:'lotv',c:['#ffffff'],n:1}];
+function mergeGeos(parts){const P=[],N=[];for(const[g0,m]of parts){let g=g0.clone().applyMatrix4(m);if(g.index)g=g.toNonIndexed();P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);g.dispose()}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return g}
+const fM=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(sx,sy,sz));
+function flowerProto(k){const B=[],C=[],G=[],S=new THREE.SphereGeometry(1,8,6),CY=new THREE.CylinderGeometry(1,1,1,5),H=.36;
+ const stem=(h=H,x=0,z=0)=>G.push([CY,fM(x,h/2,z,0,0,0,.018,h,.018)]);const leaf=(a,y=.06,l=.13)=>G.push([S,fM(Math.sin(a)*l*.8,y,Math.cos(a)*l*.8,0,a,0,.05,.018,l)]);
+ if(k==='rose'){stem();leaf(0,.16);leaf(2.4,.2);B.push([new THREE.IcosahedronGeometry(1,0),fM(0,H+.02,0,0,0,0,.1,.08,.1)]);for(let i=0;i<5;i++){const a=i*1.26;B.push([S,fM(Math.sin(a)*.07,H,Math.cos(a)*.07,0,a,.5,.06,.05,.07)])}}
+ else if(k==='tulip'){stem(H-.04);leaf(0,.08,.16);leaf(3,.08,.16);const lp=new THREE.LatheGeometry([[0,0],[.06,.01],[.085,.06],[.08,.13],[.065,.16]].map(p=>new THREE.Vector2(p[0],p[1])),7);B.push([lp,fM(0,H-.06,0)]);for(let i=0;i<3;i++){const a=i*2.1;B.push([S,fM(Math.sin(a)*.045,H+.06,Math.cos(a)*.045,Math.cos(a)*.25,0,-Math.sin(a)*.25,.04,.07,.04)])}}
+ else if(k==='pansy'||k==='windflower'||k==='cosmos'||k==='viola'){const hh=k==='viola'?H-.08:H;stem(hh);leaf(.5);leaf(2.7);leaf(4.6);const n=k==='cosmos'?8:k==='windflower'?6:5,r=k==='cosmos'?.075:k==='viola'?.05:.065,pw=k==='cosmos'?.025:k==='viola'?.04:.055;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;B.push([S,fM(Math.sin(a)*r,hh+.04,Math.cos(a)*r+.02,-.9,a,0,pw,.012,k==='cosmos'?.06:pw*1.1)])}C.push([S,fM(0,hh+.05,.03,0,0,0,.03,.022,.03)])}
+ else if(k==='lily'){stem(H+.04);leaf(0,.1,.18);leaf(2.2,.12,.18);leaf(4.2,.1,.18);const cone=new THREE.ConeGeometry(1,1,4);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;B.push([cone,fM(Math.sin(a)*.05,H+.08,Math.cos(a)*.05,Math.cos(a)*1.0,0,-Math.sin(a)*1.0,.03,.13,.015)])}C.push([S,fM(0,H+.1,0,0,0,0,.02,.04,.02)])}
+ else if(k==='hyacinth'){stem(H-.04);leaf(0,.1,.16);leaf(3.1,.1,.16);for(let j=0;j<5;j++)for(let i=0;i<5;i++){const a=i*1.26+j*.6,rr=.05-j*.006;B.push([S,fM(Math.sin(a)*rr,H-.05+j*.045,Math.cos(a)*rr,0,0,0,.028,.028,.028)])}}
+ else if(k==='mum'){stem(H);leaf(.8,.14,.12);leaf(3.4,.16,.12);B.push([new THREE.IcosahedronGeometry(1,1),fM(0,H+.04,0,0,0,0,.1,.08,.1)]);for(let i=0;i<10;i++){const a=i*.63,y=i%2?.03:.07;B.push([S,fM(Math.sin(a)*.085,H+y,Math.cos(a)*.085,0,a,0,.025,.02,.04)])}}
+ else if(k==='lotv'){G.push([S,fM(-.05,.14,0,0,.3,.25,.05,.15,.025)],[S,fM(.06,.13,.02,0,-.3,-.25,.05,.13,.025)]);const arc=new THREE.TorusGeometry(.12,.01,4,10,Math.PI*.8);G.push([arc,fM(.02,.2,0,0,0,.2)]);for(let i=0;i<3;i++)B.push([S,fM(.12-i*.06+.02,.26-i*.035-(i===0?.03:0),0,0,0,0,.032,.036,.032)])}
+ return{bloom:mergeGeos(B),center:C.length?mergeGeos(C):null,green:mergeGeos(G)}}
+{const N=90,m=new THREE.Matrix4(),c=new THREE.Color();let i=0,tries=0;const spots=[];
+ const ftaken=new Set();while(i<N&&tries<2000){tries++;const x=tc(srnd()*52-26),z=tc(srnd()*44-26);if(ftaken.has(x+','+z))continue;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>19||(x>12&&x<22&&z>-11&&z<-1.5)||(x>8&&x<18.5&&z>-19.6&&z<-14.5)||(x>-26&&x<-13&&z>-6.5&&z<-1)||SLOTS.some(q=>Math.abs(x-q.x)<3.4&&Math.abs(z-q.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
+  ftaken.add(x+','+z);spots.push([x,z]);i++}
+ const hsh=(a,b)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
+ // group the flowers into little patches of the same kind
+ const per=FLOWERS.map(()=>[]);spots.forEach(([x,z])=>{const fk=Math.floor(hsh(Math.floor(x/6),Math.floor(z/6))*FLOWERS.length)%FLOWERS.length,F=FLOWERS[fk],col=F.c[Math.floor(hsh(x,z)*F.c.length)%F.c.length];
+  const offs=F.n===1?[[0,0]]:F.n===2?[[-.2,-.08],[.18,.12]]:[[-.22,-.12],[.2,-.08],[0,.2]];offs.forEach(([ox,oz],j)=>per[fk].push({x:x+ox,z:z+oz,ry:hsh(x+j,z)*6.3,s:1.6+hsh(z+j,x)*.35,col}))});
+ const greenM=PH('#4f9a45');
+ FLOWERS.forEach((F,fi)=>{const L=per[fi];if(!L.length)return;const P=flowerProto(F.k),bm=new THREE.MeshLambertMaterial({color:'#ffffff'}),bI=new THREE.InstancedMesh(P.bloom,bm,L.length),gI=new THREE.InstancedMesh(P.green,greenM,L.length),cI=P.center?new THREE.InstancedMesh(P.center,M(F.mid||'#f2b52c'),L.length):null;
+  const q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
+  L.forEach((f,j)=>{q.setFromAxisAngle(up,f.ry);v.set(f.x,0,f.z);sc.setScalar(f.s);m.compose(v,q,sc);bI.setMatrixAt(j,m);gI.setMatrixAt(j,m);if(cI)cI.setMatrixAt(j,m);bI.setColorAt(j,c.set(f.col))});
+  for(const o of[bI,gI,cI])if(o){o.castShadow=false;o.receiveShadow=true;town.add(o)}})}
 
 /* ---------------- Hazel ---------------- */
 const KS=.88;
