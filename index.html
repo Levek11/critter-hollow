@@ -1233,7 +1233,7 @@ let modalKind=null;
 function openModal(kind,html,clear){modalKind=kind;$('sheet').className='sheet'+(kind==='map'?' mapsheet':'');$('sheet').innerHTML=html;$('modal').classList.toggle('clear',!!clear);$('modal').classList.remove('hide')}
 function closeModal(){NB.forEach(n=>n.talk=false);MT.talk=false;modalKind=null;$('modal').classList.add('hide');$('sheet').innerHTML=''}
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal')&&modalKind&&modalKind!=='creator')closeModal()});
-const busy=()=>!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
+const busy=()=>!!cine||!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
 function fade(text,mid){$('fadeT').textContent=text;$('fade').classList.remove('hide');requestAnimationFrame(()=>$('fade').classList.add('on'));setTimeout(()=>{mid&&mid();hud()},900);setTimeout(()=>{$('fade').classList.remove('on')},1700)}
 function hud(){$('bells').textContent=S.bells.toLocaleString();const nh=$('nh'),ne=$('ne');nh.style.width=S.needs.hunger+'%';ne.style.width=S.needs.energy+'%';nh.classList.toggle('low',S.needs.hunger<25);ne.classList.toggle('low',S.needs.energy<25);const h=Math.floor(S.mins/60),m=Math.floor(S.mins%60/10)*10;$('clock').textContent=`Day ${S.day} · ${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'a.m.':'p.m.'}`;const wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][S.day%7];$('wk').textContent=wd;$('wk').classList.toggle('sun',wd==='Sun')}
 
@@ -1465,20 +1465,20 @@ function getAct(){
  if(!S.me)return null;
  if(F.on)return{l:F.state==='bite'?'Reel in!':'Reel in',f:reel,hot:F.state==='bite'};
  if(loc==='home'){
-  if(homeRoom==='living'&&me.z>room()[1]/2-.9&&Math.abs(me.x)<1.4)return{l:'Go outside',f:goOut};
+  if(homeRoom==='living'&&me.z>room()[1]/2-.9&&Math.abs(me.x)<1.4)return{l:'Go outside',f:doorExit};
   const i=nearFurn();if(i>=0){const it=S.house[i];
    if(FURNBY[it.k].bed)return{l:'Sleep',f:sleep,l2:'Edit',f2:()=>openEdit(i)};
    if(it.k==='stove')return{l:'Cook',f:openCook,l2:'Edit',f2:()=>openEdit(i)};
    return{l:'Pick up',f:()=>pickFurn(i),l2:'Turn',f2:()=>turnFurn(i)}}
   return null}
  if(INT[loc]){const I=INT[loc];
-  if(me.z>I.D/2-.9&&Math.abs(me.x)<1.4)return{l:'Go outside',f:goOut};
+  if(me.z>I.D/2-.9&&Math.abs(me.x)<1.4)return{l:'Go outside',f:doorExit};
   if(loc==='cafe'&&me.z<-I.D/2+3.4&&Math.abs(me.x)<3.6)return{l:'Order',f:()=>{say(BARISTA,[cafeHello()],openCafe)}};
   if(loc==='hall'&&me.z<-I.D/2+3.6&&Math.abs(me.x)<2.6)return mayorOutHours()?{l:'Read',f:()=>{sfx('pop');say('Note on the desk',[`Out for a stroll around town. Come find me! — ${MAYOR}`])}}:{l:'Talk',f:talkMayor};
   if(loc==='hall'&&Math.hypot(me.x-I.board.x,me.z-I.board.z)<1.5)return{l:'Read',f:openNews};
   return null}
- if(Math.hypot(me.x-CAFEDOOR.x,me.z-CAFEDOOR.z)<1.5)return{l:'Go inside',f:()=>{if(asleep()){sfx('no');toast(`The café is closed. ${BARISTA} opens at 6 AM.`);return}goInto('cafe')}};
- if(Math.hypot(me.x-HALLDOOR.x,me.z-HALLDOOR.z)<1.5)return{l:'Go inside',f:()=>goInto('hall')};
+ if(Math.hypot(me.x-CAFEDOOR.x,me.z-CAFEDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('cafe')};
+ if(Math.hypot(me.x-HALLDOOR.x,me.z-HALLDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('hall')};
  if(Math.hypot(me.x-SHOPDOOR.x,me.z-SHOPDOOR.z)<1.5||Math.hypot(me.x-hazel.g.position.x,me.z-hazel.g.position.z)<1.6)return{l:'Shop',f:()=>{shopTab='sell';say('Hazel',[S.inv.length?'Welcome back! What have you got for me today?':'Hello, dear! Have a look around.'],openShop)}};
  if(Math.hypot(me.x-HOUSEDOOR.x,me.z-HOUSEDOOR.z)<1.5)return{l:'Go inside',f:goIn};
  if(mayorOut()&&loc==='town'&&Math.hypot(MT.x-me.x,MT.z-me.z)<1.7)return{l:'Talk',f:()=>{MT.talk=true;talkMayor()}};
@@ -1510,9 +1510,18 @@ function talk(nb){nb.talk=true;const nm=S.me.name,fill=t=>t.replace(/\{n\}/g,nm)
 function shake(t){if(S.needs.energy<5){toast("You're too tired. Get some rest!");return}t.shake=.7;sfx('rustle');S.needs.energy=Math.max(0,S.needs.energy-2);
  if(t.kind==='fruit'&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=Math.random()<.2*(lvl('foraging')-1);for(let k=-1;k<=(extra?2:1);k++){const a=a0+k*.7;S.ground.push({k:'apple',x:t.x+Math.sin(a)*1.25,z:t.z+Math.cos(a)*1.25})}refreshTrees();renderGround();save();setTimeout(()=>sfx('pop'),250)}
  else if(t.kind==='fruit')toast('No more apples. They grow back tomorrow.')}
-function goIn(){goInto('home')}
-function goInto(k){if(k==='home'){homeRoom='living';showHomeRoom()}loc=k;me.x=0;me.z=curRoom()[1]/2-1.2;me.rot=Math.PI;sfx('pop');applyLoc();save()}
-function goOut(){const d=INT[loc]?INT[loc].door:HOUSEDOOR;loc='town';me.x=d.x;me.z=d.z+.6;me.rot=0;sfx('pop');applyLoc();save()}
+function goIn(){doorEnter('home')}
+/* short walk-through-the-door animations */
+let cine=null;
+function walkTo(pts,cb,sp=2.4){cine={pts:pts.map(p=>p.slice()),sp,cb}}
+function quickFade(mid,hold=120){const f=$('fade');$('fadeT').textContent='';f.style.transition='opacity .28s';f.classList.add('on');setTimeout(()=>{mid&&mid();setTimeout(()=>{f.classList.remove('on');setTimeout(()=>{f.style.transition=''},320)},hold)},300)}
+function doorEnter(k){if(cine)return;if(k==='cafe'&&asleep()){sfx('no');toast(`The café is closed. ${BARISTA} opens at 6 AM.`);return}
+ const D=k==='home'?HOUSEDOOR:k==='cafe'?CAFEDOOR:HALLDOOR;
+ walkTo([[D.x,D.z+.15]],()=>{sfx('pop');quickFade(()=>{cine=null;goInto(k,true);const zD=curRoom()[1]/2;me.x=0;me.z=zD-.15;me.rot=Math.PI;walkTo([[0,zD-1.25]],null,2.2)});walkTo([[D.x,D.z-.9]],null,2.2)},2.6)}
+function doorExit(){if(cine)return;const zD=curRoom()[1]/2;
+ walkTo([[0,zD-.7]],()=>{sfx('pop');quickFade(()=>{cine=null;goOut(true);const d=INT[loc]?INT[loc].door:HOUSEDOOR;me.z-=.75;me.rot=0;walkTo([[me.x,me.z+1.1]],null,2.2)});walkTo([[0,zD+.3]],null,2.2)},2.6)}
+function goInto(k,quiet){if(k==='home'){homeRoom='living';showHomeRoom()}loc=k;me.x=0;me.z=curRoom()[1]/2-1.2;me.rot=Math.PI;if(!quiet)sfx('pop');applyLoc();save()}
+function goOut(quiet){const d=INT[loc]?INT[loc].door:HOUSEDOOR;loc='town';me.x=d.x;me.z=d.z+.6;me.rot=0;if(!quiet)sfx('pop');applyLoc();save()}
 function applyLoc(){blobIn=loc!=='town';sun.castShadow=loc==='town';for(const b of blobs)b.visible=blobIn;town.visible=loc==='town';home.visible=loc==='home';for(const k in INT)INT[k].g.visible=loc===k;endFish();camInit=false}
 let cur=null;
 function doAct(n){if(busy())return;const a=getAct();if(!a)return;if(n===2){a.f2&&a.f2()}else a.f()}
@@ -1572,7 +1581,8 @@ function update(dt,T){
  if(!busy()){vx=joy.x+((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0);vz=joy.y+((keys.KeyS||keys.ArrowDown)?1:0)-((keys.KeyW||keys.ArrowUp)?1:0)}
  if(loc==='town'&&waterType(me.x,me.z)&&!F.on){let best=null;for(let r=.5;r<8&&!best;r+=.5)for(let a=0;a<6.28;a+=.4){const x=me.x+Math.sin(a)*r,z=me.z+Math.cos(a)*r;if(!blocked(x,z)){best={x,z};break}}if(best){me.x=best.x;me.z=best.z}}
  const mag=Math.min(1,Math.hypot(vx,vz));
- if(mag>.15){if(F.on)endFish();const sp=5.2*mag*(S.needs.hunger<15||S.needs.energy<15?.6:1),nx=vx/Math.hypot(vx,vz),nz=vz/Math.hypot(vx,vz);const tx=me.x+nx*sp*dt,tz=me.z+nz*sp*dt;if(!blocked(tx,me.z))me.x=tx;if(!blocked(me.x,tz))me.z=tz;
+ if(cine){const t=cine.pts[0],dx=t[0]-me.x,dz=t[1]-me.z,dd=Math.hypot(dx,dz),st=Math.min(dd,cine.sp*dt);if(dd>.001){me.x+=dx/dd*st;me.z+=dz/dd*st;const want=Math.atan2(dx,dz);let d=want-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*14)}me.phase+=dt*cine.sp*2.3;me.speed=.5;if(dd<.03){cine.pts.shift();if(!cine.pts.length){const cb=cine.cb;cine=null;me.speed=0;cb&&cb()}}}
+ else if(mag>.15){if(F.on)endFish();const sp=5.2*mag*(S.needs.hunger<15||S.needs.energy<15?.6:1),nx=vx/Math.hypot(vx,vz),nz=vz/Math.hypot(vx,vz);const tx=me.x+nx*sp*dt,tz=me.z+nz*sp*dt;if(!blocked(tx,me.z))me.x=tx;if(!blocked(me.x,tz))me.z=tz;
   const want=Math.atan2(nx,nz);let d=want-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*14);me.phase+=dt*sp*2.3;me.speed=mag}
  else{me.speed=0;me.phase*=.85}
  homePlacePreview();
