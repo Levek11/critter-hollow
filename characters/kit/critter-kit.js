@@ -32,7 +32,7 @@ function create(THREE,spec,opt){opt=opt||{};
  const legT=spec.legCoat?ctex(64,128):null;if(legT){legT.t.wrapS=legT.t.wrapT=THREE.RepeatWrapping;legM.map=legT.t;legM.color.set('#ffffff')}
  const paintLegs=(fur,mark)=>{if(!legT)return;legT.g.clearRect(0,0,64,128);spec.legCoat(legT.g,64,128,fur||C.fur,mark||C.mark);legT.t.needsUpdate=true};paintLegs();
  const legs=[];for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.14,0,0);hips.add(p);
-  if(spec.feet==='bird'){mk(new THREE.CylinderGeometry(.05,.055,.24,12),legM,0,-.14,0,p);for(const a of[-.45,0,.45]){const t=mk(S(.055,14,10),footM,Math.sin(a)*.07,-.31,.05+Math.cos(a)*.07,p);t.scale.set(.75,.42,1.55);t.rotation.y=a}mk(S(.06,14,10),footM,0,-.3,0,p).scale.set(1.2,.5,1.2)}
+  if(spec.feet==='bird'){mk(new THREE.CylinderGeometry(.062,.068,.27,14),legM,0,-.155,0,p);for(const a of[-.45,0,.45]){const t=mk(S(.055,14,10),footM,Math.sin(a)*.07,-.31,.05+Math.cos(a)*.07,p);t.scale.set(.75,.42,1.55);t.rotation.y=a}mk(S(.06,14,10),footM,0,-.3,0,p).scale.set(1.2,.5,1.2)}
   else if(spec.feet==='hoof'){const lg=mk(new THREE.CylinderGeometry(.085,.095,.24,16),legM,0,-.12,0,p);mk(new THREE.CylinderGeometry(.1,.11,.1,18),footM,0,-.29,.02,p);mk(S(.1,18,10),footM,0,-.24,.02,p).scale.set(1,.35,1);p.userData.leg=lg}
   else{const lg=mk(new THREE.CylinderGeometry(.09,.1,.24,16),legM,0,-.12,0,p);const f=mk(S(.115),footM,0,-.27,.05,p);f.scale.set(1,.55,1.35);p.userData.leg=lg}
   legs.push(p)}
@@ -116,11 +116,11 @@ function create(THREE,spec,opt){opt=opt||{};
 
  /* ---------- outfit pieces ---------- */
  const apronM=STD('#5a7a3a',.95),apronD=STD('#3f5730',.95);
- const skirtT=ctex(256,128);const skirt=mk(new THREE.CylinderGeometry(.36*(spec.body&&spec.body.girth||1),.4*(spec.body&&spec.body.girth||1),.32,40,1,true,-1.45,2.9),new THREE.MeshStandardMaterial({map:skirtT.t,roughness:.95,side:THREE.DoubleSide}),0,-.07,0,hips);
+ const skirtT=ctex(256,128);const skirt=mk(new THREE.CylinderGeometry(.36*(spec.body&&spec.body.girth||1),.4*(spec.body&&spec.body.girth||1),.25,40,1,true,-1.45,2.9),new THREE.MeshStandardMaterial({map:skirtT.t,roughness:.95,side:THREE.DoubleSide}),0,-.035,0,hips);
  const G=spec.body&&spec.body.girth||1;const bow=new THREE.Group();bow.position.set(0,.12,-.34*(spec.body&&spec.body.girth||1));hips.add(bow);for(const s of[-1,1]){const l=mk(S(.055,16,12),apronM,s*.065,0,-.01,bow);l.scale.set(1.4,.85,.5);const tl=mk(new THREE.BoxGeometry(.04,.16,.015),apronM,s*.035,-.09,-.01,bow);tl.rotation.z=s*.25}mk(S(.03,12,8),apronD,0,0,-.03,bow);
  const tag=new THREE.Group();chest.add(tag);{const tt=ctex(128,64,(g,w,h)=>{g.fillStyle='#d9b27a';g.fillRect(0,0,w,h);g.strokeStyle='#8a5a3b';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#6b4226';g.font='700 30px Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(spec.tag||spec.name,w/2,h/2+2)});
-  const m=new THREE.Mesh(new THREE.BoxGeometry(.13,.065,.015),[STD('#c99a63'),STD('#c99a63'),STD('#c99a63'),STD('#c99a63'),new THREE.MeshStandardMaterial({map:tt.t,roughness:.8}),STD('#c99a63')]);m.position.set(-.18,.0,.29);m.rotation.y=-.5;m.rotation.x=-.2;m.castShadow=true;tag.add(m);tag.scale.set(G,1,G)}
- const towel=mk(new THREE.BoxGeometry(.11,.17,.02),STD('#e8d2a2'),.2*G,-.12,.37*G,hips);towel.rotation.set(-.1,.5,0);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(.13,.065,.015),[STD('#c99a63'),STD('#c99a63'),STD('#c99a63'),STD('#c99a63'),new THREE.MeshStandardMaterial({map:tt.t,roughness:.8}),STD('#c99a63')]);m.position.set(.18,.02,.29);m.rotation.y=.5;m.rotation.x=-.2;m.castShadow=true;tag.add(m);tag.scale.set(G,1,G)}
+ const towel=mk(new THREE.BoxGeometry(.11,.15,.02),STD('#e8d2a2'),.2*G,-.08,.37*G,hips);towel.rotation.set(-.1,.5,0);
  const pens=new THREE.Group();chest.add(pens);pens.scale.set(G,1,G);for(const[i,c]of[['#c0453a'],['#3a7be0'],['#4a3a2a']].entries()){mk(new THREE.CylinderGeometry(.009,.009,.09,6),STD(c[0]),.1+i*.022,-.1,.32,pens).rotation.x=-.25}
  // Gus extras
  const hood=new THREE.Group();chest.add(hood);{const h=mk(S(.2),sleeveM,0,.19,-.19,hood);h.scale.set(1.45,.7,.85);for(const s of[-1,1]){mk(new THREE.CylinderGeometry(.01,.01,.16,6),STD('#ffffff'),s*.06,.04,.3,hood);mk(S(.018,8,6),STD('#ffffff'),s*.06,-.04,.3,hood)}}
