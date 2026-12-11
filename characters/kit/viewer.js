@@ -80,6 +80,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
  if(talking){talkT+=dt;const n=Math.floor(talkT*28);if(n>talkI){talkI=n;$('bt').textContent=talkText.slice(0,n)}if(talkI>=talkText.length){ch.talk(false)}if(talkI>=talkText.length+40){talking=false;$('talk').classList.remove('on');setTimeout(()=>{if(!talking)$('bubble').classList.remove('on')},900)}}
  const narrow=stage.clientWidth<520;
  if(frame==='face'){cam.position.set(0,1.42,2.6);cam.lookAt(0,1.3,0)}
+ else if(frame==='chest'){cam.position.set(.35,1.05,2.7);cam.lookAt(0,.78,0)}
  else if(frame==='tall'){cam.position.set(0,1.25,6.1);cam.lookAt(0,1.0,0)}
  else{cam.position.set(0,narrow?1.4:1.3,narrow?5.4:4.9);cam.lookAt(0,narrow?.78:.82,0)}
  R.render(scene,cam)}

@@ -51,7 +51,7 @@ function create(THREE,spec,opt){opt=opt||{};
  else if(spec.tail==='penguin'){tail.position.set(0,.02,-.3);const t=mk(S(.1),tailM,0,0,0,tail);t.scale.set(1.1,.4,1.1);t.rotation.x=.5}
  else if(spec.tail==='owl'){tail.position.set(0,.04,-.3);for(const a of[-.35,0,.35]){const f=mk(S(.07,16,12),tailM,Math.sin(a)*.08,-.04,-.03,tail);f.scale.set(.6,.3,1.5);f.rotation.set(.75,a,0)}}
  // torso
- const prof=(spec.body&&spec.body.profile||[[0,.02],[.27,.02],[.33,.1],[.35,.22],[.33,.34],[.27,.42],[.17,.47],[0,.48]]).map(p=>new THREE.Vector2(p[0]*(spec.body&&spec.body.girth||1),p[1]));
+ const prof=(spec.body&&spec.body.profile||[[0,.02],[.27,.02],[.315,.055],[.34,.12],[.35,.2],[.347,.27],[.33,.335],[.3,.385],[.258,.425],[.205,.455],[.14,.474],[.07,.481],[0,.482]]).map(p=>new THREE.Vector2(p[0]*(spec.body&&spec.body.girth||1),p[1]));
  const cloth=ctex(512,256);cloth.t.wrapS=THREE.RepeatWrapping;
  const clothM=new THREE.MeshStandardMaterial({map:cloth.t,roughness:.95});
  const torso=mk(new THREE.LatheGeometry(prof,48),clothM,0,0,0,hips);
@@ -61,7 +61,8 @@ function create(THREE,spec,opt){opt=opt||{};
  const collar=mk(new THREE.TorusGeometry(.17,.055,12,32),collarM,0,.15,0,chest);collar.rotation.x=Math.PI/2;
  // arms
  const arms=[];for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.3*(spec.body&&spec.body.girth||1),.11,0);chest.add(p);
-  const sl=mk(new THREE.CylinderGeometry(.075,.095,.26,16),sleeveM,0,-.12,0,p);
+  const cap=mk(S(.088,20,14),sleeveM,0,-.015,0,p);cap.scale.set(1,1.05,1);
+  const sl=mk(new THREE.CylinderGeometry(.085,.095,.26,16),sleeveM,0,-.12,0,p);
   const cuff=mk(new THREE.TorusGeometry(.078,.025,8,20),cuffM,0,-.25,0,p);cuff.rotation.x=Math.PI/2;
   let fore=null;
   if(spec.arms==='wing'){const w=new THREE.Group();w.position.y=-.06;p.add(w);const m=mk(S(.1),furM,0,-.14,0,w);m.scale.set(.5,1.75,1.1);const tipM=STD(C.wingTip||'#e9d2a6');
@@ -69,7 +70,7 @@ function create(THREE,spec,opt){opt=opt||{};
   else if(spec.arms==='flipper'){const w=new THREE.Group();w.position.y=-.06;p.add(w);const m=mk(S(.1),furM,0,-.16,.01,w);m.scale.set(.42,1.85,1.0);m.rotation.x=-.12;fore=w}
   else{fore=mk(new THREE.CylinderGeometry(.06,.07,.2,14),furM,0,-.18,0,p);const paw=mk(S(.085),STD(C.paw||C.fur),0,-.31,0,p);paw.scale.set(1,1.05,.9)}
   const hand=new THREE.Object3D();hand.position.set(0,-.32,.02);p.add(hand);
-  p.userData={sl,cuff,fore,hand};p.rotation.z=s*.32;arms.push(p)}
+  p.userData={sl,cuff,fore,hand,cap};p.rotation.z=s*.32;arms.push(p)}
  // head
  const neck=new THREE.Group();neck.position.y=.17;chest.add(neck);
  const head=new THREE.Group();head.position.y=.4;neck.add(head);
@@ -198,7 +199,7 @@ function create(THREE,spec,opt){opt=opt||{};
   if(muzM&&F.followFur)muzM.color.set(o.fur||F.color);skirtF.visible=!!o.skirt;if(o.skirt){const sg=skirtFT.g;sg.fillStyle=o.skirt;sg.fillRect(0,0,512,64);for(let x=0;x<512;x+=16){sg.fillStyle='rgba(0,0,0,.16)';sg.fillRect(x,0,4,64);sg.fillStyle='rgba(255,255,255,.08)';sg.fillRect(x+4,0,4,64)}sg.fillStyle='rgba(0,0,0,.2)';sg.fillRect(0,0,512,6);skirtFT.t.needsUpdate=true}
   const ap=o.type==='apron',su=o.type==='suit';
   sleeveM.color.set(su||['cardigan','jacket','fairisle','shirt'].includes(o.type)?o.sleeve||o.a:o.sleeve||o.shirt||'#f3e6cc');cuffM.color.set(o.cuff||(['cardigan','fairisle'].includes(o.type)?o.b:o.type==='jacket'||o.type==='shirt'?o.a:o.shirt)||'#f4efe2');collarM.color.set(o.collar||o.shirt||'#f4efe2');
-  for(const a of arms){const u=a.userData,sh=o.len==='short'||ap;u.sl.scale.y=sh?.42:1;u.sl.position.y=sh?-.055:-.12;u.cuff.position.y=sh?-.11:-.25;u.cuff.visible=!sh||o.type==='knit'&&!sh;if(sh)u.cuff.visible=false;if(spec.arms==='paw'){u.fore.visible=sh||!!o.sleeveless;u.fore.scale.y=o.sleeveless?1.5:1;u.fore.position.y=o.sleeveless?-.15:-.18}u.sl.visible=!o.sleeveless;if(o.sleeveless)u.cuff.visible=false}
+  for(const a of arms){const u=a.userData,sh=o.len==='short'||ap;u.sl.scale.y=sh?.42:1;u.sl.position.y=sh?-.055:-.12;u.cuff.position.y=sh?-.11:-.25;u.cuff.visible=!sh||o.type==='knit'&&!sh;if(sh)u.cuff.visible=false;if(spec.arms==='paw'){u.fore.visible=sh||!!o.sleeveless;u.fore.scale.y=o.sleeveless?1.5:1;u.fore.position.y=o.sleeveless?-.15:-.18}u.sl.visible=!o.sleeveless;u.cap.material=o.sleeveless?furM:sleeveM;if(o.sleeveless)u.cuff.visible=false}
   collar.scale.set(1,1,o.turtle?2.6:1);collar.position.y=o.turtle?.18:.15;
   hood.visible=!!o.hood;pocket.visible=!!o.hood;pocket.material.color.set(o.collar||'#dfa923');print.visible=!!o.print;specs.visible=!!o.specs;
   skirt.visible=bow.visible=ap;apronM.color.set(o.a);apronD.color.set(o.b||o.a);tag.visible=ap&&spec.nameTag!==false;towel.visible=ap&&!!spec.towel;pens.visible=ap;
