@@ -588,6 +588,13 @@ const INT={};
  const mayor=makeKit('barnaby',0);
  mayor.g.position.set(0,0,-D/2+.8);g.add(mayor.g);
  INT.hall={g,W,D,obs,circ,door:HALLDOOR,npc:mayor,board:{x:-W/2+.9,z:2.4}}}
+/* Mayor Barnaby strolls the town every other 2-hour block (6-8, 10-12, 2-4, 6-8) and is at his desk otherwise */
+const MT={n:MAYOR,c:makeKit('barnaby',0),x:HALLDOOR.x,z:HALLDOOR.z+.6,rot:0,wait:1,tx:HALLDOOR.x,tz:HALLDOOR.z+.6,talk:false,home:true};
+MT.c.g.visible=false;town.add(MT.c.g);
+const MTSPOTS=[{x:-10.5,z:1.6},{x:-4,z:-9.6},{x:0,z:-.6},{x:5,z:.4},{x:-6,z:4},{x:2,z:-6.5}];
+const mayorOutHours=()=>!asleep()&&Math.floor(S.mins/120)%2===1;
+const mayorOut=()=>mayorOutHours()&&!MT.home;
+const mayorHeadingBack=()=>S.mins%120>=100;
 let houseObjs=[];
 function renderHouse(){while(furnG.children.length)furnG.remove(furnG.children[0]);houseObjs=S.house.map(it=>{const g=makeFurn(it.k);g.position.set(it.x,0,it.z);g.rotation.y=it.r*Math.PI/2;furnG.add(g);return g})}
 
@@ -627,14 +634,14 @@ function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clear
 let dlgQ=[],dlgDone=null;
 const fmt=t=>{let h=esc(t).replace(/\*(.+?)\*/g,'<span class="hl">$1</span>');if(S.me&&S.me.name){const n=esc(S.me.name);h=h.split(n).join('<span class="pn">'+n+'</span>')}return h};
 let talker=null,talkTO=0;
-function speakerFor(name){if(name==='Hazel')return hazel;if(name===MAYOR)return INT.hall&&INT.hall.npc;if(name===BARISTA)return INT.cafe&&INT.cafe.npc;const nb=NB.find(n=>n.n===name);return nb?nb.c:null}
+function speakerFor(name){if(name==='Hazel')return hazel;if(name===MAYOR)return mayorOut()&&loc==='town'?MT.c:INT.hall&&INT.hall.npc;if(name===BARISTA)return INT.cafe&&INT.cafe.npc;const nb=NB.find(n=>n.n===name);return nb?nb.c:null}
 function lip(name,text){if(talker){talker.ch.talk(false)}clearTimeout(talkTO);talker=speakerFor(name);if(!talker)return;talker.ch.setExpr('happy');talker.ch.talk(true);const w=talker;talkTO=setTimeout(()=>{w.ch.talk(false)},Math.min(3200,400+String(text).length*38))}
 function unlip(){clearTimeout(talkTO);if(talker){talker.ch.talk(false);talker.ch.setExpr('neutral')}talker=null}
 function say(name,lines,done){dlgQ=lines.slice();dlgDone=done||null;$('dlgN').textContent=name;const t=dlgQ.shift();$('dlgT').innerHTML=fmt(t);lip(name,t);$('dlg').classList.remove('hide')}
 $('dlg').addEventListener('pointerdown',e=>{e.preventDefault();if(dlgQ.length){const t=dlgQ.shift();$('dlgT').innerHTML=fmt(t);lip($('dlgN').textContent,t);sfx('pop')}else{$('dlg').classList.add('hide');unlip();const d=dlgDone;dlgDone=null;d&&d()}});
 let modalKind=null;
 function openModal(kind,html,clear){modalKind=kind;$('sheet').innerHTML=html;$('modal').classList.toggle('clear',!!clear);$('modal').classList.remove('hide')}
-function closeModal(){NB.forEach(n=>n.talk=false);modalKind=null;$('modal').classList.add('hide');$('sheet').innerHTML=''}
+function closeModal(){NB.forEach(n=>n.talk=false);MT.talk=false;modalKind=null;$('modal').classList.add('hide');$('sheet').innerHTML=''}
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal')&&modalKind&&modalKind!=='creator')closeModal()});
 const busy=()=>!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
 function fade(text,mid){$('fadeT').textContent=text;$('fade').classList.remove('hide');requestAnimationFrame(()=>$('fade').classList.add('on'));setTimeout(()=>{mid&&mid();hud()},900);setTimeout(()=>{$('fade').classList.remove('on')},1700)}
@@ -719,7 +726,7 @@ function talkMayor(){const n=S.me.name,h=S.mins/60,f=t=>t.replace(/\{n\}/g,n);sf
  if(!S.metMayor){S.metMayor=1;save();say(MAYOR,[`Well, hello there! You must be ${n}. I'm ${MAYOR}, mayor of *Critter Hollow*!`,"Town Hall is where I keep things running. Ribbon cuttings, rules about napping in the plaza, that sort of thing.","If you ever want to know what's going on in town, check the notice board by the door.","And my door is always open. Literally. The hinge is broken."],mayorMenu);return}
  const line=f(MAYOR_L[Math.floor(Math.random()*MAYOR_L.length)]);say(MAYOR,[h<10?`Good morning, ${n}! The town looks lovely today.`:h>=19?`Working late again, ${n}. The paperwork never sleeps.`:line].concat(h<10||h>=19?[line]:[]),mayorMenu)}
 function mayorMenu(){openModal('talk',`<h2>${esc(MAYOR)}</h2><p class="sub">Mayor of Critter Hollow</p><button class="b big" data-a="mchat">Keep chatting</button><button class="b big alt" data-a="mnews">Town news</button><button class="b big alt" data-a="close">Bye!</button>`)}
-function openNews(){const rows=[[`Hazel's Goods`,`Hazel buys fish & fruit, sells furniture, and hires helpers 8 AM–5 PM.`],[`Waddles Café`,`Open 6 AM–10 PM. Coffee, cocoa, muffins and more.`],[`Town Hall`,`${MAYOR} is in every day.`]];
+function openNews(){const rows=[[`Hazel's Goods`,`Hazel buys fish & fruit, sells furniture, and hires helpers 8 AM–5 PM.`],[`Waddles Café`,`Open 6 AM–10 PM. Coffee, cocoa, muffins and more.`],[`Town Hall`,`${MAYOR} is at his desk every other couple of hours, and out strolling around town the rest of the day.`]];
  const res=NB.map(n=>`${esc(n.n)} the ${n.sp}`).join(', ');const lot=movedIn<0?'<p class="note">Someone is moving into the empty lot soon!</p>':'';
  openModal('news',`<h2>Notice board</h2><p class="sub">Critter Hollow · Day ${S.day}</p>${rows.map(([a,b])=>`<div class="stat"><b>${a}</b><br><small>${b}</small></div>`).join('')}<h3>Neighbors</h3><p>${res}.</p>${lot}<button class="b big alt" data-a="close">Close</button>`)}
 const H={
@@ -830,13 +837,14 @@ function getAct(){
  if(INT[loc]){const I=INT[loc];
   if(me.z>I.D/2-.9&&Math.abs(me.x)<1.4)return{l:'Go outside',f:goOut};
   if(loc==='cafe'&&me.z<-I.D/2+3.4&&Math.abs(me.x)<3.6)return{l:'Order',f:()=>{say(BARISTA,[cafeHello()],openCafe)}};
-  if(loc==='hall'&&me.z<-I.D/2+3.6&&Math.abs(me.x)<2.6)return{l:'Talk',f:talkMayor};
+  if(loc==='hall'&&me.z<-I.D/2+3.6&&Math.abs(me.x)<2.6)return mayorOutHours()?{l:'Read',f:()=>{sfx('pop');say('Note on the desk',[`Out for a stroll around town. Come find me! — ${MAYOR}`])}}:{l:'Talk',f:talkMayor};
   if(loc==='hall'&&Math.hypot(me.x-I.board.x,me.z-I.board.z)<1.5)return{l:'Read',f:openNews};
   return null}
  if(Math.hypot(me.x-CAFEDOOR.x,me.z-CAFEDOOR.z)<1.5)return{l:'Go inside',f:()=>{if(asleep()){sfx('no');toast(`The café is closed. ${BARISTA} opens at 6 AM.`);return}goInto('cafe')}};
  if(Math.hypot(me.x-HALLDOOR.x,me.z-HALLDOOR.z)<1.5)return{l:'Go inside',f:()=>goInto('hall')};
  if(Math.hypot(me.x-SHOPDOOR.x,me.z-SHOPDOOR.z)<1.5||Math.hypot(me.x-hazel.g.position.x,me.z-hazel.g.position.z)<1.6)return{l:'Shop',f:()=>{shopTab='sell';say('Hazel',[S.inv.length?'Welcome back! What have you got for me today?':'Hello, dear! Have a look around.'],openShop)}};
  if(Math.hypot(me.x-HOUSEDOOR.x,me.z-HOUSEDOOR.z)<1.5)return{l:'Go inside',f:goIn};
+ if(mayorOut()&&loc==='town'&&Math.hypot(MT.x-me.x,MT.z-me.z)<1.7)return{l:'Talk',f:()=>{MT.talk=true;talkMayor()}};
  const tn=nearNb();if(tn)return{l:'Talk',f:()=>talk(tn)};
  for(const nb of NB)if(Math.hypot(me.x-nb.door.x,me.z-nb.door.z)<1.3)return{l:'Knock',f:()=>{sfx('pop');toast(asleep()?`${nb.n} is asleep. Shh!`:`${nb.n} is out somewhere in town.`)}};
  let gi=-1,gd=1.2;S.ground.forEach((g,i)=>{const d=Math.hypot(g.x-me.x,g.z-me.z);if(d<gd){gd=d;gi=i}});
@@ -844,6 +852,18 @@ function getAct(){
  const p=fwd(1);for(const t of trees){if(t.kind==='pine')continue;if(Math.hypot(t.x-p.x,t.z-p.z)<1.3)return{l:'Shake',f:()=>shake(t)}}
  for(const d of[1.6,2.2,2.8]){const q=fwd(d),w=waterType(q.x,q.z);if(w){const c=fwd(d+.6),cw=waterType(c.x,c.z)?c:q;return{l:'Cast',f:()=>cast(w,cw.x,cw.z)}}}
  return null}
+function updateMayor(dt,T){const outH=mayorOutHours(),hallNpc=INT.hall.npc;
+ if(!outH){MT.home=true;MT.c.g.visible=false;hallNpc.g.visible=true;return}
+ if(MT.home){if(mayorHeadingBack()){MT.c.g.visible=false;hallNpc.g.visible=true;return}MT.home=false;MT.x=HALLDOOR.x;MT.z=HALLDOOR.z+.6;MT.rot=0;MT.tx=MT.x;MT.tz=MT.z+1.5;MT.wait=0}
+ hallNpc.g.visible=false;const g=MT.c.g;g.visible=loc==='town';let mv=false;
+ if(MT.talk){const want=Math.atan2(me.x-MT.x,me.z-MT.z);let d=want-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*8)}
+ else if(Net.on&&!Net.host&&Net.npc.Mayor){const t=Net.npc.Mayor,dx=t[0]-MT.x,dz=t[1]-MT.z,dd=Math.hypot(dx,dz);if(dd>3){MT.x=t[0];MT.z=t[1]}else{MT.x+=dx*Math.min(1,dt*8);MT.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*10);if(mayorHeadingBack()&&Math.hypot(MT.x-HALLDOOR.x,MT.z-HALLDOOR.z)<.8)MT.home=true}
+ else{const back=mayorHeadingBack();if(back){MT.tx=HALLDOOR.x;MT.tz=HALLDOOR.z+.2;MT.wait=0}
+  if(MT.wait>0)MT.wait-=dt;
+  else{const dx=MT.tx-MT.x,dz=MT.tz-MT.z,dd=Math.hypot(dx,dz);
+   if(dd<.25){if(back){MT.home=true;g.visible=false;hallNpc.g.visible=true;return}MT.wait=rnd(2,5);let ok=false;for(let k=0;k<14&&!ok;k++){const c=MTSPOTS[Math.floor(Math.random()*MTSPOTS.length)],a=Math.random()*6.28,r=rnd(0,2.5);MT.tx=c.x+Math.sin(a)*r;MT.tz=c.z+Math.cos(a)*r;ok=!blocked(MT.tx,MT.tz,MT)&&!waterType(MT.tx,MT.tz)}if(!ok){MT.tx=MT.x;MT.tz=MT.z}}
+   else{const st=Math.min(dd,1.6*dt),nx=MT.x+dx/dd*st,nz=MT.z+dz/dd*st;if(blocked(nx,nz,MT)&&!back){MT.wait=rnd(.5,1.2);MT.tx=MT.x;MT.tz=MT.z}else{MT.x=nx;MT.z=nz;mv=true;const want=Math.atan2(dx,dz);let d=want-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*8)}}}}
+ g.position.set(MT.x,0,MT.z);g.rotation.y=MT.rot;MT.c.set(mv?'walk':'idle');if(g.visible)MT.c.tick(dt,T)}
 function nearNb(){if(asleep())return null;let best=null,bd=1.7;for(const nb of NB){const d=Math.hypot(nb.x-me.x,nb.z-me.z);if(d<bd){bd=d;best=nb}}return best}
 function talk(nb){nb.talk=true;const nm=S.me.name,fill=t=>t.replace(/\{n\}/g,nm),h=S.mins/60;
  const pick=nb.lines[Math.floor(Math.random()*nb.lines.length)];
@@ -889,6 +909,7 @@ function blocked(x,z,self){
  for(const[a,b]of[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]])if(waterType(x+a,z+b))return true;
  for(const b of boxes)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return true;
  for(const c of circles)if((x-c.x)**2+(z-c.z)**2<c.r*c.r)return true;
+ if(!self&&mayorOut()&&(x-MT.x)**2+(z-MT.z)**2<.45&&(me.x-MT.x)**2+(me.z-MT.z)**2>=.45)return true;
  if(!asleep())for(const nb of NB){if(nb===self)continue;const ox=self?self.x:me.x,oz=self?self.z:me.z;if((x-nb.x)**2+(z-nb.z)**2<.45&&(ox-nb.x)**2+(oz-nb.z)**2>=.45)return true}
  if(self&&(x-me.x)**2+(z-me.z)**2<.8)return true;
  return false}
@@ -910,6 +931,7 @@ function update(dt,T){
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
  c.set(creating?'wave':F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=0;
  const sl=asleep();
+ updateMayor(dt,T);
  for(const nb of NB){const g=nb.c.g;g.visible=!sl&&loc==='town';if(sl){nb.x=nb.door.x;nb.z=nb.door.z+.6;continue}
   let mv=false;
   if(nb.talk){const want=Math.atan2(me.x-nb.x,me.z-nb.z);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}
@@ -991,7 +1013,7 @@ function netUpdate(dt,T){
  Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall'].indexOf(loc),m:me.speed>0?1:0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0};
   const j=JSON.stringify(L);if(S.me&&j!==Net.lastLive){Net.lastLive=j;Net.base.child('live/'+Net.pid).set(L)}}
  if(Net.host){Net.clockT+=dt;if(Net.clockT>3){Net.clockT=0;netClock()}
-  Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100];Net.base.child('npcs').set(o)}}}
+  Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100];if(mayorOut())o.Mayor=[Math.round(MT.x*100)/100,Math.round(MT.z*100)/100,Math.round(MT.rot*100)/100];Net.base.child('npcs').set(o)}}}
 function claimChar(c){const old=S.me&&S.me.c;if(!Net.on)return Promise.resolve(true);
  return Net.base.child('claims/'+c).transaction(v=>(v==null||v===Net.pid)?Net.pid:undefined).then(r=>{if(!r.committed)return false;if(old&&old!==c)Net.base.child('claims/'+old).transaction(v=>v===Net.pid?null:undefined);return true}).catch(()=>true)}
 function netInit(){
@@ -1022,7 +1044,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?2.8:2}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={S,me,Net,camera,scene,renderer,NB,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct()};
+window.__CH={S,me,Net,camera,scene,renderer,MT,NB,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct()};
 }
 </script>
 </body>
