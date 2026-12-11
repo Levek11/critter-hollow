@@ -248,7 +248,7 @@ const MAYOR='Mayor Barnaby',BARISTA='Waddle';
 const LOT={x:-4,z:9};
 const WALLS=[['Cream','#fbefd9','#f3dfbd'],['Mint','#dff3e4','#c9e8d1'],['Sky','#dcebfa','#c5dcf3'],['Rose','#fbe1e4','#f3c9cf'],['Lavender','#ece3f7','#ddd0f0'],['Sunny','#fff3c4','#f7e39b']];
 const FLOORS=[['Oak','#c99a6b'],['Walnut','#8f6544'],['Birch','#e3c9a0'],['Tile','#e9e4da'],['Moss','#9cc28a']];
-const SIZES=[[10,8,'Small'],[14,10,'Medium'],[18,12,'Large']],EXPAND=[0,6000,15000];
+const SIZES=[[10,8,'Small'],[14,10,'Medium'],[18,12,'Large'],[22,14,'Grand']],EXPAND=[0,6000,15000,32000];
 
 function icon(k){const it=ITEMS[k],c=it.c;
  if(it.kind==='fish')return`<svg viewBox="0 0 40 24"><path d="M3 12Q14 1 26 8L37 3 35 12 37 21 26 16Q14 23 3 12Z" fill="${c}" stroke="#4a3a2a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="11" r="1.8" fill="#2b2320"/></svg>`;
@@ -264,7 +264,7 @@ const fresh=()=>({v:1,me:null,intro:0,bells:500,inv:[],house:[],trees:{},ground:
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==1)S=fresh();
 S.gift=S.gift||{};S.needs=S.needs||{hunger:100,energy:100};S.sk=S.sk||{};S.fr=S.fr||{};S.talked=S.talked||{};S.gave=S.gave||{};
-S.homeLv=S.homeLv||0;S.cafe=S.cafe||{d:0,c:0};if(typeof S.newcomer==='number')S.newcomer=S.newcomer>=0?'pepper':null;if(S.newcomer===undefined)S.newcomer=null;S.wall=S.wall||0;S.floor=S.floor||0;
+S.homeLv=S.homeLv||0;S.cafe=S.cafe||{d:0,c:0};if(typeof S.newcomer==='number')S.newcomer=S.newcomer>=0?'pepper':null;if(S.newcomer===undefined)S.newcomer=null;S.wall=S.wall||0;S.floor=S.floor||0;S.hstyle=S.hstyle||'cottage';
 const lvl=k=>{const x=S.sk[k]||0;let l=1;while(l<5&&x>=LVX[l])l++;return l};
 const frLv=n=>{const p=S.fr[n]||0;let i=0;while(i<3&&p>=FRL[i+1][0])i++;return i};
 const room=()=>SIZES[S.homeLv]||SIZES[0];
@@ -463,9 +463,133 @@ function makeBuilding(x,z,w,d,h,wall,roof,sign){
   const s=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.65),new THREE.MeshBasicMaterial({map:t,transparent:true}));s.position.set(0,h-.35,d/2+.07);g.add(s)}
  town.add(g);boxes.push({x0:x-w/2-.3,x1:x+w/2+.3,z0:z-d/2-.3,z1:z+d/2+.3});return g}
 const shop=makeBuilding(-4,-17,6,5,3,'#f3e3c3','#4f9a8a',"Hazel's Goods");
-const house=makeBuilding(17,-14,5,5,2.8,'#fbefd9','#d9604c');
-house.add(mesh(box(.5,1.2,.5),M('#b56a52'),1.3,3.6,-.6));
-const SHOPDOOR={x:-4,z:-13.6},HOUSEDOOR={x:17,z:-10.6};
+/* ---------------- houses (styles × sizes) ---------------- */
+const HSTYLES={
+ cottage:{n:'Cottage',unlock:0,roof:'#7b55c9',wall:'plaster',wc:'#f5f0e8',trim:'#7a4b2e',door:'#9b5d34',type:'front',shingle:'slate'},
+ classic:{n:'Classic',unlock:1,roof:'#2f6fd6',wall:'planks',wc:'#b98352',trim:'#7a5236',door:'#b07a45',type:'side',shingle:'flat'},
+ garden:{n:'Garden',unlock:1,roof:'#33507f',wall:'plaster',wc:'#f3ead8',trim:'#c79a62',door:'#b87b5e',type:'front',shingle:'scallop'},
+ forest:{n:'Forest',unlock:2,roof:'#62ad3c',wall:'planks',wc:'#a96f3f',trim:'#6e4428',door:'#b8823f',type:'cross',shingle:'moss'},
+ country:{n:'Modern Country',unlock:2,roof:'#7a5440',wall:'plaster',wc:'#f1e4c8',trim:'#6b4a33',door:'#3f352e',type:'sidegable',shingle:'slate'},
+ manor:{n:'Manor',unlock:3,roof:'#5d7198',wall:'planks',wc:'#a8743f',trim:'#6e4a2e',door:'#b98a4a',type:'manor',shingle:'slate'}};
+const HSIZE=[[4.2,4,2.3],[5.2,4.5,2.5],[6.2,5,2.7],[7.8,5.6,2.9]];
+const htCache={};
+function hTex(kind,col){const k=kind+col;if(htCache[k])return htCache[k];let t;
+ if(kind==='slate'||kind==='flat'||kind==='scallop'||kind==='moss')t=canvasTex(128,128,(g,W,H)=>{g.fillStyle=col;g.fillRect(0,0,W,H);
+   const dk=shade(col,.78),lt=lighten(col,.16);
+   if(kind==='flat'){g.fillStyle=lt;g.fillRect(0,0,W,10);for(let y=32;y<H;y+=32){g.fillStyle=shade(col,.9);g.fillRect(0,y,W,3)}}
+   else for(let r=0;r<8;r++){const y=r*16,o=(r%2)*16;for(let x=-16;x<W+16;x+=32){
+     if(kind==='scallop'){g.fillStyle=dk;g.beginPath();g.arc(x+o+16,y+14,16,0,Math.PI);g.fill();g.fillStyle=r%3?col:lt;g.beginPath();g.arc(x+o+16,y+12,14,0,Math.PI);g.fill()}
+     else{g.fillStyle=dk;g.fillRect(x+o,y+13,32,3);g.fillRect(x+o,y,2,16);g.fillStyle=(x+r*7)%3?col:lt;g.fillRect(x+o+3,y+2,27,10)}}}
+   if(kind==='moss')for(let i=0;i<70;i++){g.fillStyle=['#7cc14e','#4f9a32','#8fd060'][i%3];g.beginPath();g.arc(crnd()*W,crnd()*H,2+crnd()*4,0,7);g.fill()}});
+ else if(kind==='plaster')t=canvasTex(64,64,(g,W,H)=>{g.fillStyle=col;g.fillRect(0,0,W,H);for(let i=0;i<60;i++){g.fillStyle=i%2?shade(col,.96):lighten(col,.4);g.fillRect(crnd()*W,crnd()*H,2,2)}});
+ else if(kind==='planks')t=canvasTex(128,128,(g,W,H)=>{for(let x=0;x<W;x+=21){g.fillStyle=(x/21)%2?col:lighten(col,.07);g.fillRect(x,0,21,H);g.fillStyle=shade(col,.7);g.fillRect(x,0,2,H);g.fillStyle=shade(col,.85);for(let k=0;k<3;k++)g.fillRect(x+6+crnd()*10,crnd()*H,1.5,14+crnd()*20)}});
+ else if(kind==='stone')t=canvasTex(128,128,(g,W,H)=>{g.fillStyle=shade(col,.62);g.fillRect(0,0,W,H);for(let r=0;r<6;r++)for(let x=-20;x<W;x+=30){const o=(r%2)*15;g.fillStyle=[col,lighten(col,.12),shade(col,.9)][(x+r)%3&3]||col;g.beginPath();g.ellipse(x+o+14,r*22+11,13,9.5,0,0,7);g.fill()}});
+ else if(kind==='door')t=canvasTex(64,128,(g,W,H)=>{for(let x=0;x<W;x+=16){g.fillStyle=(x/16)%2?col:lighten(col,.08);g.fillRect(x,0,16,H);g.fillStyle=shade(col,.65);g.fillRect(x,0,2,H)}g.fillStyle=shade(col,.6);g.fillRect(0,40,W,5);g.fillRect(0,96,W,5)});
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;return htCache[k]=t}
+const hMat=(kind,col,o)=>{const k='hm'+kind+col+(o?JSON.stringify(o):'');return matCache[k]||(matCache[k]=new THREE.MeshLambertMaterial(Object.assign({map:hTex(kind,col)},o||{})))};
+// box with UVs in world units (1 texture = s units)
+function uvBox(w,h,d,s=2){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv,dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let i=0;i<4;i++){const j=f*4+i;uv.setXY(j,uv.getX(j)*dims[f][0]/s,uv.getY(j)*dims[f][1]/s)}return g}
+function scaleUV(g,s){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/s,uv.getY(i)/s);return g}
+function gableGeo(w,h,d){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);return scaleUV(g,2)}
+function archShape(w,h){const s=new THREE.Shape(),r=w/2;s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,h-r);s.absarc(0,h-r,r,0,Math.PI,false);s.closePath();return s}
+// merge child meshes per material into a few draw calls
+function mergeStatic(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),B=new Map(),keep=[];
+ g.traverse(o=>{if(!o.isMesh||o===g)return;if(Array.isArray(o.material)||o.userData.keep){keep.push(o);return}const m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);let geo=o.geometry.clone().applyMatrix4(m);if(geo.index)geo=geo.toNonIndexed();if(!geo.attributes.uv)geo.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count*2),2));
+  const k=o.material.uuid;if(!B.has(k))B.set(k,{m:o.material,gs:[],cast:false});const b=B.get(k);b.gs.push(geo);b.cast=b.cast||o.castShadow});
+ const out=new THREE.Group();for(const k of keep){const m=new THREE.Matrix4().multiplyMatrices(inv,k.matrixWorld);k.matrix.copy(m);k.matrix.decompose(k.position,k.quaternion,k.scale);out.add(k)}
+ for(const{m,gs,cast}of B.values()){let n=0;gs.forEach(q=>n+=q.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
+  gs.forEach(q=>{P.set(q.attributes.position.array,o*3);N.set(q.attributes.normal.array,o*3);U.set(q.attributes.uv.array.subarray(0,q.attributes.position.count*2),o*2);o+=q.attributes.position.count;q.dispose()});
+  const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P,3));bg.setAttribute('normal',new THREE.BufferAttribute(N,3));bg.setAttribute('uv',new THREE.BufferAttribute(U,2));
+  const me=new THREE.Mesh(bg,m);me.castShadow=cast;me.receiveShadow=true;out.add(me)}
+ out.position.copy(g.position);out.rotation.copy(g.rotation);return out}
+
+function makeHouse(styleK,lv,x,zFront,opt={}){
+ const st=HSTYLES[styleK]||HSTYLES.cottage,[W,D,H]=HSIZE[lv],g=new THREE.Group(),zc=zFront-D/2;g.position.set(x,0,zc);
+ const roofC=opt.roof||st.roof,wallC=opt.wall&&st.wall==='plaster'?opt.wall:st.wc,trim=M(st.trim),white=M('#fbf7ee'),FZ=D/2;
+ const wallM=hMat(st.wall,wallC),stoneM=hMat('stone','#a9a9b4'),roofM=hMat(st.shingle,roofC),roofEdge=M(shade(roofC,.72)),doorM=hMat('door',st.door);
+ const add=(geo,m,px,py,pz,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,px,py,pz);o.rotation.set(rx,ry,rz);g.add(o);return o};
+ const wm=new THREE.MeshLambertMaterial({color:'#bfe3f2',emissive:'#000000'});winMats.push(wm);
+ // body + stone foundation
+ add(uvBox(W,H,D,2.2),wallM,0,H/2+.25,0);
+ add(uvBox(W+.16,.4,D+.16,1.4),stoneM,0,.2,0);
+ // corner posts / timber
+ if(st.wall==='plaster'||st.type==='manor')for(const sx of[-1,1])add(box(.2,H,.2),trim,sx*(W/2-.02),H/2+.25,FZ-.02);
+ if(st.wall==='plaster'){add(box(W+.04,.14,.14),trim,0,H+.2,FZ+.02);if(styleK==='cottage'||styleK==='garden')add(box(W+.04,.12,.1),trim,0,1.05,FZ+.02)}
+ // ---- roof ----
+ const pitch=styleK==='cottage'?.95:styleK==='garden'?.82:.68,oh=.35,th=.18,top=H+.25;
+ const frontRoof=(w,d,zc2,y0,ridgeH)=>{const half=w/2+oh,ang=Math.atan2(ridgeH,w/2),L=half/Math.cos(ang);
+  for(const s of[-1,1]){const sl=add(uvBoxSwap(L,th,d+oh*2,2.4),roofM,0,0,0);sl.rotation.z=-s*ang;sl.position.set(s*(L/2)*Math.cos(ang),y0+ridgeH-(L/2)*Math.sin(ang)+th/2,zc2)}
+  add(gableGeo(w,ridgeH,.1),wallM,0,y0,zc2+d/2-.05);add(gableGeo(w,ridgeH,.1),wallM,0,y0,zc2-d/2+.05);
+  add(box(.22,.22,d+oh*2+.04),roofEdge,0,y0+ridgeH+th*.8,zc2);
+  for(const s of[-1,1]){const e=add(box(L+.1,.3,.24),M(roofC),0,0,0);e.rotation.z=-s*ang;e.position.set(s*(L/2)*Math.cos(ang),y0+ridgeH-(L/2)*Math.sin(ang)+th/2+.02,zc2+d/2+oh)}
+  return{ang,ridgeH}};
+ const sideRoof=(w,d,y0,ridgeH)=>{const half=d/2+oh,ang=Math.atan2(ridgeH,d/2),L=half/Math.cos(ang);
+  for(const s of[-1,1]){const sl=add(uvBox(w+oh*2,th,L,2.4),roofM,0,0,0);sl.rotation.x=s*ang;sl.position.set(0,y0+ridgeH-(L/2)*Math.sin(ang)+th/2,s*(L/2)*Math.cos(ang))}
+  for(const s of[-1,1]){const gg=add(gableGeo(d,ridgeH,.1),wallM,s*(w/2-.05),y0,0);gg.rotation.y=Math.PI/2}
+  add(box(w+oh*2+.04,.22,.22),roofEdge,0,y0+ridgeH+th*.8,0);
+  for(const s of[-1,1])add(box(w+oh*2+.04,.12,.12),roofEdge,0,y0+ridgeH-half*Math.tan(ang)+th/2,s*half);
+  return{ang,ridgeH}};
+ const window_=(px,py,pz,w=.8,h=.75,o={})=>{add(box(w+.16,h+.16,.08),o.frame?M(o.frame):white,px,py,pz);const gl=mesh(box(w,h,.06),wm,px,py,pz+.03);g.add(gl);
+  add(box(.06,h,.08),o.frame?M(o.frame):white,px,py,pz+.05);add(box(w,.06,.08),o.frame?M(o.frame):white,px,py,pz+.05);
+  if(o.shutters)for(const s of[-1,1])add(box(w*.42,h+.1,.06),M(o.shutters),px+s*(w/2+w*.27),py,pz+.02);
+  if(o.box){add(box(w+.2,.22,.26),M('#a8754a'),px,py-h/2-.14,pz+.12);for(let i=0;i<4;i++)add(sph(.09,8,6),M(['#f48aa8','#ffffff','#f6c84c','#ef6a6a'][i%4]),px-w/2+.12+i*(w-.24)/3,py-h/2-.02,pz+.16)}
+  if(o.sill)add(box(w+.26,.08,.16),white,px,py-h/2-.1,pz+.06)};
+ const arched=st.type!=='sidegable',dX=styleK==='garden'&&lv?W*.12:styleK==='forest'?W*.18:0;
+ const doorW=lv>=3?1.25:1.0,doorH=1.75;
+ const door=(px,pz)=>{if(arched){const fr=new THREE.ExtrudeGeometry(archShape(doorW+.24,doorH+.12),{depth:.1,bevelEnabled:false});scaleUV(fr,1);add(fr,trim,px,.38,pz);
+   const dg=new THREE.ExtrudeGeometry(archShape(doorW,doorH),{depth:.12,bevelEnabled:false});const uv=dg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/doorW+.5,uv.getY(i)/doorH);add(dg,doorM,px,.4,pz+.03);
+   if(styleK==='cottage'){const hm=new THREE.Mesh(new THREE.CircleGeometry(.24,16,0,Math.PI),wm);hm.position.set(px,.4+doorH-.55,pz+.16);g.add(hm)}}
+  else{add(box(doorW+.2,doorH+.12,.08),trim,px,.4+doorH/2,pz);add(box(doorW,doorH,.1),doorM,px,.4+doorH/2,pz+.04)}
+  add(sph(.06,8,6),M('#f2b93b'),px+doorW*.32,.4+doorH*.48,pz+.18);
+  add(box(doorW+.6,.14,.55),stoneM,px,.07,pz+.3)};
+ let rf;
+ if(st.type==='front'){rf=frontRoof(W,D,0,top,W/2*pitch*1.1);
+  // timber X under cottage gable
+  if(styleK==='cottage'){const rh=rf.ridgeH;for(const s of[-1,1]){const b=add(box(.12,rh*.95,.1),trim,s*W*.18,top+rh*.38,FZ+.03);b.rotation.z=s*.55}add(box(.12,rh*.7,.1),trim,0,top+rh*.36,FZ+.03)}
+  else{window_(0,top+rf.ridgeH*.38,FZ+.02,.55,.45,{frame:st.trim})}}
+ else if(st.type==='side'||st.type==='sidegable'||st.type==='cross'||st.type==='manor'){rf=sideRoof(W,D,top,D/2*pitch*1.05)}
+ // front gables / porches
+ const frontGable=(px,w,h,dz,wall=true)=>{const gz=FZ+dz/2-.3;const sub=new THREE.Group();const half=w/2+.2,ang=Math.atan2(h,w/2),L=half/Math.cos(ang);
+  for(const s of[-1,1]){const sl=add(uvBoxSwap(L,th,dz,2.4),roofM,0,0,0);sl.rotation.z=-s*ang;sl.position.set(px+s*(L/2)*Math.cos(ang),top+h-(L/2)*Math.sin(ang)+th/2,gz)}
+  if(wall){add(gableGeo(w,h,.1),wallM,px,top,FZ+dz-.35);add(box(w,.1,dz),wallM,px,top-.04,gz)}
+  add(box(.2,.2,dz+.04),roofEdge,px,top+h+th*.8,gz);
+  for(const s of[-1,1]){const e=add(box(L+.1,.26,.2),M(roofC),0,0,0);e.rotation.z=-s*ang;e.position.set(px+s*(L/2)*Math.cos(ang),top+h-(L/2)*Math.sin(ang)+th/2+.02,gz+dz/2)}};
+ const dormer=(px,w=.9)=>{const rh=rf.ridgeH,zz=FZ*.5,yy=top+rh*(1-.5)+.05;add(uvBox(w,.8,1.1,2),wallM,px,yy+.25,zz);const h=.45,half=w/2+.12,ang=Math.atan2(h,w/2),L=half/Math.cos(ang);
+  for(const s of[-1,1]){const sl=add(uvBoxSwap(L,.12,1.3,2.4),roofM,0,0,0);sl.rotation.z=-s*ang;sl.position.set(px+s*(L/2)*Math.cos(ang),yy+.65+h-(L/2)*Math.sin(ang),zz)}
+  add(gableGeo(w,h,.08),wallM,px,yy+.65,zz+.51);window_(px,yy+.28,zz+.56,w*.55,.45)};
+ const fz=FZ+.02;
+ if(styleK==='cottage'){door(0,FZ);if(lv>=1)for(const s of[-1,1])window_(s*W*.32,1.55,fz,.6,.6,{frame:st.trim})}
+ else if(styleK==='classic'){frontGable(0,doorW+1.0,.75,1.0);door(0,FZ);if(lv>=1)for(const s of[-1,1])window_(s*W*.32,1.5,fz,.7,.7,{sill:1});dormer(-W*.26,.85);if(lv>=2)dormer(W*.26,.85)}
+ else if(styleK==='garden'){door(lv?W*.12:0,FZ);add(box(doorW+.6,.08,.5),roofM,lv?W*.12:0,.4+doorH+.32,FZ+.22,.35);window_(lv?-W*.25:-W*.33,1.45,fz,.62,.62,{frame:st.trim,box:1});if(lv>=1)window_(W*.38,1.45,fz,.5,.62,{frame:st.trim})}
+ else if(styleK==='forest'){frontGable(-W*.2,W*.5,rf.ridgeH*.8,1.0);frontGable(W*.22,W*.46,rf.ridgeH*.72,.8);door(W*.18,FZ);add(box(doorW+.7,.08,.55),roofM,W*.18,.4+doorH+.3,FZ+.24,.3);window_(-W*.22,1.45,fz,.75,.75,{frame:st.trim});window_(-W*.2,top+rf.ridgeH*.35,FZ+.7,.55,.42,{frame:st.trim});window_(W*.22,top+rf.ridgeH*.3,FZ+.5,.5,.4,{frame:st.trim});
+  add(uvBox(1.1,top+rf.ridgeH+.7,1.1,1.4),stoneM,-W/2-.35,(top+rf.ridgeH+.7)/2,-D*.15)}
+ else if(styleK==='country'){frontGable(0,W*.46,rf.ridgeH*.85,1.0);const gh=rf.ridgeH*.85;for(const s of[-1,1]){const b=add(box(.1,gh*.8,.1),trim,s*W*.07,top+gh*.32,FZ+.68);b.rotation.z=s*.7}add(box(W*.46,.1,.1),trim,0,top+.08,FZ+.68);
+  door(0,FZ);for(const s of[-1,1])window_(s*W*.3,1.45,fz,.62,.62,{shutters:'#6b4a33'});add(uvBox(W+.2,.55,.14,1.2),stoneM,0,.5,FZ+.02);
+  const lb=new THREE.MeshLambertMaterial({color:'#fff2c0',emissive:'#000000'});bulbMats.push(lb);add(box(.18,.26,.18),M('#2e2a28'),doorW*.75,1.8,FZ+.12);add(box(.12,.16,.12),lb,doorW*.75,1.8,FZ+.15)}
+ else if(styleK==='manor'){frontGable(0,W*.36,rf.ridgeH*1.05,1.1);frontGable(-W*.33,W*.26,rf.ridgeH*.7,.8);frontGable(W*.33,W*.26,rf.ridgeH*.7,.8);
+  door(0,FZ+.75);add(uvBox(doorW+.7,H,.8,2.2),wallM,0,H/2+.25,FZ+.38);for(const s of[-1,1]){window_(s*W*.33,1.45,fz+.42,.7,.8,{frame:st.trim});add(uvBox(W*.26,H,.42,2.2),wallM,s*W*.33,H/2+.25,FZ+.2)}
+  window_(0,top+rf.ridgeH*.42,FZ+1.2,.6,.55,{frame:st.trim});for(const s of[-1,1])window_(s*W*.33,top+rf.ridgeH*.25,FZ+.85,.42,.36,{frame:st.trim});
+  add(uvBox(W+.2,.6,.5,1.2),stoneM,0,.3,FZ+.25)}
+ // chimney
+ if(styleK!=='forest'){const cx=styleK==='cottage'?W*.22:W*.3,ch=rf.ridgeH*.9+.6;add(uvBox(.5,ch,.5,1.2),hMat('stone','#a86e5c'),cx,top+ch/2+.1,-D*.12);add(box(.64,.14,.64),M('#6e4a3c'),cx,top+ch+.15,-D*.12)}
+ // picket fence + mailbox + flowers
+ if(opt.yard!==false){const fenceM=styleK==='garden'?M('#d8b07a'):white;
+  const fence=(x0,x1,z)=>{const n=Math.max(2,Math.round(Math.abs(x1-x0)/.32));for(let i=0;i<=n;i++){const px=x0+(x1-x0)*i/n;add(box(.16,.6,.08),fenceM,px,.3,z);const tp=add(new THREE.ConeGeometry(.115,.16,4),fenceM,px,.68,z);tp.rotation.y=Math.PI/4}for(const y of[.22,.46])add(box(Math.abs(x1-x0),.07,.05),fenceM,(x0+x1)/2,y,z-.05)};
+  const fzz=FZ+(styleK==='manor'?1.3:.75);fence(-W/2-.15,dX-doorW/2-.7,fzz);fence(dX+doorW/2+.7,W/2+.15,fzz);
+  if(opt.mailbox){const mx=dX-doorW/2-.4;add(box(.08,.75,.08),M('#c23a30'),mx,.38,fzz-.2);add(new THREE.CylinderGeometry(.17,.17,.42,14),M('#d9483b'),mx,.78,fzz-.2,Math.PI/2);add(box(.34,.17,.42),M('#d9483b'),mx,.7,fzz-.2);add(box(.2,.04,.02),white,mx,.72,fzz+.02)}
+  if(styleK==='garden'||styleK==='country'||lv>=2)for(const s of[-1,1]){const bx=s*(W/2+.1),bz=FZ+.1;for(const[a,b,r]of[[0,.35,.42],[.25,.3,.3],[-.2,.28,.3]])add(sph(r,10,8),PH('#4f9a45'),bx+a,b,bz+.1);for(let i=0;i<3;i++)add(sph(.07,6,4),M(['#f48aa8','#ffffff','#f3c84b'][i]),bx-.15+i*.15,.62,bz+.38)}
+  if(styleK==='manor'||lv>=3){const pt=new THREE.Mesh(new THREE.CircleGeometry(1.4,20),new THREE.MeshLambertMaterial({map:hTex('stone','#9ca7bd')}));pt.rotation.x=-Math.PI/2;pt.scale.set(1.3,1,1);pt.position.set(0,.012,FZ+1.6);g.add(pt)}}
+ // name sign
+ if(opt.sign){const t=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#fff6e0';c.beginPath();c.roundRect?c.roundRect(3,3,w-6,h-6,20):c.rect(3,3,w-6,h-6);c.fill();c.lineWidth=5;c.strokeStyle='#7a4b2e';c.stroke();c.fillStyle='#4a3a2a';c.font='700 32px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(opt.sign,w/2,h/2+2)});
+  const sx=W/2+.15,sz=FZ+1.2;add(box(.08,.9,.08),M('#8a5a3b'),sx,.45,sz);const s=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.3),new THREE.MeshBasicMaterial({map:t,transparent:true}));s.position.set(sx,.95,sz+.05);s.userData.keep=1;g.add(s)}
+ const out=mergeStatic(g);out.userData.box={x0:x-W/2-.35,x1:x+W/2+.35,z0:zFront-D-.35,z1:zFront+(styleK==='manor'?1.0:.3)};out.userData.door={x:dX+x,z:zFront+(styleK==='manor'?1.7:.9)};
+ out.userData.fenceZ=zFront+(styleK==='manor'?1.3:.75);return out}
+function uvBoxSwap(w,h,d,s){const g=uvBox(w,h,d,s),uv=g.attributes.uv;for(let j=8;j<16;j++){const a=uv.getX(j),b=uv.getY(j);uv.setXY(j,b,a)}return g}
+
+const SHOPDOOR={x:-4,z:-13.6},HOUSEDOOR={x:17,z:-10.6},MYHOUSE={x:17,zf:-11.5};let myHouse=null;const myBox={x0:0,x1:0,z0:0,z1:0};boxes.push(myBox);
+function buildMyHouse(){if(myHouse)town.remove(myHouse);const lv=Math.min(S.homeLv||0,HSIZE.length-1);let k=S.hstyle||'cottage';if(!HSTYLES[k]||HSTYLES[k].unlock>lv)k='cottage';
+ myHouse=makeHouse(k,lv,MYHOUSE.x,MYHOUSE.zf,{mailbox:true});town.add(myHouse);Object.assign(myBox,myHouse.userData.box);Object.assign(HOUSEDOOR,myHouse.userData.door);bendAll()}
+buildMyHouse();
 /* café */
 const CAFEP={x:3.2,z:-12.5},CAFEDOOR={x:3.2,z:-9.3};
 const cafeB=makeBuilding(CAFEP.x,CAFEP.z,5.6,5,2.9,'#fff1dc','#c95b4a',"Waddles Café");
@@ -532,11 +656,11 @@ function cliffForest(){
 cliffForest();
 // rocks & lamps
 for(const[x,z,s]of[[-20.5,-10,.7],[6,17,.5],[25,-12,.8],[-7,20,.6]]){const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3})}
-for(const[x,z]of[[-2.4,-12.6],[6.4,-2.2],[12.6,-2.2],[15.4,-10.2],[0,6]]){const bm=new THREE.MeshLambertMaterial({color:'#fff2c0',emissive:'#000000'});bulbMats.push(bm);town.add(mesh(cyl(.07,.09,2.2,8),M('#4a3a2a'),x,1.1,z),mesh(sph(.22,10,8),bm,x,2.3,z,false));circles.push({x,z,r:.35})}
+for(const[x,z]of[[-2.4,-12.6],[6.4,-2.2],[12.6,-2.2],[12.2,-9.8],[0,6]]){const bm=new THREE.MeshLambertMaterial({color:'#fff2c0',emissive:'#000000'});bulbMats.push(bm);town.add(mesh(cyl(.07,.09,2.2,8),M('#4a3a2a'),x,1.1,z),mesh(sph(.22,10,8),bm,x,2.3,z,false));circles.push({x,z,r:.35})}
 const lotSign=new THREE.Group();{lotSign.add(mesh(cyl(.06,.06,1.2,6),M('#8a5a3b'),0,.6,0));lotSign.add(mesh(box(1.1,.6,.08),M('#fff6e0'),0,1.15,0));lotSign.add(flat(4,4,path,0,0,.014));lotSign.position.set(LOT.x,0,LOT.z);town.add(lotSign)}
 // flowers (instanced)
 {const N=90,FL=['#ffffff','#f49ac1','#f3c84b','#e86a5a','#b388eb'],bl=new THREE.InstancedMesh(sph(.13,8,6),new THREE.MeshLambertMaterial(),N),lf=new THREE.InstancedMesh(sph(.16,8,6),M('#4f9a45'),N),m=new THREE.Matrix4(),c=new THREE.Color();let i=0,tries=0;
- while(i<N&&tries<2000){tries++;const x=srnd()*52-26,z=srnd()*44-26;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>19||(Math.abs(x-LOT.x)<3.2&&Math.abs(z-LOT.z)<3.6)||SLOTS.some(q=>Math.abs(x-q.x)<3.4&&Math.abs(z-q.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
+ while(i<N&&tries<2000){tries++;const x=srnd()*52-26,z=srnd()*44-26;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>19||(x>12&&x<22&&z>-18.5&&z<-9)||(Math.abs(x-LOT.x)<3.2&&Math.abs(z-LOT.z)<3.6)||SLOTS.some(q=>Math.abs(x-q.x)<3.4&&Math.abs(z-q.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
   m.makeTranslation(x,.2,z);bl.setMatrixAt(i,m);bl.setColorAt(i,c.set(FL[i%5]));m.makeScale(1,.4,1).setPosition(x,.06,z);lf.setMatrixAt(i,m);i++}
  bl.count=lf.count=i;town.add(bl,lf)}
 
@@ -549,7 +673,9 @@ const hazel=makeKit('hazel',0);
 hazel.g.position.set(-6.3,0,-13.3);hazel.g.rotation.y=.4;town.add(hazel.g);circles.push({x:-6.3,z:-13.3,r:.55});
 function spawnCrit(nb){nb.c=makeKit(nb.id,0);nb.x=nb.door.x;nb.z=nb.door.z+.6;nb.rot=0;nb.wait=rnd(.5,3);nb.tx=nb.x;nb.tz=nb.z;nb.phase=0;nb.talk=false;town.add(nb.c.g)}
 function nbFrom(id,x,z){return Object.assign({id,n:ROSTER[id].name,sp:SPN[id],hx:x,hz:z},NBD[id])}
-function addNbHouse(nb){const b0=boxes.length;nb.house=makeBuilding(nb.hx,nb.hz,4,4,2.6,nb.wall,nb.roof,nb.n+"'s");nb.box=boxes[b0];nb.door={x:nb.hx,z:nb.hz+2.7}}
+const NBSTYLE=['cottage','classic','garden','forest','country'];
+function addNbHouse(nb){let h=0;for(const c of nb.id)h=(h*31+c.charCodeAt(0))>>>0;const k=NBSTYLE[h%5],lv=(h>>>3)%2;
+ nb.house=makeHouse(k,lv,nb.hx,nb.hz+2,{roof:nb.roof,wall:nb.wall,sign:nb.n+"'s"});town.add(nb.house);nb.box=Object.assign({},nb.house.userData.box);boxes.push(nb.box);nb.door=nb.house.userData.door}
 let movedIn=-1;
 function clearNeighbors(){for(const nb of NB){town.remove(nb.c.g);if(nb.house)town.remove(nb.house);const i=boxes.indexOf(nb.box);if(i>=0)boxes.splice(i,1)}NB.length=0;movedIn=-1;if(!lotSign.parent)town.add(lotSign);bendAll()}
 function buildNeighbors(){clearNeighbors();if(!S.cast)return;S.cast.nb.forEach((id,i)=>{if(!id||!SLOTS[i])return;const nb=nbFrom(id,SLOTS[i].x,SLOTS[i].z);addNbHouse(nb);spawnCrit(nb);NB.push(nb)});if(S.newcomer)moveIn(S.newcomer);bendAll()}
@@ -744,7 +870,7 @@ function openShop(){const sellable=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]}));
  else if(shopTab==='work'){const L=lvl('work'),h=S.mins/60,done=S.shiftDay===S.day?S.shiftN:0,why=h<8||h>=17?'Hazel only needs help from 8 AM to 5 PM.':done>=2?"You've worked two shifts today. Come back tomorrow!":S.needs.energy<25?"You're too tired to work. Get some sleep first.":'';
   body=`<p>You're Hazel's <b>${TITLES[L-1]}</b>${L<5?` · next promotion at work level ${L+1}`:''}.</p><div class="stat"><div class="top"><span>One shift</span><b>${pay().toLocaleString()} bells</b></div><small>Takes 3 hours · uses 25 energy and 15 food · up to 2 shifts a day</small></div>${why?`<p class="note">${why}</p>`:''}<button class="b big" data-a="shift" ${why?'disabled':''}>Work a shift</button>`}
  else if(shopTab==='house'){const lv=S.homeLv,nx=SIZES[lv+1];
-  body=`<p>Your house is <b>${SIZES[lv][2].toLowerCase()}</b> (${SIZES[lv][0]}×${SIZES[lv][1]}). Your furniture stays where it is when it grows.</p>${nx?`<button class="b big" data-a="expand" ${S.bells<EXPAND[lv+1]?'disabled':''}>Expand to ${nx[2].toLowerCase()} (${nx[0]}×${nx[1]}) · ${EXPAND[lv+1].toLocaleString()} bells</button>`:'<p class="note">This is the biggest house Hazel can build. Fancy!</p>'}<p class="note">Change wallpaper and floors anytime from Menu → Walls &amp; floor.</p>`}
+  body=`<p>Your house is <b>${SIZES[lv][2].toLowerCase()}</b> (${SIZES[lv][0]}×${SIZES[lv][1]}). Your furniture stays where it is when it grows.</p>${nx?`<button class="b big" data-a="expand" ${S.bells<EXPAND[lv+1]?'disabled':''}>Expand to ${nx[2].toLowerCase()} (${nx[0]}×${nx[1]}) · ${EXPAND[lv+1].toLocaleString()} bells</button>`:'<p class="note">This is the biggest house Hazel can build. Fancy!</p>'}<h3 style="margin:14px 0 4px">Outside of your house</h3><p class="note">Bigger houses unlock new styles. Switching style is free.</p><div class="cgrid">${Object.entries(HSTYLES).map(([k,v])=>{const ok=v.unlock<=lv,on=(S.hstyle||'cottage')===k;return`<button class="cpick ${on?'on':''}" data-a="hstyle" data-v="${k}" ${ok?'':'disabled'} style="padding:8px 4px;${ok?'':'opacity:.5'}"><span class="dot" style="background:${v.roof};width:22px;height:22px;margin:0 0 4px"></span>${v.n}<small style="font-weight:500">${ok?(on?'Your house':'Free'):'Needs '+SIZES[v.unlock][2].toLowerCase()}</small></button>`}).join('')}</div><p class="note">Change wallpaper and floors anytime from Menu → Walls &amp; floor.</p>`}
  else body=FURN.map(f=>`<div class="row"><div class="ico">${icon(f.k)}</div><div class="nm"><b>${esc(f.n)}</b></div><span class="pr">${f.p.toLocaleString()}</span><button class="b" data-a="buy" data-v="${f.k}" ${S.bells<f.p||(S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===f.k&&x.n<10))?'disabled':''}>Buy</button></div>`).join('');
  openModal('shop',`<h2>Hazel's Goods</h2><p class="sub">You have ${S.bells.toLocaleString()} bells</p><div class="tabs">${[['sell','Sell'],['buy','Buy'],['work','Work'],['house','House']].map(([k,n])=>`<button class="b ${shopTab===k?'':'alt'}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</div>${body}<button class="b big alt" data-a="close">Leave</button>`)}
 
@@ -817,7 +943,8 @@ const H={
   if(it.en){if(S.needs.hunger>=97&&S.needs.energy>=97){toast("You're full!");return}const[f,e]=consume(s.k);removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;sfx('pop');toast(`Yum! ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`);save();hud();openBag();return}
   if(S.needs.hunger>=97){toast("You're full!");return}const add=Math.round(it.fill*(it.kind==='dish'&&!CAFE.some(c=>c.k===s.k)?1+.1*(lvl('cooking')-1):1));S.needs.hunger=Math.min(100,S.needs.hunger+add);removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;sfx('pop');toast(`Yum! +${add} food`);save();hud();openBag()},
  shift:()=>{closeModal();fade('Stocking shelves…',()=>{if(S.shiftDay!==S.day){S.shiftDay=S.day;S.shiftN=0}S.shiftN++;const p=pay();addBells(p);S.mins=Math.min(S.mins+180,1439);netClock();S.needs.energy=Math.max(0,S.needs.energy-25);S.needs.hunger=Math.max(0,S.needs.hunger-15);xp('work',4);save();setTimeout(()=>say('Hazel',[['Great work today, dear!','You sorted every shelf. Wonderful!',"Customers loved you. Well, one customer. But they loved you a lot."][Math.floor(Math.random()*3)],`Here's your pay: *${p.toLocaleString()} bells*.`]),900)})},
- expand:()=>{const c=EXPAND[S.homeLv+1];if(!c||S.bells<c)return;addBells(-c);S.homeLv++;buildRoom();sfx('yay');save();hud();openShop();toast('Your house is bigger now!')},
+ hstyle:v=>{const st=HSTYLES[v];if(!st||st.unlock>S.homeLv)return;S.hstyle=v;buildMyHouse();sfx('pop');save();openShop();toast('Your house is now '+(/^[AEIOU]/.test(st.n)?'an ':'a ')+st.n+' house!')},
+ expand:()=>{const c=EXPAND[S.homeLv+1];if(!c||S.bells<c)return;addBells(-c);S.homeLv++;buildRoom();buildMyHouse();sfx('yay');save();hud();openShop();toast('Your house is bigger now!')},
  stats:()=>openStats(),
  design:()=>openDesign(),
  wall:v=>{S.wall=+v;buildRoom();save();openDesign()},
@@ -1039,14 +1166,14 @@ const ALNUM='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rcode=n=>Array.from({length:n},()
 const netLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'install/?room='+Net.code;
 function addBells(n){S.bells+=n;if(Net.on)Net.base.child('bells').transaction(v=>(v==null?S.bells-n:v)+n)}
 function netClock(){if(Net.on)Net.base.child('clock').set({day:S.day,mins:Math.round(S.mins*10)/10})}
-const shObj=()=>({house:S.house,homeLv:S.homeLv,wall:S.wall,floor:S.floor,trees:S.trees,ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null});
+const shObj=()=>({house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null});
 const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
  if(S.me){const b=JSON.stringify(plObj());if(b!==Net.lastPl){Net.lastPl=b;Net.base.child('players/'+Net.pid).set(JSON.parse(b))}}}
-function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor};
- S.house=Object.values(v.house||[]);S.homeLv=v.homeLv||0;S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
+function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle};
+ S.house=Object.values(v.house||[]);S.homeLv=v.homeLv||0;S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
  Net.lastSh=JSON.stringify(shObj());
- if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();
+ if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse();
  renderHouse();renderGround();refreshTrees();const chg=ensureCast();if(chg||oc!==JSON.stringify([S.cast,S.newcomer]))buildNeighbors();if(chg)setTimeout(netPush,50);
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function applyPlayer(v){S.me=v.me;S.inv=Object.values(v.inv||[]);S.needs=v.needs||{hunger:100,energy:100};S.sk=v.sk||{};S.fr=v.fr||{};S.talked=v.talked||{};S.gave=v.gave||{};S.gift=v.gift||{};S.shiftDay=v.shiftDay||0;S.shiftN=v.shiftN||0;S.intro=v.intro||1;S.cafe=v.cafe||{d:0,c:0};S.metMayor=v.metMayor||0;
@@ -1107,7 +1234,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?2.8:2}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={S,me,Net,camera,scene,renderer,MT,NB,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct()};
+window.__CH={S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct()};
 }
 </script>
 </body>
