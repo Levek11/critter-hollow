@@ -354,7 +354,9 @@ const NBD={
  chestnut:{likes:'furn',wall:'#f8ead6',roof:'#7a3e1c',lines:["I buried an acorn somewhere around here. Or was it over there?","My tail is a great blanket. Very practical.","I'm building a bookshelf just for acorns. Fancy, right?","Clap if you love sunny days! *clap clap*","You've got good taste, {n}. I can tell."],am:"Morning, {n}! Busy day of acorn counting ahead.",pm:"Time to curl up under my tail. Night night."},
  truffle:{likes:'dish',wall:'#fde8e4',roof:'#6b7a3a',lines:["My garden's tomatoes are almost ready. I can't wait to eat… I mean share them!","Mud baths are great for your skin. Trust me.","Have you tried the soup at Waddles? I've tried it nine times.","Watering plants is like giving them a hug. A wet hug.","I'm growing the biggest pumpkin in town. It's the size of an apple right now."],am:"Morning, {n}! The garden's waiting!",pm:"Long day in the garden. Time for a snack and bed."},
  fern:{likes:'fish',wall:'#eef3e2',roof:'#c27a3c',lines:["The meadow's so pretty in the morning. Want to go for a walk?","I like fishing by the river. It's so peaceful.","My antlers catch leaves sometimes. I call it fashion.","Have you seen the stars from the beach? Lovely.","I read that deer can run really fast. I prefer strolling."],am:"Good morning, {n}. The dew is sparkly today.",pm:"Evening already? The sunset was beautiful."}};
-const SLOTS=[{x:24,z:-17.7},{x:-18.5,z:13.8},{x:3,z:14.3},{x:-19,z:-23.2}];
+/* town tile grid: 1 tile = TT units (same as indoor tiles) */
+const TT=1.25,tc=v=>(Math.floor(v/TT)+.5)*TT,tl=v=>Math.round(v/TT)*TT;
+const SLOTS=[{x:23.75,z:-18.25},{x:-18.75,z:14.25},{x:2.5,z:14.25},{x:-18.75,z:-23.25}];
 const NB=[];
 const ITEMS={};
 FISH.forEach(f=>ITEMS[f.k]={n:f.n,p:f.p,kind:f.junk?'junk':'fish',c:f.c});
@@ -441,7 +443,7 @@ mvPosition=instanceMatrix*mvPosition;
 #endif
 vec4 cw=modelMatrix*mvPosition;float cdz=cw.z-uCZ;cw.y-=cdz*cdz*uCurve;mvPosition=viewMatrix*cw;gl_Position=projectionMatrix*mvPosition;`;
 /* town layout (from the town planner) */
-const RIVER_CTRL=[[3.5,-28],[3.5,-14],[3.5,4],[-9,14],[-9,28.5]],BRIDGES=[[3.5,-11],[-9,18]],POND0={x:-8,z:0,pr:3.4};
+const RIVER_CTRL=[[3.5,-28],[3.5,-14],[3.5,4],[-9,14],[-9,28.5]],BRIDGES=[[3.5,-11.25],[-9,18.75]],POND0={x:-8,z:0,pr:3.4};
 const RC=(()=>{let P=RIVER_CTRL.map(p=>p.slice());for(let k=0;k<3;k++){const Q=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(i>0)Q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25]);if(i<P.length-2)Q.push([a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}Q.push(P[P.length-1]);P=Q}
  return[[P[0][0],-80]].concat(P,[[P[P.length-1][0],33]])})();
 const RCS=(()=>{const a=[0];for(let i=1;i<RC.length;i++)a.push(a[i-1]+Math.hypot(RC[i][0]-RC[i-1][0],RC[i][1]-RC[i-1][1]));return a})();
@@ -507,7 +509,7 @@ const onBridge=(x,z)=>BRS.some(b=>{const dx=x-b.x,dz=z-b.z;return Math.abs(dx*b.
 function inRiver(x,z,sh=0){if(x<rvMinX||x>rvMaxX)return false;const r=rivNear(x,z);return r.u>-RHW+wv(r.s)+sh&&r.u<RHW+wv(r.s+50)-sh}
 function waterType(x,z){if(z>SHORE)return'sea';if(z<SHORE+.5&&inRiver(x,z,.4))return onBridge(x,z)?null:'river';if(Math.hypot(x-POND.x,z-POND.z)<POND.r)return'pond';return null}
 const boxes=[],circles=[];
-const PATHS=[[-13,-11.5,24,-11.5],[-6,-16.1,-6,-11.5],[12.5,-18.4,12.5,-11.5],[24,-15,24,-11.5],[22.6,-11.5,22.6,-2.4],[16,-2.4,22.6,-2.4],[6.6,-11.5,6.6,18],[-18.5,18,21,18],[-13,-19.5,-13,-2.2],[-19,-19.5,-13,-19.5],[-19.5,-2.2,-13,-2.2]],SHOPPLAZA={x:-6,z:-16.1};
+const PATHS=[[-12.5,-11.25,23.75,-11.25],[-6.25,-16.35,-6.25,-11.25],[12.5,-18.05,12.5,-11.25],[23.75,-15.35,23.75,-11.25],[22.5,-11.25,22.5,-2.5],[16.25,-2.5,22.5,-2.5],[6.25,-11.25,6.25,18.75],[-18.75,18.75,6.25,18.75],[-12.5,-18.75,-12.5,-2.5],[-18.75,-18.75,-12.5,-18.75],[-20,-2.5,-12.5,-2.5]],SHOPPLAZA={x:-6.25,z:-16.35};
 const onPath=(x,z)=>PATHS.some(([a,b,c,d])=>x>Math.min(a,c)-1.3&&x<Math.max(a,c)+1.3&&z>Math.min(b,d)-1.3&&z<Math.max(b,d)+1.3)||Math.hypot(x-SHOPPLAZA.x,z-SHOPPLAZA.z)<3.4;
 
 const grass=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#57ab45';g.fillRect(0,0,w,h);const C=['#68c254','#4c9c3c','#74cd5f'];
@@ -554,7 +556,7 @@ const sandY=z=>z<25.6?0:-(z-25.6)*.32;
 function strip(cx,cz,len,w,rot,y){const t=canvasTex(256,64,(g,W,H)=>{g.fillStyle='#d49a58';g.fillRect(0,13,W,38);for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x,14,10,0,7);g.fill();g.beginPath();g.arc(x+8,50,10,0,7);g.fill()}
   g.globalCompositeOperation='source-atop';for(let i=0;i<300;i++){g.fillStyle=['#c3874a','#e2ad6c','#b97d42'][i%3];g.beginPath();g.arc(srnd()*W,srnd()*H,.8+srnd()*1.8,0,7);g.fill()}},[len/(w*4),1]);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(len,w,Math.ceil(len),1),carveM(new THREE.MeshLambertMaterial({map:t,alphaTest:.5})));m.rotation.set(-Math.PI/2,0,rot);m.position.set(cx,y,cz);m.receiveShadow=true;town.add(m)}
-PATHS.forEach(([a,b,c,d],i)=>{const len=Math.hypot(c-a,d-b)+1.6;strip((a+c)/2,(b+d)/2,len,2.2,a===c?Math.PI/2:0,.014+i*.0007)});
+PATHS.forEach(([a,b,c,d],i)=>{const len=Math.hypot(c-a,d-b)+2.5;strip((a+c)/2,(b+d)/2,len,2.5,a===c?Math.PI/2:0,.014+i*.0007)});
 {const t=canvasTex(256,256,(g,W,H)=>{g.beginPath();for(let a=0;a<=Math.PI*2+.01;a+=.05){const r=116+7*Math.sin(a*16);g.lineTo(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r)}g.closePath();g.fillStyle='#6b7690';g.fill();g.save();g.clip();
   for(let y=0;y<H;y+=24)for(let x=(y/24%2)*12;x<W;x+=24){g.fillStyle=['#9ba8c0','#aab6cc','#8e9bb4'][(x+y)%3];g.beginPath();g.ellipse(x+srnd()*4,y+srnd()*4,10+srnd()*2,9+srnd()*2,srnd()*3,0,7);g.fill()}g.restore()});
  const pl=new THREE.Mesh(new THREE.CircleGeometry(3.6,40),new THREE.MeshLambertMaterial({map:t,alphaTest:.5}));pl.rotation.x=-Math.PI/2;pl.position.set(SHOPPLAZA.x,.022,SHOPPLAZA.z);pl.receiveShadow=true;town.add(pl)}
@@ -622,7 +624,7 @@ function makeBuilding(x,z,w,d,h,wall,roof,sign){
  if(sign){const t=canvasTex(512,128,(c,W,H)=>{c.fillStyle='#fff6e0';c.beginPath();c.roundRect?c.roundRect(4,4,W-8,H-8,40):c.rect(4,4,W-8,H-8);c.fill();c.lineWidth=8;c.strokeStyle='#7a4b2e';c.stroke();c.fillStyle='#4a3a2a';c.font='700 64px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(sign,W/2,H/2+4)});
   const s=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.65),new THREE.MeshBasicMaterial({map:t,transparent:true}));s.position.set(0,h-.35,d/2+.07);g.add(s)}
  town.add(g);boxes.push({x0:x-w/2-.3,x1:x+w/2+.3,z0:z-d/2-.3,z1:z+d/2+.3});return g}
-const shop=makeBuilding(-6,-21,6,5,3,'#f3e3c3','#4f9a8a',"Hazel's Goods");
+const shop=makeBuilding(-6.25,-21.25,6,5,3,'#f3e3c3','#4f9a8a',"Hazel's Goods");
 /* ---------------- houses (styles × sizes) ---------------- */
 const HSTYLES={
  cottage:{n:'Cottage',unlock:0,roof:'#7b55c9',wall:'plaster',wc:'#f5f0e8',trim:'#7a4b2e',door:'#9b5d34',type:'front',shingle:'slate'},
@@ -746,7 +748,7 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
  out.userData.fenceZ=zFront+(styleK==='manor'?1.3:.75);return out}
 function uvBoxSwap(w,h,d,s){const g=uvBox(w,h,d,s),uv=g.attributes.uv;for(let j=8;j<16;j++){const a=uv.getX(j),b=uv.getY(j);uv.setXY(j,b,a)}return g}
 
-const SHOPDOOR={x:-6,z:-17.6},HOUSEDOOR={x:17,z:-3.8},MYHOUSE={x:17,zf:-4.7};let myHouse=null;const myBox={x0:0,x1:0,z0:0,z1:0};boxes.push(myBox);
+const SHOPDOOR={x:-6.25,z:-17.85},HOUSEDOOR={x:17.5,z:-4.1},MYHOUSE={x:17.5,zf:-5};let myHouse=null;const myBox={x0:0,x1:0,z0:0,z1:0};boxes.push(myBox);
 function buildMyHouse(){if(myHouse)town.remove(myHouse);const lv=Math.min(S.homeLv||0,HSIZE.length-1);let k=S.hstyle||'cottage';if(!HSTYLES[k]||HSTYLES[k].unlock>lv)k='cottage';
  myHouse=makeHouse(k,lv,MYHOUSE.x,MYHOUSE.zf,{mailbox:true});town.add(myHouse);Object.assign(myBox,myHouse.userData.box);Object.assign(HOUSEDOOR,myHouse.userData.door);bendAll()}
 buildMyHouse();
@@ -770,7 +772,7 @@ function bench(add,x,z,ry=0){const g=new THREE.Group(),wd=M('#b07a45'),ir=M('#3c
  for(let i=0;i<3;i++)g.add(mesh(box(1.5,.06,.13),wd,0,.45,-.14+i*.15));for(let i=0;i<2;i++)g.add(mesh(box(1.5,.12,.05),wd,0,.66+i*.16,-.26));for(const s of[-1,1]){g.add(mesh(box(.06,.45,.42),ir,s*.68,.22,0),mesh(box(.06,.5,.06),ir,s*.68,.7,-.28))}return g}
 
 /* ---- Waddles Café ---- */
-const CAFEP={x:12.5,z:-21.6},CAFEDOOR={x:12.5,z:-18.4};
+const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05};
 {const W=8.2,D=5,H=2.7,g=new THREE.Group();g.position.set(CAFEP.x,0,CAFEP.z);const FZ=D/2;
  const add=(geo,m,px,py,pz,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,px,py,pz);o.rotation.set(rx,ry,rz);g.add(o);return o};
  const wallM=hMat('plaster','#f6ecd6'),tim=M('#7a4b2e'),roofM=hMat('scallop','#4f8a4a'),edge=M('#3f7440'),stoneM=hMat('stone','#a9a9b4'),cream=M('#f6ecd6');
@@ -819,7 +821,7 @@ const CAFEP={x:12.5,z:-21.6},CAFEDOOR={x:12.5,z:-18.4};
  town.add(mergeStatic(P))}
 
 /* ---- Town Hall ---- */
-const HALLP={x:-19.5,z:-8.7},HALLDOOR={x:-19.5,z:-3.3};
+const HALLP={x:-20,z:-9.25},HALLDOOR={x:-20,z:-3.85};
 const hallClock=canvasTex(128,128,()=>{});let hallClockK=-1;
 function drawHallClock(){const k=Math.floor(S.mins/5);if(k===hallClockK)return;hallClockK=k;const c=hallClock.image.getContext('2d');c.clearRect(0,0,128,128);
  c.fillStyle='#e8dcc0';c.beginPath();c.arc(64,64,62,0,7);c.fill();c.fillStyle='#4a3a2a';c.beginPath();c.arc(64,64,57,0,7);c.fill();c.fillStyle='#fffaf0';c.beginPath();c.arc(64,64,53,0,7);c.fill();c.fillStyle='#4a3a2a';
@@ -876,8 +878,8 @@ function makeTree(x,z,kind){const g=new THREE.Group();g.position.set(x,0,z);g.ad
   [[0,2.3,0,1.05],[.8,2.25,.3,.78],[-.8,2.3,-.1,.8],[.3,2.3,-.8,.75],[-.3,2.2,.8,.75],[.5,2.95,.2,.78],[-.5,2.9,-.3,.75],[0,3.4,0,.6],[.9,2.7,-.5,.55],[-.85,2.75,.5,.55]].forEach(([a,b,c2,r],i)=>{const m=mesh(leafG,PH(A[i%3]),a,b,c2);m.scale.setScalar(r);m.rotation.set(i,i*2,i*.5);g.add(m)});
   if(kind==='fruit')for(const[a,b,cz]of[[1.1,2.05,.9],[-1.15,2.45,.7],[.35,3.0,1.0]]){const f=mesh(sph(.19,10,8),M('#e0453a'),a,b,cz);g.add(f);fruits.push(f)}}
  g.rotation.y=srnd()*6;town.add(g);circles.push({x,z,r:.8});const t={x,z,kind,g,fruits,i:trees.length,shake:0};trees.push(t);return t}
-[[-24.5,16],[-1.5,4.5],[-13,11],[-1.5,-4],[24,.5],[12.5,4],[8.5,-1.5]].forEach(p=>makeTree(p[0],p[1],'fruit'));
-[[-15,4],[-23,9],[10,8],[20,6.5],[-25.5,-20],[0,-23],[18,-15],[-12,-24],[20.5,-24],[-9,-9]].forEach(p=>makeTree(p[0],p[1],'round'));
+[[-24.5,16],[-1.5,4.5],[-13,11],[-1.5,-4],[24,.5],[12.5,4],[8.5,-1.5]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'fruit'));
+[[-15,4],[-23,9],[10,8],[20,6.5],[-25.5,-20],[0,-23],[18,-15],[-12,-24],[20.5,-24],[-9,-9]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
 for(let x=-28;x<=28;x+=3.3){if(x>6&&x<13)continue;srnd();srnd();srnd()}
 for(const sx of[-1,1])for(let z=-25;z<=18;z+=3.3){srnd();srnd();srnd()}
 function cliffForest(){
@@ -889,13 +891,13 @@ function cliffForest(){
 }
 cliffForest();
 // rocks & lamps
-for(const[x,z,s]of[[-22,-15.5,.7],[11.5,12.5,.5],[24.5,5.5,.8],[-7,20,.6]]){const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3})}
-for(const[x,z]of[[8.4,6]]){const bm=new THREE.MeshLambertMaterial({color:'#fff2c0',emissive:'#000000'});bulbMats.push(bm);town.add(mesh(cyl(.07,.09,2.2,8),M('#4a3a2a'),x,1.1,z),mesh(sph(.22,10,8),bm,x,2.3,z,false));circles.push({x,z,r:.35})}
+for(const[x0,z0,s]of[[-22,-15.5,.7],[11.5,12.5,.5],[24.5,5.5,.8],[-7,20,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3})}
+for(const[x,z]of[[tc(8.4),tc(6)]]){const bm=new THREE.MeshLambertMaterial({color:'#fff2c0',emissive:'#000000'});bulbMats.push(bm);town.add(mesh(cyl(.07,.09,2.2,8),M('#4a3a2a'),x,1.1,z),mesh(sph(.22,10,8),bm,x,2.3,z,false));circles.push({x,z,r:.35})}
 const lotSign=new THREE.Group();
 // flowers (instanced)
 {const N=90,FL=['#ffffff','#f49ac1','#f3c84b','#e86a5a','#b388eb'],bl=new THREE.InstancedMesh(sph(.13,8,6),new THREE.MeshLambertMaterial(),N),lf=new THREE.InstancedMesh(sph(.16,8,6),M('#4f9a45'),N),m=new THREE.Matrix4(),c=new THREE.Color();let i=0,tries=0;
- while(i<N&&tries<2000){tries++;const x=srnd()*52-26,z=srnd()*44-26;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>19||(x>12&&x<22&&z>-11&&z<-1.5)||(x>8&&x<18.5&&z>-19.6&&z<-14.5)||(x>-26&&x<-13&&z>-6.5&&z<-1)||(Math.abs(x-LOT.x)<3.2&&Math.abs(z-LOT.z)<3.6)||SLOTS.some(q=>Math.abs(x-q.x)<3.4&&Math.abs(z-q.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
-  m.makeTranslation(x,.2,z);bl.setMatrixAt(i,m);bl.setColorAt(i,c.set(FL[i%5]));m.makeScale(1,.4,1).setPosition(x,.06,z);lf.setMatrixAt(i,m);i++}
+ const ftaken=new Set();while(i<N&&tries<2000){tries++;const x=tc(srnd()*52-26),z=tc(srnd()*44-26);if(ftaken.has(x+','+z))continue;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>19||(x>12&&x<22&&z>-11&&z<-1.5)||(x>8&&x<18.5&&z>-19.6&&z<-14.5)||(x>-26&&x<-13&&z>-6.5&&z<-1)||(Math.abs(x-LOT.x)<3.2&&Math.abs(z-LOT.z)<3.6)||SLOTS.some(q=>Math.abs(x-q.x)<3.4&&Math.abs(z-q.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
+  ftaken.add(x+','+z);m.makeTranslation(x,.2,z);bl.setMatrixAt(i,m);bl.setColorAt(i,c.set(FL[i%5]));m.makeScale(1,.4,1).setPosition(x,.06,z);lf.setMatrixAt(i,m);i++}
  bl.count=lf.count=i;town.add(bl,lf)}
 
 /* ---------------- Hazel ---------------- */
@@ -909,7 +911,7 @@ function makeKit(id,outfit,opt){if(!ROSTER[id])id='gus';const sp=ROSTER[id],ch=C
  addBlob(ch.root,.95/KS,.8/KS,.02/KS);
  const w={id,g:ch.root,ch,head:ch.head,pose:'idle',set(p){if(this.pose!==p){this.pose=p;ch.setPose(p)}},tick(dt,T){ch.update(dt,T)}};return w}
 const hazel=makeKit('hazel',0);
-hazel.g.position.set(-8.3,0,-17.3);hazel.g.rotation.y=.4;town.add(hazel.g);circles.push({x:-8.3,z:-17.3,r:.55});
+hazel.g.position.set(-8.75,0,-17.5);hazel.g.rotation.y=.4;town.add(hazel.g);circles.push({x:-8.75,z:-17.5,r:.55});
 function spawnCrit(nb){nb.c=makeKit(nb.id,0);nb.x=nb.door.x;nb.z=nb.door.z+.6;nb.rot=0;nb.wait=rnd(.5,3);nb.tx=nb.x;nb.tz=nb.z;nb.phase=0;nb.talk=false;town.add(nb.c.g)}
 function nbFrom(id,x,z){return Object.assign({id,n:ROSTER[id].name,sp:SPN[id],hx:x,hz:z},NBD[id])}
 const NBSTYLE=['cottage','classic','garden','forest','country'];
@@ -1209,10 +1211,16 @@ function openMap(){if(!mapTerrain)mapTerrain=buildMapTerrain();const L=mapItems(
  const list=L.filter(it=>it.k!=='me').map(it=>`<button class="ml ${mapSel===it.k?'on':''}" data-a="mapsel" data-v="${it.k}"><span class="mli">${MAPICON[it.ic](it.col)}</span>${esc(it.n)}</button>`).join('');
  openModal('map',`<h2>${esc(S.townName||'Critter Hollow')} Town Map</h2><div class="mapwrap"><div class="mapbox"><img src="${mapTerrain}" alt="Town map">${icons}</div><div class="mlist"><button class="ml ${mapSel==='me'?'on':''}" data-a="mapsel" data-v="me"><span class="mli">${MAPICON.me()}</span>You are here</button>${list}</div></div><button class="b big alt" data-a="close">Close</button>`)}
 
+let townGrid=null;
+function buildTownGrid(){const P=[],X0=-26.25,X1=26.25,Z0=-26.25,Z1=27.5,ok=(x,z)=>!waterType(x,z),w=.04,y=.05,q=(x0,z0,x1,z1)=>{P.push(x0,y,z0,x1,y,z0,x1,y,z1,x0,y,z0,x1,y,z1,x0,y,z1)};
+ for(let x=X0;x<=X1+.01;x+=TT)for(let z=Z0;z<Z1-.01;z+=TT)if(ok(x,z+TT/2))q(x-w,z,x+w,z+TT);
+ for(let z=Z0;z<=Z1+.01;z+=TT)for(let x=X0;x<X1-.01;x+=TT)if(ok(x+TT/2,z))q(x,z-w,x+TT,z+w);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));townGrid=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}));townGrid.renderOrder=3;town.add(townGrid);bendAll()}
 function openMenu(armed){openModal('menu',`<h2>Menu</h2><p class="sub">${esc(S.me?S.me.name:'')} · Day ${S.day}</p>
  <button class="b big" data-a="stats">My critter</button>
  <button class="b big alt" data-a="design">Walls &amp; floor</button>
  <button class="b big alt" data-a="look">Change my look</button>
+ <button class="b big alt" data-a="tgrid">${townGrid&&townGrid.visible?'Hide':'Show'} town grid</button>
  <h3>Play together</h3>${Net.on?`<p class="note">Your town code is <b style="font-size:20px;letter-spacing:2px">${esc(Net.code)}</b>. ${Object.keys(Net.partners).length?'Your partner is here!':'Send the link to your partner so they can join your town.'}</p><div class="tabs"><button class="b" data-a="share">Share link</button><button class="b alt" data-a="copylink">Copy link</button></div><label for="jc">Join a different town</label><div class="tabs"><input type="text" id="jc" maxlength="8" placeholder="Town code" style="text-transform:uppercase;margin:0"><button class="b alt" data-a="join">Join</button></div><p class="note">Joining switches this phone to that town. Your critter, bag and skills come with you.</p>`:`<p class="note">${Net.why||'Playing on two phones works once the game is on its own website.'}</p>`}
  <button class="b big alt" data-a="${armed?'reset2':'reset'}">${armed?'Tap again to erase everything':'Start over'}</button>
  <button class="b big alt" data-a="close">Close</button>`)}
@@ -1279,6 +1287,7 @@ const H={
   if(S.needs.hunger>=97){toast("You're full!");return}const add=Math.round(it.fill*(it.kind==='dish'&&!CAFE.some(c=>c.k===s.k)?1+.1*(lvl('cooking')-1):1));S.needs.hunger=Math.min(100,S.needs.hunger+add);removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;sfx('pop');toast(`Yum! +${add} food`);save();hud();openBag()},
  shift:()=>{closeModal();fade('Stocking shelves…',()=>{if(S.shiftDay!==S.day){S.shiftDay=S.day;S.shiftN=0}S.shiftN++;const p=pay();addBells(p);S.mins=Math.min(S.mins+180,1439);netClock();S.needs.energy=Math.max(0,S.needs.energy-25);S.needs.hunger=Math.max(0,S.needs.hunger-15);xp('work',4);save();setTimeout(()=>say('Hazel',[['Great work today, dear!','You sorted every shelf. Wonderful!',"Customers loved you. Well, one customer. But they loved you a lot."][Math.floor(Math.random()*3)],`Here's your pay: *${p.toLocaleString()} bells*.`]),900)})},
  mapsel:v=>{mapSel=mapSel===v?null:v;const y=$('sheet').scrollTop;openMap();$('sheet').scrollTop=y},
+ tgrid:()=>{if(!townGrid)buildTownGrid();else townGrid.visible=!townGrid.visible;openMenu(false)},
  hstyle:v=>{const st=HSTYLES[v];if(!st||st.unlock>S.homeLv)return;S.hstyle=v;buildMyHouse();sfx('pop');save();openShop();toast('Your house is now '+(/^[AEIOU]/.test(st.n)?'an ':'a ')+st.n+' house!')},
  expand:()=>{const c=EXPAND[S.homeLv+1];if(!c||S.bells<c)return;addBells(-c);S.homeLv++;buildRoom();buildMyHouse();sfx('yay');save();hud();openShop();toast('Your house is bigger now!')},
  stats:()=>openStats(),
