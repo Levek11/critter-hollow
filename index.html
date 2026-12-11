@@ -117,6 +117,11 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 .b.alt{background:var(--paper2);color:var(--ink);box-shadow:0 3px 0 #d8c59c}
 .b:disabled{opacity:.4}
 .b.big{width:100%;font-size:18px;min-height:50px;margin-top:12px}
+.qty{font-weight:800;color:var(--leafd)}
+.tray{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.tchip{position:relative;border:0;background:var(--paper2);border-radius:12px;width:52px;height:46px;display:grid;place-items:center;padding:0}.tchip svg{width:34px;height:28px}.tchip span{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#c9604d;color:#fff;font:700 13px/18px Fredoka,sans-serif}
+.ofoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:6px -18px calc(-18px - env(safe-area-inset-bottom));padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:var(--paper);border-top:2px solid var(--paper2);box-shadow:0 -6px 12px rgba(74,58,42,.08)}
+.obtn{display:flex;gap:8px}.obtn .b{flex:1;font-size:16px;min-height:46px}.obtn .b:last-child{flex:.7}
 .tabs{display:flex;gap:8px;margin:10px 0}
 .tabs .b{flex:1}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -1233,7 +1238,7 @@ let modalKind=null;
 function openModal(kind,html,clear){modalKind=kind;$('sheet').className='sheet'+(kind==='map'?' mapsheet':'');$('sheet').innerHTML=html;$('modal').classList.toggle('clear',!!clear);$('modal').classList.remove('hide')}
 function closeModal(){NB.forEach(n=>n.talk=false);MT.talk=false;modalKind=null;$('modal').classList.add('hide');$('sheet').innerHTML=''}
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal')&&modalKind&&modalKind!=='creator')closeModal()});
-const busy=()=>!!cine||!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
+const busy=()=>!!cine||!!meal||!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
 function fade(text,mid){$('fadeT').textContent=text;$('fade').classList.remove('hide');requestAnimationFrame(()=>$('fade').classList.add('on'));setTimeout(()=>{mid&&mid();hud()},900);setTimeout(()=>{$('fade').classList.remove('on')},1700)}
 function hud(){$('bells').textContent=S.bells.toLocaleString();const nh=$('nh'),ne=$('ne');nh.style.width=S.needs.hunger+'%';ne.style.width=S.needs.energy+'%';nh.classList.toggle('low',S.needs.hunger<25);ne.classList.toggle('low',S.needs.energy<25);const h=Math.floor(S.mins/60),m=Math.floor(S.mins%60/10)*10;$('clock').textContent=`Day ${S.day} · ${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'a.m.':'p.m.'}`;const wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][S.day%7];$('wk').textContent=wd;$('wk').classList.toggle('sun',wd==='Sun')}
 
@@ -1346,10 +1351,40 @@ function showCatch(f){const rare=f.r<=1.2;openModal('catch',`<div class="catch">
 /* café + mayor */
 const coffeeLeft=()=>S.cafe.d===S.day?Math.max(0,2-S.cafe.c):2;
 function cafeHello(){const h=S.mins/60,n=S.me.name;if(h<10)return`Good morning, ${n}! The coffee's fresh.`;if(h>=19)return`Evening, ${n}! We close at 10, so order up.`;return[`Welcome to the café, ${n}! What can I get you?`,`Back again? The pancakes are extra fluffy today.`,`Hi ${n}! Take a seat anywhere. Well, after you order.`][Math.floor(Math.random()*3)]}
-function openCafe(){const full=S.inv.length>=MAXSLOTS;
- openModal('cafe',`<h2>Waddles Café</h2><p class="sub">You have ${S.bells.toLocaleString()} bells · Food ${Math.round(S.needs.hunger)}% · Energy ${Math.round(S.needs.energy)}%</p>${CAFE.map(d=>{const cant=S.bells<d.cost,noCof=d.k==='coffee'&&!coffeeLeft();
-  return`<div class="row"><div class="ico">${icon(d.k)}</div><div class="nm"><b>${esc(d.n)}</b> <span class="pr">${d.cost}</span><br><small>${[d.fill?'+'+d.fill+' food':'',d.en?'+'+d.en+' energy':''].filter(Boolean).join(' · ')}${d.k==='coffee'?` · ${coffeeLeft()} left today`:''}</small></div><button class="b" data-a="cafe" data-v="${d.k}|here" ${cant||noCof?'disabled':''}>${d.kind==='drink'?'Drink':'Eat'}</button><button class="b alt" data-a="cafe" data-v="${d.k}|go" ${cant||full?'disabled':''}>To go</button></div>`}).join('')}
- <p class="note">"To go" puts it in your bag for later.</p><button class="b big alt" data-a="close">Thanks, ${esc(BARISTA)}!</button>`)}
+let cart=[];const CARTMAX=4,cartCost=()=>cart.reduce((a,k)=>a+CAFE.find(d=>d.k===k).cost,0);
+function openCafe(){const tot=cartCost(),left=S.bells-tot,cof=cart.filter(k=>k==='coffee').length;
+ const rows=CAFE.map(d=>{const n=cart.filter(k=>k===d.k).length,cant=left<d.cost||cart.length>=CARTMAX||(d.k==='coffee'&&cof>=coffeeLeft());
+  return`<div class="row"><div class="ico">${icon(d.k)}</div><div class="nm"><b>${esc(d.n)}</b> <span class="pr">${d.cost}</span>${n?` <span class="qty">×${n}</span>`:''}<br><small>${[d.fill?'+'+d.fill+' food':'',d.en?'+'+d.en+' energy':''].filter(Boolean).join(' · ')}${d.k==='coffee'?` · ${coffeeLeft()} left today`:''}</small></div><button class="b" data-a="cadd" data-v="${d.k}" ${cant?'disabled':''}>Add</button></div>`}).join('');
+ const tray=cart.length?`<div class="tray">${cart.map((k,i)=>`<button class="tchip" data-a="crem" data-v="${i}">${icon(k)}<span>×</span></button>`).join('')}</div>`:'<p class="note" style="margin:4px 0 6px">Add up to 4 things, then eat at a table or take it to go.</p>';
+ openModal('cafe',`<h2>Waddles Café</h2><p class="sub">You have ${S.bells.toLocaleString()} bells · Food ${Math.round(S.needs.hunger)}% · Energy ${Math.round(S.needs.energy)}%</p>${rows}
+ <div class="ofoot"><div><b>Your order</b>${cart.length?` · <span class="pr">${tot.toLocaleString()} bells</span>`:''}</div>${tray}
+ <div class="obtn"><button class="b" data-a="ceat" ${cart.length?'':'disabled'}>Eat here</button><button class="b alt" data-a="cgo" ${cart.length?'':'disabled'}>To go</button><button class="b alt" data-a="cclose">${cart.length?'Cancel':'Bye!'}</button></div></div>`)}
+/* sit at a free table and eat the order */
+const CAFE_TABLES=[[-3.8,.6],[3.8,.6],[-3.8,3.0],[3.8,3.0]],SEATY=.31;let meal=null;
+function cafeSeats(){const o=[];for(const[x,z]of CAFE_TABLES)for(const s of[-1,1])o.push({tx:x,tz:z,s,x:x+s*.98,z});return o}
+function foodMesh(k){const g=new THREE.Group(),d=CAFE.find(x=>x.k===k),plate=M('#fbf7ef');
+ if(d.kind==='drink'){g.add(mesh(cyl(.09,.08,.17,14),M(k==='coffee'?'#f3ece0':'#e86a5a'),0,.085,0,false),mesh(cyl(.08,.08,.01,14),M(d.c),0,.17,0,false));const h=mesh(new THREE.TorusGeometry(.045,.014,6,12),M(k==='coffee'?'#f3ece0':'#e86a5a'),.1,.09,0,false);g.add(h)}
+ else{g.add(mesh(cyl(.17,.14,.025,18),plate,0,.0125,0,false));
+  if(k==='muffin'){g.add(mesh(cyl(.08,.06,.09,12),M('#f6d27a'),0,.07,0,false),mesh(sph(.095,12,8),M(d.c),0,.13,0,false))}
+  if(k==='toastie'){for(const[r,y]of[[.2,.05],[-.25,.09]]){const t=mesh(box(.17,.04,.17),M(d.c),0,y,0,false);t.rotation.y=r;g.add(t);const c=mesh(box(.14,.012,.14),M('#f6a623'),0,y+.026,0,false);c.rotation.y=r;g.add(c)}}
+  if(k==='soup'){g.add(mesh(cyl(.13,.08,.09,16),M('#f3ece0'),0,.07,0,false),mesh(cyl(.115,.115,.01,16),M(d.c),0,.11,0,false))}
+  if(k==='pancakes'){for(let i=0;i<3;i++)g.add(mesh(cyl(.12,.12,.035,16),M(d.c),0,.045+i*.037,0,false));g.add(mesh(box(.06,.03,.06),M('#fff3c4'),0,.15,0,false),mesh(cyl(.11,.11,.006,16),M('#b5651d'),0,.136,0,false))}}
+ return g}
+function startMeal(items){const I=INT.cafe,seats=cafeSeats(),taken=s=>Object.values(Net.partners).some(p=>p.loc==='cafe'&&Math.hypot(p.x-s.x,p.z-s.z)<.7);
+ const free=seats.filter(s=>!taken(s));if(!free.length)return false;free.sort((a,b)=>Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z));const st=free[0];
+ const food=items.map((k,i)=>{const m=foodMesh(k);m.position.set(st.tx+st.s*.3,.665,st.tz+(i-(items.length-1)/2)*.27);I.g.add(m);return m});
+ const per=clamp(6.5/items.length,1.6,3.5);meal={st,items,food,i:-1,t:0,per,pose:'walk',gain:[0,0]};
+ const ax=Math.sign(st.x)*1.7,aisle=1.8;
+ walkTo([[ax,clamp(me.z,-1,aisle)],[ax,aisle],[st.x,aisle],[st.x,st.z]],()=>{meal.pose='sit';meal.t=-.7;me.rot=-st.s*Math.PI/2},2.6);return true}
+function mealTick(dt){if(!meal||meal.pose==='walk')return;const m=meal;
+ if(m.pose==='up'||m.done)return;
+ let d=(-m.st.s*Math.PI/2)-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*10);
+ m.t+=dt;if(m.t<0)return;
+ if(m.i<0||m.t>=m.per){if(m.i>=0){const k=m.items[m.i];m.food[m.i].visible=false;const[f,e]=consume(k);m.gain[0]+=f;m.gain[1]+=e;hud();sfx('pop')}
+  m.i++;m.t=0;if(m.i>=m.items.length){endMeal();return}m.pose=ITEMS[m.items[m.i]].kind==='drink'?'sitdrink':'siteat';m.food[m.i].userData.drink=m.pose==='sitdrink';if(m.pose==='sitdrink')m.food[m.i].visible=false}
+ const f=m.food[m.i];if(f.visible)f.scale.setScalar(Math.max(.15,1-m.t/m.per*.85))}
+function endMeal(){const m=meal;m.done=1;m.pose='sit';const[f,e]=m.gain;save();sfx('yay');
+ setTimeout(()=>{m.pose='up';walkTo([[m.st.x,1.8]],()=>{m.food.forEach(o=>INT.cafe.g.remove(o));meal=null;toast(`Yum! ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`)},1.6)},500)}
 function consume(k){const it=ITEMS[k],N=S.needs;let en=it.en||0;if(k==='coffee'){if(!coffeeLeft())en=0;else{if(S.cafe.d!==S.day)S.cafe={d:S.day,c:0};S.cafe.c++}}
  const f=Math.min(100-N.hunger,it.fill||0),e=Math.min(100-N.energy,en);N.hunger+=f;N.energy+=e;return[Math.round(f),Math.round(e)]}
 const MAYOR_L=["Running a town is hard work. Mostly I sign things. Very important things!","Have you tried Waddle's pancakes? Strictly for official taste-testing, of course.","Hazel tells me business is booming. That's thanks to you, {n}!","Someday I'd like a museum in town. Or a bandstand. Or both!","Every new neighbor makes Critter Hollow a little cozier.","My hat? It's the official mayor hat. I wear it to bed. Officially."];
@@ -1361,10 +1396,15 @@ function openNews(){const rows=[[`Hazel's Goods`,`Hazel buys fish & fruit, sells
  const res=NB.map(n=>`${esc(n.n)} the ${n.sp}`).join(', ');const lot=movedIn<0?'<p class="note">Someone is moving into the empty lot soon!</p>':'';
  openModal('news',`<h2>Notice board</h2><p class="sub">Critter Hollow · Day ${S.day}</p>${rows.map(([a,b])=>`<div class="stat"><b>${a}</b><br><small>${b}</small></div>`).join('')}<h3>Neighbors</h3><p>${res}.</p>${lot}<button class="b big alt" data-a="close">Close</button>`)}
 const H={
- cafe:v=>{const[k,m]=v.split('|'),d=CAFE.find(x=>x.k===k);if(!d||S.bells<d.cost)return;
-  if(m==='go'){if(!addItem(k)){toast('Your bag is full!');return}addBells(-d.cost);sfx('coin');save();hud();openCafe();toast(`${d.n} is in your bag.`);return}
-  if(S.needs.hunger>=97&&!(d.en&&S.needs.energy<97&&(k!=='coffee'||coffeeLeft()))){toast("You're full!");return}
-  addBells(-d.cost);const[f,e]=consume(k);sfx('yay');save();hud();openCafe();toast(`Yum! ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`)},
+ cadd:v=>{const d=CAFE.find(x=>x.k===v);if(!d||cart.length>=CARTMAX||S.bells-cartCost()<d.cost)return;cart.push(v);sfx('pop');openCafe()},
+ crem:v=>{cart.splice(+v,1);sfx('pop');openCafe()},
+ cclose:()=>{cart=[];closeModal()},
+ cgo:()=>{if(!cart.length)return;const tot=cartCost();if(S.bells<tot)return;const got=[];for(const k of cart){if(!addItem(k))break;got.push(k)}
+  if(!got.length){toast('Your bag is full!');return}addBells(-got.reduce((a,k)=>a+CAFE.find(d=>d.k===k).cost,0));sfx('coin');save();hud();
+  const missed=cart.length-got.length;cart=[];closeModal();toast(missed?`Your bag filled up. ${got.length} went in your bag, the rest was refunded.`:got.length>1?'Your order is in your bag.':`${ITEMS[got[0]].n} is in your bag.`)},
+ ceat:()=>{if(!cart.length||meal)return;const tot=cartCost();if(S.bells<tot)return;
+  if(S.needs.hunger>=97&&!cart.some(k=>ITEMS[k].en&&S.needs.energy<97&&(k!=='coffee'||coffeeLeft()))){toast("You're too full to eat here. Try “To go”!");return}
+  const items=cart.slice();closeModal();if(!startMeal(items)){toast('Every table is taken right now.');openCafe();return}cart=[];addBells(-tot);sfx('coin');save();hud()},
  mchat:()=>{closeModal();say(MAYOR,[MAYOR_L[Math.floor(Math.random()*MAYOR_L.length)].replace(/\{n\}/g,S.me.name)],mayorMenu)},
  mnews:()=>openNews(),
  close:()=>{closeModal();bagSel=-1},
@@ -1590,7 +1630,8 @@ function update(dt,T){
  if(loc==='home'&&!homeGo){const[W,D]=homeDims();if(Math.abs(me.x)>W/2-.05&&Math.abs(me.z-DOORZ(D))<.6){homeGo=1;setTimeout(()=>homeGo=0,1800);goHomeRoom(homeRoom!=='living'?'living':me.x<0?'left':'right')}}
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
- c.set(creating?'wave':F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=groundY(me.x,me.z);
+ mealTick(dt);const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
+ c.set(creating?'wave':seated?meal.pose:F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?SEATY:groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
  for(const nb of NB){const g=nb.c.g;g.visible=!sl&&loc==='town';if(sl){nb.x=nb.door.x;nb.z=nb.door.z+.6;continue}
@@ -1660,7 +1701,7 @@ function onLive(all){all=all||{};const ids=Object.keys(all).filter(k=>all[k]&&al
   if(!p||p.look!==look){if(p){scene.remove(p.crit.g)}if(!p)toast(`${d.n} is here!`);const crit=addSil(makeKit(dc,d.o|0),'#a9bcd6');const tg=makeTag(d.n);tg.position.y=2.25;tg.scale.set(1.6/crit.g.scale.x,.4/crit.g.scale.x,1);crit.g.add(tg);bendAll();scene.add(crit.g);
    const bob=bobber.clone();bob.visible=false;scene.add(bob);
    p=Net.partners[id]={crit,look,c:dc,name:d.n,x:d.x,z:d.z,rot:d.r,phase:0,bob:p?p.bob:bob};if(p.bob!==bob)scene.remove(bob)}
-  Object.assign(p,{c:dc,tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall'][d.l|0]||'town',hr:['living','left','right'][d.hr|0]||'living',moving:!!d.m,f:d.f||0,name:d.n})}
+  Object.assign(p,{c:dc,tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall'][d.l|0]||'town',hr:['living','left','right'][d.hr|0]||'living',moving:!!d.m,f:d.f||0,st:d.st|0,name:d.n})}
  if(modalKind==='creator'&&cStep===0)drawCreator();
  for(const id in Net.partners)if(!seen[id]){const p=Net.partners[id];scene.remove(p.crit.g);scene.remove(p.bob);toast(`${p.name} left town.`);delete Net.partners[id]}
  setStatus()}
@@ -1669,10 +1710,10 @@ function netUpdate(dt,T){
   const dx=p.tx-p.x,dz=p.tz-p.z,dd=Math.hypot(dx,dz);if(dd>4){p.x=p.tx;p.z=p.tz}else{p.x+=dx*Math.min(1,dt*10);p.z+=dz*Math.min(1,dt*10)}
   let d=p.trot-p.rot;d=Math.atan2(Math.sin(d),Math.cos(d));p.rot+=d*Math.min(1,dt*12);
   p.phase=p.moving?p.phase+dt*12:p.phase*.85;const sw=Math.sin(p.phase)*.7*(p.moving?1:0);
-  g.position.set(p.x,p.loc==='town'?groundY(p.x,p.z):0,p.z);g.rotation.y=p.rot;c.set(p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
+  g.position.set(p.x,p.st?SEATY:p.loc==='town'?groundY(p.x,p.z):0,p.z);g.rotation.y=p.rot;c.set(p.st?(p.st===2?'sitdrink':'siteat'):p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
   p.bob.visible=!!p.f&&p.loc===loc&&loc==='town';if(p.f){p.bob.position.set(p.f[0],WY+.05+(p.f[2]?-.18:Math.sin(T*3)*.02),p.f[1])}}
  if(!Net.on)return;
- Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):0,m:me.speed>0?1:0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0};
+ Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'?(meal.pose==='sitdrink'?2:1):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0};
   const j=JSON.stringify(L);if(S.me&&j!==Net.lastLive){Net.lastLive=j;Net.base.child('live/'+Net.pid).set(L)}}
  if(Net.host){Net.clockT+=dt;if(Net.clockT>3){Net.clockT=0;netClock()}
   Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100];if(mayorOut())o.Mayor=[Math.round(MT.x*100)/100,Math.round(MT.z*100)/100,Math.round(MT.rot*100)/100];Net.base.child('npcs').set(o)}}}
@@ -1708,7 +1749,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?curRoom()[1]/2-1.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct()};
+window.__CH={blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),openCafe,get meal(){return meal}};
 }
 </script>
 </body>
