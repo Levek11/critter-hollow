@@ -368,7 +368,7 @@ const waterMats=[];
 const waterM=r=>{const t=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#3a97d2';g.fillRect(0,0,w,h);for(let y=8;y<h;y+=16){for(const[col,dy,lw]of[['#2c80bd',4,3],['#7cc8ef',0,2.5]]){g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(let x=0;x<=w;x+=4)g.lineTo(x,y+dy+Math.sin((x/w)*Math.PI*4+y)*3);g.stroke()}}},r);const m=new THREE.MeshLambertMaterial({map:t});waterMats.push(m);return m};
 const seaW=waterM([60,18]),riverW=waterM([1,20]),pondWM=waterM([2,2]);
 town.add(flat(240,72,seaW,0,58,WY));
-{const L=SHORE+.6+27.4;town.add(flat(4.6,L,riverW,9.5,(SHORE+.6-27.4)/2,WY));town.add(flat(4.6,52,riverW,9.5,-27.3-26,WY+CLH))}
+{const L=SHORE+.6+27.4;town.add(flat(4.6,L,riverW,9.5,(SHORE+.6-27.4)/2,WY));town.add(flat(4.6,52,riverW,9.5,-27.85-26,WY+CLH))}
 /* beach: sand that slopes gently down into the sea */
 {const g=new THREE.PlaneGeometry(96,22,64,44);g.rotateX(-Math.PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++){const z=P.getZ(i)+BEACH-1+11;P.setY(i,z<25.6?0:Math.max(-2.2,-(z-25.6)*.32))}g.computeVertexNormals();
  const sm=new THREE.Mesh(g,sandM([24,5]));sm.position.set(0,-.004,BEACH-1+11);sm.receiveShadow=true;town.add(sm)}
@@ -388,7 +388,7 @@ function bankStrip(pts,sd){const P=PROF.length,pos=[],uv=[],idx=[];let acc=0;
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:bankT([1,1],sd),side:THREE.DoubleSide}));m.receiveShadow=true;town.add(m);return m}
 {const W=[],E=[],WS=[],ES=[],UW=[],UE=[],PD=[];for(let z=-27.5;z<=25.6;z+=.5){(z<=BEACH+.5?W:WS).push([7.6+wv(z),z,1,0]);(z<=BEACH+.5?E:ES).push([11.4+wv(z+50),z,-1,0]);if(z>BEACH&&z<BEACH+.6){WS.push([7.6+wv(z),z,1,0]);ES.push([11.4+wv(z+50),z,-1,0])}}
- for(let z=-80;z<=-27.3;z+=.5){UW.push([7.6+wv(z),z,1,0]);UE.push([11.4+wv(z+50),z,-1,0])}
+ for(let z=-80;z<=-28.4;z+=.5){UW.push([7.6+wv(z),z,1,0]);UE.push([11.4+wv(z+50),z,-1,0])}
  for(let a=0;a<=Math.PI*2+.001;a+=Math.PI/48){const r=4.4+.12*Math.sin(a*5)+.07*Math.sin(a*9+1);PD.push([POND.x+Math.cos(a)*r,POND.z+Math.sin(a)*r,-Math.cos(a),-Math.sin(a)])}
  [W,E,PD].forEach(p=>bankStrip(p));[WS,ES].forEach(p=>bankStrip(p,1));[UW,UE].forEach(p=>{bankStrip(p).position.y=CLH})}
 function strip(cx,cz,len,w,rot,y){const t=canvasTex(256,64,(g,W,H)=>{g.fillStyle='#d49a58';g.fillRect(0,13,W,38);for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x,14,10,0,7);g.fill();g.beginPath();g.arc(x+8,50,10,0,7);g.fill()}
@@ -412,11 +412,14 @@ const cliffTex=canvasTex(256,256,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0
 cliffTex.wrapS=THREE.RepeatWrapping;
 const cliffTopTex=grass.clone();cliffTopTex.repeat.set(1,1);cliffTopTex.needsUpdate=true;
 const cliffMat=new THREE.MeshLambertMaterial({map:cliffTex}),cliffTopMat=carveM(new THREE.MeshLambertMaterial({map:cliffTopTex,color:"#dcead2"}));
-const CPROF=[[-.15,-2.4],[-.12,-1.2],[0,0],[.08,.9],[.18,1.8],[.26,2.7],[.36,3.4],[.42,CLH]];
-const TPROF=[.3,1,3,7,14,26,48];
+// rounded profile: soft fillet where the ground meets the wall, bulging face, rounded grassy shoulder on top
+const CPROF=[[-.95,-1.6],[-.8,-.02],[-.5,.07],[-.25,.26],[-.09,.58],[0,1.0],[.1,1.8],[.19,2.55],[.27,3.05],[.38,3.42],[.55,3.66],[.8,3.78],[1.12,CLH]];
+const CPS=(()=>{const a=[0];for(let i=1;i<CPROF.length;i++)a.push(a[i-1]+Math.hypot(CPROF[i][0]-CPROF[i-1][0],CPROF[i][1]-CPROF[i-1][1]));return a})(),CPL=CPS[CPS.length-1];
+const TPROF=[1.05,1.6,3,7,14,26,48];
+const cliffBulge=(acc,y)=>(.13*Math.sin(acc*.45+1.3)+.07*Math.sin(acc*1.3))*Math.sin(Math.PI*Math.min(1,Math.max(0,y/3.3)));
 function cliffLine(pts){const P=[];let acc=0;for(let i=0;i<pts.length;i++){const[x,z]=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
   if(i)acc+=Math.hypot(x-pts[i-1][0],z-pts[i-1][1]);const w=.18*Math.sin(acc*.7)+.1*Math.sin(acc*1.9+1);const nx=tz,nz=-tx;P.push([x+nx*w,z+nz*w,nx,nz,acc])}return P}
-function ribbon(P,prof,mat,uvf){const N=prof.length,pos=[],uv=[],idx=[];P.forEach(([x,z,nx,nz,acc])=>prof.forEach(([o,y],j)=>{const X=x+nx*o,Z=z+nz*o;pos.push(X,y,Z);uv.push(...uvf(X,Z,acc,y,j))}));
+function ribbon(P,prof,mat,uvf,bul){const N=prof.length,pos=[],uv=[],idx=[];P.forEach(([x,z,nx,nz,acc])=>prof.forEach(([o,y],j)=>{if(bul)o+=bul(acc,y);const X=x+nx*o,Z=z+nz*o;pos.push(X,y,Z);uv.push(...uvf(X,Z,acc,y,j))}));
  for(let i=0;i<P.length-1;i++)for(let j=0;j<N-1;j++){const a=i*N+j,b=a+N;idx.push(a,b,a+1,b,b+1,a+1)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
  const m=new THREE.Mesh(g,mat);m.receiveShadow=true;town.add(m);return m}
@@ -425,15 +428,18 @@ function cliffPath(segs){const out=[];for(const sg of segs){if(sg.arc){const[cx,
  const left=cliffPath([{line:[-CLX,70,-CLX,-C]},{arc:[-C,-C,R,Math.PI,Math.PI*1.5]},{line:[-C,-CLX,7.6,-CLX]}]);
  const right=cliffPath([{line:[11.4,-CLX,C,-CLX]},{arc:[C,-C,R,-Math.PI/2,0]},{line:[CLX,-C,CLX,70]}]);
  for(const pts of[left,right]){const P=cliffLine(pts);
-  ribbon(P,CPROF,cliffMat,(X,Z,acc,y)=>[acc/3.2,(y+2.4)/(CLH+2.4)]);
+  ribbon(P,CPROF,cliffMat,(X,Z,acc,y,j)=>[acc/3.2,1-(CPL-CPS[j])*.108],cliffBulge);
   const T=P.map(q=>q.slice());if(pts===left)T[T.length-1][0]+=.5;else T[0][0]-=.5;
   ribbon(T,TPROF.map(o=>[o,CLH+.002]),cliffTopMat,(X,Z)=>[X*G,Z*G])}
  // waterfall where the river drops off the top cliff
  const wf=canvasTex(64,128,(g,W,H)=>{g.fillStyle='#5fb2e2';g.fillRect(0,0,W,H);for(let i=0;i<40;i++){g.fillStyle=['#e8f6ff','#9fd6f5','#3f97cf'][i%3];g.fillRect(crnd()*W,crnd()*H,1.5+crnd()*2.5,14+crnd()*30)}},[2,1]);
  const wfm=new THREE.MeshLambertMaterial({map:wf});waterMats.push(wfm);window.__wf=wf;
- const fall=new THREE.Mesh(new THREE.PlaneGeometry(4.7,CLH+.1,1,6),wfm);fall.position.set(9.5,WY+CLH/2,-27.25);town.add(fall);
+ const fg=new THREE.PlaneGeometry(4.7,CLH+.9,16,18),FP=fg.attributes.position,FH=(CLH+.9)/2;
+ for(let i=0;i<FP.count;i++){const x=FP.getX(i),y=FP.getY(i);let Y=y,Z=-.35*(x/2.35)**2;const top=FH-1.1;if(y>top){const a=(y-top)/1.1*Math.PI/2,r=1.1/(Math.PI/2);Y=top+r*Math.sin(a);Z-=r*(1-Math.cos(a))}FP.setXYZ(i,x,Y,Z)}
+ fg.computeVertexNormals();const fall=new THREE.Mesh(fg,wfm);fall.position.set(9.5,0,-27.25);town.add(fall);
+ {const b=new THREE.Box3().setFromObject(fall);fall.position.y+=(WY+CLH)-b.max.y}
  const spl=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.7,depthWrite:false});window.__spl=[];
- for(let i=0;i<5;i++){const s=mesh(sph(.6,10,6),spl,7.9+i*.8,WY+.05,-26.9,false);s.scale.set(1,.35,.8);town.add(s);__spl.push(s)}
+ for(let i=0;i<9;i++){const s=mesh(sph(.45+crnd()*.3,12,8),spl,7.6+i*.48,WY+.05,-26.85+crnd()*.3,false);s.scale.set(1,.35,.8);town.add(s);__spl.push(s)}
  // a couple of rocks where the side cliffs meet the beach
  for(const[x,z,s]of[[-26,24.5,.9],[-25.2,26.4,.55],[26.1,23.6,.8],[25.4,25.8,.6]]){const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.5,z);r.rotation.set(x,z,s);town.add(r);circles.push({x,z,r:s+.3})}
 }
@@ -956,7 +962,7 @@ let last=performance.now(),saveT=0,camInit=false,warnH=0,warnE=0;const camT=new 
 function blocked(x,z,self){
  if(!self&&INT[loc]){const I=INT[loc];if(x<-I.W/2+.3||x>I.W/2-.3||z<-I.D/2+.4||z>I.D/2-.1)return true;for(const b of I.obs)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return true;for(const c of I.circ)if((x-c.x)**2+(z-c.z)**2<c.r*c.r)return true;return false}
  if(!self&&loc==='home'){const[W,D]=room();if(x<-W/2+.3||x>W/2-.3||z<-D/2+.4||z>D/2-.1)return true;for(const it of S.house){const f=FURNBY[it.k];if(f.flat)continue;const r=Math.max(f.w,f.d)*.42;if((x-it.x)**2+(z-it.z)**2<r*r&&(me.x-it.x)**2+(me.z-it.z)**2>=r*r)return true}return false}
- if(x<-26.9||x>26.9||z<-26.9||z>27.6)return true;
+ if(x<-26.6||x>26.6||z<-26.6||z>27.6)return true;
  for(const[a,b]of[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]])if(waterType(x+a,z+b))return true;
  for(const b of boxes)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return true;
  for(const c of circles)if((x-c.x)**2+(z-c.z)**2<c.r*c.r)return true;
