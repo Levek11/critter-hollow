@@ -1211,16 +1211,10 @@ function openMap(){if(!mapTerrain)mapTerrain=buildMapTerrain();const L=mapItems(
  const list=L.filter(it=>it.k!=='me').map(it=>`<button class="ml ${mapSel===it.k?'on':''}" data-a="mapsel" data-v="${it.k}"><span class="mli">${MAPICON[it.ic](it.col)}</span>${esc(it.n)}</button>`).join('');
  openModal('map',`<h2>${esc(S.townName||'Critter Hollow')} Town Map</h2><div class="mapwrap"><div class="mapbox"><img src="${mapTerrain}" alt="Town map">${icons}</div><div class="mlist"><button class="ml ${mapSel==='me'?'on':''}" data-a="mapsel" data-v="me"><span class="mli">${MAPICON.me()}</span>You are here</button>${list}</div></div><button class="b big alt" data-a="close">Close</button>`)}
 
-let townGrid=null;
-function buildTownGrid(){const P=[],X0=-26.25,X1=26.25,Z0=-26.25,Z1=27.5,ok=(x,z)=>!waterType(x,z),w=.04,y=.05,q=(x0,z0,x1,z1)=>{P.push(x0,y,z0,x1,y,z0,x1,y,z1,x0,y,z0,x1,y,z1,x0,y,z1)};
- for(let x=X0;x<=X1+.01;x+=TT)for(let z=Z0;z<Z1-.01;z+=TT)if(ok(x,z+TT/2))q(x-w,z,x+w,z+TT);
- for(let z=Z0;z<=Z1+.01;z+=TT)for(let x=X0;x<X1-.01;x+=TT)if(ok(x+TT/2,z))q(x,z-w,x+TT,z+w);
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));townGrid=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}));townGrid.renderOrder=3;town.add(townGrid);bendAll()}
 function openMenu(armed){openModal('menu',`<h2>Menu</h2><p class="sub">${esc(S.me?S.me.name:'')} · Day ${S.day}</p>
  <button class="b big" data-a="stats">My critter</button>
  <button class="b big alt" data-a="design">Walls &amp; floor</button>
  <button class="b big alt" data-a="look">Change my look</button>
- <button class="b big alt" data-a="tgrid">${townGrid&&townGrid.visible?'Hide':'Show'} town grid</button>
  <h3>Play together</h3>${Net.on?`<p class="note">Your town code is <b style="font-size:20px;letter-spacing:2px">${esc(Net.code)}</b>. ${Object.keys(Net.partners).length?'Your partner is here!':'Send the link to your partner so they can join your town.'}</p><div class="tabs"><button class="b" data-a="share">Share link</button><button class="b alt" data-a="copylink">Copy link</button></div><label for="jc">Join a different town</label><div class="tabs"><input type="text" id="jc" maxlength="8" placeholder="Town code" style="text-transform:uppercase;margin:0"><button class="b alt" data-a="join">Join</button></div><p class="note">Joining switches this phone to that town. Your critter, bag and skills come with you.</p>`:`<p class="note">${Net.why||'Playing on two phones works once the game is on its own website.'}</p>`}
  <button class="b big alt" data-a="${armed?'reset2':'reset'}">${armed?'Tap again to erase everything':'Start over'}</button>
  <button class="b big alt" data-a="close">Close</button>`)}
@@ -1287,7 +1281,6 @@ const H={
   if(S.needs.hunger>=97){toast("You're full!");return}const add=Math.round(it.fill*(it.kind==='dish'&&!CAFE.some(c=>c.k===s.k)?1+.1*(lvl('cooking')-1):1));S.needs.hunger=Math.min(100,S.needs.hunger+add);removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;sfx('pop');toast(`Yum! +${add} food`);save();hud();openBag()},
  shift:()=>{closeModal();fade('Stocking shelves…',()=>{if(S.shiftDay!==S.day){S.shiftDay=S.day;S.shiftN=0}S.shiftN++;const p=pay();addBells(p);S.mins=Math.min(S.mins+180,1439);netClock();S.needs.energy=Math.max(0,S.needs.energy-25);S.needs.hunger=Math.max(0,S.needs.hunger-15);xp('work',4);save();setTimeout(()=>say('Hazel',[['Great work today, dear!','You sorted every shelf. Wonderful!',"Customers loved you. Well, one customer. But they loved you a lot."][Math.floor(Math.random()*3)],`Here's your pay: *${p.toLocaleString()} bells*.`]),900)})},
  mapsel:v=>{mapSel=mapSel===v?null:v;const y=$('sheet').scrollTop;openMap();$('sheet').scrollTop=y},
- tgrid:()=>{if(!townGrid)buildTownGrid();else townGrid.visible=!townGrid.visible;openMenu(false)},
  hstyle:v=>{const st=HSTYLES[v];if(!st||st.unlock>S.homeLv)return;S.hstyle=v;buildMyHouse();sfx('pop');save();openShop();toast('Your house is now '+(/^[AEIOU]/.test(st.n)?'an ':'a ')+st.n+' house!')},
  expand:()=>{const c=EXPAND[S.homeLv+1];if(!c||S.bells<c)return;addBells(-c);S.homeLv++;buildRoom();buildMyHouse();sfx('yay');save();hud();openShop();toast('Your house is bigger now!')},
  stats:()=>openStats(),
