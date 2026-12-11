@@ -1129,7 +1129,7 @@ function makeRoom(W,D,floorDraw,a,b,band,lightCol){const g=new THREE.Group();g.v
  g.add(flat(1.6,.9,M('#9b6a44'),0,D/2-.5,.02));
  const L=new THREE.PointLight(lightCol||0xffd9a0,.95,W*1.8);L.position.set(0,3.6,.5);g.add(L);return g}
 const backWin=(g,x,D)=>g.add(mesh(box(1.5,1.3,.05),skyWin,x,2.3,-D/2+.02,false),mesh(box(1.7,.12,.2),M('#ffffff'),x,1.6,-D/2+.05,false));
-const INT={};
+const INT={},CAFE_TABLES=[[-4.0,1.0],[-1.9,1.0],[1.9,1.0],[4.0,1.0]];
 // café
 {const W=12,D=9,g=makeRoom(W,D,(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=(y/32)%2?'#b07a4c':'#a36f43';c.fillRect(0,y,w,30);c.fillStyle='#7d5333';c.fillRect(0,y+30,w,2);c.fillRect((y*37)%w,y,2,30);c.fillRect((y*91+128)%w,y,2,30)}},'#f1e0c2','#8a5a36','#6b4229',0xffc98a);
  const wood=M('#a8734a'),top=M('#f4ead8');
@@ -1144,11 +1144,11 @@ const INT={};
  g.add(new THREE.Mesh(new THREE.PlaneGeometry(4,1.75),new THREE.MeshBasicMaterial({map:mb})));g.children[g.children.length-1].position.set(0,2.65,-D/2+.03);
  backWin(g,-4.4,D);backWin(g,4.4,D);
  const obs=[{x0:-3.3,x1:3.3,z0:-D/2,z1:-D/2+2.15}],circ=[];
- for(const[x,z]of[[-3.8,.6],[3.8,.6],[-3.8,3.0],[3.8,3.0]]){const t=makeFurn('table');t.position.set(x,0,z);t.scale.setScalar(.85);g.add(t);for(const s of[-1,1]){const ch=makeFurn('chair');ch.position.set(x+s*.95,0,z);ch.rotation.y=-s*Math.PI/2;ch.scale.setScalar(.85);g.add(ch)}obs.push({x0:x-1.35,x1:x+1.35,z0:z-.6,z1:z+.6})}
+ for(const[x,z]of CAFE_TABLES){const t=makeFurn('table');t.position.set(x,0,z);t.scale.setScalar(.85);g.add(t);for(const s of[-1,1]){const ch=makeFurn('chair');ch.position.set(x,0,z+s*.95);ch.rotation.y=s<0?0:Math.PI;ch.scale.setScalar(.85);g.add(ch)}obs.push({x0:x-.62,x1:x+.62,z0:z-1.32,z1:z+1.32})}
  // warm wall sconces instead of hanging lamps, and a little candle on each table
  const brass=M('#b8893c'),glow=new THREE.MeshBasicMaterial({color:'#ffd98a'});
  for(const[x,z,ry]of[[-2.6,-D/2+.12,0],[2.6,-D/2+.12,0],[-W/2+.12,1.8,Math.PI/2],[W/2-.12,1.8,-Math.PI/2]]){const s2=new THREE.Group();s2.add(mesh(box(.22,.34,.06),brass,0,0,0,false),mesh(box(.06,.06,.22),brass,0,-.05,.12,false),mesh(cyl(.13,.09,.22,10),M('#f6e2b8'),0,.12,.26,false),mesh(sph(.07,8,6),glow,0,.08,.26,false));s2.position.set(x,2.35,z);s2.rotation.y=ry;g.add(s2)}
- for(const[x,z]of[[-3.8,.6],[3.8,.6],[-3.8,3.0],[3.8,3.0]]){g.add(mesh(cyl(.07,.07,.16,10),M('#f6efe0'),x,.95,z,false),mesh(sph(.045,6,4),glow,x,1.06,z,false))}
+ for(const[x,z]of CAFE_TABLES){g.add(mesh(cyl(.07,.07,.16,10),M('#f6efe0'),x,.95,z,false),mesh(sph(.045,6,4),glow,x,1.06,z,false))}
  for(const x of[-5.4,5.4]){const f=makeFurn('fern');f.position.set(x,0,-D/2+.6);g.add(f);circ.push({x,z:-D/2+.6,r:.5})}
  const pip=makeKit('waddle',0);
  pip.g.position.set(0,.5,-D/2+.75);pip.baseY=.5;g.add(mesh(box(1.2,.5,.8),M('#8a5a3b'),0,.25,-D/2+.75));g.add(pip.g);
@@ -1360,8 +1360,8 @@ function openCafe(){const tot=cartCost(),left=S.bells-tot,cof=cart.filter(k=>k==
  <div class="ofoot"><div><b>Your order</b>${cart.length?` · <span class="pr">${tot.toLocaleString()} bells</span>`:''}</div>${tray}
  <div class="obtn"><button class="b" data-a="ceat" ${cart.length?'':'disabled'}>Eat here</button><button class="b alt" data-a="cgo" ${cart.length?'':'disabled'}>To go</button><button class="b alt" data-a="cclose">${cart.length?'Cancel':'Bye!'}</button></div></div>`)}
 /* sit at a free table and eat the order */
-const CAFE_TABLES=[[-3.8,.6],[3.8,.6],[-3.8,3.0],[3.8,3.0]],SEATY=.31;let meal=null;
-function cafeSeats(){const o=[];for(const[x,z]of CAFE_TABLES)for(const s of[-1,1])o.push({tx:x,tz:z,s,x:x+s*.98,z});return o}
+const SEATY=.31;let meal=null;const camLook=new THREE.Vector3(),camV=new THREE.Vector3();let camInit2=false;
+function cafeSeats(){const o=[];for(const[x,z]of CAFE_TABLES)for(const s of[-1,1])o.push({tx:x,tz:z,s,x,z:z+s*.98});return o}
 function foodMesh(k){const g=new THREE.Group(),d=CAFE.find(x=>x.k===k),plate=M('#fbf7ef');
  if(d.kind==='drink'){g.add(mesh(cyl(.09,.08,.17,14),M(k==='coffee'?'#f3ece0':'#e86a5a'),0,.085,0,false),mesh(cyl(.08,.08,.01,14),M(d.c),0,.17,0,false));const h=mesh(new THREE.TorusGeometry(.045,.014,6,12),M(k==='coffee'?'#f3ece0':'#e86a5a'),.1,.09,0,false);g.add(h)}
  else{g.add(mesh(cyl(.17,.14,.025,18),plate,0,.0125,0,false));
@@ -1371,20 +1371,20 @@ function foodMesh(k){const g=new THREE.Group(),d=CAFE.find(x=>x.k===k),plate=M('
   if(k==='pancakes'){for(let i=0;i<3;i++)g.add(mesh(cyl(.12,.12,.035,16),M(d.c),0,.045+i*.037,0,false));g.add(mesh(box(.06,.03,.06),M('#fff3c4'),0,.15,0,false),mesh(cyl(.11,.11,.006,16),M('#b5651d'),0,.136,0,false))}}
  return g}
 function startMeal(items){const I=INT.cafe,seats=cafeSeats(),taken=s=>Object.values(Net.partners).some(p=>p.loc==='cafe'&&Math.hypot(p.x-s.x,p.z-s.z)<.7);
- const free=seats.filter(s=>!taken(s));if(!free.length)return false;free.sort((a,b)=>Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z));const st=free[0];
- const food=items.map((k,i)=>{const m=foodMesh(k);m.position.set(st.tx+st.s*.3,.665,st.tz+(i-(items.length-1)/2)*.27);I.g.add(m);return m});
- const per=clamp(6.5/items.length,1.6,3.5);meal={st,items,food,i:-1,t:0,per,pose:'walk',gain:[0,0]};
- const ax=Math.sign(st.x)*1.7,aisle=1.8;
- walkTo([[ax,clamp(me.z,-1,aisle)],[ax,aisle],[st.x,aisle],[st.x,st.z]],()=>{meal.pose='sit';meal.t=-.7;me.rot=-st.s*Math.PI/2},2.6);return true}
+ const free=seats.filter(s=>!taken(s));if(!free.length)return false;free.sort((a,b)=>(a.s-b.s)*50+Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z));const st=free[0];
+ const food=items.map((k,i)=>{const m=foodMesh(k);m.position.set(st.tx+(i-(items.length-1)/2)*.25,.665,st.tz+st.s*.3);I.g.add(m);return m});
+ const per=clamp(6.5/items.length,1.6,3.5),az=st.s<0?-1.0:2.9,cx=clamp(me.x,-.9,.9);st.az=az;meal={st,items,food,i:-1,t:0,per,pose:'walk',gain:[0,0]};
+ const path=(st.s<0&&me.z<-.5)?[[st.x,az]]:[[cx,me.z],[cx,az],[st.x,az]];
+ walkTo(path.concat([[st.x,st.z]]),()=>{meal.pose='sit';meal.t=-.7;me.rot=st.s<0?0:Math.PI},2.6);return true}
 function mealTick(dt){if(!meal||meal.pose==='walk')return;const m=meal;
  if(m.pose==='up'||m.done)return;
- let d=(-m.st.s*Math.PI/2)-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*10);
+ let d=(m.st.s<0?0:Math.PI)-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*10);
  m.t+=dt;if(m.t<0)return;
  if(m.i<0||m.t>=m.per){if(m.i>=0){const k=m.items[m.i];m.food[m.i].visible=false;const[f,e]=consume(k);m.gain[0]+=f;m.gain[1]+=e;hud();sfx('pop')}
   m.i++;m.t=0;if(m.i>=m.items.length){endMeal();return}m.pose=ITEMS[m.items[m.i]].kind==='drink'?'sitdrink':'siteat';m.food[m.i].userData.drink=m.pose==='sitdrink';if(m.pose==='sitdrink')m.food[m.i].visible=false}
  const f=m.food[m.i];if(f.visible)f.scale.setScalar(Math.max(.15,1-m.t/m.per*.85))}
 function endMeal(){const m=meal;m.done=1;m.pose='sit';const[f,e]=m.gain;save();sfx('yay');
- setTimeout(()=>{m.pose='up';walkTo([[m.st.x,1.8]],()=>{m.food.forEach(o=>INT.cafe.g.remove(o));meal=null;toast(`Yum! ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`)},1.6)},500)}
+ setTimeout(()=>{m.pose='up';walkTo([[m.st.x,m.st.az]],()=>{m.food.forEach(o=>INT.cafe.g.remove(o));meal=null;toast(`Yum! ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`)},1.6)},500)}
 function consume(k){const it=ITEMS[k],N=S.needs;let en=it.en||0;if(k==='coffee'){if(!coffeeLeft())en=0;else{if(S.cafe.d!==S.day)S.cafe={d:S.day,c:0};S.cafe.c++}}
  const f=Math.min(100-N.hunger,it.fill||0),e=Math.min(100-N.energy,en);N.hunger+=f;N.energy+=e;return[Math.round(f),Math.round(e)]}
 const MAYOR_L=["Running a town is hard work. Mostly I sign things. Very important things!","Have you tried Waddle's pancakes? Strictly for official taste-testing, of course.","Hazel tells me business is booming. That's thanks to you, {n}!","Someday I'd like a museum in town. Or a bandstand. Or both!","Every new neighbor makes Critter Hollow a little cozier.","My hat? It's the official mayor hat. I wear it to bed. Officially."];
@@ -1651,10 +1651,12 @@ function update(dt,T){
  // camera
  if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L,L?.5:-.9,me.z);camP.set(me.x+L,L?1.6:2.6,me.z+(L?5.2:6.8))}
  else if(loc==='home'){const f=fitRoomCam(...homeDims());camT.copy(f.t);camP.copy(f.p)}
+ else if(meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine){const f=meal.st.s<0,P=innerWidth>innerHeight;camT.set(me.x*.85,.65,me.z+(f?.4:-.3));camP.set(me.x*.85,P?4.1:4.6,me.z+(f?(P?5.6:7.0):4.6))}
  else if(loc!=='town'){const k=Math.max(1,curRoom()[1]/8);camT.set(me.x*.5,.6,me.z*.3);camP.set(me.x*.5,9.5*k,me.z*.3+10*k)}
  else{const L=innerWidth>innerHeight;camT.set(me.x,1.1,me.z-(L?1.2:3.4));camP.set(me.x,L?7.2:7.8,me.z+(L?9.4:11.8))}
  if(!camInit){camera.position.copy(camP);camInit=true}else camera.position.lerp(camP,Math.min(1,dt*6));
- if(creating)camera.lookAt(camT);else camera.lookAt(camera.position.x+camT.x-camP.x,camera.position.y+camT.y-camP.y,camera.position.z+camT.z-camP.z);
+ camLook.lerp(camV.subVectors(camT,camP),camInit2?Math.min(1,dt*5):1);camInit2=true;
+ if(creating)camera.lookAt(camT);else camera.lookAt(camera.position.x+camLook.x,camera.position.y+camLook.y,camera.position.z+camLook.z);
  sun.position.set(me.x+9,18,me.z+7);sun.target.position.set(me.x,0,me.z);
  // fishing
  if(F.on){F.t+=dt;let y=WY+.05+Math.sin(T*3)*.02;
