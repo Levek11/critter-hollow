@@ -27,6 +27,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8cc66a;color:var(--in
 button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:6px 0 4px}.cpick{border:2px solid #ead9b3;background:#fffaf0;border-radius:16px;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:0;font:600 13px Fredoka,sans-serif;color:#4a3424;cursor:pointer;min-height:44px}.cpick img{width:100%;aspect-ratio:1;object-fit:contain}.cpick.on{border-color:#5f9e4a;background:#eaf5df;box-shadow:0 0 0 2px #5f9e4a}.cpick.taken{opacity:.4;filter:grayscale(1)}
 </style>
 </head>
 <body>
@@ -143,6 +144,25 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="characters/kit/critter-kit.js"></script>
+<script>window.ROSTER={};</script>
+<script src="characters/gus/spec.js"></script><script>ROSTER.gus=CHARACTER</script>
+<script src="characters/waddle/spec.js"></script><script>ROSTER.waddle=CHARACTER</script>
+<script src="characters/barnaby/spec.js"></script><script>ROSTER.barnaby=CHARACTER</script>
+<script src="characters/hazel/spec.js"></script><script>ROSTER.hazel=CHARACTER</script>
+<script src="characters/daisy/spec.js"></script><script>ROSTER.daisy=CHARACTER</script>
+<script src="characters/ziggy/spec.js"></script><script>ROSTER.ziggy=CHARACTER</script>
+<script src="characters/coco/spec.js"></script><script>ROSTER.coco=CHARACTER</script>
+<script src="characters/pearl/spec.js"></script><script>ROSTER.pearl=CHARACTER</script>
+<script src="characters/clover/spec.js"></script><script>ROSTER.clover=CHARACTER</script>
+<script src="characters/bruno/spec.js"></script><script>ROSTER.bruno=CHARACTER</script>
+<script src="characters/juniper/spec.js"></script><script>ROSTER.juniper=CHARACTER</script>
+<script src="characters/maple/spec.js"></script><script>ROSTER.maple=CHARACTER</script>
+<script src="characters/pepper/spec.js"></script><script>ROSTER.pepper=CHARACTER</script>
+<script src="characters/biscuit/spec.js"></script><script>ROSTER.biscuit=CHARACTER</script>
+<script src="characters/chestnut/spec.js"></script><script>ROSTER.chestnut=CHARACTER</script>
+<script src="characters/truffle/spec.js"></script><script>ROSTER.truffle=CHARACTER</script>
+<script src="characters/fern/spec.js"></script><script>ROSTER.fern=CHARACTER</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -183,17 +203,26 @@ const FURN=[
  {k:'bed',n:'Cozy Bed',p:1500,w:1.4,d:2.2},
  {k:'sofa',n:'Comfy Sofa',p:1800,w:2,d:.9}
 ];
-const NB=[
- {n:'Clover',sp:'bunny',fur:'#f7f1e6',shirt:'#f3c84b',hx:-19,hz:3,wall:'#fff3e0',roof:'#e7a83b',
-  lines:["Hi {n}! Isn't the sunshine just the best?","I planted daisies by my door. Well, I tried. They're more like… sticks.","Have you fished in the pond? I heard a goldfish lives in there somewhere!","If you ever need a friend, I'm right here. Hop hop!","Bruno tried to teach me push-ups. I did one and a half."],
-  am:"Good morning, {n}! I've been up since sunrise!",pm:"Ooh, it's getting late. Sweet dreams soon, okay?"},
- {n:'Bruno',sp:'dog',fur:'#a8754b',shirt:'#e86a5a',hx:-14,hz:14,wall:'#f3e3c3',roof:'#5aa9e6',
-  lines:["Hey {n}! I just ran fifty laps around the pond. Okay, five. Okay, one.","Shaking trees is great exercise. Arms of steel!","The ocean's where the big fish are. Red snapper! You've gotta be quick, though.","You look strong today, {n}. Keep it up!","My house is right by the beach so I can do sand sprints. Haven't yet. Soon."],
-  am:"Rise and shine, {n}! Best part of the day!",pm:"Rainbow trout bite in the evening. Just saying!"},
- {n:'Maple',sp:'fox',fur:'#e0874a',shirt:'#b388eb',hx:15,hz:10,wall:'#f6e6f0',roof:'#7a5fae',
-  lines:["{n}, darling, your house needs more lamps. Trust me.","I'm painting the river today. It keeps moving, which is very rude.","Waddle's pancakes are the only reason I get out of bed. Don't tell anyone.","Does my tail look fluffier today? Be honest. Actually, don't.","Clover gave me a 'daisy.' It's a stick. I love it anyway."],
-  am:"Morning, {n}. I need tea before I'm fabulous.",pm:"The squid come out at night by the beach. Mysterious, like me."}
-];
+const WORKERS=['barnaby','hazel','waddle'];
+const PLAYABLE=['gus','clover','bruno','juniper','maple','pepper','daisy','ziggy','coco','pearl','biscuit','chestnut','truffle','fern'];
+const SPN={gus:'groundhog',clover:'rabbit',bruno:'dog',juniper:'cat',maple:'fox',pepper:'mouse',daisy:'cow',ziggy:'zebra',coco:'monkey',pearl:'lamb',biscuit:'hamster',chestnut:'squirrel',truffle:'pig',fern:'deer'};
+const NBD={
+ gus:{likes:'fish',wall:'#f4e6d0',roof:'#5f9e4a',lines:["Hey {n}! Want to go fishing at the pond later?","I dug a tunnel under my house once. Don't tell the mayor.","Every February I check for my shadow. Every year I forget why.","The apples on the east side taste the best. Trust me.","If you see a big shadow in the river, that's a fish. Probably."],am:"Morning, {n}! I've been up since five. Groundhog habits.",pm:"Getting dark. Time to burrow in soon."},
+ clover:{likes:'dish',wall:'#fff3e0',roof:'#e7a83b',lines:["Hi {n}! Isn't the sunshine just the best?","I planted daisies by my door. Well, I tried. They're more like… sticks.","Have you fished in the pond? I heard a goldfish lives in there somewhere!","If you ever need a friend, I'm right here. Hop hop!","I tried push-ups today. I did one and a half."],am:"Good morning, {n}! I've been up since sunrise!",pm:"Ooh, it's getting late. Sweet dreams soon, okay?"},
+ bruno:{likes:'fish',wall:'#f3e3c3',roof:'#5aa9e6',lines:["Hey {n}! I just ran fifty laps around the pond. Okay, five. Okay, one.","Shaking trees is great exercise. Arms of steel!","The ocean's where the big fish are. Red snapper! You've gotta be quick, though.","You look strong today, {n}. Keep it up!","I'm training for sand sprints on the beach. Haven't started. Soon."],am:"Rise and shine, {n}! Best part of the day!",pm:"Rainbow trout bite in the evening. Just saying!"},
+ juniper:{likes:'fruit',wall:'#e8f1e4',roof:'#4f8a5a',lines:["Oh, hello {n}. I was just reading by the pond.","Some fish only come out at night. I read that somewhere. Probably here.","It's quiet here. I like that.","I'm trying to read every book in Town Hall. The mayor keeps lending me more.","A cocoa from Waddles and a good book. That's a perfect afternoon."],am:"Morning, {n}. Tea and a book, that's my plan.",pm:"Stargazing tonight, I think. Want to join?"},
+ maple:{likes:'furn',wall:'#f6e6f0',roof:'#7a5fae',lines:["{n}, darling, your house needs more lamps. Trust me.","I'm painting the river today. It keeps moving, which is very rude.","Waddle's pancakes are the only reason I get out of bed. Don't tell anyone.","Does my tail look fluffier today? Be honest. Actually, don't.","Someone gave me a 'daisy.' It's a stick. I love it anyway."],am:"Morning, {n}. I need tea before I'm fabulous.",pm:"The squid come out at night by the beach. Mysterious, like me."},
+ pepper:{likes:'dish',wall:'#fdeef3',roof:'#e86a5a',lines:["{n}! Hi hi hi! I LOVE it here!","I've already met everyone in town. Twice!","Want to race to the beach? Ready, set… oh, you're not moving.","My house is tiny, but so am I!","I'm the fastest critter in town. Well, I say I am."],am:"Good morning {n}!! What are we doing today?!",pm:"I'm not sleepy. I'm not sleepy. I'm a little sleepy."},
+ daisy:{likes:'dish',wall:'#fff8e8',roof:'#c9993f',lines:["Morning! I baked too many apple muffins again. Want one?","Apple pie needs three apples. Four if you're me.","I like to hum while I bake. Moo-sic, I call it.","You look hungry, {n}. Have you eaten today?","My grandma's recipe book has a cow on every page. Coincidence?"],am:"Good morning, {n}! The oven's already warm.",pm:"Time for warm milk and bed. Night night!"},
+ ziggy:{likes:'furn',wall:'#eef2f6',roof:'#36302e',lines:["Hey {n}! Want to help me carry some boxes? I'm redecorating. Again.","Stripes go with everything. That's just science.","I moved my sofa four times today. It's perfect now. Probably.","Hazel's furniture is top notch. I'd know, I've bought half of it.","Ever notice how a lamp changes a whole room? Life-changing."],am:"Morning, {n}! Big plans for my living room today.",pm:"One more rearrange, then bed. Okay, two."},
+ coco:{likes:'fruit',wall:'#fff1d6',roof:'#a8432f',lines:["Ooh! Have you seen the big tree by the river? Best climbing in town!","Apples are good. Bananas would be better. Just saying.","I can hang upside down for an hour. Want to see? No? Okay.","Did you hear that? That was a fish jumping. Or my stomach.","Tag! You're it! …Hey, come back!"],am:"Good morning, {n}! I've been swinging since sunrise!",pm:"Whew, what a day. Even monkeys need sleep."},
+ pearl:{likes:'furn',wall:'#fbe9ee',roof:'#b07083',lines:["Hello! I'm knitting scarves for everyone this winter. What's your favorite color?","My wool gets extra fluffy when it rains. It's a whole thing.","A cozy chair and some yarn. That's all I need.","I knitted a tiny sweater for my teapot. It looks very warm.","You should come see my house sometime. It's very soft."],am:"Good morning, {n}. I already knitted two rows!",pm:"Getting chilly. Time for a blanket and a book."},
+ biscuit:{likes:'fruit',wall:'#fff3dc',roof:'#e3a04e',lines:["I stuffed six acorns in my cheeks. That's a new record!","Have you tried running on a wheel? It's great. You go nowhere fast!","Apples are my favorite. Also seeds. Also everything.","I'm saving snacks for winter. And spring. And summer.","Psst, {n}. I know where all the best apple trees are."],am:"Morning, {n}! I already ate breakfast. Twice.",pm:"Time to curl up in my nest. Night!"},
+ chestnut:{likes:'furn',wall:'#f8ead6',roof:'#7a3e1c',lines:["I buried an acorn somewhere around here. Or was it over there?","My tail is a great blanket. Very practical.","I'm building a bookshelf just for acorns. Fancy, right?","Clap if you love sunny days! *clap clap*","You've got good taste, {n}. I can tell."],am:"Morning, {n}! Busy day of acorn counting ahead.",pm:"Time to curl up under my tail. Night night."},
+ truffle:{likes:'dish',wall:'#fde8e4',roof:'#6b7a3a',lines:["My garden's tomatoes are almost ready. I can't wait to eat… I mean share them!","Mud baths are great for your skin. Trust me.","Have you tried the soup at Waddles? I've tried it nine times.","Watering plants is like giving them a hug. A wet hug.","I'm growing the biggest pumpkin in town. It's the size of an apple right now."],am:"Morning, {n}! The garden's waiting!",pm:"Long day in the garden. Time for a snack and bed."},
+ fern:{likes:'fish',wall:'#eef3e2',roof:'#c27a3c',lines:["The meadow's so pretty in the morning. Want to go for a walk?","I like fishing by the river. It's so peaceful.","My antlers catch leaves sometimes. I call it fashion.","Have you seen the stars from the beach? Lovely.","I read that deer can run really fast. I prefer strolling."],am:"Good morning, {n}. The dew is sparkly today.",pm:"Evening already? The sunset was beautiful."}};
+const SLOTS=[{x:-19,z:3},{x:-14,z:14},{x:15,z:10},{x:-20,z:-21}];
+const NB=[];
 const ITEMS={};
 FISH.forEach(f=>ITEMS[f.k]={n:f.n,p:f.p,kind:f.junk?'junk':'fish',c:f.c});
 FURN.forEach(f=>ITEMS[f.k]={n:f.n,p:Math.round(f.p/2),kind:'furn',c:'#b98b5e'});
@@ -206,10 +235,6 @@ const LVX=[0,8,25,55,100];
 const TITLES=['Shop Helper','Stock Keeper','Cashier','Assistant Manager','Shop Manager'];
 const FRL=[[0,'Acquaintance'],[8,'Friend'],[20,'Good friend'],[40,'Best friend']];
 const LIKEW={dish:'home-cooked food',fish:'fish',furn:'furniture',fruit:'fruit'};
-NB.push({n:'Juniper',sp:'cat',fur:'#8c8f99',shirt:'#7bc47f',hx:-20,hz:-21,wall:'#e8f1e4',roof:'#4f8a5a',likes:'fruit',
-  lines:["Oh, hello {n}. I was just reading by the pond.","Some fish only come out at night. I read that somewhere. Probably here.","It's quiet here. I like that.","I'm trying to read every book in Town Hall. The mayor keeps lending me more.","A cocoa from Waddles and a good book. That's a perfect afternoon."],
-  am:"Morning, {n}. Tea and a book, that's my plan.",pm:"Stargazing tonight, I think. Want to join?"});
-NB[0].likes='dish';NB[1].likes='fish';NB[2].likes='furn';
 const CAFE=[
  {k:'coffee',n:'Acorn Coffee',cost:120,en:20,kind:'drink',c:'#7a4b2e'},
  {k:'cocoa',n:'Hot Cocoa',cost:150,fill:10,en:8,kind:'drink',c:'#b0703f'},
@@ -220,10 +245,6 @@ const CAFE=[
 CAFE.forEach(d=>ITEMS[d.k]={n:d.n,p:Math.round(d.cost*.3),kind:d.kind,c:d.c,fill:d.fill||0,en:d.en||0});
 const MAYOR='Mayor Barnaby',BARISTA='Waddle';
 
-const NEW=[
- {n:'Pepper',sp:'mouse',fur:'#a8754b',shirt:'#f49ac1',wall:'#fdeef3',roof:'#e86a5a',likes:'dish',
-  lines:["{n}! Hi hi hi! I just moved in and I LOVE it here!","I've already met everyone. Twice!","Want to race to the beach? Ready, set… oh, you're not moving.","My house is tiny, but so am I!","Bruno says I'm the fastest critter in town. I believe him!"],
-  am:"Good morning {n}!! What are we doing today?!",pm:"I'm not sleepy. I'm not sleepy. I'm a little sleepy."}];
 const LOT={x:-4,z:9};
 const WALLS=[['Cream','#fbefd9','#f3dfbd'],['Mint','#dff3e4','#c9e8d1'],['Sky','#dcebfa','#c5dcf3'],['Rose','#fbe1e4','#f3c9cf'],['Lavender','#ece3f7','#ddd0f0'],['Sunny','#fff3c4','#f7e39b']];
 const FLOORS=[['Oak','#c99a6b'],['Walnut','#8f6544'],['Birch','#e3c9a0'],['Tile','#e9e4da'],['Moss','#9cc28a']];
@@ -243,7 +264,7 @@ const fresh=()=>({v:1,me:null,intro:0,bells:500,inv:[],house:[],trees:{},ground:
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==1)S=fresh();
 S.gift=S.gift||{};S.needs=S.needs||{hunger:100,energy:100};S.sk=S.sk||{};S.fr=S.fr||{};S.talked=S.talked||{};S.gave=S.gave||{};
-S.homeLv=S.homeLv||0;S.cafe=S.cafe||{d:0,c:0};if(S.newcomer!=null&&S.newcomer>=0)S.newcomer=0;S.wall=S.wall||0;S.floor=S.floor||0;if(S.newcomer===undefined)S.newcomer=null;
+S.homeLv=S.homeLv||0;S.cafe=S.cafe||{d:0,c:0};if(typeof S.newcomer==='number')S.newcomer=S.newcomer>=0?'pepper':null;if(S.newcomer===undefined)S.newcomer=null;S.wall=S.wall||0;S.floor=S.floor||0;
 const lvl=k=>{const x=S.sk[k]||0;let l=1;while(l<5&&x>=LVX[l])l++;return l};
 const frLv=n=>{const p=S.fr[n]||0;let i=0;while(i<3&&p>=FRL[i+1][0])i++;return i};
 const room=()=>SIZES[S.homeLv]||SIZES[0];
@@ -389,7 +410,6 @@ function makeBuilding(x,z,w,d,h,wall,roof,sign){
 const shop=makeBuilding(-4,-17,6,5,3,'#f3e3c3','#4f9a8a',"Hazel's Goods");
 const house=makeBuilding(17,-14,5,5,2.8,'#fbefd9','#d9604c');
 house.add(mesh(box(.5,1.2,.5),M('#b56a52'),1.3,3.6,-.6));
-for(const nb of NB){makeBuilding(nb.hx,nb.hz,4,4,2.6,nb.wall,nb.roof,nb.n+"'s");nb.door={x:nb.hx,z:nb.hz+2.7}}
 const SHOPDOOR={x:-4,z:-13.6},HOUSEDOOR={x:17,z:-10.6};
 /* café */
 const CAFEP={x:3.2,z:-12.5},CAFEDOOR={x:3.2,z:-9.3};
@@ -453,17 +473,33 @@ for(const[x,z]of[[-2.4,-12.6],[6.4,-2.2],[12.6,-2.2],[15.4,-10.2],[0,6]]){const 
 const lotSign=new THREE.Group();{lotSign.add(mesh(cyl(.06,.06,1.2,6),M('#8a5a3b'),0,.6,0));lotSign.add(mesh(box(1.1,.6,.08),M('#fff6e0'),0,1.15,0));lotSign.add(flat(4,4,path,0,0,.014));lotSign.position.set(LOT.x,0,LOT.z);town.add(lotSign)}
 // flowers (instanced)
 {const N=90,FL=['#ffffff','#f49ac1','#f3c84b','#e86a5a','#b388eb'],bl=new THREE.InstancedMesh(sph(.13,8,6),new THREE.MeshLambertMaterial(),N),lf=new THREE.InstancedMesh(sph(.16,8,6),M('#4f9a45'),N),m=new THREE.Matrix4(),c=new THREE.Color();let i=0,tries=0;
- while(i<N&&tries<2000){tries++;const x=srnd()*52-26,z=srnd()*44-26;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>19||(Math.abs(x-LOT.x)<3.2&&Math.abs(z-LOT.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
+ while(i<N&&tries<2000){tries++;const x=srnd()*52-26,z=srnd()*44-26;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>19||(Math.abs(x-LOT.x)<3.2&&Math.abs(z-LOT.z)<3.6)||SLOTS.some(q=>Math.abs(x-q.x)<3.4&&Math.abs(z-q.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
   m.makeTranslation(x,.2,z);bl.setMatrixAt(i,m);bl.setColorAt(i,c.set(FL[i%5]));m.makeScale(1,.4,1).setPosition(x,.06,z);lf.setMatrixAt(i,m);i++}
  bl.count=lf.count=i;town.add(bl,lf)}
 
 /* ---------------- Hazel ---------------- */
-const hazel=makeCritter({sp:'owl',fur:'#9a7652',shirt:'#4f9a8a'});
+const KS=.88;
+function makeKit(id,outfit,opt){if(!ROSTER[id])id='gus';const sp=ROSTER[id],ch=CritterKit.create(THREE,sp,Object.assign({noLine:true},opt||{}));ch.setOutfit(clamp(outfit|0,0,sp.outfits.length-1));ch.root.scale.multiplyScalar(KS);ch.state.emotes=false;
+ ch.root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const sc=o.scale,r=g.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z);o.castShadow=r>.13&&!(o.material&&o.material.transparent);o.receiveShadow=false});
+ const w={id,g:ch.root,ch,head:ch.head,pose:'idle',set(p){if(this.pose!==p){this.pose=p;ch.setPose(p)}},tick(dt,T){ch.update(dt,T)}};return w}
+const hazel=makeKit('hazel',0);
 hazel.g.position.set(-6.3,0,-13.3);hazel.g.rotation.y=.4;town.add(hazel.g);circles.push({x:-6.3,z:-13.3,r:.55});
-function spawnCrit(nb){nb.c=makeCritter(nb);nb.x=nb.door.x;nb.z=nb.door.z+.6;nb.rot=0;nb.wait=rnd(.5,3);nb.tx=nb.x;nb.tz=nb.z;nb.phase=0;nb.talk=false;town.add(nb.c.g)}
-NB.forEach(spawnCrit);
+function spawnCrit(nb){nb.c=makeKit(nb.id,0);nb.x=nb.door.x;nb.z=nb.door.z+.6;nb.rot=0;nb.wait=rnd(.5,3);nb.tx=nb.x;nb.tz=nb.z;nb.phase=0;nb.talk=false;town.add(nb.c.g)}
+function nbFrom(id,x,z){return Object.assign({id,n:ROSTER[id].name,sp:SPN[id],hx:x,hz:z},NBD[id])}
+function addNbHouse(nb){const b0=boxes.length;nb.house=makeBuilding(nb.hx,nb.hz,4,4,2.6,nb.wall,nb.roof,nb.n+"'s");nb.box=boxes[b0];nb.door={x:nb.hx,z:nb.hz+2.7}}
 let movedIn=-1;
-function moveIn(i){if(movedIn>=0)return;i=clamp(i|0,0,NEW.length-1);movedIn=i;const nb=Object.assign({},NEW[i],{hx:LOT.x,hz:LOT.z});makeBuilding(nb.hx,nb.hz,4,4,2.6,nb.wall,nb.roof,nb.n+"'s");nb.door={x:nb.hx,z:nb.hz+2.7};town.remove(lotSign);spawnCrit(nb);NB.push(nb)}
+function clearNeighbors(){for(const nb of NB){town.remove(nb.c.g);if(nb.house)town.remove(nb.house);const i=boxes.indexOf(nb.box);if(i>=0)boxes.splice(i,1)}NB.length=0;movedIn=-1;if(!lotSign.parent)town.add(lotSign);bendAll()}
+function buildNeighbors(){clearNeighbors();if(!S.cast)return;S.cast.nb.forEach((id,i)=>{if(!id||!SLOTS[i])return;const nb=nbFrom(id,SLOTS[i].x,SLOTS[i].z);addNbHouse(nb);spawnCrit(nb);NB.push(nb)});if(S.newcomer)moveIn(S.newcomer);bendAll()}
+function moveIn(id){if(movedIn>=0||!ROSTER[id])return;movedIn=1;const nb=nbFrom(id,LOT.x,LOT.z);addNbHouse(nb);town.remove(lotSign);spawnCrit(nb);NB.push(nb);bendAll()}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function takenChars(){const t=new Set();if(S.me&&S.me.c)t.add(S.me.c);for(const k in Net.claims)if(Net.claims[k]&&Net.claims[k]!==Net.pid)t.add(k);for(const id in Net.partners){const c=Net.partners[id].c;if(c)t.add(c)}return t}
+function makeCast(legacy){const t=takenChars(),pool=PLAYABLE.filter(c=>!t.has(c));const order=legacy?['clover','bruno','maple','juniper','pepper'].filter(c=>pool.includes(c)).concat(shuffle(pool.filter(c=>!['clover','bruno','maple','juniper','pepper'].includes(c)))):shuffle(pool);S.cast={nb:order.slice(0,4),nc:order[4]||null}}
+function ensureCast(){if(!S.cast){makeCast(!!S.me);return true}const t=takenChars(),used=new Set(S.cast.nb.concat([S.cast.nc,S.newcomer]).filter(Boolean));let ch=false;
+ const pick=()=>{const free=shuffle(PLAYABLE.filter(c=>!t.has(c)&&!used.has(c)));const c=free[0]||null;if(c)used.add(c);return c};
+ S.cast.nb=S.cast.nb.map(id=>{if(id&&!t.has(id))return id;ch=true;return pick()});
+ if(S.newcomer&&t.has(S.newcomer)){ch=true;S.newcomer=pick();S.cast.nc=S.newcomer}
+ if(S.cast.nc&&t.has(S.cast.nc)){ch=true;S.cast.nc=pick()}return ch}
+function refreshCast(){if(ensureCast()){buildNeighbors();save()}}
 const asleep=()=>{const h=S.mins/60;return h>=22||h<6};
 
 /* ---------------- home interior ---------------- */
@@ -527,8 +563,8 @@ const INT={};
  for(const[x,z]of[[-3.8,.6],[3.8,.6],[-3.8,3.0],[3.8,3.0]]){const t=makeFurn('table');t.position.set(x,0,z);t.scale.setScalar(.85);g.add(t);for(const s of[-1,1]){const ch=makeFurn('chair');ch.position.set(x+s*.95,0,z);ch.rotation.y=-s*Math.PI/2;ch.scale.setScalar(.85);g.add(ch)}obs.push({x0:x-1.35,x1:x+1.35,z0:z-.6,z1:z+.6})}
  for(const[x,z]of[[-3.8,.6],[3.8,.6],[-3.8,3.0],[3.8,3.0]]){g.add(mesh(cyl(.01,.01,1.4,4),M('#4a3a2a'),x,3.3,z,false));g.add(mesh(new THREE.ConeGeometry(.3,.28,12,1,true),new THREE.MeshLambertMaterial({color:'#e0574a',side:THREE.DoubleSide,emissive:'#5a1a10'}),x,2.5,z,false),mesh(sph(.1,8,6),new THREE.MeshBasicMaterial({color:'#fff2c0'}),x,2.38,z,false))}
  for(const x of[-5.4,5.4]){const f=makeFurn('fern');f.position.set(x,0,-D/2+.6);g.add(f);circ.push({x,z:-D/2+.6,r:.5})}
- const pip=makeCritter({sp:'penguin',fur:'#2f3644',shirt:'#fbf7ef'});const ap=mesh(box(.4,.44,.05),M('#8a5a3b'),0,.5,.29);pip.g.add(ap);
- pip.g.position.set(0,.42,-D/2+.75);pip.baseY=.42;g.add(mesh(box(1.2,.42,.8),M('#8a5a3b'),0,.21,-D/2+.75));g.add(pip.g);
+ const pip=makeKit('waddle',0);
+ pip.g.position.set(0,.5,-D/2+.75);pip.baseY=.5;g.add(mesh(box(1.2,.5,.8),M('#8a5a3b'),0,.25,-D/2+.75));g.add(pip.g);
  INT.cafe={g,W,D,obs,circ,door:CAFEDOOR,npc:pip}}
 // town hall
 {const W=14,D=10,g=makeRoom(W,D,(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=y%64?'#9a6a45':'#a6744d';c.fillRect(0,y,w,30);c.fillStyle='#7a5033';c.fillRect(0,y+30,w,2);c.fillRect((y*53)%w,y,2,30)}},'#f3ead6','#4e7d5b','#c9a24a',0xfff0d0);
@@ -549,10 +585,8 @@ const INT={};
  const bd=canvasTex(160,110,(c,w,h)=>{c.fillStyle='#c99a63';c.fillRect(0,0,w,h);c.strokeStyle='#7a4b2e';c.lineWidth=8;c.strokeRect(0,0,w,h);[['#fff6e0',14,14],['#fde38a',62,20],['#dcebfa',108,12],['#fbe1e4',24,60],['#dff3e4',78,58]].forEach(([col,x,y],i)=>{c.save();c.translate(x+19,y+18);c.rotate((i%2?-1:1)*.08);c.fillStyle=col;c.fillRect(-19,-18,38,36);c.fillStyle='rgba(74,58,42,.5)';for(let k=0;k<3;k++)c.fillRect(-13,-8+k*8,26-k*6,3);c.fillStyle='#e0574a';c.beginPath();c.arc(0,-15,3,0,7);c.fill();c.restore()})});
  const board=new THREE.Mesh(new THREE.BoxGeometry(.08,1.3,1.9),[new THREE.MeshLambertMaterial({map:bd}),M('#7a4b2e'),M('#7a4b2e'),M('#7a4b2e'),M('#7a4b2e'),M('#7a4b2e')]);board.position.set(-W/2+.05,1.9,2.4);g.add(board);
  for(const x of[-6,6]){const f=makeFurn('fern');f.position.set(x,0,D/2-.8);g.add(f);circ.push({x,z:D/2-.8,r:.5})}
- const mayor=makeCritter({sp:'bear',fur:'#8a5a3b',shirt:'#3a4f8f'});
- const bt=new THREE.Group();for(const s of[-1,1]){const w=mesh(new THREE.ConeGeometry(.08,.16,8),M('#e0453a'),s*.08,0,0);w.rotation.z=-s*Math.PI/2;bt.add(w)}bt.add(mesh(sph(.045,8,6),M('#c0302a')));bt.position.set(0,.76,.25);mayor.g.add(bt);
- const hat=new THREE.Group();hat.add(mesh(cyl(.33,.33,.04,18),M('#2b2320'),0,0,0),mesh(cyl(.21,.22,.36,16),M('#2b2320'),0,.19,0),mesh(cyl(.225,.225,.08,16),M('#c0453a'),0,.06,0));hat.position.set(0,.43,-.02);hat.rotation.z=.08;mayor.head.add(hat);
- mayor.g.scale.setScalar(1.08);mayor.g.position.set(0,0,-D/2+.8);g.add(mayor.g);
+ const mayor=makeKit('barnaby',0);
+ mayor.g.position.set(0,0,-D/2+.8);g.add(mayor.g);
  INT.hall={g,W,D,obs,circ,door:HALLDOOR,npc:mayor,board:{x:-W/2+.9,z:2.4}}}
 let houseObjs=[];
 function renderHouse(){while(furnG.children.length)furnG.remove(furnG.children[0]);houseObjs=S.house.map(it=>{const g=makeFurn(it.k);g.position.set(it.x,0,it.z);g.rotation.y=it.r*Math.PI/2;furnG.add(g);return g})}
@@ -566,13 +600,14 @@ function refreshTrees(){for(const t of trees)if(t.kind==='fruit'){const ok=(S.tr
 const me={x:S.pos.x,z:S.pos.z,rot:0,phase:0,speed:0,crit:null};
 let loc=['home','cafe','hall'].includes(S.pos.loc)?S.pos.loc:'town';
 const curRoom=()=>loc==='home'?room():INT[loc]?[INT[loc].W,INT[loc].D]:room();
-const rod=new THREE.Group();{const r=mesh(cyl(.02,.03,1.5,6),M('#8a5a3b'),0,.75,0);rod.add(r);rod.position.set(.32,.72,.15);rod.rotation.x=.95;rod.visible=false}
-const DEF={name:'',sp:'cat',fur:FURS[0],shirt:SHIRTS[1]};
+const rod=new THREE.Object3D();
+const DEF={name:'',c:'gus',o:0};
+const LEG={cat:'juniper',bunny:'clover',fox:'maple',dog:'bruno',mouse:'pepper'};
 const silM=new THREE.MeshBasicMaterial({color:'#fbe9c2',depthFunc:THREE.GreaterDepth,depthWrite:false});
-function addSil(c,col){const m=col?new THREE.MeshBasicMaterial({color:col,depthFunc:THREE.GreaterDepth,depthWrite:false}):silM;const list=[];c.g.traverse(o=>{if(o.isMesh)list.push(o)});
+function addSil(c,col){const m=col?new THREE.MeshBasicMaterial({color:col,depthFunc:THREE.GreaterDepth,depthWrite:false}):silM;const list=[];c.g.traverse(o=>{if(o.isMesh&&!(o.material&&o.material.transparent)&&o.visible)list.push(o)});
  for(const o of list){o.renderOrder=2;const sh=new THREE.Mesh(o.geometry,m);sh.renderOrder=1;sh.castShadow=sh.receiveShadow=false;o.add(sh)}return c}
-function rebuildMe(o){if(me.crit){me.crit.g.parent&&me.crit.g.parent.remove(me.crit.g)}me.crit=addSil(makeCritter(o));me.crit.g.add(rod);scene.add(me.crit.g)}
-rebuildMe(S.me||DEF);
+function rebuildMe(o){o=o||DEF;if(me.crit){me.crit.g.parent&&me.crit.g.parent.remove(me.crit.g)}me.crit=addSil(makeKit(o.c||LEG[o.sp]||'gus',o.o|0));scene.add(me.crit.g);bendAll()}
+rebuildMe(S.me&&S.me.c?S.me:DEF);
 
 /* fishing gear */
 const bobber=new THREE.Group();bobber.add(mesh(sph(.13,10,8),M('#e5493d'),0,.04,0,false));{const w=mesh(sph(.13,10,8),M('#ffffff'),0,-.02,0,false);w.scale.y=.6;bobber.add(w)}bobber.visible=false;scene.add(bobber);
@@ -591,8 +626,12 @@ let toastT=0;
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2300)}
 let dlgQ=[],dlgDone=null;
 const fmt=t=>{let h=esc(t).replace(/\*(.+?)\*/g,'<span class="hl">$1</span>');if(S.me&&S.me.name){const n=esc(S.me.name);h=h.split(n).join('<span class="pn">'+n+'</span>')}return h};
-function say(name,lines,done){dlgQ=lines.slice();dlgDone=done||null;$('dlgN').textContent=name;$('dlgT').innerHTML=fmt(dlgQ.shift());$('dlg').classList.remove('hide')}
-$('dlg').addEventListener('pointerdown',e=>{e.preventDefault();if(dlgQ.length){$('dlgT').innerHTML=fmt(dlgQ.shift());sfx('pop')}else{$('dlg').classList.add('hide');const d=dlgDone;dlgDone=null;d&&d()}});
+let talker=null,talkTO=0;
+function speakerFor(name){if(name==='Hazel')return hazel;if(name===MAYOR)return INT.hall&&INT.hall.npc;if(name===BARISTA)return INT.cafe&&INT.cafe.npc;const nb=NB.find(n=>n.n===name);return nb?nb.c:null}
+function lip(name,text){if(talker){talker.ch.talk(false)}clearTimeout(talkTO);talker=speakerFor(name);if(!talker)return;talker.ch.setExpr('happy');talker.ch.talk(true);const w=talker;talkTO=setTimeout(()=>{w.ch.talk(false)},Math.min(3200,400+String(text).length*38))}
+function unlip(){clearTimeout(talkTO);if(talker){talker.ch.talk(false);talker.ch.setExpr('neutral')}talker=null}
+function say(name,lines,done){dlgQ=lines.slice();dlgDone=done||null;$('dlgN').textContent=name;const t=dlgQ.shift();$('dlgT').innerHTML=fmt(t);lip(name,t);$('dlg').classList.remove('hide')}
+$('dlg').addEventListener('pointerdown',e=>{e.preventDefault();if(dlgQ.length){const t=dlgQ.shift();$('dlgT').innerHTML=fmt(t);lip($('dlgN').textContent,t);sfx('pop')}else{$('dlg').classList.add('hide');unlip();const d=dlgDone;dlgDone=null;d&&d()}});
 let modalKind=null;
 function openModal(kind,html,clear){modalKind=kind;$('sheet').innerHTML=html;$('modal').classList.toggle('clear',!!clear);$('modal').classList.remove('hide')}
 function closeModal(){NB.forEach(n=>n.talk=false);modalKind=null;$('modal').classList.add('hide');$('sheet').innerHTML=''}
@@ -603,20 +642,19 @@ function hud(){$('bells').textContent=S.bells.toLocaleString();const nh=$('nh'),
 
 /* creator */
 let draft=null;
-function openCreator(){draft=Object.assign({},S.me||DEF);cStep=0;drawCreator()}
+function openCreator(){draft=Object.assign({},DEF,S.me||{});if(S.me&&!S.me.c)draft.c=LEG[S.me.sp]||'gus';if(!draft.c||!ROSTER[draft.c]||takenChars().has(draft.c)&&!(S.me&&S.me.c===draft.c))draft.c=null;draft.o=draft.o|0;cStep=0;drawCreator()}
 let cStep=0;
-const CSTEPS=[['sp','Which animal are you?','You can change this anytime from the menu.'],['fur','Pick your fur color',''],['shirt','Pick a shirt',''],['name',"What's your name?",'This is what your neighbors will call you.']];
-function drawCreator(){const first=!S.me,[k,q,sub]=CSTEPS[cStep],last=cStep===CSTEPS.length-1;
- const dots=CSTEPS.map((_,i)=>`<i class="${i<=cStep?'on':''}"></i>`).join('');
+const CSTEPS=[['c','Which critter are you?','Tap one to see them up close.'],['o','Pick an outfit','Some outfits change your fur color too.'],['name',"What's your name?",'This is what your neighbors will call you.']];
+function drawCreator(){const first=!S.me||!S.me.c,legacy=S.me&&!S.me.c,[k,q,sub]=CSTEPS[cStep],last=cStep===CSTEPS.length-1;
+ const dots=CSTEPS.map((_,i)=>`<i class="${i<=cStep?'on':''}"></i>`).join('');const taken=takenChars();if(S.me&&S.me.c)taken.delete(S.me.c);
  let body='';
- if(k==='sp')body=`<div class="chips big">${SPECIES.map(([v,n])=>`<button class="chip${draft.sp===v?' on':''}" data-a="sp" data-v="${v}">${n}</button>`).join('')}</div>`;
- if(k==='fur')body=`<div class="chips big">${FURS.map(c=>`<button class="sw${draft.fur===c?' on':''}" style="background:${c}" data-a="fur" data-v="${c}" aria-label="Fur color"></button>`).join('')}</div>`;
- if(k==='shirt')body=`<div class="chips big">${SHIRTS.map(c=>`<button class="sw${draft.shirt===c?' on':''}" style="background:${c}" data-a="shirt" data-v="${c}" aria-label="Shirt color"></button>`).join('')}</div>`;
+ if(k==='c')body=`<div class="cgrid">${PLAYABLE.map(id=>{const t=taken.has(id);return`<button class="cpick${draft.c===id?' on':''}${t?' taken':''}" data-a="pickc" data-v="${id}" ${t?'disabled':''} aria-label="${SPN[id]}"><img src="characters/${id}/portrait.png" alt=""><span>${t?'Taken':SPN[id][0].toUpperCase()+SPN[id].slice(1)}</span></button>`}).join('')}</div>`;
+ if(k==='o'){const sp=ROSTER[draft.c];body=`<div class="chips big">${sp.outfits.map((o,i)=>`<button class="chip${draft.o===i?' on':''}" data-a="pickO" data-v="${i}"><span class="dot" style="background:linear-gradient(135deg,${o.fur||sp.colors.fur} 50%,${o.a} 50%)"></span>${esc(o.n)}</button>`).join('')}</div>`}
  if(k==='name')body=`<input type="text" id="nm" maxlength="14" placeholder="Your name" value="${esc(draft.name)}" autocomplete="off">`;
- openModal('creator',`<div class="steps"><span class="dots">${dots}</span><small>${first?'Welcome to Critter Hollow · ':''}Step ${cStep+1} of ${CSTEPS.length}</small></div>
+ openModal('creator',`<div class="steps"><span class="dots">${dots}</span><small>${legacy?'New critters have arrived · ':first?'Welcome to Critter Hollow · ':''}Step ${cStep+1} of ${CSTEPS.length}</small></div>
  <h2>${q}</h2>${sub?`<p class="sub">${sub}</p>`:''}${body}
- <div class="tabs nav">${cStep>0?'<button class="b alt" data-a="cback">Back</button>':''}<button class="b" data-a="${last?'movein':'cnext'}">${last?(first?'Move in':'Done'):'Next'}</button></div>`,true);
- rebuildMe(draft)}
+ <div class="tabs nav">${cStep>0?'<button class="b alt" data-a="cback">Back</button>':''}<button class="b" data-a="${last?'movein':'cnext'}" ${k==='c'&&!draft.c?'disabled':''}>${last?(first?'Move in':'Done'):'Next'}</button></div>`,true);
+ rebuildMe(draft.c?draft:DEF);me.crit.set('wave')}
 
 /* bag */
 let bagSel=-1;
@@ -692,12 +730,13 @@ const H={
  mchat:()=>{closeModal();say(MAYOR,[MAYOR_L[Math.floor(Math.random()*MAYOR_L.length)].replace(/\{n\}/g,S.me.name)],mayorMenu)},
  mnews:()=>openNews(),
  close:()=>{closeModal();bagSel=-1},
- sp:v=>{draft.sp=v;sfx('pop');drawCreator()},
- fur:v=>{draft.fur=v;sfx('pop');drawCreator()},
- shirt:v=>{draft.shirt=v;sfx('pop');drawCreator()},
- cnext:()=>{if($('nm'))draft.name=$('nm').value;cStep=Math.min(cStep+1,CSTEPS.length-1);sfx('pop');drawCreator()},
+ pickc:v=>{if(!ROSTER[v])return;if(draft.c!==v)draft.o=0;draft.c=v;sfx('pop');drawCreator()},
+ pickO:v=>{draft.o=+v;sfx('pop');drawCreator()},
+ cnext:()=>{if($('nm'))draft.name=$('nm').value;if(cStep===0&&!draft.c)return;cStep=Math.min(cStep+1,CSTEPS.length-1);sfx('pop');drawCreator()},
  cback:()=>{if($('nm'))draft.name=$('nm').value;cStep=Math.max(cStep-1,0);drawCreator()},
- movein:()=>{const n=$('nm').value.trim();if(!n){$('nm').focus();$('nm').placeholder='Pick a name first';return}draft.name=n;const first=!S.me;S.me=Object.assign({},draft);closeModal();save();sfx('yay');if(first&&!S.intro)intro()},
+ movein:()=>{const n=$('nm').value.trim();if(!n){$('nm').focus();$('nm').placeholder='Pick a name first';return}draft.name=n;if(!draft.c){cStep=0;drawCreator();return}
+  claimChar(draft.c).then(ok=>{if(!ok){toast('Your partner just picked that critter. Choose another!');cStep=0;draft.c=null;drawCreator();return}
+   const first=!S.me;S.me={name:draft.name,c:draft.c,o:draft.o|0};closeModal();refreshCast();save();sfx('yay');if(first&&!S.intro)intro()})},
  slot:v=>{bagSel=+v;sfx('pop');openBag()},
  toss:()=>{const s=S.inv[bagSel];if(!s)return;removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;save();openBag()},
  place:()=>{const s=S.inv[bagSel];if(!s)return;const f=FURNBY[s.k],fx2=Math.sin(me.rot),fz=Math.cos(me.rot);
@@ -707,7 +746,7 @@ const H={
  eat:()=>{const s=S.inv[bagSel];if(!s)return;const it=ITEMS[s.k];
   if(it.en){if(S.needs.hunger>=97&&S.needs.energy>=97){toast("You're full!");return}const[f,e]=consume(s.k);removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;sfx('pop');toast(`Yum! ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`);save();hud();openBag();return}
   if(S.needs.hunger>=97){toast("You're full!");return}const add=Math.round(it.fill*(it.kind==='dish'&&!CAFE.some(c=>c.k===s.k)?1+.1*(lvl('cooking')-1):1));S.needs.hunger=Math.min(100,S.needs.hunger+add);removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;sfx('pop');toast(`Yum! +${add} food`);save();hud();openBag()},
- shift:()=>{closeModal();fade('Stocking shelves…',()=>{if(S.shiftDay!==S.day){S.shiftDay=S.day;S.shiftN=0}S.shiftN++;const p=pay();addBells(p);S.mins=Math.min(S.mins+180,1439);netClock();S.needs.energy=Math.max(0,S.needs.energy-25);S.needs.hunger=Math.max(0,S.needs.hunger-15);xp('work',4);save();setTimeout(()=>say('Hazel',[['Great work today, dear!','You sorted every shelf. Wonderful!',"Customers loved you. Well, Bruno did. He's the only one who came in."][Math.floor(Math.random()*3)],`Here's your pay: *${p.toLocaleString()} bells*.`]),900)})},
+ shift:()=>{closeModal();fade('Stocking shelves…',()=>{if(S.shiftDay!==S.day){S.shiftDay=S.day;S.shiftN=0}S.shiftN++;const p=pay();addBells(p);S.mins=Math.min(S.mins+180,1439);netClock();S.needs.energy=Math.max(0,S.needs.energy-25);S.needs.hunger=Math.max(0,S.needs.hunger-15);xp('work',4);save();setTimeout(()=>say('Hazel',[['Great work today, dear!','You sorted every shelf. Wonderful!',"Customers loved you. Well, one customer. But they loved you a lot."][Math.floor(Math.random()*3)],`Here's your pay: *${p.toLocaleString()} bells*.`]),900)})},
  expand:()=>{const c=EXPAND[S.homeLv+1];if(!c||S.bells<c)return;addBells(-c);S.homeLv++;buildRoom();sfx('yay');save();hud();openShop();toast('Your house is bigger now!')},
  stats:()=>openStats(),
  design:()=>openDesign(),
@@ -735,7 +774,7 @@ const H={
  share:()=>{const u=netLink();if(navigator.share)navigator.share({title:'Critter Hollow',text:`Come live in my town in Critter Hollow! Town code ${Net.code}`,url:u}).catch(()=>{});else H.copylink()},
  copylink:()=>{const u=netLink();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied!'),()=>toast(u))},
  join:()=>{const c=($('jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Town codes are 4 to 8 letters or numbers.');return}if(c===Net.code){toast("You're already in that town.");return}save();try{localStorage.setItem('ch_room',c)}catch(e){}location.href=location.pathname+'?room='+c+'&me='+Net.pid},
- reset2:()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
+ reset2:()=>{try{if(Net.on&&S.me&&S.me.c)Net.base.child('claims/'+S.me.c).remove()}catch(e){}try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
 };
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;H[b.dataset.a]&&H[b.dataset.a](b.dataset.v)});
 $('bagBtn').onclick=()=>{if(!S.me||busy())return;bagSel=-1;openBag()};
@@ -744,7 +783,7 @@ $('menuBtn').onclick=()=>{if(!S.me||busy())return;openMenu(false)};
 function xp(k,n){const a=lvl(k);S.sk[k]=(S.sk[k]||0)+n;const b=lvl(k);if(b>a){setTimeout(()=>{sfx('yay');toast(`${SK.find(q=>q[0]===k)[1]} skill is now level ${b}!`)},500);if(k==='work'&&b>a)setTimeout(()=>toast(`Promoted to ${TITLES[b-1]}!`),2900)}}
 function addFr(nb,n){const a=frLv(nb.n);S.fr[nb.n]=(S.fr[nb.n]||0)+n;const b=frLv(nb.n);if(b>a)setTimeout(()=>toast(`You and ${nb.n} are now ${FRL[b][1].toLowerCase()}s!`),400)}
 function newDay(){S.day++;refreshTrees();
- if(S.newcomer==null&&S.day>=4){S.newcomer=Math.floor(Math.random()*NEW.length);moveIn(S.newcomer);setTimeout(()=>toast(`${NEW[S.newcomer].n} just moved into the empty lot!`),2800)}}
+ if(!S.newcomer&&S.day>=4&&S.cast&&S.cast.nc){ensureCast();S.newcomer=S.cast.nc;moveIn(S.newcomer);const nm=ROSTER[S.newcomer].name;setTimeout(()=>toast(`${nm} just moved into the empty lot!`),2800)}}
 function sleep(){const h=S.mins/60;
  if(h>=20||h<5)fade('Zzz…',()=>{if(h>=20)newDay();S.mins=420;S.needs.energy=100;S.needs.hunger=Math.max(0,S.needs.hunger-15);netClock();save();setTimeout(()=>toast(`Good morning! It's day ${S.day}.`),800)});
  else if(S.needs.energy>85)toast("You're not sleepy. Beds work best after 8 PM.");
@@ -752,7 +791,7 @@ function sleep(){const h=S.mins/60;
 function pickFurn(i){const it=S.house[i];if(!it)return;if(!addItem(it.k)){toast('Your bag is full!');return}S.house.splice(i,1);renderHouse();save();sfx('pop');toast(ITEMS[it.k].n+' put in your bag.')}
 function openEdit(i){const it=S.house[i];openModal('edit',`<h2>${esc(ITEMS[it.k].n)}</h2><div class="tabs"><button class="b" data-a="turn" data-v="${i}">Turn</button><button class="b alt" data-a="pickup" data-v="${i}">Pick up</button></div><button class="b big alt" data-a="close">Done</button>`)}
 function intro(){S.intro=1;save();const n=S.me.name;
- say('Hazel',[`Hoo! You must be ${n}. Welcome to *Critter Hollow*!`,"I'm Hazel. I run the shop up the path. Bring me fish and fruit, and I'll pay you in bells.","Here's a fishing rod to get you started. Face the water and tap the big button to cast. When the bobber dips, tap fast!","Fruit trees drop apples if you give them a shake. Your house is across the bridge to the east. Buy furniture from me and place it inside.","Oh, and say hi to your neighbors Clover, Bruno, Maple and Juniper. They're a lovely bunch!","When you're hungry, Waddles Café is right next door. And do stop by Town Hall to meet Mayor Barnaby. He loves visitors.","One more thing: keep an eye on your food and energy. Eat apples, cook at home, and sleep in a bed at night. And if you want steady work, I'm always hiring!"])}
+ say('Hazel',[`Hoo! You must be ${n}. Welcome to *Critter Hollow*!`,"I'm Hazel. I run the shop up the path. Bring me fish and fruit, and I'll pay you in bells.","Here's a fishing rod to get you started. Face the water and tap the big button to cast. When the bobber dips, tap fast!","Fruit trees drop apples if you give them a shake. Your house is across the bridge to the east. Buy furniture from me and place it inside.",`Oh, and say hi to your neighbors ${NB.map(x=>x.n).slice(0,-1).join(", ")} and ${NB.length?NB[NB.length-1].n:""}. They're a lovely bunch!`,"When you're hungry, Waddles Café is right next door. And do stop by Town Hall to meet Mayor Barnaby. He loves visitors.","One more thing: keep an eye on your food and energy. Eat apples, cook at home, and sleep in a bed at night. And if you want steady work, I'm always hiring!"])}
 
 /* ---------------- input ---------------- */
 const keys={};
@@ -869,9 +908,9 @@ function update(dt,T){
  else{me.speed=0;me.phase*=.85}
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
- c.legL.rotation.x=sw;c.legR.rotation.x=-sw;c.armL.rotation.x=-sw*.8;c.armR.rotation.x=F.on?-.6:sw*.8;c.head.rotation.z=me.speed?0:Math.sin(T*1.3)*.04;
+ c.set(creating?'wave':F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=0;
  const sl=asleep();
- for(const nb of NB){const g=nb.c.g;g.visible=!sl;if(sl){nb.x=nb.door.x;nb.z=nb.door.z+.6;continue}
+ for(const nb of NB){const g=nb.c.g;g.visible=!sl&&loc==='town';if(sl){nb.x=nb.door.x;nb.z=nb.door.z+.6;continue}
   let mv=false;
   if(nb.talk){const want=Math.atan2(me.x-nb.x,me.z-nb.z);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}
   else if(Net.on&&!Net.host&&Net.npc[nb.n]){const t=Net.npc[nb.n],dx=t[0]-nb.x,dz=t[1]-nb.z,dd=Math.hypot(dx,dz);if(dd>3){nb.x=t[0];nb.z=t[1]}else{nb.x+=dx*Math.min(1,dt*8);nb.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10)}
@@ -880,10 +919,10 @@ function update(dt,T){
    if(dd<.2){nb.wait=rnd(2,6);let ok=false;for(let k=0;k<12&&!ok;k++){const a=Math.random()*6.28,r=rnd(1.5,6);nb.tx=nb.door.x+Math.sin(a)*r;nb.tz=nb.door.z+1+Math.cos(a)*r;ok=!blocked(nb.tx,nb.tz,nb)}if(!ok){nb.tx=nb.x;nb.tz=nb.z}}
    else{const st=Math.min(dd,1.7*dt),nx=nb.x+dx/dd*st,nz=nb.z+dz/dd*st;if(blocked(nx,nz,nb)){nb.wait=rnd(.5,1.5);nb.tx=nb.x;nb.tz=nb.z}else{nb.x=nx;nb.z=nz;mv=true;const want=Math.atan2(dx,dz);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}}}
   nb.phase=mv?nb.phase+dt*8:nb.phase*.85;const s2=Math.sin(nb.phase)*.6*(mv?1:0);
-  g.position.set(nb.x,mv?Math.abs(Math.sin(nb.phase))*.05:0,nb.z);g.rotation.y=nb.rot;nb.c.legL.rotation.x=s2;nb.c.legR.rotation.x=-s2;nb.c.armL.rotation.x=-s2*.8;nb.c.armR.rotation.x=s2*.8;nb.c.head.rotation.z=mv?0:Math.sin(T*1.2+nb.hx)*.05}
+  g.position.set(nb.x,0,nb.z);g.rotation.y=nb.rot;nb.c.set(mv?'walk':'idle');if(g.visible)nb.c.tick(dt,T+nb.hx)}
  netUpdate(dt,T);
- hazel.g.position.y=Math.abs(Math.sin(T*2))*.03;hazel.head.rotation.z=Math.sin(T*1.1)*.06;
- if(INT[loc]){const n=INT[loc].npc,want=Math.atan2(me.x-n.g.position.x,me.z-n.g.position.z);n.g.rotation.y+=(clamp(want,-1,1)-n.g.rotation.y)*Math.min(1,dt*4);n.head.rotation.z=Math.sin(T*1.2)*.05;n.g.position.y=(n.baseY||0)+Math.abs(Math.sin(T*1.7))*.02;n.armR.rotation.z=.35+(loc==='cafe'?Math.max(0,Math.sin(T*.8))*.35:0)}
+ if(loc==='town')hazel.tick(dt,T);
+ if(INT[loc]){const n=INT[loc].npc,want=Math.atan2(me.x-n.g.position.x,me.z-n.g.position.z);n.g.rotation.y+=(clamp(want,-1,1)-n.g.rotation.y)*Math.min(1,dt*4);n.g.position.y=n.baseY||0;n.tick(dt,T)}
  if(loc==='town')drawHallClock();
  // camera
  if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L,L?.5:-.9,me.z);camP.set(me.x+L,L?1.6:2.6,me.z+(L?5.2:6.8))}
@@ -896,7 +935,7 @@ function update(dt,T){
  if(F.on){F.t+=dt;let y=WY+.05+Math.sin(T*3)*.02;
   if(F.state==='wait'){if(F.t>F.nib&&F.t<F.nib+.12)y-=.05;if(F.t>F.nib+.12)F.nib+=rnd(.7,1.6);if(F.t>=F.biteAt){F.state='bite';sfx('bite');buzz([40,30,40]);splash(F.x,F.z)}}
   else if(F.state==='bite'){y=WY-.13;if(F.t-F.biteAt>.95+.15*(lvl('fishing')-1)){endFish();toast('It got away…');sfx('no')}}
-  bobber.position.y=y;rod.updateMatrixWorld();tip.set(0,1.5,0);rod.localToWorld(tip);const pa=lineGeo.attributes.position;pa.setXYZ(0,tip.x,tip.y,tip.z);pa.setXYZ(1,bobber.position.x,bobber.position.y+.05,bobber.position.z);pa.needsUpdate=true}
+  bobber.position.y=y;const rr=me.crit.ch.props.rod;rr.updateMatrixWorld(true);tip.set(0,1.5,0);rr.localToWorld(tip);const pa=lineGeo.attributes.position;pa.setXYZ(0,tip.x,tip.y,tip.z);pa.setXYZ(1,bobber.position.x,bobber.position.y+.05,bobber.position.z);pa.needsUpdate=true}
  for(const t of trees)if(t.shake>0){t.shake-=dt;t.g.rotation.z=Math.sin(t.shake*40)*.05*t.shake}
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;f.m.scale.setScalar(1+f.t*4);f.m.material.opacity=Math.max(0,.9-f.t*1.3);if(f.t>.7){scene.remove(f.m);f.m.material.dispose();fx.splice(i,1)}}
  // action button
@@ -910,34 +949,35 @@ function loop(now){requestAnimationFrame(loop);if(++bendT%30===0)bendAll();const
 
 /* ---------------- live play (Firebase) ---------------- */
 const FB_CFG={apiKey:"AIzaSyAocYaj1DAwJwwzdPGMpoNN67vmswoIKco",authDomain:"critter-hollow-8e107.firebaseapp.com",databaseURL:"https://critter-hollow-8e107-default-rtdb.firebaseio.com",projectId:"critter-hollow-8e107",storageBucket:"critter-hollow-8e107.firebasestorage.app",messagingSenderId:"436428316832",appId:"1:436428316832:web:505e991b04bc2e9719a9c5"};
-const Net={on:false,code:null,pid:null,base:null,host:true,partners:{},npc:{},lastSh:'',lastPl:'',lastLive:'',t:0,clockT:0,npcT:0,why:''};
+const Net={claims:{},on:false,code:null,pid:null,base:null,host:true,partners:{},npc:{},lastSh:'',lastPl:'',lastLive:'',t:0,clockT:0,npcT:0,why:''};
 const ALNUM='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rcode=n=>Array.from({length:n},()=>ALNUM[Math.floor(Math.random()*ALNUM.length)]).join('');
 const netLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'install/?room='+Net.code;
 function addBells(n){S.bells+=n;if(Net.on)Net.base.child('bells').transaction(v=>(v==null?S.bells-n:v)+n)}
 function netClock(){if(Net.on)Net.base.child('clock').set({day:S.day,mins:Math.round(S.mins*10)/10})}
-const shObj=()=>({house:S.house,homeLv:S.homeLv,wall:S.wall,floor:S.floor,trees:S.trees,ground:S.ground,newcomer:S.newcomer==null?-1:S.newcomer});
+const shObj=()=>({house:S.house,homeLv:S.homeLv,wall:S.wall,floor:S.floor,trees:S.trees,ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null});
 const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
  if(S.me){const b=JSON.stringify(plObj());if(b!==Net.lastPl){Net.lastPl=b;Net.base.child('players/'+Net.pid).set(JSON.parse(b))}}}
 function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor};
- S.house=Object.values(v.house||[]);S.homeLv=v.homeLv||0;S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.ground=Object.values(v.ground||[]);S.newcomer=v.newcomer==null||v.newcomer<0?null:v.newcomer;
+ S.house=Object.values(v.house||[]);S.homeLv=v.homeLv||0;S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
  Net.lastSh=JSON.stringify(shObj());
  if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();
- renderHouse();renderGround();refreshTrees();if(S.newcomer!=null&&movedIn<0)moveIn(S.newcomer);
+ renderHouse();renderGround();refreshTrees();const chg=ensureCast();if(chg||oc!==JSON.stringify([S.cast,S.newcomer]))buildNeighbors();if(chg)setTimeout(netPush,50);
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function applyPlayer(v){S.me=v.me;S.inv=Object.values(v.inv||[]);S.needs=v.needs||{hunger:100,energy:100};S.sk=v.sk||{};S.fr=v.fr||{};S.talked=v.talked||{};S.gave=v.gave||{};S.gift=v.gift||{};S.shiftDay=v.shiftDay||0;S.shiftN=v.shiftN||0;S.intro=v.intro||1;S.cafe=v.cafe||{d:0,c:0};S.metMayor=v.metMayor||0;
- Net.lastPl=JSON.stringify(plObj());rebuildMe(S.me);if(modalKind==='creator')closeModal()}
+ Net.lastPl=JSON.stringify(plObj());if(S.me&&S.me.c){rebuildMe(S.me);if(modalKind==='creator')closeModal()}else if(S.me&&modalKind!=='creator')openCreator()}
 function makeTag(name){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='700 34px Fredoka, sans-serif';const w=Math.min(240,g.measureText(name).width+36);g.fillStyle='rgba(255,246,224,.92)';g.beginPath();g.roundRect?g.roundRect((256-w)/2,8,w,48,24):g.rect((256-w)/2,8,w,48);g.fill();g.fillStyle='#4a3a2a';g.textAlign='center';g.textBaseline='middle';g.fillText(name,128,33);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(1.6,.4,1);sp.position.y=1.95;sp.renderOrder=5;return sp}
 function setStatus(){const n=$('net'),ps=Object.values(Net.partners);
  n.innerHTML=Net.on?(ps.length?`<i class="on"></i> With ${esc(ps.map(p=>p.name).join(' & '))}`:`<i></i> Town ${esc(Net.code)} · just you`):'<i></i> Solo';}
 $('net').onclick=()=>{if(S.me&&!busy())openMenu(false)};
 function onLive(all){all=all||{};const ids=Object.keys(all).filter(k=>all[k]&&all[k].n).sort();Net.host=ids.filter(k=>k!==Net.pid).every(k=>k>Net.pid);
- const seen={};for(const id of ids){if(id===Net.pid)continue;const d=all[id];seen[id]=1;let p=Net.partners[id];const look=[d.sp,d.fur,d.shirt,d.n].join('|');
-  if(!p||p.look!==look){if(p){scene.remove(p.crit.g)}if(!p)toast(`${d.n} is here!`);const crit=addSil(makeCritter({sp:d.sp,fur:d.fur,shirt:d.shirt}),'#cfe6ff');crit.g.add(makeTag(d.n));scene.add(crit.g);
+ const seen={};for(const id of ids){if(id===Net.pid)continue;const d=all[id];seen[id]=1;let p=Net.partners[id];const dc=d.c||LEG[d.sp]||'gus',look=[dc,d.o|0,d.n].join('|');
+  if(!p||p.look!==look){if(p){scene.remove(p.crit.g)}if(!p)toast(`${d.n} is here!`);const crit=addSil(makeKit(dc,d.o|0),'#cfe6ff');const tg=makeTag(d.n);tg.position.y=2.25;tg.scale.set(1.6/crit.g.scale.x,.4/crit.g.scale.x,1);crit.g.add(tg);bendAll();scene.add(crit.g);
    const bob=bobber.clone();bob.visible=false;scene.add(bob);
-   p=Net.partners[id]={crit,look,name:d.n,x:d.x,z:d.z,rot:d.r,phase:0,bob:p?p.bob:bob};if(p.bob!==bob)scene.remove(bob)}
-  Object.assign(p,{tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall'][d.l|0]||'town',moving:!!d.m,f:d.f||0,name:d.n})}
+   p=Net.partners[id]={crit,look,c:dc,name:d.n,x:d.x,z:d.z,rot:d.r,phase:0,bob:p?p.bob:bob};if(p.bob!==bob)scene.remove(bob)}
+  Object.assign(p,{c:dc,tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall'][d.l|0]||'town',moving:!!d.m,f:d.f||0,name:d.n})}
+ if(modalKind==='creator'&&cStep===0)drawCreator();
  for(const id in Net.partners)if(!seen[id]){const p=Net.partners[id];scene.remove(p.crit.g);scene.remove(p.bob);toast(`${p.name} left town.`);delete Net.partners[id]}
  setStatus()}
 function netUpdate(dt,T){
@@ -945,13 +985,15 @@ function netUpdate(dt,T){
   const dx=p.tx-p.x,dz=p.tz-p.z,dd=Math.hypot(dx,dz);if(dd>4){p.x=p.tx;p.z=p.tz}else{p.x+=dx*Math.min(1,dt*10);p.z+=dz*Math.min(1,dt*10)}
   let d=p.trot-p.rot;d=Math.atan2(Math.sin(d),Math.cos(d));p.rot+=d*Math.min(1,dt*12);
   p.phase=p.moving?p.phase+dt*12:p.phase*.85;const sw=Math.sin(p.phase)*.7*(p.moving?1:0);
-  g.position.set(p.x,p.moving?Math.abs(Math.sin(p.phase))*.06:0,p.z);g.rotation.y=p.rot;c.legL.rotation.x=sw;c.legR.rotation.x=-sw;c.armL.rotation.x=-sw*.8;c.armR.rotation.x=p.f?-.6:sw*.8;
+  g.position.set(p.x,0,p.z);g.rotation.y=p.rot;c.set(p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
   p.bob.visible=!!p.f&&p.loc===loc&&loc==='town';if(p.f){p.bob.position.set(p.f[0],WY+.05+(p.f[2]?-.18:Math.sin(T*3)*.02),p.f[1])}}
  if(!Net.on)return;
- Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',sp:S.me?S.me.sp:'cat',fur:S.me?S.me.fur:'#f2c48d',shirt:S.me?S.me.shirt:'#5aa9e6',x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall'].indexOf(loc),m:me.speed>0?1:0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0};
+ Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall'].indexOf(loc),m:me.speed>0?1:0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0};
   const j=JSON.stringify(L);if(S.me&&j!==Net.lastLive){Net.lastLive=j;Net.base.child('live/'+Net.pid).set(L)}}
  if(Net.host){Net.clockT+=dt;if(Net.clockT>3){Net.clockT=0;netClock()}
   Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100];Net.base.child('npcs').set(o)}}}
+function claimChar(c){const old=S.me&&S.me.c;if(!Net.on)return Promise.resolve(true);
+ return Net.base.child('claims/'+c).transaction(v=>(v==null||v===Net.pid)?Net.pid:undefined).then(r=>{if(!r.committed)return false;if(old&&old!==c)Net.base.child('claims/'+old).transaction(v=>v===Net.pid?null:undefined);return true}).catch(()=>true)}
 function netInit(){
  if(!window.firebase||!firebase.database){Net.why='Playing on two phones works on the Critter Hollow website, not inside this preview.';setStatus();return}
  try{firebase.initializeApp(FB_CFG)}catch(e){}
@@ -966,19 +1008,21 @@ function netInit(){
   return base.child('bells').once('value')}).then(s=>{const v=s.val();if(v==null)base.child('bells').set(S.bells);else S.bells=v;
   return base.child('clock').once('value')}).then(s=>{const v=s.val();if(v){S.day=v.day;S.mins=v.mins;refreshTrees()}else netClock();
   return base.child('players/'+pid).once('value')}).then(s=>{const v=s.val();if(v&&v.me)applyPlayer(v);else{Net.lastPl='';netPush()}
+  if(S.me&&S.me.c)claimChar(S.me.c).then(ok=>{if(!ok){toast('Your partner is already playing as that critter. Pick a new one!');S.me.c=null;openCreator()}});
   base.child('shared').on('value',x=>{const v=x.val();if(v&&JSON.stringify(v)!==Net.lastSh)applyShared(v)});
   base.child('bells').on('value',x=>{const v=x.val();if(v!=null){S.bells=v;hud()}});
   base.child('clock').on('value',x=>{const v=x.val();if(!v)return;if(v.day!==S.day||Math.abs(v.mins-S.mins)>3){const up=v.day>S.day;S.day=v.day;S.mins=v.mins;if(up){refreshTrees();toast(`Good morning! It's day ${S.day}.`)}}});
   base.child('live').on('value',x=>onLive(x.val()));
   base.child('npcs').on('value',x=>{Net.npc=x.val()||{}});
+  base.child('claims').on('value',x=>{Net.claims=x.val()||{};if(S.me&&S.me.c)refreshCast();if(modalKind==='creator'&&cStep===0)drawCreator()});
   setStatus();save()}).catch(e=>{Net.on=false;Net.why="Couldn't reach the town server. Check your connection and reopen the game.";setStatus()})}
 /* ---------------- start ---------------- */
-buildRoom();if(S.newcomer!=null)moveIn(S.newcomer);renderHouse();renderGround();refreshTrees();applyLoc();
+buildRoom();ensureCast();buildNeighbors();renderHouse();renderGround();refreshTrees();applyLoc();
 if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?2.8:2}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
-if(!S.me)openCreator();
+if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={S,me,Net,camera,scene,NB,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct()};
+window.__CH={S,me,Net,camera,scene,renderer,NB,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct()};
 }
 </script>
 </body>

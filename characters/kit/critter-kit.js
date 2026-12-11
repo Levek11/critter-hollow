@@ -298,7 +298,7 @@ function create(THREE,spec,opt){opt=opt||{};
  const st={pose:'idle',expr:'neutral',mouth:null,talking:false,talkT:0,blinkT:2,blinking:0,poseT:0,lastF:-1,emotes:true};
  function setExpr(e){st.expr=e;const[eye,brow,m,emo]=EXPR[e];st.mouth=null;drawEyes(eye,brow,false);drawMouth(m);setEmote(st.emotes?emo:null)}
  function setMouth(m){st.mouth=m;st.talking=false;drawMouth(m)}
- function setPose(p){st.pose=p;st.poseT=0;setExpr(POSE_EXPR[p]||'neutral');const on=POSEPROPS[p]||[];for(const k of ALLP)PR[k].visible=on.includes(k);bob.visible=line.visible=p==='fishing'}
+ function setPose(p){st.pose=p;st.poseT=0;setExpr(POSE_EXPR[p]||'neutral');const on=POSEPROPS[p]||[];for(const k of ALLP)PR[k].visible=on.includes(k);bob.visible=line.visible=p==='fishing'&&!opt.noLine}
  function talk(on){st.talking=on;st.talkT=0;if(!on)drawMouth(st.mouth||EXPR[st.expr][2])}
  const tip=new THREE.Vector3();
  function update(dt,T){st.poseT+=dt;const pose=st.pose,pt=st.poseT;
@@ -339,7 +339,7 @@ function create(THREE,spec,opt){opt=opt||{};
   if(st.talking){st.talkT+=dt;const seq=['talkA','talkB','closed','talkC','talkA','closed'],fr=Math.floor(st.talkT/.11);if(fr!==st.lastF){st.lastF=fr;drawMouth(seq[fr%seq.length])}}}
  if(spec.scale)root.scale.setScalar(spec.scale);
  setOutfit(0);setPose('idle');
- return{root,hips,head,arms,legs,chest,spec,update,setExpr,setMouth,setPose,setOutfit,talk,setEmote,state:st,
+ return{root,hips,head,arms,legs,chest,spec,props:PR,update,setExpr,setMouth,setPose,setOutfit,talk,setEmote,state:st,
   get outfit(){return outfit},EXPR,EXPRN,MOUTHS,POSES:BASE_POSES.concat((spec.poses||[]).map(k=>[k,EXTRA_POSES[k]])).concat([['react','React']])}}
 window.CritterKit={create,EXPR,EXPRN,MOUTHS,POSE_EXPR};
 })();
