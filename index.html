@@ -814,6 +814,11 @@ let homeRoom='living',homeGo=0;
 function roomBox(G,W,D,wm,ft,doors){// floor, back wall with window(s), side walls with black open doorways
  G.add(mesh(new THREE.BoxGeometry(W,.2,D),new THREE.MeshLambertMaterial({map:ft}),0,-.1,0,false));
  G.add(mesh(new THREE.BoxGeometry(W+.4,4,.2),wm,0,2,-D/2-.1,false));
+ const tm=M('#7a4b2e'),bb=M('#6b4229');G.add(mesh(box(W,.3,.08),bb,0,.15,-D/2+.04,false),mesh(box(W+.1,.16,.1),tm,0,3.92,-D/2+.04,false));
+ for(const sx of[-1,1])G.add(mesh(box(.08,.3,D),bb,sx*(W/2-.04),.15,0,false),mesh(box(.1,.16,D),tm,sx*(W/2-.04),3.92,0,false),mesh(box(.3,4,.3),tm,sx*(W/2-.05),2,-D/2+.05,false));
+ const nP=Math.max(1,Math.round(W/3.2));for(let i=1;i<nP;i++){const x=-W/2+W*i/nP;G.add(mesh(box(.22,3.9,.08),tm,x,2,-D/2+.03,false))}
+ G.add(mesh(box(W,.14,.08),tm,0,2.9,-D/2+.04,false));
+ if(W>=10)for(let i=0;i<nP;i++){const xa=-W/2+W*i/nP,xb=-W/2+W*(i+1)/nP,c=(xa+xb)/2,b1=mesh(box((xb-xa)*.62,.16,.08),tm,0,0,-D/2+.05,false);b1.position.set(c-(xb-xa)*.22,3.5,-D/2+.05);b1.rotation.z=.5;const b2=b1.clone();b2.position.x=c+(xb-xa)*.22;b2.rotation.z=-.5;G.add(b1,b2)}
  const fr=M('#8a5a3b'),voidM=new THREE.MeshBasicMaterial({color:'#000000'}),gw=1.5;
  for(const sx of[-1,1]){const x=sx*(W/2+.1);if(!doors.includes(sx)){G.add(mesh(new THREE.BoxGeometry(.2,4,D+.2),wm,x,2,0,false));continue}
   const gz=DOORZ(D),z0=-D/2-.1,z1=gz-gw/2,z2=gz+gw/2,z3=D/2+.1;
@@ -832,7 +837,7 @@ function buildRoom(){
  const Lv=new THREE.Group();Lv.name='living';roomBox(Lv,W,D,wtex(W),ftex(W,D),[-1,1]);
  const xs=W>=14?[-W*.3,0,W*.3]:[-W*.26,W*.26];
  for(const x of xs)Lv.add(mesh(box(1.5,1.3,.05),skyWin,x,2.3,-D/2+.02,false),mesh(box(1.7,.12,.2),M('#ffffff'),x,1.6,-D/2+.05,false));
- Lv.add(flat(1.6,.9,M('#9b6a44'),0,D/2-.5,.02));
+ Lv.add(mesh(box(1.8,.14,.8),M('#b5704a'),0,.05,D/2+.3,false));for(const sx of[-1,1])Lv.add(mesh(cyl(.06,.06,.03,8),M('#4a3a2a'),sx*.7,.13,D/2+.3,false));
  {const rug=canvasTex(128,96,(g,w,h)=>{g.fillStyle='#d9c7a3';g.fillRect(0,0,w,h);g.strokeStyle='#b49a6e';g.lineWidth=5;g.strokeRect(8,8,w-16,h-16);g.lineWidth=2;g.strokeRect(16,16,w-32,h-32)});Lv.add(flat(Math.min(3.6,W*.42),Math.min(2.6,D*.36),new THREE.MeshLambertMaterial({map:rug}),0,.4,.012))}
  // bedrooms (one at a time): bed against the back wall, door toward the living room
  const BW=BEDR.w,BD=BEDR.d,mk=(sx,name)=>{const G=new THREE.Group();G.name=name;roomBox(G,BW,BD,wtex(BW),ftex(BW,BD),[-sx]);
@@ -1273,6 +1278,16 @@ function applySky(T){lerpSeg(S.mins/60);const I=skyI,night=I<.4;
  waterMats.forEach(m=>m.color.set(night?'#7d92c4':I<.8?'#ffd9c8':'#ffffff'))}
 
 /* ---------------- loop ---------------- */
+/* fixed camera that frames the whole room: small rooms zoom in, big rooms fill the screen */
+const fitCache={};
+function fitRoomCam(W,D){const key=[W,D,innerWidth,innerHeight].join(',');if(fitCache[key])return fitCache[key];
+ const cam=new THREE.PerspectiveCamera(camera.fov,innerWidth/innerHeight,.1,200),dir=new THREE.Vector3(0,8.9,10).normalize(),v=new THREE.Vector3(),pts=[];
+ for(const x of[-W/2-.25,W/2+.25])for(const z of[-D/2-.25,D/2+.7])for(const y of[-.25,4])pts.push([x,y,z]);
+ const top=innerWidth<innerHeight?.66:.62,bot=-.9,side=.95;const T=new THREE.Vector3(0,1,0);let best=null;
+ const box=d=>{cam.position.copy(T).addScaledVector(dir,d);cam.lookAt(T);cam.updateMatrixWorld();let x0=9,x1=-9,y0=9,y1=-9;for(const p of pts){v.set(...p).project(cam);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}return{x0,x1,y0,y1}};
+ for(let it=0;it<4;it++){let lo=2,hi=80;for(let k=0;k<30;k++){const m=(lo+hi)/2,b=box(m);const fit=Math.max(b.x1,-b.x0)<=side&&(b.y1-b.y0)<=top-bot;if(fit)hi=m;else lo=m}
+  const b=box(hi);best=hi;const shift=((b.y1+b.y0)/2-(top+bot)/2);const up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);T.addScaledVector(up,shift*hi*Math.tan(cam.fov*Math.PI/360));}
+ const r={t:T.clone(),p:T.clone().addScaledVector(dir,best)};return fitCache[key]=r}
 let last=performance.now(),saveT=0,camInit=false,warnH=0,warnE=0;const camT=new THREE.Vector3(),camP=new THREE.Vector3(),tip=new THREE.Vector3();
 function blocked(x,z,self){
  if(!self&&INT[loc]){const I=INT[loc];if(x<-I.W/2+.3||x>I.W/2-.3||z<-I.D/2+.4||z>I.D/2-.1)return true;for(const b of I.obs)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return true;for(const c of I.circ)if((x-c.x)**2+(z-c.z)**2<c.r*c.r)return true;return false}
@@ -1322,7 +1337,8 @@ function update(dt,T){
  if(loc==='town')drawHallClock();
  // camera
  if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L,L?.5:-.9,me.z);camP.set(me.x+L,L?1.6:2.6,me.z+(L?5.2:6.8))}
- else if(loc!=='town'){const k=Math.max(1,curRoom()[1]/8,loc==="home"?curRoom()[0]/(innerWidth<innerHeight?4:16):0),fx=.5;camT.set(me.x*fx,.6,me.z*.3);camP.set(me.x*fx,9.5*k,me.z*.3+10*k)}
+ else if(loc==='home'){const f=fitRoomCam(...homeDims());camT.copy(f.t);camP.copy(f.p)}
+ else if(loc!=='town'){const k=Math.max(1,curRoom()[1]/8);camT.set(me.x*.5,.6,me.z*.3);camP.set(me.x*.5,9.5*k,me.z*.3+10*k)}
  else{const L=innerWidth>innerHeight;camT.set(me.x,1.1,me.z-(L?1.2:3.4));camP.set(me.x,L?7.2:7.8,me.z+(L?9.4:11.8))}
  if(!camInit){camera.position.copy(camP);camInit=true}else camera.position.lerp(camP,Math.min(1,dt*6));
  if(creating)camera.lookAt(camT);else camera.lookAt(camera.position.x+camT.x-camP.x,camera.position.y+camT.y-camP.y,camera.position.z+camT.z-camP.z);
