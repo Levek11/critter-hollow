@@ -1,0 +1,16 @@
+window.CHARACTER={id:'fern',name:'Fern',title:'Fern the deer',subtitle:'Neighbor · Critter Hollow',pronoun:'her',line:"The meadow's so pretty in the morning. Want to go for a walk?",
+ colors:{fur:'#c27a3c',mark:'#fbf1de',ear:'#c27a3c',tail:'#fbf3e6',paw:'#4a2c1c',foot:'#4a2c1c',nose:'#2a1a12',dark:'#2a1a12',pink:'#f2a5a8',antler:'#f0d9a8'},
+ head:{scale:[1.08,.96,.97]},ears:'deer',antlers:true,tail:'puff',arms:'paw',feet:'hoof',
+ eyes:{x:20,y:85,rx:30,ry:46,brow:'#6b3a1a',browY:68},
+ coat(g,W,H,fur,mark,uv){g.fillStyle=fur;g.fillRect(0,0,W,H);g.fillStyle=mark;const k=W/360;for(const[d,t,r]of[[-14,28,4],[6,22,4.5],[18,34,3.5],[-26,40,3.5],[30,46,3],[-4,40,3.5],[150,40,5],[175,30,5.5],[200,42,5],[165,60,4.5],[190,64,4.5],[215,60,4],[140,62,4],[178,86,4],[205,90,3.5]]){const[x,y]=uv(d,t);g.beginPath();g.ellipse(x,y,r*k,r*k*.9,0,0,7);g.fill()}},
+ face:{type:'muzzle',color:'#f8ead2',r:.2,y:-.15,z:.37,scale:[1.2,.8,.95],nose:.065,noseY:-.08,noseZ:.56,teeth:'plain',mouthY:104,
+  mask(g,map,M){const el=(p,t,rp,rt,c)=>{const[x,y]=map(p,t);g.fillStyle=c;g.beginPath();g.ellipse(x,y,rp*M.sx,rt*M.sy,0,0,7);g.fill()};el(-20,87,16,18,'#f8ead2');el(20,87,16,18,'#f8ead2');el(0,114,40,26,'#f8ead2')}},
+ poses:['reading','fishing','box'],
+ outfits:[
+ {n:'Moss cable sweater',type:'knit',k:'cable',a:'#5e8a3e',b:'#4a7230',sleeve:'#5e8a3e',len:'long',collar:'#4a7230',cuff:'#4a7230',pants:'#5a3a26'},
+ {n:'Gray deer, sky sweater',type:'knit',k:'cable',a:'#7fa0c8',b:'#6585b0',sleeve:'#7fa0c8',len:'long',collar:'#6585b0',cuff:'#6585b0',pants:'#5a3a26',fur:'#a89c94'},
+ {n:'Red cable sweater',type:'knit',k:'cable',a:'#c0463a',b:'#9f3529',sleeve:'#c0463a',len:'long',collar:'#9f3529',cuff:'#9f3529',pants:'#5a3a26'},
+ {n:'Oat cable sweater',type:'knit',k:'cable',a:'#eadcbc',b:'#d3c19a',sleeve:'#eadcbc',len:'long',collar:'#d3c19a',cuff:'#d3c19a',pants:'#5a3a26'},
+ {n:'Dusky deer, navy sweater',type:'knit',k:'cable',a:'#34466e',b:'#263557',sleeve:'#34466e',len:'long',collar:'#263557',cuff:'#263557',pants:'#3a2a20',fur:'#6b4c3a'},
+ {n:'Mustard cable sweater',type:'knit',k:'cable',a:'#d6aa3e',b:'#b88d2a',sleeve:'#d6aa3e',len:'long',collar:'#b88d2a',cuff:'#b88d2a',pants:'#5a3a26'},
+ {n:'Blush deer, lilac sweater',type:'knit',k:'cable',a:'#c3a6d4',b:'#a889bc',sleeve:'#c3a6d4',len:'long',collar:'#a889bc',cuff:'#a889bc',pants:'#5a3a26',fur:'#e8b0a0'}]};

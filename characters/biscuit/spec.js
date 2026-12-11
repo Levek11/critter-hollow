@@ -1,0 +1,17 @@
+window.CHARACTER={id:'biscuit',name:'Biscuit',title:'Biscuit the hamster',subtitle:'Neighbor · Critter Hollow',pronoun:'him',line:"I stuffed six acorns in my cheeks. That's a new record!",
+ colors:{fur:'#e3a04e',mark:'#8a5a2e',paw:'#f6e4c4',foot:'#f6e4c4',tail:'#e3a04e',nose:'#a8604a',dark:'#2a1a12',pink:'#f2a5a8'},
+ head:{scale:[1.1,.94,.97]},ears:'groundhog',tail:'puff',arms:'paw',feet:'paw',
+ eyes:{x:20,y:85,rx:29,ry:44,brow:'#6b4226',browY:68},
+ coat(g,W,H,fur,mark,uv){g.fillStyle=fur;g.fillRect(0,0,W,H);g.fillStyle=mark;const k=W/360;const[x,y]=uv(0,40);g.beginPath();g.ellipse(x,y,9*k,36*k,0,0,7);g.fill();const[x2,y2]=uv(180,40);g.beginPath();g.ellipse(x2,y2,60*k,34*k,0,0,7);g.fill()},
+ face:{type:'muzzle',color:'#f8ecd4',cheeks:'#f8ecd4',r:.19,y:-.15,z:.36,scale:[1.3,.78,.72],nose:.045,noseY:-.08,noseZ:.52,teeth:'buck',
+  mask(g,map,M){const el=(p,t,rp,rt,c)=>{const[x,y]=map(p,t);g.fillStyle=c;g.beginPath();g.ellipse(x,y,rp*M.sx,rt*M.sy,0,0,7);g.fill()};el(0,116,52,30,'#f8ecd4')},
+  paint(g,ep,s){g.strokeStyle='#5a3a24';g.lineWidth=3;g.lineCap='round';for(const[a,b,c,d]of[[34,96,50,92],[35,101,51,102]]){const[x0,y0]=ep(s*a,b),[x1,y1]=ep(s*c,d);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()}}},
+ poses:['reading','fishing','box'],
+ outfits:[
+ {n:'Moss cable sweater',type:'knit',k:'cable',a:'#5e8a3e',b:'#4a7230',sleeve:'#5e8a3e',len:'long',collar:'#4a7230',cuff:'#4a7230',pants:'#4a3428'},
+ {n:'Gray hamster, sky sweater',type:'knit',k:'cable',a:'#7fa0c8',b:'#6585b0',sleeve:'#7fa0c8',len:'long',collar:'#6585b0',cuff:'#6585b0',pants:'#4a3428',fur:'#b8b2ac',mark:'#7a726c'},
+ {n:'Snow hamster, red sweater',type:'knit',k:'cable',a:'#c0463a',b:'#9f3529',sleeve:'#c0463a',len:'long',collar:'#9f3529',cuff:'#9f3529',pants:'#4a3428',fur:'#f6efe4',mark:'#d9c9b0'},
+ {n:'Cocoa hamster, oat sweater',type:'knit',k:'cable',a:'#eadcbc',b:'#d3c19a',sleeve:'#eadcbc',len:'long',collar:'#d3c19a',cuff:'#d3c19a',pants:'#4a3428',fur:'#b07a48',mark:'#6b4226'},
+ {n:'Slate hamster, navy sweater',type:'knit',k:'cable',a:'#34466e',b:'#263557',sleeve:'#34466e',len:'long',collar:'#263557',cuff:'#263557',pants:'#4a3428',fur:'#9ea4b0',mark:'#5e6470'},
+ {n:'Golden hamster, mustard sweater',type:'knit',k:'cable',a:'#d6aa3e',b:'#b88d2a',sleeve:'#d6aa3e',len:'long',collar:'#b88d2a',cuff:'#b88d2a',pants:'#4a3428',fur:'#efc56a',mark:'#a8783a'},
+ {n:'Rosy hamster, lilac sweater',type:'knit',k:'cable',a:'#c3a6d4',b:'#a889bc',sleeve:'#c3a6d4',len:'long',collar:'#a889bc',cuff:'#a889bc',pants:'#4a3428',fur:'#f2b8ae',mark:'#c98a80'}]};

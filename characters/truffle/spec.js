@@ -1,0 +1,15 @@
+window.CHARACTER={id:'truffle',name:'Truffle',title:'Truffle the pig',subtitle:'Neighbor · Critter Hollow',pronoun:'him',line:"My garden's tomatoes are almost ready. I can't wait to eat... I mean share them!",
+ colors:{fur:'#f2b5ae',paw:'#f2b5ae',foot:'#5a3a2a',dark:'#2a1a12',pink:'#ee8f92'},
+ head:{scale:[1.1,.95,.97]},ears:'pig',tail:'curly',arms:'paw',feet:'hoof',
+ eyes:{x:22,y:82,rx:28,ry:42,brow:'#7a4a44',browY:65},
+ face:{type:'muzzle',color:'#f29f9c',r:.2,y:-.09,z:.42,scale:[1.25,.92,.55],nostrils:[17,94,13,20],nostrilCol:'#b5545a',philtrum:false,teeth:'plain',mouthY:130,
+  paint(g,ep,s){const[x,y]=ep(s*36,98);g.fillStyle='rgba(236,120,120,.5)';g.beginPath();g.ellipse(x,y,20,12,0,0,7);g.fill()}},
+ poses:['eating','watering','basket'],
+ outfits:[
+ {n:'Olive sweater vest',type:'knit',k:'cable',a:'#6b7a3a',b:'#566330',sleeve:'#efe3c8',len:'long',collar:'#efe3c8',cuff:'#efe3c8',pants:'#5a3a26'},
+ {n:'Cream pig, denim jacket',type:'jacket',a:'#5a7aa8',pants:'#5a3a26',fur:'#f4dcc8'},
+ {n:'Taupe pig, olive vest',type:'knit',k:'cable',a:'#7a8048',b:'#62683a',sleeve:'#efe3c8',len:'long',collar:'#efe3c8',cuff:'#efe3c8',pants:'#5a3a26',fur:'#c9aea2'},
+ {n:'Golden pig, mustard sweater',type:'knit',k:'cable',a:'#d6aa3e',b:'#b88d2a',sleeve:'#d6aa3e',len:'long',collar:'#b88d2a',cuff:'#b88d2a',pants:'#5a3a26',fur:'#f0c494'},
+ {n:'Boar, red plaid',type:'shirt',k:'plaid',a:'#a8342a',b:'#4a1410',collar:'#a8342a',pants:'#3a2a20',fur:'#5a4440'},
+ {n:'Spotty pig, navy sweater',type:'knit',k:'plain',a:'#3a527a',b:'#2a3e60',sleeve:'#3a527a',len:'long',collar:'#2a3e60',cuff:'#2a3e60',pants:'#5a3a26',fur:'#f4ece4'},
+ {n:'Rosy pig, lilac sweater',type:'knit',k:'cable',a:'#c3a6d4',b:'#a889bc',sleeve:'#c3a6d4',len:'long',collar:'#a889bc',cuff:'#a889bc',pants:'#5a3a26'}]};

@@ -10,8 +10,8 @@ const EXPR={neutral:['normal',null,'closed'],happy:['happy',null,'grin'],excited
 const EXPRN={neutral:'Neutral',happy:'Happy',excited:'Excited',surprised:'Surprised',thinking:'Thinking',sad:'Sad',worried:'Worried',angry:'Angry',sleepy:'Sleepy',laughing:'Laughing'};
 const MOUTHS=[['closed','Closed'],['talkA','Talk A'],['talkB','Talk B'],['talkC','Talk C'],['smirk','Smirk'],['frown','Frown'],['open','Open'],['grin','Grin']];
 const BASE_POSES=[['idle','Idle'],['walk','Walk'],['run','Run'],['wave','Wave'],['cheer','Cheer'],['sit','Sit']];
-const EXTRA_POSES={fishing:'Fishing',netting:'Netting',bugcatch:'Bug catch',serving:'Serving',pouring:'Pouring',carrydrinks:'Carrying drinks',reading:'Reading',stocking:'Stocking',groceries:'Carrying groceries',drinking:'Drinking',basket:'Carrying basket',box:'Carrying box'};
-const POSE_EXPR={drinking:'happy',basket:'happy',box:'neutral',wave:'happy',cheer:'laughing',react:'surprised',sit:'neutral',fishing:'neutral',netting:'excited',bugcatch:'excited',serving:'happy',pouring:'neutral',carrydrinks:'happy',reading:'thinking',stocking:'neutral',groceries:'happy'};
+const EXTRA_POSES={fishing:'Fishing',netting:'Netting',bugcatch:'Bug catch',serving:'Serving',pouring:'Pouring',carrydrinks:'Carrying drinks',reading:'Reading',stocking:'Stocking',groceries:'Carrying groceries',drinking:'Drinking',basket:'Carrying basket',box:'Carrying box',clapping:'Clapping',nibbling:'Nibbling',eating:'Eating',watering:'Watering'};
+const POSE_EXPR={clapping:'laughing',nibbling:'happy',eating:'happy',watering:'neutral',drinking:'happy',basket:'happy',box:'neutral',wave:'happy',cheer:'laughing',react:'surprised',sit:'neutral',fishing:'neutral',netting:'excited',bugcatch:'excited',serving:'happy',pouring:'neutral',carrydrinks:'happy',reading:'thinking',stocking:'neutral',groceries:'happy'};
 
 function create(THREE,spec,opt){opt=opt||{};
  const C=spec.colors;
@@ -45,6 +45,11 @@ function create(THREE,spec,opt){opt=opt||{};
    const cv=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));let m=tailM;
    if(spec.tail==='stripe'){const tt=ctex(128,16);m=new THREE.MeshStandardMaterial({map:tt.t,roughness:.88});tail.userData.paint=(f,k)=>{tt.g.fillStyle=f;tt.g.fillRect(0,0,128,16);tt.g.fillStyle=k;for(let x=10;x<128;x+=22)tt.g.fillRect(x,0,10,16);tt.t.needsUpdate=true};tail.userData.paint(C.tail||C.fur,C.mark||'#555')}
    tail.position.set(0,.04,-.3);mk(new THREE.TubeGeometry(cv,24,spec.tail==='wag'?.04:.038,10,false),m,0,0,0,tail);const e=pts[pts.length-1];mk(S(spec.tail==='wag'?.042:.04,12,8),spec.tail==='stripe'?STD(C.mark||C.fur):tailM,e[0],e[1],e[2],tail)}
+ else if(spec.tail==='thin'){tail.position.set(0,.02,-.3);const cv=new THREE.CatmullRomCurve3([[0,0,0],[0,-.06,-.12],[0,-.08,-.26],[0,-.02,-.38],[0,.08,-.42],[0,.14,-.36]].map(p=>new THREE.Vector3(...p)));mk(new THREE.TubeGeometry(cv,30,.018,8,false),tailM,0,0,0,tail)}
+ else if(spec.tail==='curly'){tail.position.set(0,.06,-.33);const pts=[];for(let i=0;i<=40;i++){const a=i/40*Math.PI*3.2,r=.045;pts.push(new THREE.Vector3(Math.sin(a)*r,Math.cos(a)*r-r,-i*.0035))}mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,.017,8,false),tailM,0,0,0,tail)}
+ else if(spec.tail==='spiral'){tail.position.set(0,.0,-.3);const pts=[new THREE.Vector3(0,0,0),new THREE.Vector3(0,.03,-.07)];const cy=.42,cz=-.48,T=Math.PI*2*1.5,a0=-.9;for(let i=0;i<=80;i++){const t=i/80*T,r=.37*(1-t/T*.8),a=a0+t;pts.push(new THREE.Vector3(0,cy+Math.sin(a)*r,cz+Math.cos(a)*r))}
+   const tt=ctex(256,16);tt.g.fillStyle=C.tail||C.fur;tt.g.fillRect(0,0,256,16);tt.g.fillStyle=C.tailStripe||'#f3dcb0';for(let x=0;x<256;x+=32)tt.g.fillRect(x,0,12,16);const tm=new THREE.MeshStandardMaterial({map:tt.t,roughness:.9});tail.userData.paint=(f)=>{tt.g.fillStyle=f;tt.g.fillRect(0,0,256,16);tt.g.fillStyle=C.tailStripe||'#f3dcb0';for(let x=0;x<256;x+=32)tt.g.fillRect(x,0,12,16);tt.t.needsUpdate=true};
+   mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),120,.09,14,false),tm,0,0,0,tail);const e=pts[pts.length-1];mk(S(.09,14,10),tm,e.x,e.y,e.z,tail)}
  else if(spec.tail==='fluffy'){tail.position.set(0,.02,-.3);const g=new THREE.Group();g.rotation.x=.75;tail.add(g);const b=mk(S(.15,24,16),tailM,0,.06,-.2,g);b.scale.set(.8,.85,1.55);const w=mk(S(.11,20,14),STD(C.tailTip||'#fbf3e6'),0,.09,-.42,g);w.scale.set(.85,.9,1.1)}
  else if(spec.tail==='puff'){tail.position.set(0,.05,-.34);mk(S(.11,16,12),STD(C.tail||C.fur),0,0,0,tail)}
  else if(spec.tail==='bear'){tail.position.set(0,.02,-.34);mk(S(.09),tailM,0,0,0,tail)}
@@ -102,6 +107,11 @@ function create(THREE,spec,opt){opt=opt||{};
   if(EA==='rabbit'){const e=new THREE.Group();e.position.set(s*.17,.4,-.04);e.rotation.z=-s*.12;head.add(e);mk(S(.12,20,16),earOut,0,.3,0,e).scale.set(.78,2.5,.5);const i=mk(S(.085,16,12),pinkM,0,.3,.045,e);i.scale.set(.72,2.3,.25)}
   if(EA==='floppy'){const e=new THREE.Group();e.position.set(s*.44,.26,-.02);e.rotation.z=s*.2;head.add(e);mk(S(.15,20,16),earOut,0,-.19,0,e).scale.set(.78,1.75,.62)}
   if(EA==='pointy'){const e=new THREE.Group();e.position.set(s*.29,.4,-.04);e.rotation.z=-s*.34;head.add(e);const h=spec.earH||.3,hh=h+.2;mk(new THREE.ConeGeometry(.15*hh/h,hh,20),earOut,0,hh/2-.2,0,e).scale.set(1,1,.45);const i=mk(new THREE.ConeGeometry(.1,h*.75,16),pinkM,0,h/2-.06,.035,e);i.scale.set(1,1,.25);if(C.earTip){const t=mk(new THREE.ConeGeometry(.065,h*.36,16),STD(C.earTip),0,h-.08,.0,e);t.scale.set(1,1,.5)}}
+  if(EA==='mouse'){const e=mk(S(.21,24,18),earOut,s*.4,.44,-.06,head);e.scale.set(1,1,.32);e.rotation.z=-s*.3;const i=mk(S(.16,20,14),pinkM,s*.405,.445,-.02,head);i.scale.set(1,1,.2);i.rotation.z=-s*.3}
+  if(EA==='pig'){const e=new THREE.Group();e.position.set(s*.35,.42,-.02);e.rotation.set(1.3,0,-s*.8);head.add(e);mk(new THREE.ConeGeometry(.17,.42,18),earOut,0,.13,0,e).scale.set(1,1,.36);const i=mk(new THREE.ConeGeometry(.11,.28,14),pinkM,0,.13,.035,e);i.scale.set(1,1,.22)}
+  if(EA==='deer'){const e=new THREE.Group();e.position.set(s*.46,.26,-.04);e.rotation.z=-s*(Math.PI/2-.5);head.add(e);mk(new THREE.ConeGeometry(.13,.42,18),earOut,0,.14,0,e).scale.set(1,1,.42);const i=mk(new THREE.ConeGeometry(.085,.28,14),pinkM,0,.15,.035,e);i.scale.set(1,1,.25)}
+  if(spec.antlers){const am=STD(C.antler||'#f0d9a8',.7),g=new THREE.Group();g.position.set(s*.2,.4,-.04);g.rotation.z=-s*.32;head.add(g);const seg=(x0,y0,x1,y1,r)=>{const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);const m=mk(new THREE.CylinderGeometry(r*.8,r,l,10),am,(x0+x1)/2,(y0+y1)/2,0,g);m.rotation.z=-Math.atan2(dx,dy);mk(S(r*.85,10,8),am,x1,y1,0,g)};
+   seg(0,-.06,0,.26,.032);seg(0,.08,s*.12,.18,.024);seg(0,.17,-s*.08,.27,.022);seg(0,.22,s*.07,.33,.02)}
   if(spec.horns){const h=mk(new THREE.ConeGeometry(.072,.36,16),STD(C.horn||'#f0e3c6',.6),s*.22,.43,-.03,head);h.rotation.z=-s*.55}
   if(EA==='groundhog'){const ear=mk(S(.14),furM,s*.38,.33,-.06,head);ear.scale.set(1,1,.55);ear.rotation.z=-s*.4;const inn=mk(S(.085),pinkM,s*.385,.335,0,head);inn.scale.set(1,1,.32);inn.rotation.z=-s*.4}
   if(EA==='bear'){const ear=mk(S(.15),furM,s*.37,.37,-.06,head);ear.scale.set(1,1,.55);ear.rotation.z=-s*.35;const inn=mk(S(.095),pinkM,s*.375,.372,.0,head);inn.scale.set(1,1,.3);inn.rotation.z=-s*.35}
@@ -264,8 +274,14 @@ function create(THREE,spec,opt){opt=opt||{};
  arms[1].userData.hand.add(PR.mug);PR.mug.position.set(-.02,-.02,.06);PR.mug.rotation.x=Math.PI*.95;
  PR.basket=front(new THREE.Group(),0,-.12,.44);{mk(new THREE.CylinderGeometry(.18,.14,.13,20,1,true),new THREE.MeshStandardMaterial({color:'#b98a52',roughness:.9,side:THREE.DoubleSide}),0,.05,0,PR.basket);mk(new THREE.CylinderGeometry(.14,.14,.02,20),STD('#b98a52',.9),0,-.01,0,PR.basket);mk(new THREE.TorusGeometry(.18,.014,8,24),STD('#a0703f'),0,.115,0,PR.basket).rotation.x=Math.PI/2;mk(new THREE.TorusGeometry(.15,.013,8,20,Math.PI),STD('#a0703f'),0,.11,0,PR.basket);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;mk(S(.05,12,8),STD(i%2?'#d8382f':'#e5493d',.6),Math.cos(a)*.08,.12,Math.sin(a)*.08,PR.basket)}mk(S(.05,12,8),STD('#e5493d',.6),0,.15,0,PR.basket)}
  PR.box=front(new THREE.Group(),0,-.08,.46);{mk(new THREE.BoxGeometry(.4,.28,.3),STD('#c99a5e',.9),0,0,0,PR.box);mk(new THREE.BoxGeometry(.405,.04,.06),STD('#e0c088',.9),0,.13,0,PR.box);mk(new THREE.BoxGeometry(.06,.285,.305),STD('#b88a50',.9),0,0,0,PR.box)}
- const ALLP=['rod','net','fly','tray','pot','carrier','book','crate','bag','mug','basket','box'];
- const POSEPROPS={drinking:['mug'],basket:['basket'],box:['box'],fishing:['rod'],netting:['net'],bugcatch:['net','fly'],serving:['tray'],pouring:['pot'],carrydrinks:['carrier'],reading:['book'],stocking:['crate'],groceries:['bag']};
+ PR.acorn=front(new THREE.Group(),0,.33,.42);{const a=mk(S(.05,14,10),STD('#a86a32',.6),0,-.01,0,PR.acorn);a.scale.set(1,1.15,1);const c=mk(S(.054,14,10,0,Math.PI*2,0,Math.PI/2),STD('#6b4226',.9),0,.02,0,PR.acorn);mk(new THREE.CylinderGeometry(.008,.008,.04,6),STD('#4a2c18'),0,.07,0,PR.acorn)}
+ PR.apple=new THREE.Group();{mk(S(.065,16,12),STD('#d8382f',.5),0,0,0,PR.apple);mk(new THREE.CylinderGeometry(.007,.007,.04,6),STD('#4a2c18'),0,.065,0,PR.apple);const lf=mk(S(.025,8,6),STD('#5aa04a'),.02,.07,0,PR.apple);lf.scale.set(1.4,.4,.8)}
+ arms[1].userData.hand.add(PR.apple);PR.apple.position.set(0,-.05,.04);
+ PR.can=new THREE.Group();{const cm=STD('#9fb7b0',.4);mk(new THREE.CylinderGeometry(.09,.1,.16,18),cm,0,0,0,PR.can);const sp=mk(new THREE.CylinderGeometry(.012,.022,.22,8),cm,0,.03,.14,PR.can);sp.rotation.x=1.05;mk(new THREE.CylinderGeometry(.03,.012,.03,10),cm,0,.09,.24,PR.can).rotation.x=1.05;const h=mk(new THREE.TorusGeometry(.07,.012,8,18,Math.PI),cm,0,.08,-.02,PR.can);h.rotation.y=Math.PI/2;
+  PR.drops=[];for(let i=0;i<4;i++){const d=mk(S(.016,8,6),new THREE.MeshStandardMaterial({color:'#7cc8ef',roughness:.2}),0,.06,.27,PR.can);PR.drops.push(d)}}
+ arms[1].userData.hand.add(PR.can);PR.can.position.set(0,-.08,.06);PR.can.rotation.x=Math.PI/2;
+ const ALLP=['rod','net','fly','tray','pot','carrier','book','crate','bag','mug','basket','box','acorn','apple','can'];
+ const POSEPROPS={nibbling:['acorn'],eating:['apple'],watering:['can'],drinking:['mug'],basket:['basket'],box:['box'],fishing:['rod'],netting:['net'],bugcatch:['net','fly'],serving:['tray'],pouring:['pot'],carrydrinks:['carrier'],reading:['book'],stocking:['crate'],groceries:['bag']};
 
  /* ---------- emotes ---------- */
  function emoteTex(kind){return ctex(128,128,(g)=>{g.lineCap='round';
@@ -302,6 +318,10 @@ function create(THREE,spec,opt){opt=opt||{};
   if(pose==='carrydrinks'||pose==='stocking'||pose==='groceries'){aRx=aLx=-1.0;aRz=.12;aLz=-.12;hx=pose==='stocking'?.12:-.02;lean=pose==='stocking'?.06:0}
   if(pose==='drinking'){const sip=Math.max(0,Math.sin(T*1.3));aRx=-1.75-sip*.35;aRz=-.15;aLz=-.3;hx=-.08-sip*.12;hz=-.04}
   if(pose==='basket'||pose==='box'){aRx=aLx=-1.0;aRz=.14;aLz=-.14;hx=pose==='box'?.06:-.04}
+  if(pose==='clapping'){const c=.5+.5*Math.sin(T*11);aRx=aLx=-1.25;aRz=-.2-c*.32;aLz=.2+c*.32;hx=-.1;jump=Math.abs(Math.sin(T*5.5))*.03}
+  if(pose==='nibbling'){const n=Math.sin(T*14)*.02;aRx=aLx=-1.95;aRz=-.38;aLz=.38;hx=.08;PR.acorn.position.y=.31+n}
+  if(pose==='eating'){const b=Math.max(0,Math.sin(T*1.4));aRx=-1.8-b*.3;aRz=-.15;aLz=-.3;hx=.02-b*.08}
+  if(pose==='watering'){aRx=-.95;aRz=.12;aLz=-.3;hx=.18;PR.can.rotation.z=0;for(let i=0;i<PR.drops.length;i++){const f=(T*1.6+i/PR.drops.length)%1;PR.drops[i].position.set(0,.09-f*.05,.27+f*.12);PR.drops[i].position.y=.06-f*.02;PR.drops[i].position.z=.27+f*.06;PR.drops[i].scale.setScalar(1-f*.4)}}
   if(pose==='reading'){aRx=aLx=-1.25;aRz=.1;aLz=-.1;hx=.22;hz=Math.sin(T*.6)*.04}
   const k=Math.min(1,dt*10),snap=['react','cheer','walk','run','bugcatch'].includes(pose);
   hips.position.y=L(hips.position.y,hy+jump+br,snap?1:k);hips.rotation.x=L(hips.rotation.x,lean,k);

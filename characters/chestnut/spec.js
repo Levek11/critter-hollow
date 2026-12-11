@@ -1,0 +1,17 @@
+window.CHARACTER={id:'chestnut',name:'Chestnut',title:'Chestnut the squirrel',subtitle:'Neighbor · Critter Hollow',pronoun:'him',line:"I buried an acorn somewhere around here. Or was it over there?",
+ colors:{fur:'#b8652c',mark:'#7a3e1c',tail:'#b8652c',tailStripe:'#f3dcb0',paw:'#f3dcb0',foot:'#f3dcb0',nose:'#4a2a1c',dark:'#2a1a12',pink:'#f2a5a8'},
+ head:{scale:[1.1,.95,.97]},ears:'bear',tail:'spiral',arms:'paw',feet:'paw',
+ eyes:{x:20,y:85,rx:30,ry:45,brow:'#5a2c14',browY:68},
+ coat(g,W,H,fur,mark,uv){g.fillStyle=fur;g.fillRect(0,0,W,H);g.fillStyle=mark;const k=W/360;for(const d of[-11,0,11]){const[x,y]=uv(d,34);g.beginPath();g.ellipse(x,y,3.6*k,20*k,0,0,7);g.fill()}for(const d of[160,180,200]){const[x,y]=uv(d,60);g.beginPath();g.ellipse(x,y,4*k,40*k,0,0,7);g.fill()}},
+ face:{type:'muzzle',color:'#f6e2bc',r:.2,y:-.15,z:.35,scale:[1.3,.8,.78],nose:.05,noseY:-.08,noseZ:.53,teeth:'buck',
+  mask(g,map,M){const el=(p,t,rp,rt,c)=>{const[x,y]=map(p,t);g.fillStyle=c;g.beginPath();g.ellipse(x,y,rp*M.sx,rt*M.sy,0,0,7);g.fill()};el(-19,86,17,19,'#f6e2bc');el(19,86,17,19,'#f6e2bc');el(0,112,44,26,'#f6e2bc')},
+  paint(g,ep,s){g.strokeStyle='#5a3a24';g.lineWidth=3;g.lineCap='round';for(const[a,b,c,d]of[[33,98,49,94],[34,103,50,104]]){const[x0,y0]=ep(s*a,b),[x1,y1]=ep(s*c,d);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()}}},
+ poses:['reading','nibbling','clapping'],
+ outfits:[
+ {n:'Navy cardigan',type:'cardigan',a:'#34466e',b:'#263557',shirt:'#efe3c8',pants:'#c4a77a'},
+ {n:'Red cardigan',type:'cardigan',a:'#b33a2e',b:'#922c22',shirt:'#efe3c8',pants:'#c4a77a'},
+ {n:'Gray squirrel, plum cardigan',type:'cardigan',a:'#7a3a4a',b:'#5e2c3a',shirt:'#efe3c8',pants:'#c4a77a',fur:'#9a958f',mark:'#5e5a56'},
+ {n:'Moss cardigan',type:'cardigan',a:'#4f7f4a',b:'#3d6638',shirt:'#efe3c8',pants:'#c4a77a'},
+ {n:'Cream squirrel, sky cardigan',type:'cardigan',a:'#5f86b8',b:'#4a6e9e',shirt:'#efe3c8',pants:'#c4a77a',fur:'#efdcbc',mark:'#c4a07a'},
+ {n:'Smoky squirrel, mustard cardigan',type:'cardigan',a:'#d6aa3e',b:'#b88d2a',shirt:'#efe3c8',pants:'#5a4030',fur:'#6b5a52',mark:'#3a302c'},
+ {n:'Rosy squirrel, lilac cardigan',type:'cardigan',a:'#a58bc4',b:'#8a70aa',shirt:'#efe3c8',pants:'#c4a77a',fur:'#e8a6a0',mark:'#b8706a'}]};

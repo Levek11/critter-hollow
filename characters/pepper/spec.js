@@ -1,0 +1,16 @@
+window.CHARACTER={id:'pepper',name:'Pepper',title:'Pepper the mouse',subtitle:'Neighbor · Critter Hollow',pronoun:'her',line:"Hi hi hi! My house is tiny, but so am I!",
+ colors:{fur:'#8f8a8c',paw:'#8f8a8c',foot:'#f0e4d0',tail:'#6b5a52',nose:'#3a2620',dark:'#2a1a12',pink:'#f4a3a8'},
+ head:{scale:[1.08,.95,.97]},ears:'mouse',tail:'thin',arms:'paw',feet:'paw',
+ eyes:{x:20,y:85,rx:29,ry:44,brow:'#4a3a34',browY:68},
+ face:{type:'muzzle',color:'#f3e6cf',r:.2,y:-.15,z:.35,scale:[1.3,.8,.8],nose:.06,noseY:-.07,noseZ:.53,teeth:'plain',mouthY:102,
+  paint(g,ep,s){g.strokeStyle='#4a3a34';g.lineWidth=3;g.lineCap='round';for(const[a,b,c,d]of[[30,98,50,93],[31,102,51,103],[30,106,49,112]]){const[x0,y0]=ep(s*a,b),[x1,y1]=ep(s*c,d);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()}}},
+ poses:['fishing','netting','bugcatch'],
+ outfits:[
+ {n:'Cream argyle sweater',type:'knit',k:'argyle',a:'#ece2c8',b:'#5f7f3e',c:'#7fa05a',sleeve:'#ece2c8',len:'long',collar:'#d8cba8',cuff:'#d8cba8',pants:'#4a3428'},
+ {n:'Cream mouse, denim jacket',type:'jacket',a:'#3f5f8f',pants:'#c4a77a',fur:'#efe3cd'},
+ {n:'Brown mouse, cream cable knit',type:'knit',k:'cable',a:'#efe3c8',b:'#d6c39c',sleeve:'#ebdec2',len:'long',collar:'#e6d6b2',cuff:'#e6d6b2',pants:'#4a3428',fur:'#a06a44'},
+ {n:'Blue mouse, striped tee',type:'shirt',k:'stripe',a:'#eef0f4',b:'#5f7fa8',tee:1,len:'short',collar:'#5f7fa8',cuff:'#5f7fa8',pants:'#4a3428',fur:'#8fa8c4'},
+ {n:'Blush mouse, mustard sweater',type:'knit',k:'plain',a:'#e1b13f',b:'#c4962a',sleeve:'#e1b13f',len:'long',collar:'#c4962a',cuff:'#c4962a',pants:'#4a3428',fur:'#f1c9c2'},
+ {n:'Cocoa mouse, red plaid',type:'shirt',k:'plaid',a:'#b33a2e',b:'#5e1814',collar:'#b33a2e',pants:'#4a3428',fur:'#5a4038'},
+ {n:'Snow mouse, gray knit',type:'knit',k:'cable',a:'#a9a7a3',b:'#8e8c88',sleeve:'#a9a7a3',len:'long',collar:'#8e8c88',cuff:'#8e8c88',pants:'#4a3428',fur:'#f4f1ec'},
+ {n:'Caramel mouse, tan plaid',type:'shirt',k:'plaid',a:'#c4955a',b:'#6b4226',collar:'#c4955a',pants:'#4a3428',fur:'#b67a48'}]};
