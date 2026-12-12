@@ -973,7 +973,7 @@ function cliffForest(){
 }
 cliffForest();
 // rocks & lamps
-for(const[x0,z0,s]of[[-22,-15.5,.7],[11.5,12.5,.5],[24.5,5.5,.8],[-7,20,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3})}
+for(const[x0,z0,s]of[[-22,-15.5,.7],[11.5,12.5,.5],[24.5,5.5,.8],[-24.5,3.5,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3})}
 for(const[x,z]of[[tc(8.4),tc(6)]]){const bm=new THREE.MeshLambertMaterial({color:'#fff2c0',emissive:'#000000'});bulbMats.push(bm);town.add(mesh(cyl(.07,.09,2.2,8),M('#4a3a2a'),x,1.1,z),mesh(sph(.22,10,8),bm,x,2.3,z,false));circles.push({x,z,r:.35})}
 const lotSign=new THREE.Group();
 // flowers (10 kinds from the flower sheet, instanced per kind and part)
