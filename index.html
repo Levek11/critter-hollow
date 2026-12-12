@@ -118,6 +118,8 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 .b.alt{background:var(--paper2);color:var(--ink);box-shadow:0 3px 0 #d8c59c}
 .b:disabled{opacity:.4}
 .b.big{width:100%;font-size:18px;min-height:50px;margin-top:12px}
+.bankrow{display:flex;gap:10px;margin:6px 0}.bankrow div{flex:1;background:var(--paper2);border-radius:14px;padding:8px 12px}.bankrow small{display:block;opacity:.7}.bankrow b{font-size:22px}
+.amt{display:flex;gap:6px;align-items:center;justify-content:center;margin:8px 0}.amt b{min-width:80px;text-align:center;font-size:20px}.amt .b{padding:8px 10px;min-height:40px;font-size:15px}
 .qty{font-weight:800;color:var(--leafd)}
 .tray{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .tchip{position:relative;border:0;background:var(--paper2);border-radius:12px;width:52px;height:46px;display:grid;place-items:center;padding:0}.tchip svg{width:34px;height:28px}.tchip span{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#c9604d;color:#fff;font:700 13px/18px Fredoka,sans-serif}
@@ -179,6 +181,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 <script src="characters/waddle/spec.js"></script><script>ROSTER.waddle=CHARACTER</script>
 <script src="characters/barnaby/spec.js"></script><script>ROSTER.barnaby=CHARACTER</script>
 <script src="characters/hazel/spec.js"></script><script>ROSTER.hazel=CHARACTER</script>
+<script src="characters/penny/spec.js"></script><script>ROSTER.penny=CHARACTER</script>
 <script src="characters/daisy/spec.js"></script><script>ROSTER.daisy=CHARACTER</script>
 <script src="characters/ziggy/spec.js"></script><script>ROSTER.ziggy=CHARACTER</script>
 <script src="characters/coco/spec.js"></script><script>ROSTER.coco=CHARACTER</script>
@@ -670,7 +673,7 @@ const groundY=(x,z)=>{if(loc!=='town')return 0;for(const b of BRS){const dx=x-b.
 function inRiver(x,z,sh=0){if(x<rvMinX||x>rvMaxX)return false;const r=rivNear(x,z);return r.u>-RHW+wv(r.s)+sh&&r.u<RHW+wv(r.s+50)-sh}
 function waterType(x,z){if(z>SHORE)return'sea';if(z<SHORE+.5&&inRiver(x,z,.4))return onBridge(x,z)?null:'river';if(Math.hypot(x-POND.x,z-POND.z)<POND.r)return'pond';return null}
 const boxes=[],circles=[];
-const PATHS=[[-12.5,-11.25,23.75,-11.25],[-6.25,-16.35,-6.25,-11.25],[12.5,-18.05,12.5,-11.25],[23.75,-15.35,23.75,-11.25],[22.5,-11.25,22.5,-2.5],[16.25,-2.5,22.5,-2.5],[6.25,-11.25,6.25,18.75],[-18.75,18.75,6.25,18.75],[-12.5,-18.75,-12.5,-2.5],[-18.75,-18.75,-12.5,-18.75],[-20,-2.5,-12.5,-2.5]],SHOPPLAZA={x:-6.25,z:-16.35};
+const PATHS=[[-12.5,-11.25,23.75,-11.25],[-6.25,-16.35,-6.25,-11.25],[12.5,-18.05,12.5,-11.25],[23.75,-15.35,23.75,-11.25],[22.5,-11.25,22.5,-2.5],[16.25,-2.5,22.5,-2.5],[6.25,-11.25,6.25,18.75],[-18.75,18.75,6.25,18.75],[-12.5,-18.75,-12.5,-2.5],[-18.75,-18.75,-12.5,-18.75],[-20,-2.5,-12.5,-2.5],[6.25,15,16.25,15]],SHOPPLAZA={x:-6.25,z:-16.35};
 const onPath=(x,z)=>PATHS.some(([a,b,c,d])=>x>Math.min(a,c)-1.3&&x<Math.max(a,c)+1.3&&z>Math.min(b,d)-1.3&&z<Math.max(b,d)+1.3)||Math.hypot(x-SHOPPLAZA.x,z-SHOPPLAZA.z)<3.4;
 
 const grass=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#57ab45';g.fillRect(0,0,w,h);const C=['#68c254','#4c9c3c','#74cd5f'];
@@ -1360,7 +1363,7 @@ function refreshTrees(){for(const t of trees)if(t.kind==='fruit'){const ok=(S.tr
 
 /* ---------------- player ---------------- */
 const me={x:S.pos.x,z:S.pos.z,rot:0,phase:0,speed:0,crit:null};
-let loc=['home','cafe','hall','shop'].includes(S.pos.loc)?S.pos.loc:'town';
+let loc=['home','cafe','hall','shop','bank'].includes(S.pos.loc)?S.pos.loc:'town';
 const homeDims=()=>homeRoom==='living'?room():[BEDR.w,BEDR.d];
 const curRoom=()=>loc==='home'?homeDims():INT[loc]?[INT[loc].W,INT[loc].D]:room();
 const rod=new THREE.Object3D();
@@ -1397,7 +1400,7 @@ function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clear
 let dlgQ=[],dlgDone=null;
 const fmt=t=>{let h=esc(t).replace(/\*(.+?)\*/g,'<span class="hl">$1</span>');if(S.me&&S.me.name){const n=esc(S.me.name);h=h.split(n).join('<span class="pn">'+n+'</span>')}return h};
 let talker=null,talkTO=0;
-function speakerFor(name){if(name==='Hazel')return hazel;if(name===MAYOR)return mayorOut()&&loc==='town'?MT.c:INT.hall&&INT.hall.npc;if(name===BARISTA)return INT.cafe&&INT.cafe.npc;const nb=NB.find(n=>n.n===name);return nb?nb.c:null}
+function speakerFor(name){if(name==='Hazel')return hazel;if(name==='Penny')return INT.bank&&INT.bank.npc;if(name===MAYOR)return mayorOut()&&loc==='town'?MT.c:INT.hall&&INT.hall.npc;if(name===BARISTA)return INT.cafe&&INT.cafe.npc;const nb=NB.find(n=>n.n===name);return nb?nb.c:null}
 function lip(name,text){if(talker){talker.ch.talk(false)}clearTimeout(talkTO);talker=speakerFor(name);if(!talker)return;talker.ch.setExpr('happy');talker.ch.talk(true);const w=talker;talkTO=setTimeout(()=>{w.ch.talk(false)},Math.min(3200,400+String(text).length*38))}
 function unlip(){clearTimeout(talkTO);if(talker){talker.ch.talk(false);talker.ch.setExpr('neutral')}talker=null}
 function say(name,lines,done){dlgQ=lines.slice();dlgDone=done||null;$('dlgN').textContent=name;const t=dlgQ.shift();$('dlgT').innerHTML=fmt(t);lip(name,t);$('dlg').classList.remove('hide')}
@@ -1437,6 +1440,82 @@ function openBag(){const inv=S.inv;let det='';
 
 /* shop */
 let shopTab='sell',buyCat='bed';
+/* ---- Bank (from the bank sheet): stone, green roof, columned portico with clock + gold coin, clock cupola ---- */
+const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
+{const w=7.2,d=5.2,h=2.9,g=new THREE.Group();g.position.set(BANKP.x,0,BANKP.z);const FZ=d/2,B=.4;
+ const add=(geo,m,px,py,pz,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,px,py,pz);o.rotation.set(rx,ry,rz);g.add(o);return o};
+ const stone=hMat('stone','#e2d2b0'),stoneD=hMat('stone','#cbb994'),cream=hMat('plaster','#f2e8d2'),creamD=M('#e4d6b6'),roofM=hMat('slate','#3e6e58'),gold=M('#d9a441'),woodD=M('#5a3a24');
+ const wm=new THREE.MeshLambertMaterial({color:'#7a6a58',emissive:'#000000'});winMats.push(wm);
+ add(uvBox(w,h,d,2),stone,0,h/2+B,0);add(uvBox(w+.3,B+.02,d+.3,1.4),stoneD,0,B/2,0);
+ add(uvBox(w+.36,.36,d+.36,1.5),cream,0,h+B+.18,0);
+ const top=h+B+.36;g.add(hipRoof(w/2+.5,d/2+.5,top,1.7,roofM));
+ // clock cupola
+ const cy=top+1.25;add(box(1.15,1.0,1.15),cream,0,cy,0);add(box(1.3,.12,1.3),creamD,0,cy+.56,0);
+ const cup=add(new THREE.ConeGeometry(.95,.8,4),roofM,0,cy+1.02,0,0,Math.PI/4);add(sph(.11,10,8),gold,0,cy+1.48,0);add(cyl(.03,.03,.2,6),gold,0,cy+1.38,0);
+ const ck=new THREE.Mesh(new THREE.CircleGeometry(.36,24),new THREE.MeshLambertMaterial({map:hallClock}));ck.position.set(0,cy,.585);ck.userData.keep=1;g.add(ck);add(new THREE.TorusGeometry(.37,.035,6,24),gold,0,cy,.58);
+ // windows: arched, warm, wood frames (front pair + sides)
+ const archWin=(x,z,ry)=>{const gw=new THREE.Group();gw.position.set(x,B+1.55,z);gw.rotation.y=ry;g.add(gw);
+  const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(archShape(1.0,1.55),{depth:.08,bevelEnabled:false}),woodD);fr.position.y=-.78;gw.add(fr);
+  const gl=new THREE.Mesh(new THREE.ShapeGeometry(archShape(.82,1.42)),wm);gl.position.set(0,-.72,.085);gw.add(gl);
+  for(const a of[0])gw.add(mesh(box(.05,1.35,.04),woodD,a,-.05,.1));gw.add(mesh(box(.82,.05,.04),woodD,0,.05,.1));gw.add(mesh(box(1.15,.1,.18),creamD,0,-.82,.08))};
+ for(const s of[-1,1]){archWin(s*2.55,FZ+.01,0);for(const z of[-1.2,1.0])archWin(s*(w/2+.01),z,s*Math.PI/2)}
+ // portico: two columns, entablature, pediment with clock + gold coin, steps
+ const PZ=FZ+1.15;
+ for(const s of[-1,1]){const cx=s*1.45;add(cyl(.2,.23,h-.2,16),M('#f5ecd8'),cx,h/2+B-.05,PZ);add(box(.55,.18,.55),creamD,cx,B+.09,PZ);add(box(.55,.2,.55),creamD,cx,h+B-.12,PZ)}
+ add(box(3.9,.42,1.5),cream,0,h+B+.12,FZ+.6);
+ const tri=new THREE.Shape();tri.moveTo(-2.15,0);tri.lineTo(2.15,0);tri.lineTo(0,1.25);tri.closePath();
+ add(new THREE.ExtrudeGeometry(tri,{depth:1.5,bevelEnabled:false}),cream,0,h+B+.33,FZ-.15);
+ for(const s of[-1,1]){const L=Math.hypot(2.25,1.3),r=add(box(L,.14,1.7),roofM,s*1.08,h+B+.98,FZ+.6);r.rotation.z=-s*Math.atan2(1.3,2.25)}
+ const pk=new THREE.Mesh(new THREE.CircleGeometry(.3,24),new THREE.MeshLambertMaterial({map:hallClock}));pk.position.set(0,h+B+.82,FZ+1.36);pk.userData.keep=1;g.add(pk);add(new THREE.TorusGeometry(.31,.03,6,24),gold,0,h+B+.82,FZ+1.355);
+ const coinT=canvasTex(128,128,(c,W,H)=>{c.fillStyle='#e3b24a';c.beginPath();c.arc(64,64,64,0,7);c.fill();c.strokeStyle='#b8862a';c.lineWidth=8;c.beginPath();c.arc(64,64,52,0,7);c.stroke();c.fillStyle='#9a6a1e';c.font='800 78px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('$',64,70)});
+ const coin=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.1,28),[gold,new THREE.MeshLambertMaterial({map:coinT}),gold]);coin.rotation.x=Math.PI/2;coin.position.set(0,h+B+.12,FZ+1.42);coin.userData.keep=1;g.add(coin);
+ for(let i=0;i<3;i++)add(box(3.6+i*.0,.14,.42),stoneD,0,B-.07-i*.13,PZ+.45+i*.38);add(box(3.9,B,1.5),stoneD,0,B/2,FZ+.6);
+ // wall lanterns by the door
+ for(const s of[-1,1]){const lm=new THREE.MeshLambertMaterial({color:'#f6ecd4',emissive:'#000000'});bulbMats.push(lm);add(box(.18,.26,.18),lm,s*1.0,B+1.75,FZ+.14);add(box(.24,.06,.24),M('#3a3a3a'),s*1.0,B+1.91,FZ+.14);add(box(.06,.1,.12),M('#3a3a3a'),s*1.0,B+1.6,FZ+.06)}
+ // shrubs with white flowers
+ for(const[x,z]of[[-2.7,FZ+.55],[2.7,FZ+.55],[-w/2-.25,FZ-.4],[w/2+.25,FZ-.4]]){add(sph(.55,12,10),M('#5f9a48'),x,.45,z).scale.y=.8;for(let i=0;i<6;i++){const a=i*1.1;add(sph(.07,6,5),M('#fffaf0'),x+Math.cos(a)*.42,.5+Math.sin(i*2.3)*.15,z+Math.sin(a)*.42)}}
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ const bankRig={x:0,y:B,z:FZ,w:1.4,h:2.05,arch:0,depth:.1,mat:M('#6a4128'),glowZ:FZ+.055,extras:(hg,w,h,dd)=>{hg.add(mesh(box(.03,h-.1,.02),M('#3e2616'),w/2,h/2,dd+.01));for(const a of[-.12,.12]){const k=mesh(cyl(.025,.025,.3,6),gold,w/2+a,h*.5,dd+.04);hg.add(k)}for(const[a,b]of[[-.35,1.45],[.35,1.45],[-.35,.6],[.35,.6]])hg.add(mesh(box(.5,.62,.02),M('#7a4f32'),w/2+a,b,dd+.012))}};
+ const out=mergeStatic(g);DOORRIG.bank=doorRig(out,bankRig);out.userData.occ=1;town.add(out);
+ boxes.push({x0:BANKP.x-w/2-.15,x1:BANKP.x+w/2+.15,z0:BANKP.z-d/2-.15,z1:BANKP.z+FZ+.4},{x0:BANKP.x-2.0,x1:BANKP.x-1.0,z0:BANKP.z+FZ,z1:BANKP.z+PZ+.3},{x0:BANKP.x+1.0,x1:BANKP.x+2.0,z0:BANKP.z+FZ,z1:BANKP.z+PZ+.3});
+ for(const x of[-w/2-.25,w/2+.25])circles.push({x:BANKP.x+x,z:BANKP.z+FZ-.4,r:.55});
+ // lamp with a green banner, front left
+ const lx=BANKP.x-4.6,lz=BANKP.z+FZ+1.6;makeStreetLamp(lx,lz);
+ const banT=canvasTex(64,128,(c,W,H)=>{c.fillStyle='#2f5a45';c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,H);c.lineTo(W/2,H-18);c.lineTo(0,H);c.closePath();c.fill();c.strokeStyle='#d9a441';c.lineWidth=4;c.beginPath();c.moveTo(W/2,H-34);c.lineTo(W/2,34);c.stroke();for(const y of[44,62,80]){for(const s of[-1,1]){c.beginPath();c.ellipse(W/2+s*9,y,9,4,s*-.6,0,7);c.fillStyle='#d9a441';c.fill()}}});
+ const ban=new THREE.Mesh(new THREE.PlaneGeometry(.45,.9),new THREE.MeshLambertMaterial({map:banT,transparent:true,side:THREE.DoubleSide,alphaTest:.5}));ban.position.set(lx+.36,1.75,lz);bend(ban.material);town.add(ban);
+ const arm=mesh(box(.5,.04,.04),M('#4e3d2f'),lx+.33,2.22,lz);bend(arm.material);town.add(arm)}
+/* ---- Bank interior: marble floor, teller counter with Penny, vault door ---- */
+{const W=12,D=9;
+ const marble=(c,w,h)=>{const n=8;for(let y=0;y<n;y++)for(let x=0;x<n;x++){c.fillStyle=(x+y)%2?'#efe6d6':'#d9cdb6';c.fillRect(x*w/n,y*h/n,w/n,h/n)}c.strokeStyle='rgba(120,100,80,.18)';c.lineWidth=2;for(let i=0;i<=n;i++){c.beginPath();c.moveTo(i*w/n,0);c.lineTo(i*w/n,h);c.moveTo(0,i*h/n);c.lineTo(w,i*h/n);c.stroke()}};
+ const g=makeRoom(W,D,marble,'#efe6d2','#2f5a45','#5a3a24',0xfff0d8);
+ const wd=M('#7a4b2e'),wd2=M('#5a3520'),gold=M('#d9a441'),green=M('#2f5a45');
+ g.add(mesh(box(7,.8,.7),wd,0,.4,-2.35),mesh(box(7.2,.08,.9),wd2,0,.84,-2.35),mesh(box(7,.1,.06),gold,0,.7,-1.98));
+ for(let i=0;i<5;i++){const x=-3+i*1.5;g.add(mesh(box(1.2,.42,.6),M('#8a5a36'),x,.38,-1.99))}
+ const glassM=new THREE.MeshLambertMaterial({color:'#cfe8f0',transparent:true,opacity:.28});
+ for(const x of[-2.25,0,2.25]){g.add(mesh(box(2.1,.9,.03),glassM,x,1.33,-2.6,false));g.add(mesh(box(.05,.95,.05),gold,x-1.08,1.33,-2.6))}g.add(mesh(box(.05,.95,.05),gold,3.4,1.33,-2.6),mesh(box(7,.05,.07),gold,0,1.8,-2.6));
+ g.add(mesh(box(.5,.25,.35),green,-1.6,1.0,-2.3),mesh(box(.38,.03,.28),M('#f6efe0'),1.2,.9,-2.25));
+ // vault door
+ const vT=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#b9b4aa';c.beginPath();c.arc(64,64,64,0,7);c.fill();c.fillStyle='#9a958c';c.beginPath();c.arc(64,64,50,0,7);c.fill();c.strokeStyle='#d9a441';c.lineWidth=6;for(let i=0;i<6;i++){const a=i/6*Math.PI*2;c.beginPath();c.moveTo(64,64);c.lineTo(64+Math.cos(a)*34,64+Math.sin(a)*34);c.stroke()}c.fillStyle='#d9a441';c.beginPath();c.arc(64,64,10,0,7);c.fill();c.fillStyle='#7d786f';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;c.beginPath();c.arc(64+Math.cos(a)*57,64+Math.sin(a)*57,3,0,7);c.fill()}});
+ const vd=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.12,32),[M('#8d887f'),new THREE.MeshLambertMaterial({map:vT}),M('#8d887f')]);vd.rotation.x=Math.PI/2;vd.position.set(4.2,1.6,-D/2+.1);g.add(vd);
+ const sT=canvasTex(320,64,(c,w,h)=>{c.fillStyle='#2f5a45';c.fillRect(0,0,w,h);c.strokeStyle='#d9a441';c.lineWidth=5;c.strokeRect(4,4,w-8,h-8);c.fillStyle='#f6e8c4';c.font='700 30px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Critter Hollow Bank',w/2,h/2+2)});
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.64),new THREE.MeshBasicMaterial({map:sT}));sg.position.set(-.6,2.75,-D/2+.04);g.add(sg);
+ // rope stanchions + plants
+ for(const x of[-2.2,-.7,.8]){g.add(mesh(cyl(.04,.04,.9,8),gold,x,.45,.4),mesh(sph(.07,8,6),gold,x,.92,.4),mesh(cyl(.16,.18,.05,12),gold,x,.025,.4))}
+ for(let i=0;i<2;i++){const x0=-2.2+i*1.5,r=new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x0,.82,.4),new THREE.Vector3(x0+.75,.55,.4),new THREE.Vector3(x0+1.5,.82,.4)),12,.035,6),M('#a8262a'));g.add(r)}
+ for(const x of[-5.4,5.4]){const f=makeFurn('fern');f.position.set(x,0,D/2-.8);g.add(f)}
+ backWin(g,-4.6,D);
+ const pn=makeKit('penny',0);pn.g.position.set(0,0,-3.2);g.add(pn.g);
+ INT.bank={g,W,D,obs:[{x0:-3.6,x1:3.6,z0:-D/2,z1:-1.9},{x0:3.0,x1:W/2,z0:-D/2,z1:-D/2+.4},{x0:-2.3,x1:.9,z0:.3,z1:.5}],circ:[{x:-5.4,z:D/2-.8,r:.5},{x:5.4,z:D/2-.8,r:.5}],door:BANKDOOR,npc:pn}}
+/* bank money: each player has a wallet (S.bells); the bank balance is shared by the town */
+let bankAmt=1000;const bankVal=()=>Net.on?(Net.bank|0):(S.bank|0);
+function bankAdd(n){return new Promise(res=>{if(!Net.on){if((S.bank|0)+n<0)return res(false);S.bank=(S.bank|0)+n;save();return res(true)}
+ Net.base.child('bank').transaction(v=>{v=v|0;if(v+n<0)return;return v+n}).then(r=>res(!!r.committed)).catch(()=>res(false))})}
+function openBank(){const wv=S.bells,bv=bankVal(),a=bankAmt;
+ openModal('bank',`<h2>Critter Hollow Bank</h2><div class="bankrow"><div><small>Your wallet</small><b>${wv.toLocaleString()}</b></div><div><small>Town savings</small><b>${bv.toLocaleString()}</b></div></div>
+ <p class="note">Savings are shared, so you can both save up for big things together. House upgrades are paid from savings.</p>
+ <div class="amt"><button class="b alt" data-a="bamt" data-v="-1000">−1,000</button><button class="b alt" data-a="bamt" data-v="-100">−100</button><b>${a.toLocaleString()}</b><button class="b alt" data-a="bamt" data-v="100">+100</button><button class="b alt" data-a="bamt" data-v="1000">+1,000</button></div>
+ <div class="obtn"><button class="b" data-a="bdep" ${wv<1?'disabled':''}>Deposit ${Math.min(a,wv).toLocaleString()}</button><button class="b" data-a="bwd" ${bv<1?'disabled':''}>Withdraw ${Math.min(a,bv).toLocaleString()}</button></div>
+ <div class="obtn"><button class="b alt" data-a="bdepall" ${wv<1?'disabled':''}>Deposit all</button><button class="b alt" data-a="close">Done</button></div>`)}
 /* ---- Hazel's Goods interior: two floors, today's furniture on display ---- */
 let shopFloor=1,shopBuying=false;
 {const W=14,D=10,g=new THREE.Group();g.visible=false;scene.add(g);
@@ -1503,7 +1582,7 @@ function openShop(){const sellable=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]}));
  else if(shopTab==='work'){const L=lvl('work'),h=S.mins/60,done=S.shiftDay===S.day?S.shiftN:0,why=h<8||h>=17?'Hazel only needs help from 8 AM to 5 PM.':done>=2?"You've worked two shifts today. Come back tomorrow!":S.needs.energy<25?"You're too tired to work. Get some sleep first.":'';
   body=`<p>You're Hazel's <b>${TITLES[L-1]}</b>${L<5?` · next promotion at work level ${L+1}`:''}.</p><div class="stat"><div class="top"><span>One shift</span><b>${pay().toLocaleString()} bells</b></div><small>Takes 3 hours · uses 25 energy and 15 food · up to 2 shifts a day</small></div>${why?`<p class="note">${why}</p>`:''}<button class="b big" data-a="shift" ${why?'disabled':''}>Work a shift</button>`}
  else if(shopTab==='house'){const lv=S.homeLv,nx=SIZES[lv+1];
-  body=`<p>Your house is <b>${SIZES[lv][2].toLowerCase()}</b> (${SIZES[lv][0]}×${SIZES[lv][1]}). Your furniture stays where it is when it grows.</p>${nx?`<button class="b big" data-a="expand" ${S.bells<EXPAND[lv+1]?'disabled':''}>Expand to ${nx[2].toLowerCase()} (${nx[0]}×${nx[1]}) · ${EXPAND[lv+1].toLocaleString()} bells</button>`:'<p class="note">This is the biggest house Hazel can build. Fancy!</p>'}<h3 style="margin:14px 0 4px">Outside of your house</h3><p class="note">Bigger houses unlock new styles. Switching style is free.</p><div class="cgrid">${Object.entries(HSTYLES).map(([k,v])=>{const ok=v.unlock<=lv,on=(S.hstyle||'cottage')===k;return`<button class="cpick ${on?'on':''}" data-a="hstyle" data-v="${k}" ${ok?'':'disabled'} style="padding:8px 4px;${ok?'':'opacity:.5'}"><span class="dot" style="background:${v.roof};width:22px;height:22px;margin:0 0 4px"></span>${v.n}<small style="font-weight:500">${ok?(on?'Your house':'Free'):'Needs '+SIZES[v.unlock][2].toLowerCase()}</small></button>`}).join('')}</div><p class="note">Change wallpaper and floors anytime from Menu → Walls &amp; floor.</p>`}
+  body=`<p>Your house is <b>${SIZES[lv][2].toLowerCase()}</b> (${SIZES[lv][0]}×${SIZES[lv][1]}). Your furniture stays where it is when it grows.</p>${nx?`<button class="b big" data-a="expand" ${bankVal()<EXPAND[lv+1]?'disabled':''}>Expand to ${nx[2].toLowerCase()} (${nx[0]}×${nx[1]}) · ${EXPAND[lv+1].toLocaleString()} bells</button><p class="note">Paid from your town savings at the bank (${bankVal().toLocaleString()} saved).</p>`:'<p class="note">This is the biggest house Hazel can build. Fancy!</p>'}<h3 style="margin:14px 0 4px">Outside of your house</h3><p class="note">Bigger houses unlock new styles. Switching style is free.</p><div class="cgrid">${Object.entries(HSTYLES).map(([k,v])=>{const ok=v.unlock<=lv,on=(S.hstyle||'cottage')===k;return`<button class="cpick ${on?'on':''}" data-a="hstyle" data-v="${k}" ${ok?'':'disabled'} style="padding:8px 4px;${ok?'':'opacity:.5'}"><span class="dot" style="background:${v.roof};width:22px;height:22px;margin:0 0 4px"></span>${v.n}<small style="font-weight:500">${ok?(on?'Your house':'Free'):'Needs '+SIZES[v.unlock][2].toLowerCase()}</small></button>`}).join('')}</div><p class="note">Change wallpaper and floors anytime from Menu → Walls &amp; floor.</p>`}
  else body=`<div class="tabs">${[['bed','Beds'],['sofa','Couches'],['chair','Chairs'],['dresser','Dressers'],['nstand','Nightstands'],['ctable','Tables']].map(([k,n])=>`<button class="b ${buyCat===k?'':'alt'}" data-a="bcat" data-v="${k}">${n}</button>`).join('')}</div>`+FURN.filter(f=>f.k.startsWith(buyCat+'_')).map(f=>`<div class="row"><div class="ico">${icon(f.k)}</div><div class="nm"><b>${esc(f.n)}</b></div><span class="pr">${f.p.toLocaleString()}</span><button class="b" data-a="buy" data-v="${f.k}" ${S.bells<f.p||(S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===f.k&&x.n<10))?'disabled':''}>Buy</button></div>`).join('');
  openModal('shop',`<h2>Hazel's Goods</h2><p class="sub">You have ${S.bells.toLocaleString()} bells</p><div class="tabs">${[['sell','Sell'],['work','Work'],['house','House']].map(([k,n])=>`<button class="b ${shopTab===k?'':'alt'}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</div>${body}<button class="b big alt" data-a="close">Leave</button>`)}
 
@@ -1532,6 +1611,7 @@ const MAPICON={
  hall:()=>`<svg viewBox="0 0 24 24"><path d="M2 9 12 3l10 6z" fill="#e2503f" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><rect x="3" y="19" width="18" height="3" fill="#e2503f" stroke="#fff" stroke-width="1.2"/><g fill="#e2503f" stroke="#fff" stroke-width="1"><rect x="4.5" y="10" width="3" height="9"/><rect x="10.5" y="10" width="3" height="9"/><rect x="16.5" y="10" width="3" height="9"/></g></svg>`,
  shop:()=>`<svg viewBox="0 0 24 24"><path d="M3 8h18l-2-5H5z" fill="#e2503f" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><rect x="4" y="8" width="16" height="13" fill="#e2503f" stroke="#fff" stroke-width="1.4"/><rect x="9.5" y="13" width="5" height="8" fill="#fff"/></svg>`,
  cafe:()=>`<svg viewBox="0 0 24 24"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#e2503f" stroke="#fff" stroke-width="1.5"/><path d="M17 11h2a2.5 2.5 0 0 1 0 5h-2" fill="none" stroke="#e2503f" stroke-width="2.4"/><path d="M8 6c1-1.5-1-2 0-3.5M12 6c1-1.5-1-2 0-3.5" stroke="#e2503f" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`,
+ bank:()=>`<svg viewBox="0 0 24 24"><path d="M2 9 12 3l10 6z" fill="#2f5a45" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><g fill="#2f5a45" stroke="#fff" stroke-width="1"><rect x="4.5" y="10" width="3" height="8"/><rect x="10.5" y="10" width="3" height="8"/><rect x="16.5" y="10" width="3" height="8"/></g><rect x="3" y="19" width="18" height="3" fill="#2f5a45" stroke="#fff" stroke-width="1.2"/></svg>`,
  lot:()=>`<svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="10" rx="2" fill="#c9a26b" stroke="#fff" stroke-width="1.4"/><rect x="11" y="16" width="2" height="6" fill="#8a5a3b"/></svg>`,
  me:()=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#ff8a3d" stroke="#fff" stroke-width="3"/></svg>`,
  pal:()=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#b06cf0" stroke="#fff" stroke-width="3"/></svg>`};
@@ -1540,7 +1620,7 @@ function mapItems(){const L=[];const inPos=(d)=>({x:d.x,z:d.z-1.2});
  for(const id in Net.partners){const p=Net.partners[id];if(p)L.push({k:'p'+id,n:p.n||'Partner',ic:'pal',...(({home:HOUSEDOOR,cafe:CAFEDOOR,hall:HALLDOOR})[p.loc]||{x:p.x||0,z:p.z||0}),pin:1})}
  L.push({k:'home',n:'Your house',ic:'house',col:'#3fae5a',...inPos(HOUSEDOOR)});
  NB.forEach(nb=>L.push({k:'nb_'+nb.id,n:nb.n,ic:'house',col:'#2f7fe0',...inPos(nb.door||{x:nb.hx,z:nb.hz+2.7})}));
- L.push({k:'hall',n:'Town Hall',ic:'hall',x:HALLP.x,z:HALLP.z},{k:'shop',n:"Hazel's Goods",ic:'shop',x:SHOPDOOR.x,z:SHOPDOOR.z-3},{k:'cafe',n:'Waddles Café',ic:'cafe',x:CAFEP.x,z:CAFEP.z});
+ L.push({k:'hall',n:'Town Hall',ic:'hall',x:HALLP.x,z:HALLP.z},{k:'shop',n:"Hazel's Goods",ic:'shop',x:SHOPDOOR.x,z:SHOPDOOR.z-3},{k:'cafe',n:'Waddles Café',ic:'cafe',x:CAFEP.x,z:CAFEP.z},{k:'bank',n:'Bank',ic:'bank',x:BANKP.x,z:BANKP.z});
  return L}
 function mapPct(x,z){return[(x-MAPB.x0)/(MAPB.x1-MAPB.x0)*100,(z-MAPB.z0)/(MAPB.z1-MAPB.z0)*100]}
 function openMap(){if(!mapTerrain)mapTerrain=buildMapTerrain();const L=mapItems();
@@ -1654,7 +1734,7 @@ const H={
  shift:()=>{closeModal();fade('Stocking shelves…',()=>{if(S.shiftDay!==S.day){S.shiftDay=S.day;S.shiftN=0}S.shiftN++;const p=pay();addBells(p);S.mins=Math.min(S.mins+180,1439);netClock();S.needs.energy=Math.max(0,S.needs.energy-25);S.needs.hunger=Math.max(0,S.needs.hunger-15);xp('work',4);save();setTimeout(()=>say('Hazel',[['Great work today, dear!','You sorted every shelf. Wonderful!',"Customers loved you. Well, one customer. But they loved you a lot."][Math.floor(Math.random()*3)],`Here's your pay: *${p.toLocaleString()} bells*.`]),900)})},
  mapsel:v=>{mapSel=mapSel===v?null:v;const y=$('sheet').scrollTop;openMap();$('sheet').scrollTop=y},
  hstyle:v=>{const st=HSTYLES[v];if(!st||st.unlock>S.homeLv)return;S.hstyle=v;buildMyHouse();sfx('pop');save();openShop();toast('Your house is now '+(/^[AEIOU]/.test(st.n)?'an ':'a ')+st.n+' house!')},
- expand:()=>{const c=EXPAND[S.homeLv+1];if(!c||S.bells<c)return;addBells(-c);S.homeLv++;buildRoom();buildMyHouse();sfx('yay');save();hud();openShop();toast('Your house is bigger now!')},
+ expand:()=>{const c=EXPAND[S.homeLv+1];if(!c||bankVal()<c)return;bankAdd(-c).then(ok=>{if(!ok){toast('Not enough in savings.');return}S.homeLv++;buildRoom();buildMyHouse();sfx('yay');save();hud();openShop();toast('Your house is bigger now! Paid from savings.')})},
  stats:()=>openStats(),
  design:()=>openDesign(),
  wall:v=>{S.wall=+v;buildRoom();save();openDesign()},
@@ -1675,6 +1755,10 @@ const H={
  pickup:v=>{closeModal();pickFurn(+v)},
  sell1:v=>{const s=S.inv[+v];if(!s)return;addBells(ITEMS[s.k].p);removeItem(s.k,1);sfx('coin');save();hud();openShop()},
  sellq:()=>{let t=0;S.inv=S.inv.filter(s=>{const it=ITEMS[s.k];if(['fish','fruit','junk'].includes(it.kind)){t+=it.p*s.n;return false}return true});addBells(t);sfx('coin');save();hud();openShop();toast(`Sold for ${t.toLocaleString()} bells!`)},
+ bamt:v=>{bankAmt=clamp(bankAmt+(+v),100,999900);sfx('pop');openBank()},
+ bdep:()=>{const a=Math.min(bankAmt,S.bells);if(a<1)return;S.bells-=a;hud();bankAdd(a).then(ok=>{if(!ok){S.bells+=a;toast("Couldn't reach the bank. Try again.")}else{sfx('coin');toast(`Deposited ${a.toLocaleString()} bells.`)}save();hud();modalKind==='bank'&&openBank()})},
+ bdepall:()=>{const a=S.bells;if(a<1)return;S.bells=0;hud();bankAdd(a).then(ok=>{if(!ok){S.bells+=a;toast("Couldn't reach the bank. Try again.")}else{sfx('coin');toast(`Deposited ${a.toLocaleString()} bells.`)}save();hud();modalKind==='bank'&&openBank()})},
+ bwd:()=>{const a=Math.min(bankAmt,bankVal());if(a<1)return;bankAdd(-a).then(ok=>{if(ok){S.bells+=a;sfx('coin');toast(`Withdrew ${a.toLocaleString()} bells.`)}else toast("There aren't enough bells in savings.");save();hud();modalKind==='bank'&&openBank()})},
  sbuy:v=>{const F=FURNBY[v];if(!F||S.bells<F.p||soldToday().includes(v)||shopBuying)return;
   const done=()=>{shopBuying=false;if(!addItem(v)){toast('Your bag is full!');if(Net.on)Net.base.child('shopSold/'+S.day+'/'+v).remove();return}addBells(-F.p);if(!soldToday().includes(v))soldToday().push(v);sfx('coin');save();hud();closeModal();stockShop();toast(F.n+' is in your bag. Thank you, dear!')};
   if(!Net.on){done();return}shopBuying=true;
@@ -1748,10 +1832,12 @@ function getAct(){
   if(loc==='hall'&&me.z<-I.D/2+3.6&&Math.abs(me.x)<2.6)return mayorOutHours()?{l:'Read',f:()=>{sfx('pop');say('Note on the desk',[`Out for a stroll around town. Come find me! — ${MAYOR}`])}}:{l:'Talk',f:talkMayor};
   if(loc==='hall'&&Math.hypot(me.x-I.board.x,me.z-I.board.z)<1.5)return{l:'Read',f:openNews};
   if(loc==='shop')return shopAct();
+  if(loc==='bank'&&me.z<-1.3&&Math.abs(me.x)<3.4)return{l:'Talk',f:()=>say('Penny',["Welcome to the Critter Hollow Bank! Your bells are safe with me."],openBank)};
   return null}
  if(Math.hypot(me.x-CAFEDOOR.x,me.z-CAFEDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('cafe')};
  if(Math.hypot(me.x-HALLDOOR.x,me.z-HALLDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('hall')};
  if(Math.hypot(me.x-SHOPDOOR.x,me.z-SHOPDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('shop')};
+ if(Math.hypot(me.x-BANKDOOR.x,me.z-BANKDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('bank')};
  if(Math.hypot(me.x-HOUSEDOOR.x,me.z-HOUSEDOOR.z)<1.5)return{l:'Go inside',f:goIn};
  if(mayorOut()&&loc==='town'&&Math.hypot(MT.x-me.x,MT.z-me.z)<1.7)return{l:'Talk',f:()=>{MT.talk=true;talkMayor()}};
  const tn=nearNb();if(tn)return{l:'Talk',f:()=>talk(tn)};
@@ -1792,6 +1878,7 @@ function holdCine(sec,cb,face){cine={pts:[],wait:sec,cb,face}}
    leans in and a circle closes on the doorway; inside, the circle opens on you walking in. */
 function doorFace(k){if(k==='home')return myHouse.userData.dface;
  if(k==='cafe')return{x:CAFEP.x,z:CAFEP.z+2.5+.15,w:1.06,h:2.0};
+ if(k==='bank')return{x:BANKP.x,z:BANKP.z+2.6+.1,w:1.4,h:2.05};
  if(k==='shop')return{x:SHOPDOOR.x,z:-21.25+2.5+.24,w:1.02,h:2.0};
  return{x:HALLP.x,z:HALLP.z+3.55+.1,w:1.3,h:2.1}}
 const doorRigOf=k=>k==='home'?myHouse.userData.rig:DOORRIG[k];
@@ -1964,7 +2051,7 @@ function onLive(all){all=all||{};const ids=Object.keys(all).filter(k=>all[k]&&al
   if(!p||p.look!==look){if(p){scene.remove(p.crit.g)}if(!p)toast(`${d.n} is here!`);const crit=addSil(makeKit(dc,d.o|0),'#a9bcd6');const tg=makeTag(d.n);tg.position.y=2.25;tg.scale.set(1.6/crit.g.scale.x,.4/crit.g.scale.x,1);crit.g.add(tg);bendAll();scene.add(crit.g);
    const bob=bobber.clone();bob.visible=false;scene.add(bob);
    p=Net.partners[id]={crit,look,c:dc,name:d.n,x:d.x,z:d.z,rot:d.r,phase:0,bob:p?p.bob:bob};if(p.bob!==bob)scene.remove(bob)}
-  Object.assign(p,{c:dc,tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall','shop'][d.l|0]||'town',hr:['living','left','right'][d.hr|0]||'living',fl:(d.hr|0)+1,moving:!!d.m,f:d.f||0,st:d.st|0,name:d.n})}
+  Object.assign(p,{c:dc,tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall','shop','bank'][d.l|0]||'town',hr:['living','left','right'][d.hr|0]||'living',fl:(d.hr|0)+1,moving:!!d.m,f:d.f||0,st:d.st|0,name:d.n})}
  if(modalKind==='creator'&&cStep===0)drawCreator();
  for(const id in Net.partners)if(!seen[id]){const p=Net.partners[id];scene.remove(p.crit.g);scene.remove(p.bob);toast(`${p.name} left town.`);delete Net.partners[id]}
  setStatus()}
@@ -1976,7 +2063,7 @@ function netUpdate(dt,T){
   g.position.set(p.x,p.st?SEATY:p.loc==='town'?groundY(p.x,p.z):0,p.z);g.rotation.y=p.rot;c.set(p.st?(p.st===2?'sitdrink':'siteat'):p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
   p.bob.visible=!!p.f&&p.loc===loc&&loc==='town';if(p.f){p.bob.position.set(p.f[0],WY+.05+(p.f[2]?-.18:Math.sin(T*3)*.02),p.f[1])}}
  if(!Net.on)return;
- Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'?(meal.pose==='sitdrink'?2:1):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0};
+ Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'?(meal.pose==='sitdrink'?2:1):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0};
   const j=JSON.stringify(L);if(S.me&&j!==Net.lastLive){Net.lastLive=j;Net.base.child('live/'+Net.pid).set(L)}}
  if(Net.host){Net.clockT+=dt;if(Net.clockT>3){Net.clockT=0;netClock()}
   Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100];if(mayorOut())o.Mayor=[Math.round(MT.x*100)/100,Math.round(MT.z*100)/100,Math.round(MT.rot*100)/100];Net.base.child('npcs').set(o)}}}
@@ -2001,6 +2088,7 @@ function netInit(){
   base.child('clock').on('value',x=>{const v=x.val();if(!v)return;if(v.day!==S.day||Math.abs(v.mins-S.mins)>3){const up=v.day>S.day;S.day=v.day;S.mins=v.mins;if(up){refreshTrees();toast(`Good morning! It's day ${S.day}.`)}}});
   base.child('live').on('value',x=>onLive(x.val()));
   base.child('npcs').on('value',x=>{Net.npc=x.val()||{}});
+  base.child('bank').on('value',x=>{Net.bank=x.val()|0;if(modalKind==='bank')openBank()});
   base.child('shopSold').on('value',x=>{const v=x.val()||{},t=v[S.day]||{},sold=soldToday();let ch=false;for(const k in t)if(!sold.includes(k)){sold.push(k);ch=true}
    for(const d in v)if(+d<S.day-1&&Net.host)base.child('shopSold/'+d).remove();if(ch){save();if(INT.shop&&INT.shop.disp.length)stockShop()}});
   base.child('claims').on('value',x=>{Net.claims=x.val()||{};if(S.me&&S.me.c)refreshCast();if(modalKind==='creator'&&cStep===0)drawCreator()});
