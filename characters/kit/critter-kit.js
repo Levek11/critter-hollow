@@ -11,7 +11,7 @@ const EXPRN={neutral:'Neutral',happy:'Happy',excited:'Excited',surprised:'Surpri
 const MOUTHS=[['closed','Closed'],['talkA','Talk A'],['talkB','Talk B'],['talkC','Talk C'],['smirk','Smirk'],['frown','Frown'],['open','Open'],['grin','Grin']];
 const BASE_POSES=[['idle','Idle'],['walk','Walk'],['run','Run'],['wave','Wave'],['cheer','Cheer'],['sit','Sit']];
 const EXTRA_POSES={fishing:'Fishing',netting:'Netting',bugcatch:'Bug catch',serving:'Serving',pouring:'Pouring',carrydrinks:'Carrying drinks',reading:'Reading',stocking:'Stocking',groceries:'Carrying groceries',drinking:'Drinking',basket:'Carrying basket',box:'Carrying box',clapping:'Clapping',nibbling:'Nibbling',eating:'Eating',watering:'Watering'};
-const POSE_EXPR={clapping:'laughing',nibbling:'happy',eating:'happy',watering:'neutral',drinking:'happy',siteat:'happy',sitdrink:'happy',basket:'happy',box:'neutral',wave:'happy',cheer:'laughing',react:'surprised',sit:'neutral',fishing:'neutral',netting:'excited',bugcatch:'excited',serving:'happy',pouring:'neutral',carrydrinks:'happy',reading:'thinking',stocking:'neutral',groceries:'happy'};
+const POSE_EXPR={clapping:'laughing',nibbling:'happy',eating:'happy',watering:'neutral',drinking:'happy',siteat:'happy',pull:'happy',sitdrink:'happy',basket:'happy',box:'neutral',wave:'happy',cheer:'laughing',react:'surprised',sit:'neutral',fishing:'neutral',netting:'excited',bugcatch:'excited',serving:'happy',pouring:'neutral',carrydrinks:'happy',reading:'thinking',stocking:'neutral',groceries:'happy'};
 
 function create(THREE,spec,opt){opt=opt||{};
  const C=spec.colors;
@@ -309,6 +309,7 @@ function create(THREE,spec,opt){opt=opt||{};
   if(pose==='wave'){aRz=2.55+Math.sin(T*9)*.32;aRx=-.2;hz=-.12;hx=.05}
   if(pose==='cheer'){const j=Math.abs(Math.sin(T*5.5));jump=j*.16;aLz=-2.7+j*.2;aRz=2.7-j*.2;hx=-.15;lL=-j*.3;lR=-j*.3}
   if(pose==='sit'){hy=.13;lL=-1.45;lR=-1.45;aLx=-.5;aRx=-.5;aLz=-.15;aRz=.15;hz=Math.sin(T*.8)*.06}
+  if(pose==='pull'){aLx=-1.45;aLz=-.25;hx=-.05}
   if(pose==='siteat'||pose==='sitdrink'){hy=.13;lL=-1.45;lR=-1.45;aLx=-.55;aLz=-.15;hz=0;if(pose==='siteat'){const b=Math.max(0,Math.sin(T*2.4));aRx=-1.25-b*.6;aRz=-.05;hx=.1-b*.1}else{const sip=Math.max(0,Math.sin(T*1.3));aRx=-1.75-sip*.35;aRz=-.15;hx=-.08-sip*.12}}
   if(pose==='fishing'){aRx=-1.15;aRz=.05;aLx=-1.0;aLz=-.25;hx=.12;lean=-.03}
   if(pose==='netting'){const c=(pt%2.4)/2.4,sw=c<.35?c/.35:c<.55?1-(c-.35)/.2*1.7:-.7+(c-.55)/.45*.7;aRx=-2.6+sw*2.0;aRz=.15;aLz=-.4;hx=.1-sw*.15}

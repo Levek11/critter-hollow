@@ -681,6 +681,16 @@ function mergeStatic(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().
   const me=new THREE.Mesh(bg,m);me.castShadow=cast;me.receiveShadow=true;out.add(me)}
  out.position.copy(g.position);out.rotation.copy(g.rotation);return out}
 
+/* a real, hinged door: hinge on the left edge, knob on the right; glow sits just behind it */
+function doorRig(parent,o){const{x,y,z,w,h,arch,depth,mat}=o,hinge=new THREE.Group();hinge.position.set(x-w/2,y,z);
+ let sg;if(arch){sg=new THREE.ExtrudeGeometry(archShape(w,h),{depth,bevelEnabled:false});const uv=sg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/w+.5,uv.getY(i)/h);sg.translate(w/2,0,0)}
+ else{sg=new THREE.BoxGeometry(w,h,depth);sg.translate(w/2,h/2,depth/2)}
+ const slab=new THREE.Mesh(sg,mat);slab.castShadow=true;slab.receiveShadow=true;hinge.add(slab);
+ const kb=new THREE.Mesh(new THREE.SphereGeometry(.065,8,6),M('#f2b93b'));kb.position.set(w*.82,h*.48,depth+.05);hinge.add(kb);
+ o.extras&&o.extras(hinge,w,h,depth);parent.add(hinge);
+ const gm=new THREE.MeshBasicMaterial({color:'#ffd86a',fog:false}),glow=new THREE.Mesh(arch?new THREE.ShapeGeometry(archShape(w-.02,h-.01)):new THREE.PlaneGeometry(w-.02,h-.01),gm);
+ glow.position.set(x,y+(arch?0:h/2),o.glowZ);glow.visible=false;parent.add(glow);
+ return{hinge,glow,w,h}}
 function makeHouse(styleK,lv,x,zFront,opt={}){
  const st=HSTYLES[styleK]||HSTYLES.cottage,[W,D,H]=HSIZE[lv],g=new THREE.Group(),zc=zFront-D/2;g.position.set(x,0,zc);
  const roofC=opt.roof||st.roof,wallC=opt.wall&&st.wall==='plaster'?opt.wall:st.wc,trim=M(st.trim),white=M('#fbf7ee'),FZ=D/2;
@@ -713,12 +723,10 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
   if(o.box){add(box(w+.2,.22,.26),M('#a8754a'),px,py-h/2-.14,pz+.12);for(let i=0;i<4;i++)add(sph(.09,8,6),M(['#f48aa8','#ffffff','#f6c84c','#ef6a6a'][i%4]),px-w/2+.12+i*(w-.24)/3,py-h/2-.02,pz+.16)}
   if(o.sill)add(box(w+.26,.08,.16),white,px,py-h/2-.1,pz+.06)};
  const arched=st.type!=='sidegable',dX=styleK==='garden'&&lv?W*.12:styleK==='forest'?W*.18:0;
- const doorW=lv>=3?1.25:1.0,doorH=1.75;
+ const doorW=lv>=3?1.25:1.0,doorH=1.75;let rigSpec=null;
  const door=(px,pz)=>{if(arched){const fr=new THREE.ExtrudeGeometry(archShape(doorW+.24,doorH+.12),{depth:.1,bevelEnabled:false});scaleUV(fr,1);add(fr,trim,px,.38,pz);
-   const dg=new THREE.ExtrudeGeometry(archShape(doorW,doorH),{depth:.12,bevelEnabled:false});const uv=dg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/doorW+.5,uv.getY(i)/doorH);add(dg,doorM,px,.4,pz+.03);
-   if(styleK==='cottage'){const hm=new THREE.Mesh(new THREE.CircleGeometry(.24,16,0,Math.PI),wm);hm.position.set(px,.4+doorH-.55,pz+.16);g.add(hm)}}
-  else{add(box(doorW+.2,doorH+.12,.08),trim,px,.4+doorH/2,pz);add(box(doorW,doorH,.1),doorM,px,.4+doorH/2,pz+.04)}
-  add(sph(.06,8,6),M('#f2b93b'),px+doorW*.32,.4+doorH*.48,pz+.18);
+   rigSpec={x:px,y:.4,z:pz+.03,w:doorW,h:doorH,arch:1,depth:.12,mat:doorM,glowZ:pz+.105,extras:styleK==='cottage'?(hg,w,h,d)=>{const hm=new THREE.Mesh(new THREE.CircleGeometry(.24,16,0,Math.PI),wm);hm.position.set(w/2,h-.55,d+.01);hg.add(hm)}:null}}
+  else{add(box(doorW+.2,doorH+.12,.08),trim,px,.4+doorH/2,pz);rigSpec={x:px,y:.4,z:pz-.01,w:doorW,h:doorH,arch:0,depth:.1,mat:doorM,glowZ:pz+.045}}
   add(box(doorW+.6,.14,.55),stoneM,px,.07,pz+.3)};
  let rf;
  if(st.type==='front'){rf=frontRoof(W,D,0,top,W/2*pitch*1.1);
@@ -760,7 +768,7 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
  // name sign
  if(opt.sign){const t=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#fff6e0';c.beginPath();c.roundRect?c.roundRect(3,3,w-6,h-6,20):c.rect(3,3,w-6,h-6);c.fill();c.lineWidth=5;c.strokeStyle='#7a4b2e';c.stroke();c.fillStyle='#4a3a2a';c.font='700 32px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(opt.sign,w/2,h/2+2)});
   const sx=W/2+.15,sz=FZ+1.2;add(box(.08,.9,.08),M('#8a5a3b'),sx,.45,sz);const s=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.3),new THREE.MeshBasicMaterial({map:t,transparent:true}));s.position.set(sx,.95,sz+.05);s.userData.keep=1;g.add(s)}
- const out=mergeStatic(g);out.userData.box={x0:x-W/2-.35,x1:x+W/2+.35,z0:zFront-D-.35,z1:zFront+(styleK==='manor'?1.0:.3)};out.userData.door={x:dX+x,z:zFront+(styleK==='manor'?1.7:.9)};out.userData.dface={x:dX+x,z:zFront+(styleK==='manor'?.75:0)+(arched?.2:.16),w:doorW,h:doorH,y:.4,arch:arched,col:st.door};
+ const out=mergeStatic(g);out.userData.rig=rigSpec&&doorRig(out,rigSpec);out.userData.box={x0:x-W/2-.35,x1:x+W/2+.35,z0:zFront-D-.35,z1:zFront+(styleK==='manor'?1.0:.3)};out.userData.door={x:dX+x,z:zFront+(styleK==='manor'?1.7:.9)};out.userData.dface={x:dX+x,z:zFront+(styleK==='manor'?.75:0)+.15,w:doorW,h:doorH};
  out.userData.fenceZ=zFront+(styleK==='manor'?1.3:.75);
  {const fz=out.userData.fenceZ,E=[];E.push({x0:x-W/2-.3,x1:x+dX-doorW/2-.55,z0:fz-.16,z1:fz+.16},{x0:x+dX+doorW/2+.55,x1:x+W/2+.3,z0:fz-.16,z1:fz+.16});
   if(opt.mailbox){const mx=x+dX-doorW/2-.4;E.push({x0:mx-.22,x1:mx+.22,z0:fz-.45,z1:fz+.05})}
@@ -793,7 +801,7 @@ function bench(add,x,z,ry=0){const g=new THREE.Group(),wd=M('#b07a45'),ir=M('#3c
  for(let i=0;i<3;i++)g.add(mesh(box(1.5,.06,.13),wd,0,.45,-.14+i*.15));for(let i=0;i<2;i++)g.add(mesh(box(1.5,.12,.05),wd,0,.66+i*.16,-.26));for(const s of[-1,1]){g.add(mesh(box(.06,.45,.42),ir,s*.68,.22,0),mesh(box(.06,.5,.06),ir,s*.68,.7,-.28))}return g}
 
 /* ---- Waddles Café ---- */
-const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05};
+const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05},DOORRIG={};let cafeRigSpec=null;
 {const W=8.2,D=5,H=2.7,g=new THREE.Group();g.position.set(CAFEP.x,0,CAFEP.z);const FZ=D/2;
  const add=(geo,m,px,py,pz,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,px,py,pz);o.rotation.set(rx,ry,rz);g.add(o);return o};
  const wallM=hMat('plaster','#f6ecd6'),tim=M('#7a4b2e'),roofM=hMat('scallop','#4f8a4a'),edge=M('#3f7440'),stoneM=hMat('stone','#a9a9b4'),cream=M('#f6ecd6');
@@ -816,8 +824,7 @@ const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05};
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.62),new THREE.MeshBasicMaterial({map:sgT,transparent:true}));sg.position.set(0,top+.95,FZ+1.12);sg.userData.keep=1;g.add(sg);
  // arched door with glowing panes
  {const fr=new THREE.ExtrudeGeometry(archShape(1.3,2.15),{depth:.1,bevelEnabled:false});scaleUV(fr,1);add(fr,tim,0,.42,FZ);
-  const dg=new THREE.ExtrudeGeometry(archShape(1.06,2.0),{depth:.12,bevelEnabled:false}),uv=dg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/1.06+.5,uv.getY(i)/2);add(dg,hMat('door','#9b5d34'),0,.43,FZ+.03);
-  for(const[a,b]of[[-.2,1.75],[.2,1.75],[-.2,1.42],[.2,1.42]])add(box(.3,.26,.04),wm,a,.43+b,FZ+.17);add(sph(.06,8,6),M('#f2b93b'),.34,1.4,FZ+.2);add(box(1.7,.14,.6),stoneM,0,.07,FZ+.32)}
+  cafeRigSpec={x:0,y:.43,z:FZ+.03,w:1.06,h:2.0,arch:1,depth:.12,mat:hMat('door','#9b5d34'),glowZ:FZ+.105,extras:(hg,w,h,d)=>{for(const[a,b]of[[-.2,1.75],[.2,1.75],[-.2,1.42],[.2,1.42]]){const p=new THREE.Mesh(new THREE.BoxGeometry(.3,.26,.04),wm);p.position.set(w/2+a,b,d+.02);hg.add(p)}}};add(box(1.7,.14,.6),stoneM,0,.07,FZ+.32)}
  // windows, flower boxes, awnings, lanterns
  const awT=canvasTex(128,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf3e0':'#3f8a4a';c.fillRect(i*16,0,16,46)}for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf3e0':'#3f8a4a';c.beginPath();c.arc(i*16+8,46,8,0,Math.PI);c.fill()}});
  const awM=new THREE.MeshLambertMaterial({map:awT,alphaTest:.5,side:THREE.DoubleSide});
@@ -829,7 +836,7 @@ const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05};
  add(uvBox(.62,1.9,.62,1.2),new THREE.MeshLambertMaterial({map:brickTex('#b5654a')}),W*.36,top+rh*.55+.5,-D*.2);add(box(.78,.14,.78),M('#7a4232'),W*.36,top+rh*.55+1.5,-D*.2);
  // paving
  {const pv=new THREE.Mesh(new THREE.PlaneGeometry(W+.6,2.6),new THREE.MeshLambertMaterial({map:(()=>{const t=hTex('stone','#a3abbd').clone();t.repeat.set(4,1.2);t.needsUpdate=true;return t})()}));pv.rotation.x=-Math.PI/2;pv.position.set(0,.011,FZ+1.25);pv.receiveShadow=true;g.add(pv)}
- {const co=mergeStatic(g);co.userData.occ=1;town.add(co)}boxes.push({x0:CAFEP.x-W/2-.35,x1:CAFEP.x+W/2+.35,z0:CAFEP.z-D/2-.35,z1:CAFEP.z+D/2+.25})
+ {const co=mergeStatic(g);DOORRIG.cafe=doorRig(co,cafeRigSpec);co.userData.occ=1;town.add(co)}boxes.push({x0:CAFEP.x-W/2-.35,x1:CAFEP.x+W/2+.35,z0:CAFEP.z-D/2-.35,z1:CAFEP.z+D/2+.25})
  // patio: umbrella table, chalkboard, potted shrub
  const P=new THREE.Group(),padd=(geo,m,px,py,pz,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,px,py,pz);o.rotation.set(rx,ry,rz);P.add(o);return o},wd=M('#b07a45'),dk=M('#4a3a2a');
  {const tx=CAFEP.x+3.3,tz=CAFEP.z+5.1;padd(cyl(.5,.5,.06,16),wd,tx,.74,tz);padd(cyl(.05,.07,.74,6),dk,tx,.37,tz);padd(cyl(.03,.03,2.2,6),M('#d9cbb0'),tx,1.1,tz);padd(new THREE.ConeGeometry(1.2,.5,10),M('#f3e7cc'),tx,2.15,tz);padd(cyl(.09,.11,.1,8),M('#ffffff'),tx+.15,.82,tz);
@@ -921,7 +928,7 @@ function drawHallClock(){const k=Math.floor(S.mins/5);if(k===hallClockK)return;h
  add(uvBox(PW+.3,.3,PD+.5,1.4),hMat('stone','#d8ccb2'),0,.15,pz);add(box(PW+.9,.16,1.1),hMat('stone','#d8ccb2'),0,.08,pz+.95);
  for(const s of[-1,1]){const cx=s*1.25;add(cyl(.2,.23,h-.1,14),M('#f3e8cf'),cx,h/2+.4,pz+.62);add(box(.55,.16,.55),creamD,cx,.4,pz+.62);add(box(.55,.2,.55),creamD,cx,h+.35,pz+.62);add(box(.5,.5,.5),creamD,cx,h+.65,pz+.45)}
  add(box(PW+.3,.34,PD+.6),cream,0,h+.55,pz+.1);
- add(box(1.5,2.3,.1),frame,0,.4+1.15,pz+PD/2);add(box(1.3,2.1,.1),door,0,.4+1.05,pz+PD/2+.05);for(const y of[.7,1.5])add(box(1.0,.06,.04),frame,0,.4+y,pz+PD/2+.11);add(sph(.07,8,6),M('#f2b93b'),.42,1.5,pz+PD/2+.13);
+ add(box(1.5,2.3,.1),frame,0,.4+1.15,pz+PD/2);const hallRig={x:0,y:.4,z:pz+PD/2,w:1.3,h:2.1,arch:0,depth:.1,mat:door,glowZ:pz+PD/2+.055,extras:(hg,w,h,d)=>{for(const y of[.7,1.5]){const l=new THREE.Mesh(new THREE.BoxGeometry(1.0,.06,.04),frame);l.position.set(w/2,y,d+.02);hg.add(l)}}};
  add(box(1.8,.22,.2),creamD,0,.4+2.42,pz+PD/2+.06);const lp=add(gableGeo(1.6,.3,.16),creamD,0,.4+2.52,pz+PD/2+.04);
  const ptop=h+.4+1.1;add(gableGeo(PW+.4,1.15,.3),cream,0,ptop,pz+PD/2-.05);add(gableGeo(PW-.1,.9,.32),creamD,0,ptop+.12,pz+PD/2-.04);
  const ck=new THREE.Mesh(new THREE.CircleGeometry(.5,28),new THREE.MeshBasicMaterial({map:hallClock,transparent:true}));ck.position.set(0,ptop+.47,pz+PD/2+.13);ck.userData.keep=1;g.add(ck);
@@ -936,7 +943,7 @@ function drawHallClock(){const k=Math.floor(S.mins/5);if(k===hallClockK)return;h
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.66),new THREE.MeshLambertMaterial({map:flT,side:THREE.DoubleSide}));fl.position.set(fx+.52,3.75,fz);fl.userData.keep=1;g.add(fl);window.__flag=fl;
  const bx=-w/2-.8,bz=FZ-.6;for(const s of[-1,1])add(box(.12,1.6,.12),M('#2f5a3c'),bx+s*.7,.8,bz);add(box(1.6,1.0,.1),M('#2f5a3c'),bx,1.25,bz);add(box(1.4,.8,.06),M('#c9965f'),bx,1.25,bz+.05);add(box(1.75,.1,.3),M('#2f5a3c'),bx,1.8,bz);
  for(const[a,b,c]of[[-.4,1.4,'#fffaf0'],[.05,1.32,'#fbe8a6'],[.42,1.42,'#fffaf0'],[-.2,1.05,'#d9ecf7'],[.3,1.0,'#fffaf0']])add(box(.3,.34,.02),M(c),bx+a,b,bz+.09);
- const out=mergeStatic(g);out.userData.occ=1;town.add(out);
+ const out=mergeStatic(g);DOORRIG.hall=doorRig(out,hallRig);out.userData.occ=1;town.add(out);
  // benches + plaza in front
  town.add(bench(0,HALLP.x-3.05,HALLP.z+FZ+1.15,0),bench(0,HALLP.x+3.05,HALLP.z+FZ+1.15,0));boxes.push({x0:HALLP.x-3.85,x1:HALLP.x-2.25,z0:HALLP.z+FZ+.7,z1:HALLP.z+FZ+1.5},{x0:HALLP.x+2.25,x1:HALLP.x+3.85,z0:HALLP.z+FZ+.7,z1:HALLP.z+FZ+1.5});
  {const t=hTex('stone','#a3abbd').clone();t.repeat.set(5,1.3);t.needsUpdate=true;const pv=new THREE.Mesh(new THREE.PlaneGeometry(w+3,2.2),new THREE.MeshLambertMaterial({map:t}));pv.rotation.x=-Math.PI/2;pv.position.set(HALLP.x,.011,HALLP.z+FZ+1.35);pv.receiveShadow=true;town.add(pv)}
@@ -1560,19 +1567,14 @@ function holdCine(sec,cb,face){cine={pts:[],wait:sec,cb,face}}
 /* Animal Crossing–style doors: the door swings open onto warm light, you walk into it, the camera
    leans in and a circle closes on the doorway; inside, the circle opens on you walking in. */
 function doorFace(k){if(k==='home')return myHouse.userData.dface;
- if(k==='cafe')return{x:CAFEP.x,z:CAFEP.z+2.5+.23,w:1.06,h:2.0,y:.43,arch:1,col:'#9b5d34'};
- return{x:HALLP.x,z:HALLP.z+4.23,w:1.3,h:2.1,y:.4,arch:0,col:'#4e3a3c'}}
+ if(k==='cafe')return{x:CAFEP.x,z:CAFEP.z+2.5+.15,w:1.06,h:2.0};
+ return{x:HALLP.x,z:HALLP.z+3.55+.1,w:1.3,h:2.1}}
+const doorRigOf=k=>k==='home'?myHouse.userData.rig:DOORRIG[k];
 let doorFx=null,doorCam=null;
-function openDoorFx(k){closeDoorFx();const f=doorFace(k),g=new THREE.Group();g.position.set(f.x,f.y,f.z);
- const glowM=new THREE.MeshBasicMaterial({color:'#ffd86a',fog:false}),dM=k==='cafe'?hMat('door',f.col):k==='home'?hMat('door',f.col):M(f.col);
- const glow=f.arch?new THREE.Mesh(new THREE.ShapeGeometry(archShape(f.w,f.h)),glowM):new THREE.Mesh(new THREE.PlaneGeometry(f.w,f.h),glowM);if(!f.arch)glow.position.y=f.h/2;glow.position.z=.005;g.add(glow);
- const hinge=new THREE.Group();hinge.position.set(f.w/2,0,.02);g.add(hinge);
- let sg;if(f.arch){sg=new THREE.ExtrudeGeometry(archShape(f.w,f.h),{depth:.06,bevelEnabled:false});const uv=sg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/f.w+.5,uv.getY(i)/f.h)}else{sg=new THREE.BoxGeometry(f.w,f.h,.06);sg.translate(0,f.h/2,.03)}
- const slab=new THREE.Mesh(sg,dM);slab.position.x=-f.w/2;hinge.add(slab);slab.add(new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),M('#f2b93b')));slab.children[0].position.set(-f.w*.32,f.h*.48,.09);
- g.traverse(o=>{if(o.material)bend(o.material)});town.add(g);doorFx={g,hinge,t:0,open:1,f};return f}
-function closeDoorFx(){if(doorFx){town.remove(doorFx.g);doorFx=null}}
-function doorFxTick(dt){if(!doorFx)return;const d=doorFx;d.t=clamp(d.t+(d.open?dt:-dt)/.4,0,1);const e=1-Math.pow(1-d.t,3);d.hinge.rotation.y=e*1.75;
- if(!d.open&&d.t<=0)closeDoorFx()}
+function openDoorFx(k,dur=.6){const r=doorRigOf(k);if(doorFx&&doorFx.r!==r)closeDoorFx(true);doorFx={r,t:doorFx?doorFx.t:0,open:1,dur};r.glow.visible=true;return doorFace(k)}
+function closeDoorFx(now){if(!doorFx)return;if(now){doorFx.r.hinge.rotation.y=0;doorFx.r.glow.visible=false;doorFx=null}else doorFx.open=0}
+function doorFxTick(dt){if(!doorFx)return;const d=doorFx;d.t=clamp(d.t+(d.open?dt:-dt*1.3)/d.dur,0,1);const e=d.open?1-Math.pow(1-d.t,2.2):d.t*d.t*(3-2*d.t);d.r.hinge.rotation.y=-e*1.85;
+ if(!d.open&&d.t<=0){d.r.glow.visible=false;d.r.hinge.rotation.y=0;doorFx=null;sfx('pop')}}
 /* circle wipe */
 function irisAt(x,y,z){const v=new THREE.Vector3(x,y,z).project(camera),r=$('c').getBoundingClientRect();return[(v.x*.5+.5)*r.width+r.left,(-v.y*.5+.5)*r.height+r.top]}
 function iris(close,pt,cb,dur=520){const el=$('iris'),R=Math.hypot(innerWidth,innerHeight);el.style.display='block';const t0=performance.now();
@@ -1581,15 +1583,16 @@ function iris(close,pt,cb,dur=520){const el=$('iris'),R=Math.hypot(innerWidth,in
   if(now-t0<dur)requestAnimationFrame(st);else{if(!close)el.style.display='none';cb&&cb()}})()}
 const charPt=()=>irisAt(me.x,.7,me.z);
 function doorEnter(k){if(cine)return;if(k==='cafe'&&asleep()){sfx('no');toast(`The café is closed. ${BARISTA} opens at 6 AM.`);return}
- const D=k==='home'?HOUSEDOOR:k==='cafe'?CAFEDOOR:HALLDOOR,f=doorFace(k);
- walkTo([[f.x,D.z+.1]],()=>{holdCine(.15,()=>{sfx('pop');openDoorFx(k);doorCam=f;
-  holdCine(.35,()=>{walkTo([[f.x,f.z+.1]],()=>{walkTo([[f.x,f.z-.6]],null,1.4);
-   iris(true,()=>irisAt(f.x,.9,f.z),()=>{cine=null;closeDoorFx();doorCam=null;camInit=false;camInit2=false;goInto(k,true);const zD=curRoom()[1]/2;me.x=0;me.z=zD-.1;me.rot=Math.PI;
-    setTimeout(()=>{walkTo([[0,zD-1.35]],null,1.9);iris(false,charPt)},220)},560)},1.5)})},Math.PI)},2.6)}
+ const f=doorFace(k),hx=f.x-f.w/2,sx=f.x+f.w*.62,sz=f.z+.72;   // stand on the knob side, clear of the door's swing
+ walkTo([[sx,sz]],()=>{holdCine(.12,()=>{pulling=true;sfx('pop');openDoorFx(k,.75);doorCam=f;
+  holdCine(.42,()=>{pulling=false;holdCine(.3,()=>{walkTo([[f.x+.05,f.z+.3]],()=>{walkTo([[f.x,f.z-.6]],null,1.4);
+   iris(true,()=>irisAt(f.x,.9,f.z),()=>{cine=null;closeDoorFx(true);doorCam=null;camInit=false;camInit2=false;goInto(k,true);const zD=curRoom()[1]/2;me.x=0;me.z=zD-.1;me.rot=Math.PI;
+    setTimeout(()=>{walkTo([[0,zD-1.35]],null,1.9);iris(false,charPt)},220)},560)},1.6)})},Math.atan2(hx+f.w*.82-sx,f.z+.15-sz))},Math.atan2(hx+f.w*.82-sx,f.z+.15-sz))},2.6)}
 function doorExit(){if(cine)return;const zD=curRoom()[1]/2;const k=loc;
- walkTo([[0,zD-.7]],()=>{walkTo([[0,zD+.2]],null,1.9);iris(true,charPt,()=>{cine=null;goOut(true);const f=doorFace(k);me.x=f.x;me.z=f.z-.3;me.rot=0;
-  openDoorFx(k);doorFx.t=1;doorCam=f;camInit=false;camInit2=false;sfx('pop');
-  setTimeout(()=>{iris(false,()=>irisAt(f.x,.9,f.z));walkTo([[f.x,f.z+.85],[f.x,f.z+1.35]],()=>{doorFx&&(doorFx.open=0);doorCam=null;sfx('pop')},1.8)},220)})},2.6)}
+ walkTo([[0,zD-.7]],()=>{walkTo([[0,zD+.2]],null,1.9);iris(true,charPt,()=>{cine=null;goOut(true);const f=doorFace(k);me.x=f.x;me.z=f.z-.45;me.rot=0;
+  openDoorFx(k);doorFx.t=1;doorFxTick(0);doorCam=f;camInit=false;camInit2=false;sfx('pop');
+  setTimeout(()=>{iris(false,()=>irisAt(f.x,.9,f.z));walkTo([[f.x+.1,f.z+.7],[f.x+.45,f.z+1.45]],()=>{closeDoorFx();holdCine(.35,()=>{doorCam=null},0)},1.8)},220)})},2.6)}
+let pulling=false;
 function goInto(k,quiet){if(k==='home'){homeRoom='living';showHomeRoom()}loc=k;me.x=0;me.z=curRoom()[1]/2-1.2;me.rot=Math.PI;if(!quiet)sfx('pop');applyLoc();save()}
 function goOut(quiet){const d=INT[loc]?INT[loc].door:HOUSEDOOR;loc='town';me.x=d.x;me.z=d.z+.6;me.rot=0;if(!quiet)sfx('pop');applyLoc();save()}
 function applyLoc(){blobIn=loc!=='town';sun.castShadow=loc==='town';for(const b of blobs)b.visible=blobIn;town.visible=loc==='town';home.visible=loc==='home';for(const k in INT)INT[k].g.visible=loc===k;endFish();camInit=false}
@@ -1662,7 +1665,7 @@ function update(dt,T){
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
  doorFxTick(dt);mealTick(dt);const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
- c.set(creating?'wave':seated?meal.pose:F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?SEATY:groundY(me.x,me.z);
+ c.set(creating?'wave':pulling?'pull':seated?meal.pose:F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?SEATY:groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
  for(const nb of NB){const g=nb.c.g;g.visible=!sl&&loc==='town';if(sl){nb.x=nb.door.x;nb.z=nb.door.z+.6;continue}
