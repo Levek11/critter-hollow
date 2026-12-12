@@ -974,7 +974,23 @@ function cliffForest(){
 cliffForest();
 // rocks & lamps
 for(const[x0,z0,s]of[[-22,-15.5,.7],[11.5,12.5,.5],[24.5,5.5,.8],[-24.5,3.5,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3})}
-for(const[x,z]of[[tc(8.4),tc(6)]]){const bm=new THREE.MeshLambertMaterial({color:'#fff2c0',emissive:'#000000'});bulbMats.push(bm);town.add(mesh(cyl(.07,.09,2.2,8),M('#4a3a2a'),x,1.1,z),mesh(sph(.22,10,8),bm,x,2.3,z,false));circles.push({x,z,r:.35})}
+/* street lamps (classic bronze, from the lamp sheet) — glass glows and a soft pool of light at night */
+const LAMPS=[[7.85,-12.85],[-13.1,17.1],[-14.1,-6.9],[-4.4,3.1],[7.9,17.1],[24.4,-9.6]],lampGlows=[];
+const lampGlowTex=canvasTex(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,214,130,1)');g.addColorStop(.3,'rgba(255,200,115,.7)');g.addColorStop(.65,'rgba(255,186,100,.25)');g.addColorStop(1,'rgba(255,180,90,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
+function makeStreetLamp(x,z){const g=new THREE.Group(),bz=M('#4e3d2f'),bz2=M('#6b5039'),gold=M('#8a5f2e'),gl=new THREE.MeshLambertMaterial({color:'#f6ecd4',emissive:'#000000'});bulbMats.push(gl);
+ const add=(geo,m,y,ry=0)=>{const o=mesh(geo,m,0,y,0);o.rotation.y=ry;g.add(o);return o},oc=Math.PI/8;
+ add(cyl(.36,.4,.14,8),bz,.07,oc);add(cyl(.32,.34,.1,8),bz2,.19,oc);            // octagonal foot
+ add(cyl(.17,.28,.62,8),bz,.55,oc);                                                // fluted skirt
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=mesh(box(.03,.56,.03),bz2,Math.sin(a)*.215,.55,Math.cos(a)*.215);r.rotation.set(Math.cos(a)*.17,0,-Math.sin(a)*.17);g.add(r)}
+ add(cyl(.2,.2,.08,12),gold,.9);add(cyl(.075,.085,1.1,10),bz,1.48);                 // ring + post
+ add(cyl(.12,.12,.08,12),gold,1.86);add(cyl(.09,.12,.14,10),bz,1.97);add(cyl(.2,.13,.08,8),bz,2.07,oc);
+ add(cyl(.22,.15,.46,4),gl,2.34,Math.PI/4);                                         // glass (tapered, 4 panes)
+ for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4,f=mesh(box(.035,.48,.035),bz,Math.sin(a)*.18,2.34,Math.cos(a)*.18);f.rotation.set(Math.cos(a)*.15,0,-Math.sin(a)*.15);g.add(f)}
+ add(cyl(.3,.27,.07,4),bz,2.6,Math.PI/4);add(cyl(.08,.29,.2,4),bz2,2.73,Math.PI/4);add(sph(.075,10,8),bz,2.9);add(cyl(.03,.05,.08,8),bz,2.83);
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});const out=mergeStatic(g);out.position.set(x,0,z);town.add(out);circles.push({x,z,r:.35});
+ const glow=new THREE.Mesh(new THREE.CircleGeometry(3.2,28),new THREE.MeshBasicMaterial({map:lampGlowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+ glow.rotation.x=-Math.PI/2;glow.position.set(x,.05,z);glow.renderOrder=2;glow.visible=false;bend(glow.material);town.add(glow);lampGlows.push(glow)}
+for(const[x,z]of LAMPS)makeStreetLamp(tc(x),tc(z));
 const lotSign=new THREE.Group();
 // flowers (10 kinds from the flower sheet, instanced per kind and part)
 const FLOWERS=[
@@ -1616,7 +1632,7 @@ function applySky(T){lerpSeg(S.mins/60);const I=skyI,night=I<.4;
  if(loc==='town'){if(Math.abs(camera.position.x-skyCX)>.02||--skyT<=0){skyT=15;skyCX=camera.position.x;drawSky(T)}scene.background=skyTex;scene.fog.color.copy(skyHor);scene.fog.near=20;scene.fog.far=50;
   sun.intensity=.2+.7*I;hemi.intensity=.35+.42*I;hemi.color.copy(tint);hemi.groundColor.set('#6b8f4e');sun.color.copy(tint).lerp(cA.set('#ffffff'),.35);CURVE.value=.011}
  else{scene.background=homeBg;scene.fog.near=60;scene.fog.far=120;sun.intensity=0;hemi.intensity=loc==='cafe'?.72:loc==='hall'?.9:1.05;hemi.color.set(loc==='cafe'?'#ffe6c4':'#ffffff');hemi.groundColor.set(loc==='cafe'?'#9a7450':'#d8c3a0');CURVE.value=0}
- skyWin.color.copy(skyHor);bulbMats.forEach(m=>m.emissive.set(night?'#ffd27a':'#000000'));winMats.forEach(m=>m.emissive.set(night?'#d89a3c':'#000000'));
+ skyWin.color.copy(skyHor);bulbMats.forEach(m=>m.emissive.set(night?'#ffd27a':'#000000'));{const k=clamp((.5-I)/.25,0,1);lampGlows.forEach(g=>{g.visible=k>0&&loc==='town';g.material.opacity=k})}winMats.forEach(m=>m.emissive.set(night?'#d89a3c':'#000000'));
  waterMats.forEach(m=>m.color.set(night?'#7d92c4':I<.8?'#ffd9c8':'#ffffff'))}
 
 /* ---------------- loop ---------------- */
