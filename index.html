@@ -455,7 +455,7 @@ mvPosition=instanceMatrix*mvPosition;
 #endif
 vec4 cw=modelMatrix*mvPosition;float cdz=cw.z-uCZ;cw.y-=cdz*cdz*uCurve;mvPosition=viewMatrix*cw;gl_Position=projectionMatrix*mvPosition;`;
 /* town layout (from the town planner) */
-const RIVER_CTRL=[[3.5,-28],[3.5,-14],[3.5,4],[-9,14],[-9,28.5]],BRIDGES=[[3.5,-11.25],[-9,18.75]],POND0={x:-8,z:0,pr:3.4};
+const RIVER_CTRL=[[3.5,-28],[3.5,-14],[3.5,4],[-9,14],[-9,16.6],[-9,28.5]],BRIDGES=[[3.5,-11.25],[-9,18.75]],POND0={x:-8,z:0,pr:3.4};
 const RC=(()=>{let P=RIVER_CTRL.map(p=>p.slice());for(let k=0;k<3;k++){const Q=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(i>0)Q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25]);if(i<P.length-2)Q.push([a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}Q.push(P[P.length-1]);P=Q}
  return[[P[0][0],-80]].concat(P,[[P[P.length-1][0],33]])})();
 const RCS=(()=>{const a=[0];for(let i=1;i<RC.length;i++)a.push(a[i-1]+Math.hypot(RC[i][0]-RC[i-1][0],RC[i][1]-RC[i-1][1]));return a})();
@@ -1636,7 +1636,7 @@ function blocked(x,z,self){
  if(!self&&loc==='home'){const[W,D]=homeDims(),gz=DOORZ(D),inRoom=Math.abs(x)<W/2-.3&&z>-D/2+.4&&z<D/2-.1,inDoor=Math.abs(x)<W/2+.3&&Math.abs(z-gz)<.55&&(homeRoom==='living'||(homeRoom==='left'?x>0:x<0));
   if(!inRoom&&!inDoor)return true;for(const it of S.house){if((it.rm||'living')!==homeRoom)continue;const f=FURNBY[it.k];if(!f)continue;const[fw,fd]=fpOf(it.k,it.r),hx=fw*TS/2-.12,hz=fd*TS/2-.12;if(Math.abs(x-it.x)<hx&&Math.abs(z-it.z)<hz&&!(Math.abs(me.x-it.x)<hx&&Math.abs(me.z-it.z)<hz))return true}return false}
  if(x<-26.6||x>26.6||z<-26.6||z>27.6)return true;
- for(const[a,b]of[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]])if(waterType(x+a,z+b))return true;
+ if(!onBridge(x,z))for(const[a,b]of[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]])if(waterType(x+a,z+b))return true;
  {const pr=self?0:.32;for(const b of boxes)if(x>b.x0-pr&&x<b.x1+pr&&z>b.z0-pr&&z<b.z1+pr)return true;
  for(const c of circles)if((x-c.x)**2+(z-c.z)**2<(c.r+pr*.6)**2)return true}
  if(!self&&mayorOut()&&(x-MT.x)**2+(z-MT.z)**2<.45&&(me.x-MT.x)**2+(me.z-MT.z)**2>=.45)return true;
@@ -1656,7 +1656,8 @@ function update(dt,T){
  const mag=Math.min(1,Math.hypot(vx,vz));
  if(cine&&cine.wait!=null){cine.wait-=dt;me.speed=0;if(cine.face!=null){let d=cine.face-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*12)}if(cine.wait<=0){const cb=cine.cb;cine=null;cb&&cb()}}
  else if(cine){const t=cine.pts[0],dx=t[0]-me.x,dz=t[1]-me.z,dd=Math.hypot(dx,dz),st=Math.min(dd,cine.sp*dt);if(dd>.001){me.x+=dx/dd*st;me.z+=dz/dd*st;const want=Math.atan2(dx,dz);let d=want-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*14)}me.phase+=dt*cine.sp*2.3;me.speed=.5;if(dd<.03){cine.pts.shift();if(!cine.pts.length){const cb=cine.cb;cine=null;me.speed=0;cb&&cb()}}}
- else if(mag>.15){if(F.on)endFish();const sp=5.2*mag*(S.needs.hunger<15||S.needs.energy<15?.6:1),nx=vx/Math.hypot(vx,vz),nz=vz/Math.hypot(vx,vz);const tx=me.x+nx*sp*dt,tz=me.z+nz*sp*dt;if(!blocked(tx,me.z))me.x=tx;if(!blocked(me.x,tz))me.z=tz;
+ else if(mag>.15){if(F.on)endFish();const sp=5.2*mag*(S.needs.hunger<15||S.needs.energy<15?.6:1),nx=vx/Math.hypot(vx,vz),nz=vz/Math.hypot(vx,vz);const st=sp*dt,tx=me.x+nx*st,tz=me.z+nz*st,ox=me.x,oz=me.z;if(!blocked(tx,tz)){me.x=tx;me.z=tz}else{if(!blocked(tx,me.z))me.x=tx;if(!blocked(me.x,tz))me.z=tz;
+   if(Math.hypot(me.x-ox,me.z-oz)<st*.3)for(const a of[.5,-.5,1,-1]){const c=Math.cos(a),s2=Math.sin(a),qx=me.x+(nx*c-nz*s2)*st*.8,qz=me.z+(nx*s2+nz*c)*st*.8;if(!blocked(qx,qz)){me.x=qx;me.z=qz;break}}}
   const want=Math.atan2(nx,nz);let d=want-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*14);me.phase+=dt*sp*2.3;me.speed=mag}
  else{me.speed=0;me.phase*=.85}
  homePlacePreview();
@@ -1786,7 +1787,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?curRoom()[1]/2-1.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),openCafe,get meal(){return meal}};
+window.__CH={blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
