@@ -1031,9 +1031,9 @@ const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05},DOORRIG={};let cafeRigS
  const shelfT=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#ffe2a6';c.fillRect(0,0,w,h);c.fillStyle='#8a5a36';for(const y of[40,84,124])c.fillRect(0,y,w,6);const J=['#d24a3c','#5f8a3e','#f2c43c','#7a9cc6','#e8a05a','#b07083'];for(let r=0;r<3;r++)for(let i=0;i<6;i++){const x=8+i*20,y=[40,84,124][r];c.fillStyle=J[(i+r*2)%6];c.fillRect(x,y-22,14,22);c.fillStyle='#f6efe0';c.fillRect(x+1,y-26,12,5)}});
  const shelfM=new THREE.MeshLambertMaterial({map:shelfT,emissive:'#000000'});winMats.push(shelfM);
  for(const s of[-1,1]){const x=s*2.2;add(box(1.85,1.45,.1),tim,x,1.6,FZ+.03);add(box(1.65,1.27,.06),shelfM,x,1.6,FZ+.06);for(const a of[-.42,.42])add(box(.05,1.27,.08),tim,x+a,1.6,FZ+.1);add(box(1.65,.05,.08),tim,x,1.82,FZ+.1);add(box(2.0,.12,.3),wood,x,.82,FZ+.15)}
- add(box(1.22,2.15,.1),tim,0,1.42,FZ+.14);add(box(1.02,2.0,.1),M('#4f7a4a'),0,1.4,FZ+.19);for(const a of[-.25,.25])add(box(.36,.5,.04),warm,a,1.95,FZ+.25);add(sph(.06,8,6),M('#f2b93b'),.36,1.32,FZ+.28);
+ add(box(1.22,2.15,.1),tim,0,1.42,FZ+.14);const shopRig={x:0,y:.4,z:FZ+.14,w:1.02,h:2.0,arch:0,depth:.1,mat:M('#4f7a4a'),glowZ:FZ+.195,extras:(hg,w,h,d)=>{for(const a of[-.25,.25]){const p=new THREE.Mesh(new THREE.BoxGeometry(.36,.5,.04),warm);p.position.set(w/2+a,1.55,d+.02);hg.add(p)}}};
  const oT=canvasTex(128,48,(c,w,h)=>{c.fillStyle='#f6e6c2';c.fillRect(0,0,w,h);c.strokeStyle='#7a4b2e';c.lineWidth=5;c.strokeRect(2,2,w-4,h-4);c.fillStyle='#5a3a24';c.font='700 30px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('OPEN',w/2,h/2+2)});
- const os=new THREE.Mesh(new THREE.PlaneGeometry(.55,.21),new THREE.MeshBasicMaterial({map:oT}));os.position.set(0,1.55,FZ+.255);os.userData.keep=1;g.add(os);window.__shopOpen={tex:oT,m:os};
+ const os=new THREE.Mesh(new THREE.PlaneGeometry(.55,.21),new THREE.MeshBasicMaterial({map:oT}));os.position.set(.51,1.15,.105);shopRig.sign=os;window.__shopOpen={tex:oT,m:os};
  add(box(1.7,.4,.62),stoneM,0,.2,FZ+.43);
  // wall lanterns + hanging basket sign
  for(const s of[-1,1]){const bm=new THREE.MeshLambertMaterial({color:'#fff2c0',emissive:'#000000'});bulbMats.push(bm);const lx=s*.95;add(box(.06,.06,.22),M('#2e3238'),lx,2.25,FZ+.12);add(box(.22,.3,.22),bm,lx,2.1,FZ+.26);add(box(.26,.06,.26),M('#2e3238'),lx,2.28,FZ+.26)}
@@ -1045,7 +1045,7 @@ const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05},DOORRIG={};let cafeRigS
  crate(W/2+.55,FZ+.6,.6,.2);crate(W/2+.6,FZ-.15,.5,-.15);crate(W/2+.55,FZ+.6+0,.42,.5);g.children[g.children.length-3].position.y=.6+.21;
  for(const x of[-1.35,1.35]){add(cyl(.32,.28,.6,12),M('#9a6a42'),x,.3,FZ+.65);for(const y of[.12,.48])add(new THREE.TorusGeometry(.31,.025,6,16),M('#5a4a3a'),x,y,FZ+.65,Math.PI/2);for(let i=0;i<6;i++){add(sph(.13,8,6),PH('#4f9a45'),x+Math.cos(i)*.15,.66,FZ+.65+Math.sin(i)*.15);add(sph(.07,6,4),M('#fff6e0'),x+Math.cos(i*1.3)*.16,.78,FZ+.65+Math.sin(i*1.3)*.16)}}
  for(const s of[-1,1])for(const[a,b,r]of[[0,.35,.45],[.3,.3,.32],[-.25,.28,.3]])add(sph(r,10,8),PH('#4f9a45'),s*(W/2+.2)+a*s,b,FZ+.15);
- const so=mergeStatic(g);so.userData.occ=1;town.add(so);boxes.push({x0:SX-W/2-.35,x1:SX+W/2+.95,z0:SZ-D/2-.35,z1:SZ+D/2+.45});circles.push({x:SX-1.35,z:SZ+FZ+.65,r:.45},{x:SX+1.35,z:SZ+FZ+.65,r:.45},{x:SX+W/2+.55,z:SZ+FZ+.6,r:.5})}
+ const so=mergeStatic(g);DOORRIG.shop=doorRig(so,shopRig);DOORRIG.shop.hinge.add(shopRig.sign);so.userData.occ=1;town.add(so);boxes.push({x0:SX-W/2-.35,x1:SX+W/2+.95,z0:SZ-D/2-.35,z1:SZ+D/2+.45});circles.push({x:SX-1.35,z:SZ+FZ+.65,r:.45},{x:SX+1.35,z:SZ+FZ+.65,r:.45},{x:SX+W/2+.55,z:SZ+FZ+.6,r:.5})}
 
 /* ---- Town Hall ---- */
 const HALLP={x:-20,z:-9.25},HALLDOOR={x:-20,z:-3.85};
@@ -1179,8 +1179,7 @@ function makeKit(id,outfit,opt){if(!ROSTER[id])id='gus';const sp=ROSTER[id],ch=C
  ch.root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const sc=o.scale,r=g.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z);o.castShadow=r>.13&&!(o.material&&o.material.transparent);o.receiveShadow=false});
  addBlob(ch.root,.95/KS,.8/KS,.02/KS);
  const w={id,g:ch.root,ch,head:ch.head,pose:'idle',set(p){if(this.pose!==p){this.pose=p;ch.setPose(p)}},tick(dt,T){ch.update(dt,T)}};return w}
-const hazel=makeKit('hazel',0);
-hazel.g.position.set(-8.75,0,-17.5);hazel.g.rotation.y=.4;town.add(hazel.g);circles.push({x:-8.75,z:-17.5,r:.55});
+
 function spawnCrit(nb){nb.c=makeKit(nb.id,0);nb.x=nb.door.x;nb.z=nb.door.z+.6;nb.rot=0;nb.wait=rnd(.5,3);nb.tx=nb.x;nb.tz=nb.z;nb.phase=0;nb.talk=false;town.add(nb.c.g)}
 function nbFrom(id,x,z){return Object.assign({id,n:ROSTER[id].name,sp:SPN[id],hx:x,hz:z},NBD[id])}
 const NBSTYLE=['cottage','classic','garden','forest','country'];
@@ -1438,6 +1437,64 @@ function openBag(){const inv=S.inv;let det='';
 
 /* shop */
 let shopTab='sell',buyCat='bed';
+/* ---- Hazel's Goods interior: two floors, today's furniture on display ---- */
+let shopFloor=1;
+{const W=14,D=10,g=new THREE.Group();g.visible=false;scene.add(g);
+ const wood=(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=(y/32)%2?'#b98a5c':'#ad7f52';c.fillRect(0,y,w,30);c.fillStyle='#8a6240';c.fillRect(0,y+30,w,2);c.fillRect((y*41)%w,y,2,30);c.fillRect((y*97+100)%w,y,2,30)}};
+ const f1=makeRoom(W,D,wood,'#f4e6c8','#6f8f5a','#7a4b2e',0xffe2b0),f2=makeRoom(W,D,(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=(y/32)%2?'#c4976a':'#b98c5f';c.fillRect(0,y,w,30);c.fillStyle='#93694a';c.fillRect(0,y+30,w,2);c.fillRect((y*59)%w,y,2,30)}},'#eef0dc','#5f7f9a','#7a4b2e',0xfff0d0);
+ g.add(f1);g.add(f2);f1.visible=true;f2.visible=false;f2.remove(f2.children[4]);
+ const dk=M('#7a4b2e'),wd=M('#a8734a'),cream=M('#f6efe0');
+ // counter + register (floor 1, back left)
+ f1.add(mesh(box(3.2,.95,.8),wd,-4.6,.475,-3.5),mesh(box(3.4,.08,.95),M('#5a3520'),-4.6,.99,-3.5),mesh(box(.5,.3,.4),M('#4f7a4a'),-5.4,1.18,-3.5),mesh(box(.42,.06,.3),M('#f2b93b'),-5.4,1.36,-3.45),mesh(box(.4,.04,.32),cream,-3.9,1.05,-3.4));
+ const sgT=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#4f7a4a';c.fillRect(0,0,w,h);c.fillStyle='#fff6e0';c.font='700 30px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText("Hazel's Goods",w/2,h/2+2)});
+ const sgn=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:sgT}));sgn.position.set(-4.6,2.45,-D/2+.03);f1.add(sgn);
+ // wall shelves full of jars (both floors)
+ const shelfT=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#f6e6c2';c.fillRect(0,0,w,h);c.fillStyle='#8a5a36';for(const y of[40,84,124])c.fillRect(0,y,w,6);const J=['#d24a3c','#5f8a3e','#f2c43c','#7a9cc6','#e8a05a','#b07083'];for(let r=0;r<3;r++)for(let i=0;i<6;i++){const x=8+i*20,y=[40,84,124][r];c.fillStyle=J[(i+r*2)%6];c.fillRect(x,y-22,14,22);c.fillStyle='#f6efe0';c.fillRect(x+1,y-26,12,5)}});
+ const shelfM=new THREE.MeshLambertMaterial({map:shelfT});
+ for(const[fl,x]of[[f1,-1.2],[f2,-4.4],[f2,-1.2]]){fl.add(mesh(box(2.6,2.2,.35),dk,x,1.4,-D/2+.18),mesh(new THREE.PlaneGeometry(2.4,2.0),shelfM,x,1.4,-D/2+.37,false))}
+ backWin(f1,1.9,D);backWin(f2,1.9,D);
+ for(const fl of[f1,f2])for(const x of[-6.3]){const f=makeFurn('fern');f.position.set(x,0,D/2-.7);fl.add(f)}
+ // stairs (floor 1 goes up at the back right)
+ const SX0=4.4,SX1=6.6,SZ0=-1.6,n=9,sd=(D/2+SZ0)/n;
+ for(let i=0;i<n;i++){const h=(i+1)*.4;f1.add(mesh(box(SX1-SX0,h,sd),wd,(SX0+SX1)/2,h/2,SZ0-sd/2-i*sd),mesh(box(SX1-SX0,.04,sd+.02),M('#8a5a36'),(SX0+SX1)/2,h+.02,SZ0-sd/2-i*sd))}
+ for(let i=0;i<=n;i+=3){const h=(i+1)*.4;f1.add(mesh(cyl(.05,.05,1,8),dk,SX0+.05,h+.5,SZ0-i*sd-.05))}
+ {const L=Math.hypot(n*sd,n*.4),r=mesh(box(.08,.08,L),dk,SX0+.05,.4*n/2+1.0,SZ0-n*sd/2);r.rotation.x=Math.atan2(n*.4,n*sd);f1.add(r)}
+ // floor 2: stairwell opening with a railing
+ f2.add(mesh(box(SX1-SX0,.02,D/2+SZ0),M('#2a211b'),(SX0+SX1)/2,.012,(SZ0-D/2)/2,false));
+ for(let i=0;i<3;i++)f2.add(mesh(box(SX1-SX0,.02,sd),M(i?'#3a2c22':'#5a4030'),(SX0+SX1)/2,.022,-D/2+sd/2+i*sd,false));
+ f2.add(mesh(box(.08,.08,D/2+SZ0+.1),dk,SX0-.04,1.0,(SZ0-D/2)/2));for(let i=0;i<5;i++)f2.add(mesh(cyl(.04,.04,1,8),dk,SX0-.04,.5,SZ0-i*(D/2+SZ0)/4));
+ const upT=canvasTex(128,48,(c,w,h)=>{c.fillStyle='#f6e6c2';c.fillRect(0,0,w,h);c.strokeStyle='#7a4b2e';c.lineWidth=4;c.strokeRect(2,2,w-4,h-4);c.fillStyle='#5a3a24';c.font='700 26px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('2F ↑',w/2,h/2+2)});
+ const up=new THREE.Mesh(new THREE.PlaneGeometry(.7,.26),new THREE.MeshBasicMaterial({map:upT}));up.position.set(SX0-.06,1.5,SZ0+.4);up.rotation.y=-Math.PI/2;f1.add(up);
+ const base1=[{x0:-6.3,x1:-2.9,z0:-D/2,z1:-3.0},{x0:SX0-.1,x1:W/2,z0:-D/2,z1:SZ0},{x0:-2.6,x1:.2,z0:-D/2,z1:-D/2+.4}],
+  base2=[{x0:SX0-.15,x1:W/2,z0:-D/2,z1:SZ0},{x0:-5.8,x1:.2,z0:-D/2,z1:-D/2+.4}];
+ const hz=makeKit('hazel',0);hz.g.position.set(-4.6,0,-4.3);f1.add(hz.g);
+ INT.shop={g,W,D,f1,f2,obs:base1.slice(),circ:[{x:-6.3,z:D/2-.7,r:.5}],base:[base1,base2],door:SHOPDOOR,npc:hz,disp:[]}}
+const hazel=INT.shop.npc;
+const SHOPSLOTS=[[[-4.6,.2],[-1.2,-2.4],[1.9,-2.4],[-4.6,3.4],[2.3,1.1],[5.1,3.2]],[[-4.8,-2.6],[-1.5,-2.6],[1.7,-2.4],[-4.8,1.2],[-1.4,1.6],[1.9,1.6]]];
+function shopRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function todaysStock(){const r=shopRng(S.day*7919+101),keys=FURN.map(f=>f.k);for(let i=keys.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]]}
+ const n1=4+Math.floor(r()*3),n2=4+Math.floor(r()*3);return[keys.slice(0,n1),keys.slice(n1,n1+n2)]}
+function soldToday(){if(!S.shopSold||S.shopSold.d!==S.day)S.shopSold={d:S.day,k:[]};return S.shopSold.k}
+function tagTex(txt,sold){return canvasTex(160,64,(c,w,h)=>{c.fillStyle=sold?'#e9d8c4':'#fff6e0';c.fillRect(0,0,w,h);c.strokeStyle=sold?'#b0453a':'#7a4b2e';c.lineWidth=5;c.strokeRect(3,3,w-6,h-6);c.fillStyle=sold?'#b0453a':'#4a3a2a';c.font=`700 ${sold?26:28}px Fredoka, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,w/2,h/2+2)})}
+function stockShop(){const I=INT.shop,st=todaysStock(),sold=soldToday();
+ for(const d of I.disp)d.g.parent&&d.g.parent.remove(d.g);I.disp=[];
+ st.forEach((keys,fi)=>keys.forEach((k,i)=>{const F=FURNBY[k],[x,z]=SHOPSLOTS[fi][i],g=new THREE.Group(),pw=F.w+.5,pd=F.d+.5,isSold=sold.includes(k);
+  g.add(mesh(box(pw,.08,pd),M('#7a4b2e'),0,.04,0,false),mesh(box(pw-.14,.012,pd-.14),M(fi?'#6f8fb0':'#8aa05a'),0,.085,0,false));
+  if(!isSold){const f=makeFurn(k);f.position.y=.09;g.add(f)}
+  const tg=new THREE.Mesh(new THREE.PlaneGeometry(.62,.25),new THREE.MeshBasicMaterial({map:tagTex(isSold?'SOLD OUT':F.p.toLocaleString()+' ✿',isSold)}));tg.position.set(0,.2,pd/2+.03);tg.rotation.x=-.5;g.add(tg);
+  g.position.set(x,0,z);(fi?I.f2:I.f1).add(g);I.disp.push({g,k,fl:fi+1,x,z,w:pw,d:pd,sold:isSold})}));
+ setShopObs()}
+function setShopObs(){const I=INT.shop;I.obs=I.base[shopFloor-1].concat(I.disp.filter(d=>d.fl===shopFloor).map(d=>({x0:d.x-d.w/2,x1:d.x+d.w/2,z0:d.z-d.d/2,z1:d.z+d.d/2})))}
+function showShopFloor(){const I=INT.shop;I.f1.visible=shopFloor===1;I.f2.visible=shopFloor===2;setShopObs();camInit=false;camInit2=false}
+function shopStairs(){if(cine)return;cine={pts:[],wait:9,cb:null};quickFade(()=>{shopFloor=shopFloor===1?2:1;showShopFloor();me.x=5.5;me.z=-.5;me.rot=0;cine=null;save()},140)}
+function shopAct(){const I=INT.shop;
+ if(shopFloor===1&&me.z<-2.5&&me.x>-6.4&&me.x<-2.8)return{l:'Talk',f:()=>{shopTab='sell';say('Hazel',[S.inv.length?'Welcome back! What have you got for me today?':"Hello, dear! Today's furniture is out on the floor, and there's more upstairs."],openShop)}};
+ let best=null,bd=.95;for(const d of I.disp){if(d.fl!==shopFloor)continue;const dx=Math.max(Math.abs(me.x-d.x)-d.w/2,0),dz=Math.max(Math.abs(me.z-d.z)-d.d/2,0),dd=Math.hypot(dx,dz);if(dd<bd){bd=dd;best=d}}
+ if(best){const F=FURNBY[best.k];return best.sold?{l:'Look',f:()=>{sfx('no');toast(`${F.n} is sold out today.`)}}:{l:'Look',f:()=>openShopItem(best.k)}}
+ return null}
+function openShopItem(k){const F=FURNBY[k],full=S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===k&&x.n<10);
+ openModal('shopitem',`<h2>${esc(F.n)}</h2><div class="row" style="border:0"><div class="ico" style="width:64px;height:64px">${icon(k)}</div><div class="nm"><b class="pr">${F.p.toLocaleString()} bells</b><br><small>Takes ${F.tw}×${F.td} tiles · you have ${S.bells.toLocaleString()} bells</small></div></div>
+ ${full?'<p class="note">Your bag is full.</p>':S.bells<F.p?"<p class=\"note\">You don't have enough bells.</p>":''}<div class="obtn"><button class="b" data-a="sbuy" data-v="${k}" ${S.bells<F.p||full?'disabled':''}>Buy it</button><button class="b alt" data-a="close">Not now</button></div>`)}
 function openShop(){const sellable=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]}));
  const quick=S.inv.filter(s=>['fish','fruit','junk','dish'].includes(ITEMS[s.k].kind)).reduce((a,s)=>a+ITEMS[s.k].p*s.n,0);
  let body='';
@@ -1447,7 +1504,7 @@ function openShop(){const sellable=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]}));
  else if(shopTab==='house'){const lv=S.homeLv,nx=SIZES[lv+1];
   body=`<p>Your house is <b>${SIZES[lv][2].toLowerCase()}</b> (${SIZES[lv][0]}×${SIZES[lv][1]}). Your furniture stays where it is when it grows.</p>${nx?`<button class="b big" data-a="expand" ${S.bells<EXPAND[lv+1]?'disabled':''}>Expand to ${nx[2].toLowerCase()} (${nx[0]}×${nx[1]}) · ${EXPAND[lv+1].toLocaleString()} bells</button>`:'<p class="note">This is the biggest house Hazel can build. Fancy!</p>'}<h3 style="margin:14px 0 4px">Outside of your house</h3><p class="note">Bigger houses unlock new styles. Switching style is free.</p><div class="cgrid">${Object.entries(HSTYLES).map(([k,v])=>{const ok=v.unlock<=lv,on=(S.hstyle||'cottage')===k;return`<button class="cpick ${on?'on':''}" data-a="hstyle" data-v="${k}" ${ok?'':'disabled'} style="padding:8px 4px;${ok?'':'opacity:.5'}"><span class="dot" style="background:${v.roof};width:22px;height:22px;margin:0 0 4px"></span>${v.n}<small style="font-weight:500">${ok?(on?'Your house':'Free'):'Needs '+SIZES[v.unlock][2].toLowerCase()}</small></button>`}).join('')}</div><p class="note">Change wallpaper and floors anytime from Menu → Walls &amp; floor.</p>`}
  else body=`<div class="tabs">${[['bed','Beds'],['sofa','Couches'],['chair','Chairs'],['dresser','Dressers'],['nstand','Nightstands'],['ctable','Tables']].map(([k,n])=>`<button class="b ${buyCat===k?'':'alt'}" data-a="bcat" data-v="${k}">${n}</button>`).join('')}</div>`+FURN.filter(f=>f.k.startsWith(buyCat+'_')).map(f=>`<div class="row"><div class="ico">${icon(f.k)}</div><div class="nm"><b>${esc(f.n)}</b></div><span class="pr">${f.p.toLocaleString()}</span><button class="b" data-a="buy" data-v="${f.k}" ${S.bells<f.p||(S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===f.k&&x.n<10))?'disabled':''}>Buy</button></div>`).join('');
- openModal('shop',`<h2>Hazel's Goods</h2><p class="sub">You have ${S.bells.toLocaleString()} bells</p><div class="tabs">${[['sell','Sell'],['buy','Buy'],['work','Work'],['house','House']].map(([k,n])=>`<button class="b ${shopTab===k?'':'alt'}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</div>${body}<button class="b big alt" data-a="close">Leave</button>`)}
+ openModal('shop',`<h2>Hazel's Goods</h2><p class="sub">You have ${S.bells.toLocaleString()} bells</p><div class="tabs">${[['sell','Sell'],['work','Work'],['house','House']].map(([k,n])=>`<button class="b ${shopTab===k?'':'alt'}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</div>${body}<button class="b big alt" data-a="close">Leave</button>`)}
 
 /* ---------------- town map (Wild World style) ---------------- */
 const MAPB={x0:-30,x1:30,z0:-30,z1:31.5},MAPN=120;let mapTerrain=null,mapSel=null;
@@ -1617,6 +1674,7 @@ const H={
  pickup:v=>{closeModal();pickFurn(+v)},
  sell1:v=>{const s=S.inv[+v];if(!s)return;addBells(ITEMS[s.k].p);removeItem(s.k,1);sfx('coin');save();hud();openShop()},
  sellq:()=>{let t=0;S.inv=S.inv.filter(s=>{const it=ITEMS[s.k];if(['fish','fruit','junk'].includes(it.kind)){t+=it.p*s.n;return false}return true});addBells(t);sfx('coin');save();hud();openShop();toast(`Sold for ${t.toLocaleString()} bells!`)},
+ sbuy:v=>{const F=FURNBY[v];if(!F||S.bells<F.p||soldToday().includes(v))return;if(!addItem(v)){toast('Your bag is full!');return}addBells(-F.p);soldToday().push(v);sfx('coin');save();hud();closeModal();stockShop();toast(F.n+' is in your bag. Thank you, dear!')},
  buy:v=>{const f=FURNBY[v];if(S.bells<f.p)return;if(!addItem(v)){toast('Your bag is full!');return}addBells(-f.p);sfx('coin');save();hud();openShop();toast(f.n+' is in your bag.')},
  look:()=>openCreator(),
  reset:()=>openMenu(true),
@@ -1681,14 +1739,15 @@ function getAct(){
    return{l:'Pick up',f:()=>pickFurn(i),l2:'Turn',f2:()=>turnFurn(i)}}
   return null}
  if(INT[loc]){const I=INT[loc];
-  if(me.z>I.D/2-.9&&Math.abs(me.x)<1.4)return{l:'Go outside',f:doorExit};
+  if(me.z>I.D/2-.9&&Math.abs(me.x)<1.4&&!(loc==='shop'&&shopFloor===2))return{l:'Go outside',f:doorExit};
   if(loc==='cafe'&&me.z<-I.D/2+3.4&&Math.abs(me.x)<3.6)return{l:'Order',f:()=>{say(BARISTA,[cafeHello()],openCafe)}};
   if(loc==='hall'&&me.z<-I.D/2+3.6&&Math.abs(me.x)<2.6)return mayorOutHours()?{l:'Read',f:()=>{sfx('pop');say('Note on the desk',[`Out for a stroll around town. Come find me! — ${MAYOR}`])}}:{l:'Talk',f:talkMayor};
   if(loc==='hall'&&Math.hypot(me.x-I.board.x,me.z-I.board.z)<1.5)return{l:'Read',f:openNews};
+  if(loc==='shop')return shopAct();
   return null}
  if(Math.hypot(me.x-CAFEDOOR.x,me.z-CAFEDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('cafe')};
  if(Math.hypot(me.x-HALLDOOR.x,me.z-HALLDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('hall')};
- if(Math.hypot(me.x-SHOPDOOR.x,me.z-SHOPDOOR.z)<1.5||Math.hypot(me.x-hazel.g.position.x,me.z-hazel.g.position.z)<1.6)return{l:'Shop',f:()=>{shopTab='sell';say('Hazel',[S.inv.length?'Welcome back! What have you got for me today?':'Hello, dear! Have a look around.'],openShop)}};
+ if(Math.hypot(me.x-SHOPDOOR.x,me.z-SHOPDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('shop')};
  if(Math.hypot(me.x-HOUSEDOOR.x,me.z-HOUSEDOOR.z)<1.5)return{l:'Go inside',f:goIn};
  if(mayorOut()&&loc==='town'&&Math.hypot(MT.x-me.x,MT.z-me.z)<1.7)return{l:'Talk',f:()=>{MT.talk=true;talkMayor()}};
  const tn=nearNb();if(tn)return{l:'Talk',f:()=>talk(tn)};
@@ -1729,6 +1788,7 @@ function holdCine(sec,cb,face){cine={pts:[],wait:sec,cb,face}}
    leans in and a circle closes on the doorway; inside, the circle opens on you walking in. */
 function doorFace(k){if(k==='home')return myHouse.userData.dface;
  if(k==='cafe')return{x:CAFEP.x,z:CAFEP.z+2.5+.15,w:1.06,h:2.0};
+ if(k==='shop')return{x:SHOPDOOR.x,z:-21.25+2.5+.24,w:1.02,h:2.0};
  return{x:HALLP.x,z:HALLP.z+3.55+.1,w:1.3,h:2.1}}
 const doorRigOf=k=>k==='home'?myHouse.userData.rig:DOORRIG[k];
 let doorFx=null,doorCam=null;
@@ -1754,9 +1814,9 @@ function doorExit(){if(cine)return;const zD=curRoom()[1]/2;const k=loc;
   openDoorFx(k);doorFx.t=1;doorFxTick(0);doorCam=f;camInit=false;camInit2=false;sfx('pop');
   setTimeout(()=>{iris(false,()=>irisAt(f.x,.9,f.z));walkTo([[f.x+.1,f.z+.7],[f.x+.45,f.z+1.45]],()=>{closeDoorFx();holdCine(.35,()=>{doorCam=null},0)},1.8)},220)})},2.6)}
 let pulling=false;
-function goInto(k,quiet){if(k==='home'){homeRoom='living';showHomeRoom()}loc=k;me.x=0;me.z=curRoom()[1]/2-1.2;me.rot=Math.PI;if(!quiet)sfx('pop');applyLoc();save()}
+function goInto(k,quiet){if(k==='home'){homeRoom='living';showHomeRoom()}if(k==='shop'){shopFloor=1;showShopFloor();stockShop()}loc=k;me.x=0;me.z=curRoom()[1]/2-1.2;me.rot=Math.PI;if(!quiet)sfx('pop');applyLoc();save()}
 function goOut(quiet){const d=INT[loc]?INT[loc].door:HOUSEDOOR;loc='town';me.x=d.x;me.z=d.z+.6;me.rot=0;if(!quiet)sfx('pop');applyLoc();save()}
-function applyLoc(){blobIn=loc!=='town';sun.castShadow=loc==='town';for(const b of blobs)b.visible=blobIn;town.visible=loc==='town';home.visible=loc==='home';for(const k in INT)INT[k].g.visible=loc===k;endFish();camInit=false}
+function applyLoc(){blobIn=loc!=='town';sun.castShadow=loc==='town';for(const b of blobs)b.visible=blobIn;town.visible=loc==='town';home.visible=loc==='home';for(const k in INT)INT[k].g.visible=loc===k;if(loc==='shop'&&INT.shop&&!INT.shop.disp.length){showShopFloor();stockShop()}endFish();camInit=false}
 let cur=null;
 function doAct(n){if(busy())return;const a=getAct();if(!a)return;if(n===2){a.f2&&a.f2()}else a.f()}
 
@@ -1826,7 +1886,7 @@ function update(dt,T){
  if(loc==='home'&&!homeGo){const[W,D]=homeDims();if(Math.abs(me.x)>W/2-.05&&Math.abs(me.z-DOORZ(D))<.6){homeGo=1;setTimeout(()=>homeGo=0,1800);goHomeRoom(homeRoom!=='living'?'living':me.x<0?'left':'right')}}
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
- doorFxTick(dt);mealTick(dt);const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
+ doorFxTick(dt);mealTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
  c.set(creating?'wave':pulling?'pull':seated?meal.pose:F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?SEATY:groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
@@ -1841,7 +1901,7 @@ function update(dt,T){
   nb.phase=mv?nb.phase+dt*8:nb.phase*.85;const s2=Math.sin(nb.phase)*.6*(mv?1:0);
   g.position.set(nb.x,groundY(nb.x,nb.z),nb.z);g.rotation.y=nb.rot;nb.c.set(mv?'walk':'idle');if(g.visible)nb.c.tick(dt,T+nb.hx)}
  netUpdate(dt,T);
- if(loc==='town')hazel.tick(dt,T);
+
  if(INT[loc]){const n=INT[loc].npc,want=Math.atan2(me.x-n.g.position.x,me.z-n.g.position.z);n.g.rotation.y+=(clamp(want,-1,1)-n.g.rotation.y)*Math.min(1,dt*4);n.g.position.y=n.baseY||0;n.tick(dt,T)}
  if(loc==='town')drawHallClock();
  // camera
