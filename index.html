@@ -1360,7 +1360,7 @@ function refreshTrees(){for(const t of trees)if(t.kind==='fruit'){const ok=(S.tr
 
 /* ---------------- player ---------------- */
 const me={x:S.pos.x,z:S.pos.z,rot:0,phase:0,speed:0,crit:null};
-let loc=['home','cafe','hall'].includes(S.pos.loc)?S.pos.loc:'town';
+let loc=['home','cafe','hall','shop'].includes(S.pos.loc)?S.pos.loc:'town';
 const homeDims=()=>homeRoom==='living'?room():[BEDR.w,BEDR.d];
 const curRoom=()=>loc==='home'?homeDims():INT[loc]?[INT[loc].W,INT[loc].D]:room();
 const rod=new THREE.Object3D();
@@ -1438,7 +1438,7 @@ function openBag(){const inv=S.inv;let det='';
 /* shop */
 let shopTab='sell',buyCat='bed';
 /* ---- Hazel's Goods interior: two floors, today's furniture on display ---- */
-let shopFloor=1;
+let shopFloor=1,shopBuying=false;
 {const W=14,D=10,g=new THREE.Group();g.visible=false;scene.add(g);
  const wood=(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=(y/32)%2?'#b98a5c':'#ad7f52';c.fillRect(0,y,w,30);c.fillStyle='#8a6240';c.fillRect(0,y+30,w,2);c.fillRect((y*41)%w,y,2,30);c.fillRect((y*97+100)%w,y,2,30)}};
  const f1=makeRoom(W,D,wood,'#f4e6c8','#6f8f5a','#7a4b2e',0xffe2b0),f2=makeRoom(W,D,(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=(y/32)%2?'#c4976a':'#b98c5f';c.fillRect(0,y,w,30);c.fillStyle='#93694a';c.fillRect(0,y+30,w,2);c.fillRect((y*59)%w,y,2,30)}},'#eef0dc','#5f7f9a','#7a4b2e',0xfff0d0);
@@ -1470,6 +1470,7 @@ let shopFloor=1;
  const hz=makeKit('hazel',0);hz.g.position.set(-4.6,0,-4.3);f1.add(hz.g);
  INT.shop={g,W,D,f1,f2,obs:base1.slice(),circ:[{x:-6.3,z:D/2-.7,r:.5}],base:[base1,base2],door:SHOPDOOR,npc:hz,disp:[]}}
 const hazel=INT.shop.npc;
+setTimeout(()=>{if(loc==='shop'){INT.shop.g.visible=true;showShopFloor();stockShop()}},0);
 const SHOPSLOTS=[[[-4.6,.2],[-1.2,-2.4],[1.9,-2.4],[-4.6,3.4],[2.3,1.1],[5.1,3.2]],[[-4.8,-2.6],[-1.5,-2.6],[1.7,-2.4],[-4.8,1.2],[-1.4,1.6],[1.9,1.6]]];
 function shopRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function todaysStock(){const r=shopRng(S.day*7919+101),keys=FURN.map(f=>f.k);for(let i=keys.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]]}
@@ -1674,7 +1675,10 @@ const H={
  pickup:v=>{closeModal();pickFurn(+v)},
  sell1:v=>{const s=S.inv[+v];if(!s)return;addBells(ITEMS[s.k].p);removeItem(s.k,1);sfx('coin');save();hud();openShop()},
  sellq:()=>{let t=0;S.inv=S.inv.filter(s=>{const it=ITEMS[s.k];if(['fish','fruit','junk'].includes(it.kind)){t+=it.p*s.n;return false}return true});addBells(t);sfx('coin');save();hud();openShop();toast(`Sold for ${t.toLocaleString()} bells!`)},
- sbuy:v=>{const F=FURNBY[v];if(!F||S.bells<F.p||soldToday().includes(v))return;if(!addItem(v)){toast('Your bag is full!');return}addBells(-F.p);soldToday().push(v);sfx('coin');save();hud();closeModal();stockShop();toast(F.n+' is in your bag. Thank you, dear!')},
+ sbuy:v=>{const F=FURNBY[v];if(!F||S.bells<F.p||soldToday().includes(v)||shopBuying)return;
+  const done=()=>{shopBuying=false;if(!addItem(v)){toast('Your bag is full!');if(Net.on)Net.base.child('shopSold/'+S.day+'/'+v).remove();return}addBells(-F.p);if(!soldToday().includes(v))soldToday().push(v);sfx('coin');save();hud();closeModal();stockShop();toast(F.n+' is in your bag. Thank you, dear!')};
+  if(!Net.on){done();return}shopBuying=true;
+  Net.base.child('shopSold/'+S.day+'/'+v).transaction(x=>x?undefined:Net.pid).then(r=>{if(r.committed)done();else{shopBuying=false;if(!soldToday().includes(v))soldToday().push(v);closeModal();stockShop();sfx('no');toast(`Oh! ${F.n} was just sold.`)}}).catch(()=>{shopBuying=false;toast("Couldn't reach the town server. Try again.")})},
  buy:v=>{const f=FURNBY[v];if(S.bells<f.p)return;if(!addItem(v)){toast('Your bag is full!');return}addBells(-f.p);sfx('coin');save();hud();openShop();toast(f.n+' is in your bag.')},
  look:()=>openCreator(),
  reset:()=>openMenu(true),
@@ -1960,19 +1964,19 @@ function onLive(all){all=all||{};const ids=Object.keys(all).filter(k=>all[k]&&al
   if(!p||p.look!==look){if(p){scene.remove(p.crit.g)}if(!p)toast(`${d.n} is here!`);const crit=addSil(makeKit(dc,d.o|0),'#a9bcd6');const tg=makeTag(d.n);tg.position.y=2.25;tg.scale.set(1.6/crit.g.scale.x,.4/crit.g.scale.x,1);crit.g.add(tg);bendAll();scene.add(crit.g);
    const bob=bobber.clone();bob.visible=false;scene.add(bob);
    p=Net.partners[id]={crit,look,c:dc,name:d.n,x:d.x,z:d.z,rot:d.r,phase:0,bob:p?p.bob:bob};if(p.bob!==bob)scene.remove(bob)}
-  Object.assign(p,{c:dc,tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall'][d.l|0]||'town',hr:['living','left','right'][d.hr|0]||'living',moving:!!d.m,f:d.f||0,st:d.st|0,name:d.n})}
+  Object.assign(p,{c:dc,tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall','shop'][d.l|0]||'town',hr:['living','left','right'][d.hr|0]||'living',fl:(d.hr|0)+1,moving:!!d.m,f:d.f||0,st:d.st|0,name:d.n})}
  if(modalKind==='creator'&&cStep===0)drawCreator();
  for(const id in Net.partners)if(!seen[id]){const p=Net.partners[id];scene.remove(p.crit.g);scene.remove(p.bob);toast(`${p.name} left town.`);delete Net.partners[id]}
  setStatus()}
 function netUpdate(dt,T){
- for(const id in Net.partners){const p=Net.partners[id],g=p.crit.g,c=p.crit;g.visible=p.loc===loc&&(loc!=='home'||p.hr===homeRoom);
+ for(const id in Net.partners){const p=Net.partners[id],g=p.crit.g,c=p.crit;g.visible=p.loc===loc&&(loc!=='home'||p.hr===homeRoom)&&(loc!=='shop'||p.fl===shopFloor);
   const dx=p.tx-p.x,dz=p.tz-p.z,dd=Math.hypot(dx,dz);if(dd>4){p.x=p.tx;p.z=p.tz}else{p.x+=dx*Math.min(1,dt*10);p.z+=dz*Math.min(1,dt*10)}
   let d=p.trot-p.rot;d=Math.atan2(Math.sin(d),Math.cos(d));p.rot+=d*Math.min(1,dt*12);
   p.phase=p.moving?p.phase+dt*12:p.phase*.85;const sw=Math.sin(p.phase)*.7*(p.moving?1:0);
   g.position.set(p.x,p.st?SEATY:p.loc==='town'?groundY(p.x,p.z):0,p.z);g.rotation.y=p.rot;c.set(p.st?(p.st===2?'sitdrink':'siteat'):p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
   p.bob.visible=!!p.f&&p.loc===loc&&loc==='town';if(p.f){p.bob.position.set(p.f[0],WY+.05+(p.f[2]?-.18:Math.sin(T*3)*.02),p.f[1])}}
  if(!Net.on)return;
- Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'?(meal.pose==='sitdrink'?2:1):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0};
+ Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'?(meal.pose==='sitdrink'?2:1):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0};
   const j=JSON.stringify(L);if(S.me&&j!==Net.lastLive){Net.lastLive=j;Net.base.child('live/'+Net.pid).set(L)}}
  if(Net.host){Net.clockT+=dt;if(Net.clockT>3){Net.clockT=0;netClock()}
   Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100];if(mayorOut())o.Mayor=[Math.round(MT.x*100)/100,Math.round(MT.z*100)/100,Math.round(MT.rot*100)/100];Net.base.child('npcs').set(o)}}}
@@ -1998,6 +2002,8 @@ function netInit(){
   base.child('clock').on('value',x=>{const v=x.val();if(!v)return;if(v.day!==S.day||Math.abs(v.mins-S.mins)>3){const up=v.day>S.day;S.day=v.day;S.mins=v.mins;if(up){refreshTrees();toast(`Good morning! It's day ${S.day}.`)}}});
   base.child('live').on('value',x=>onLive(x.val()));
   base.child('npcs').on('value',x=>{Net.npc=x.val()||{}});
+  base.child('shopSold').on('value',x=>{const v=x.val()||{},t=v[S.day]||{},sold=soldToday();let ch=false;for(const k in t)if(!sold.includes(k)){sold.push(k);ch=true}
+   for(const d in v)if(+d<S.day-1&&Net.host)base.child('shopSold/'+d).remove();if(ch){save();if(INT.shop&&INT.shop.disp.length)stockShop()}});
   base.child('claims').on('value',x=>{Net.claims=x.val()||{};if(S.me&&S.me.c)refreshCast();if(modalKind==='creator'&&cStep===0)drawCreator()});
   setStatus();save()}).catch(e=>{Net.on=false;Net.why="Couldn't reach the town server. Check your connection and reopen the game.";setStatus()})}
 /* ---------------- start ---------------- */
@@ -2008,7 +2014,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?curRoom()[1]/2-1.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),INT,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
