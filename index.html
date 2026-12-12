@@ -1491,8 +1491,8 @@ const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
   pg.position.set(px,0,pz);pg.traverse(o=>{if(o.material)bend(o.material)});town.add(pg);circles.push({x:px,z:pz,r:.25})}}
 /* ---- Bank interior: marble floor, teller counter with Penny, vault door ---- */
 {const W=12,D=9;
- const marble=(c,w,h)=>{const n=8;for(let y=0;y<n;y++)for(let x=0;x<n;x++){c.fillStyle=(x+y)%2?'#efe6d6':'#d9cdb6';c.fillRect(x*w/n,y*h/n,w/n,h/n)}c.strokeStyle='rgba(120,100,80,.18)';c.lineWidth=2;for(let i=0;i<=n;i++){c.beginPath();c.moveTo(i*w/n,0);c.lineTo(i*w/n,h);c.moveTo(0,i*h/n);c.lineTo(w,i*h/n);c.stroke()}};
- const g=makeRoom(W,D,marble,'#efe6d2','#2f5a45','#5a3a24',0xfff0d8);
+ const marble=(c,w,h)=>{const n=8;for(let y=0;y<n;y++)for(let x=0;x<n;x++){c.fillStyle=(x+y)%2?'#cdbb98':'#9e8a68';c.fillRect(x*w/n,y*h/n,w/n,h/n)}c.strokeStyle='rgba(120,100,80,.18)';c.lineWidth=2;for(let i=0;i<=n;i++){c.beginPath();c.moveTo(i*w/n,0);c.lineTo(i*w/n,h);c.moveTo(0,i*h/n);c.lineTo(w,i*h/n);c.stroke()}};
+ const g=makeRoom(W,D,marble,'#d9c7a2','#2a4f3c','#4a2e1c',0xffe6c0);
  const wd=M('#7a4b2e'),wd2=M('#5a3520'),gold=M('#d9a441'),green=M('#2f5a45');
  g.add(mesh(box(7,.8,.7),wd,0,.4,-2.35),mesh(box(7.2,.08,.9),wd2,0,.84,-2.35),mesh(box(7,.1,.06),gold,0,.7,-1.98));
  for(let i=0;i<5;i++){const x=-3+i*1.5;g.add(mesh(box(1.2,.42,.6),M('#8a5a36'),x,.38,-1.99))}
@@ -1932,7 +1932,7 @@ function drawSky(T){const W=Math.round(clamp(innerWidth*Math.min(devicePixelRati
 function applySky(T){lerpSeg(S.mins/60);const I=skyI,night=I<.4;
  if(loc==='town'){if(Math.abs(camera.position.x-skyCX)>.02||--skyT<=0){skyT=15;skyCX=camera.position.x;drawSky(T)}scene.background=skyTex;scene.fog.color.copy(skyHor);scene.fog.near=20;scene.fog.far=50;
   sun.intensity=.2+.7*I;hemi.intensity=.35+.42*I;hemi.color.copy(tint);hemi.groundColor.set('#6b8f4e');sun.color.copy(tint).lerp(cA.set('#ffffff'),.35);CURVE.value=.011}
- else{scene.background=homeBg;scene.fog.near=60;scene.fog.far=120;sun.intensity=0;hemi.intensity=loc==='cafe'?.72:loc==='hall'?.9:1.05;hemi.color.set(loc==='cafe'?'#ffe6c4':'#ffffff');hemi.groundColor.set(loc==='cafe'?'#9a7450':'#d8c3a0');CURVE.value=0}
+ else{scene.background=homeBg;scene.fog.near=60;scene.fog.far=120;sun.intensity=0;hemi.intensity=loc==='cafe'?.72:loc==='bank'?.8:loc==='hall'?.9:1.05;hemi.color.set(loc==='cafe'?'#ffe6c4':'#ffffff');hemi.groundColor.set(loc==='cafe'?'#9a7450':'#d8c3a0');CURVE.value=0}
  skyWin.color.copy(skyHor);bulbMats.forEach(m=>m.emissive.set(night?'#ffd27a':'#000000'));{const k=clamp((.5-I)/.25,0,1);lampGlows.forEach(g=>{g.visible=k>0&&loc==='town';g.material.opacity=k})}winMats.forEach(m=>m.emissive.set(night?'#d89a3c':'#000000'));
  waterMats.forEach(m=>m.color.set(night?'#7d92c4':I<.8?'#ffd9c8':'#ffffff'))}
 
