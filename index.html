@@ -73,6 +73,7 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 </div>
 <div id="needs" class="pill"><span>Food</span><i><b id="nh"></b></i><span>Energy</span><i><b id="ne"></b></i></div>
 <button id="net" class="pill btn">Solo</button>
+<div id="iris" style="position:fixed;inset:0;z-index:61;display:none;pointer-events:auto"></div>
 <div id="fade" class="hide"><p id="fadeT"></p></div>
 
 <style>
@@ -759,7 +760,7 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
  // name sign
  if(opt.sign){const t=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#fff6e0';c.beginPath();c.roundRect?c.roundRect(3,3,w-6,h-6,20):c.rect(3,3,w-6,h-6);c.fill();c.lineWidth=5;c.strokeStyle='#7a4b2e';c.stroke();c.fillStyle='#4a3a2a';c.font='700 32px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(opt.sign,w/2,h/2+2)});
   const sx=W/2+.15,sz=FZ+1.2;add(box(.08,.9,.08),M('#8a5a3b'),sx,.45,sz);const s=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.3),new THREE.MeshBasicMaterial({map:t,transparent:true}));s.position.set(sx,.95,sz+.05);s.userData.keep=1;g.add(s)}
- const out=mergeStatic(g);out.userData.box={x0:x-W/2-.35,x1:x+W/2+.35,z0:zFront-D-.35,z1:zFront+(styleK==='manor'?1.0:.3)};out.userData.door={x:dX+x,z:zFront+(styleK==='manor'?1.7:.9)};
+ const out=mergeStatic(g);out.userData.box={x0:x-W/2-.35,x1:x+W/2+.35,z0:zFront-D-.35,z1:zFront+(styleK==='manor'?1.0:.3)};out.userData.door={x:dX+x,z:zFront+(styleK==='manor'?1.7:.9)};out.userData.dface={x:dX+x,z:zFront+(styleK==='manor'?.75:0)+(arched?.2:.16),w:doorW,h:doorH,y:.4,arch:arched,col:st.door};
  out.userData.fenceZ=zFront+(styleK==='manor'?1.3:.75);
  {const fz=out.userData.fenceZ,E=[];E.push({x0:x-W/2-.3,x1:x+dX-doorW/2-.55,z0:fz-.16,z1:fz+.16},{x0:x+dX+doorW/2+.55,x1:x+W/2+.3,z0:fz-.16,z1:fz+.16});
   if(opt.mailbox){const mx=x+dX-doorW/2-.4;E.push({x0:mx-.22,x1:mx+.22,z0:fz-.45,z1:fz+.05})}
@@ -1555,11 +1556,40 @@ function goIn(){doorEnter('home')}
 let cine=null;
 function walkTo(pts,cb,sp=2.4){cine={pts:pts.map(p=>p.slice()),sp,cb}}
 function quickFade(mid,hold=120){const f=$('fade');$('fadeT').textContent='';f.style.transition='opacity .28s';f.classList.add('on');setTimeout(()=>{mid&&mid();setTimeout(()=>{f.classList.remove('on');setTimeout(()=>{f.style.transition=''},320)},hold)},300)}
+function holdCine(sec,cb,face){cine={pts:[],wait:sec,cb,face}}
+/* Animal Crossing–style doors: the door swings open onto warm light, you walk into it, the camera
+   leans in and a circle closes on the doorway; inside, the circle opens on you walking in. */
+function doorFace(k){if(k==='home')return myHouse.userData.dface;
+ if(k==='cafe')return{x:CAFEP.x,z:CAFEP.z+2.5+.23,w:1.06,h:2.0,y:.43,arch:1,col:'#9b5d34'};
+ return{x:HALLP.x,z:HALLP.z+4.23,w:1.3,h:2.1,y:.4,arch:0,col:'#4e3a3c'}}
+let doorFx=null,doorCam=null;
+function openDoorFx(k){closeDoorFx();const f=doorFace(k),g=new THREE.Group();g.position.set(f.x,f.y,f.z);
+ const glowM=new THREE.MeshBasicMaterial({color:'#ffd86a',fog:false}),dM=k==='cafe'?hMat('door',f.col):k==='home'?hMat('door',f.col):M(f.col);
+ const glow=f.arch?new THREE.Mesh(new THREE.ShapeGeometry(archShape(f.w,f.h)),glowM):new THREE.Mesh(new THREE.PlaneGeometry(f.w,f.h),glowM);if(!f.arch)glow.position.y=f.h/2;glow.position.z=.005;g.add(glow);
+ const hinge=new THREE.Group();hinge.position.set(f.w/2,0,.02);g.add(hinge);
+ let sg;if(f.arch){sg=new THREE.ExtrudeGeometry(archShape(f.w,f.h),{depth:.06,bevelEnabled:false});const uv=sg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/f.w+.5,uv.getY(i)/f.h)}else{sg=new THREE.BoxGeometry(f.w,f.h,.06);sg.translate(0,f.h/2,.03)}
+ const slab=new THREE.Mesh(sg,dM);slab.position.x=-f.w/2;hinge.add(slab);slab.add(new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),M('#f2b93b')));slab.children[0].position.set(-f.w*.32,f.h*.48,.09);
+ g.traverse(o=>{if(o.material)bend(o.material)});town.add(g);doorFx={g,hinge,t:0,open:1,f};return f}
+function closeDoorFx(){if(doorFx){town.remove(doorFx.g);doorFx=null}}
+function doorFxTick(dt){if(!doorFx)return;const d=doorFx;d.t=clamp(d.t+(d.open?dt:-dt)/.4,0,1);const e=1-Math.pow(1-d.t,3);d.hinge.rotation.y=e*1.75;
+ if(!d.open&&d.t<=0)closeDoorFx()}
+/* circle wipe */
+function irisAt(x,y,z){const v=new THREE.Vector3(x,y,z).project(camera),r=$('c').getBoundingClientRect();return[(v.x*.5+.5)*r.width+r.left,(-v.y*.5+.5)*r.height+r.top]}
+function iris(close,pt,cb,dur=520){const el=$('iris'),R=Math.hypot(innerWidth,innerHeight);el.style.display='block';const t0=performance.now();
+ (function st(){const now=performance.now();let u=Math.min(1,(now-t0)/dur);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;const p=typeof pt==='function'?pt():pt,rad=(close?1-u:u)*R;
+  el.style.background=`radial-gradient(circle at ${p[0]}px ${p[1]}px, transparent ${rad}px, #000 ${rad+1.5}px)`;
+  if(now-t0<dur)requestAnimationFrame(st);else{if(!close)el.style.display='none';cb&&cb()}})()}
+const charPt=()=>irisAt(me.x,.7,me.z);
 function doorEnter(k){if(cine)return;if(k==='cafe'&&asleep()){sfx('no');toast(`The café is closed. ${BARISTA} opens at 6 AM.`);return}
- const D=k==='home'?HOUSEDOOR:k==='cafe'?CAFEDOOR:HALLDOOR;
- walkTo([[D.x,D.z+.15]],()=>{sfx('pop');quickFade(()=>{cine=null;goInto(k,true);const zD=curRoom()[1]/2;me.x=0;me.z=zD-.15;me.rot=Math.PI;walkTo([[0,zD-1.25]],null,2.2)});walkTo([[D.x,D.z-.9]],null,2.2)},2.6)}
-function doorExit(){if(cine)return;const zD=curRoom()[1]/2;
- walkTo([[0,zD-.7]],()=>{sfx('pop');quickFade(()=>{cine=null;goOut(true);const d=INT[loc]?INT[loc].door:HOUSEDOOR;me.z-=.75;me.rot=0;walkTo([[me.x,me.z+1.1]],null,2.2)});walkTo([[0,zD+.3]],null,2.2)},2.6)}
+ const D=k==='home'?HOUSEDOOR:k==='cafe'?CAFEDOOR:HALLDOOR,f=doorFace(k);
+ walkTo([[f.x,D.z+.1]],()=>{holdCine(.15,()=>{sfx('pop');openDoorFx(k);doorCam=f;
+  holdCine(.35,()=>{walkTo([[f.x,f.z+.1]],()=>{walkTo([[f.x,f.z-.6]],null,1.4);
+   iris(true,()=>irisAt(f.x,.9,f.z),()=>{cine=null;closeDoorFx();doorCam=null;camInit=false;camInit2=false;goInto(k,true);const zD=curRoom()[1]/2;me.x=0;me.z=zD-.1;me.rot=Math.PI;
+    setTimeout(()=>{walkTo([[0,zD-1.35]],null,1.9);iris(false,charPt)},220)},560)},1.5)})},Math.PI)},2.6)}
+function doorExit(){if(cine)return;const zD=curRoom()[1]/2;const k=loc;
+ walkTo([[0,zD-.7]],()=>{walkTo([[0,zD+.2]],null,1.9);iris(true,charPt,()=>{cine=null;goOut(true);const f=doorFace(k);me.x=f.x;me.z=f.z-.3;me.rot=0;
+  openDoorFx(k);doorFx.t=1;doorCam=f;camInit=false;camInit2=false;sfx('pop');
+  setTimeout(()=>{iris(false,()=>irisAt(f.x,.9,f.z));walkTo([[f.x,f.z+.85],[f.x,f.z+1.35]],()=>{doorFx&&(doorFx.open=0);doorCam=null;sfx('pop')},1.8)},220)})},2.6)}
 function goInto(k,quiet){if(k==='home'){homeRoom='living';showHomeRoom()}loc=k;me.x=0;me.z=curRoom()[1]/2-1.2;me.rot=Math.PI;if(!quiet)sfx('pop');applyLoc();save()}
 function goOut(quiet){const d=INT[loc]?INT[loc].door:HOUSEDOOR;loc='town';me.x=d.x;me.z=d.z+.6;me.rot=0;if(!quiet)sfx('pop');applyLoc();save()}
 function applyLoc(){blobIn=loc!=='town';sun.castShadow=loc==='town';for(const b of blobs)b.visible=blobIn;town.visible=loc==='town';home.visible=loc==='home';for(const k in INT)INT[k].g.visible=loc===k;endFish();camInit=false}
@@ -1621,16 +1651,17 @@ function update(dt,T){
  if(!busy()){vx=joy.x+((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0);vz=joy.y+((keys.KeyS||keys.ArrowDown)?1:0)-((keys.KeyW||keys.ArrowUp)?1:0)}
  if(loc==='town'&&waterType(me.x,me.z)&&!F.on){let best=null;for(let r=.5;r<8&&!best;r+=.5)for(let a=0;a<6.28;a+=.4){const x=me.x+Math.sin(a)*r,z=me.z+Math.cos(a)*r;if(!blocked(x,z)){best={x,z};break}}if(best){me.x=best.x;me.z=best.z}}
  const mag=Math.min(1,Math.hypot(vx,vz));
- if(cine){const t=cine.pts[0],dx=t[0]-me.x,dz=t[1]-me.z,dd=Math.hypot(dx,dz),st=Math.min(dd,cine.sp*dt);if(dd>.001){me.x+=dx/dd*st;me.z+=dz/dd*st;const want=Math.atan2(dx,dz);let d=want-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*14)}me.phase+=dt*cine.sp*2.3;me.speed=.5;if(dd<.03){cine.pts.shift();if(!cine.pts.length){const cb=cine.cb;cine=null;me.speed=0;cb&&cb()}}}
+ if(cine&&cine.wait!=null){cine.wait-=dt;me.speed=0;if(cine.face!=null){let d=cine.face-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*12)}if(cine.wait<=0){const cb=cine.cb;cine=null;cb&&cb()}}
+ else if(cine){const t=cine.pts[0],dx=t[0]-me.x,dz=t[1]-me.z,dd=Math.hypot(dx,dz),st=Math.min(dd,cine.sp*dt);if(dd>.001){me.x+=dx/dd*st;me.z+=dz/dd*st;const want=Math.atan2(dx,dz);let d=want-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*14)}me.phase+=dt*cine.sp*2.3;me.speed=.5;if(dd<.03){cine.pts.shift();if(!cine.pts.length){const cb=cine.cb;cine=null;me.speed=0;cb&&cb()}}}
  else if(mag>.15){if(F.on)endFish();const sp=5.2*mag*(S.needs.hunger<15||S.needs.energy<15?.6:1),nx=vx/Math.hypot(vx,vz),nz=vz/Math.hypot(vx,vz);const tx=me.x+nx*sp*dt,tz=me.z+nz*sp*dt;if(!blocked(tx,me.z))me.x=tx;if(!blocked(me.x,tz))me.z=tz;
   const want=Math.atan2(nx,nz);let d=want-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*14);me.phase+=dt*sp*2.3;me.speed=mag}
  else{me.speed=0;me.phase*=.85}
  homePlacePreview();
- silT-=dt;if(silT<=0){silT=.12;const tw=loc==='town';setSil(me.crit,tw&&hiddenBehind(me.x,.7,me.z));for(const id in Net.partners){const p=Net.partners[id];if(p&&p.crit)setSil(p.crit,tw&&p.loc==='town'&&hiddenBehind(p.x,.7,p.z))}}
+ silT-=dt;if(doorFx&&me.crit)setSil(me.crit,false);if(silT<=0){silT=.12;const tw=loc==='town';setSil(me.crit,tw&&!doorFx&&hiddenBehind(me.x,.7,me.z));for(const id in Net.partners){const p=Net.partners[id];if(p&&p.crit)setSil(p.crit,tw&&p.loc==='town'&&hiddenBehind(p.x,.7,p.z))}}
  if(loc==='home'&&!homeGo){const[W,D]=homeDims();if(Math.abs(me.x)>W/2-.05&&Math.abs(me.z-DOORZ(D))<.6){homeGo=1;setTimeout(()=>homeGo=0,1800);goHomeRoom(homeRoom!=='living'?'living':me.x<0?'left':'right')}}
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
- mealTick(dt);const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
+ doorFxTick(dt);mealTick(dt);const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
  c.set(creating?'wave':seated?meal.pose:F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?SEATY:groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
@@ -1651,6 +1682,7 @@ function update(dt,T){
  // camera
  if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L,L?.5:-.9,me.z);camP.set(me.x+L,L?1.6:2.6,me.z+(L?5.2:6.8))}
  else if(loc==='home'){const f=fitRoomCam(...homeDims());camT.copy(f.t);camP.copy(f.p)}
+ else if(doorCam&&loc==='town'){const P=innerWidth>innerHeight;const q=doorCam.h/1.75;camT.set(doorCam.x,1.0*q,doorCam.z+.4);camP.set(doorCam.x,(P?3.4:4.0)*q,doorCam.z+(P?4.6:6.2)*q*q)}
  else if(meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine){const f=meal.st.s<0,P=innerWidth>innerHeight;camT.set(me.x*.85,.65,me.z+(f?.4:-.3));camP.set(me.x*.85,P?4.1:4.6,me.z+(f?(P?5.6:7.0):4.6))}
  else if(loc!=='town'){const k=Math.max(1,curRoom()[1]/8);camT.set(me.x*.5,.6,me.z*.3);camP.set(me.x*.5,9.5*k,me.z*.3+10*k)}
  else{const L=innerWidth>innerHeight;camT.set(me.x,1.1,me.z-(L?1.2:3.4));camP.set(me.x,L?7.2:7.8,me.z+(L?9.4:11.8))}
