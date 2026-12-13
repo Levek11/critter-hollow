@@ -678,7 +678,7 @@ const carveM=m=>{m.userData.carve=1;return m};
 const WY=-.8;
 const occMeshes=[];
 function markOcc(root){const cache=new Map();root.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||o.userData.noOcc)return;occMeshes.push(o);const m=o.material;if(m.userData.occ)return;if(m.transparent&&!m.alphaTest)return;
- let c=cache.get(m.uuid);if(!c){c=m.clone();c.userData=Object.assign({},m.userData,{bent:0,occ:1});c.stencilWrite=true;c.stencilRef=1;c.stencilFunc=THREE.AlwaysStencilFunc;c.stencilZPass=THREE.ReplaceStencilOp;cache.set(m.uuid,c)}o.material=c})}
+ let c=cache.get(m.uuid);if(!c){c=m.clone();c.userData=Object.assign({},m.userData,{bent:0,occ:1});c.stencilWrite=true;c.stencilRef=1;c.stencilFunc=THREE.AlwaysStencilFunc;c.stencilZPass=THREE.ReplaceStencilOp;cache.set(m.uuid,c);for(const L of[bulbMats,winMats]){const j=L.indexOf(m);if(j>=0)L[j]=c}}o.material=c})}
 function bendAll(){scene.traverse(o=>{if(o.userData.occ&&!o.userData.occDone){o.userData.occDone=1;markOcc(o)}});scene.traverse(o=>{o.frustumCulled=false;const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(bend)})}
 const town=new THREE.Group(),home=new THREE.Group();scene.add(town,home);home.visible=false;
 
