@@ -614,7 +614,7 @@ const fresh=()=>({v:1,me:null,intro:0,bells:500,inv:[],house:[],trees:{},ground:
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const TPARAM=(()=>{const t=new URLSearchParams(location.search).get('t');if(t==null)return null;const h=t==='evening'?19.75:t==='night'?22:t==='morning'?8:parseFloat(t);return isFinite(h)&&h>=0&&h<24?Math.round(h*60):null})();
 if(S&&TPARAM!=null)S.mins=TPARAM;
-if(!S||S.v!==1)S=fresh();
+if(!S||S.v!==1){S=fresh();if(TPARAM!=null)S.mins=TPARAM}
 S.gift=S.gift||{};S.needs=S.needs||{hunger:100,energy:100};S.sk=S.sk||{};S.fr=S.fr||{};S.talked=S.talked||{};S.gave=S.gave||{};
 S.homeLv=S.homeLv||0;S.cafe=S.cafe||{d:0,c:0};if(typeof S.newcomer==='number')S.newcomer=S.newcomer>=0?'pepper':null;if(S.newcomer===undefined)S.newcomer=null;S.wall=S.wall||0;S.floor=S.floor||0;S.hstyle=S.hstyle||'cottage';
 {let ref=0;S.inv=(S.inv||[]).filter(it=>{if(OLDFURN[it.k]){ref+=OLDFURN[it.k]*(it.n||1);return false}return true});S.house=(S.house||[]).filter(it=>FURNBY[it.k]);if(ref){S.bells=(S.bells||0)+ref;S.furnRefund=ref}}
@@ -1718,11 +1718,13 @@ function openMap(){if(!mapTerrain)mapTerrain=buildMapTerrain();const L=mapItems(
  const list=L.filter(it=>it.k!=='me').map(it=>`<button class="ml ${mapSel===it.k?'on':''}" data-a="mapsel" data-v="${it.k}"><span class="mli">${MAPICON[it.ic](it.col)}</span>${esc(it.n)}</button>`).join('');
  openModal('map',`<h2>${esc(S.townName||'Critter Hollow')} Town Map</h2><div class="mapwrap"><div class="mapbox"><img src="${mapTerrain}" alt="Town map">${icons}</div><div class="mlist"><button class="ml ${mapSel==='me'?'on':''}" data-a="mapsel" data-v="me"><span class="mli">${MAPICON.me()}</span>You are here</button>${list}</div></div><button class="b big alt" data-a="close">Close</button>`)}
 
+function setTimeOfDay(h){closeModal();S.mins=Math.round(h*60);netClock();save();hud()}
 function openMenu(armed){openModal('menu',`<h2>Menu</h2><p class="sub">${esc(S.me?S.me.name:'')} · Day ${S.day}</p>
  <button class="b big" data-a="stats">My critter</button>
  <button class="b big alt" data-a="design">Walls &amp; floor</button>
  <button class="b big alt" data-a="look">Change my look</button>
  <h3>Play together</h3>${Net.on?`<p class="note">Your town code is <b style="font-size:20px;letter-spacing:2px">${esc(Net.code)}</b>. ${Object.keys(Net.partners).length?'Your partner is here!':'Send the link to your partner so they can join your town.'}</p><div class="tabs"><button class="b" data-a="share">Share link</button><button class="b alt" data-a="copylink">Copy link</button></div><label for="jc">Join a different town</label><div class="tabs"><input type="text" id="jc" maxlength="8" placeholder="Town code" style="text-transform:uppercase;margin:0"><button class="b alt" data-a="join">Join</button></div><p class="note">Joining switches this phone to that town. Your critter, bag and skills come with you.</p>`:`<p class="note">${Net.why||'Playing on two phones works once the game is on its own website.'}</p>`}
+ <h3>Time (testing)</h3><div class="tabs"><button class="b alt" data-a="tmorning">Morning</button><button class="b alt" data-a="tevening">Evening</button><button class="b alt" data-a="tnight">Night</button></div>
  <button class="b big alt" data-a="${armed?'reset2':'reset'}">${armed?'Tap again to erase everything':'Start over'}</button>
  <button class="b big alt" data-a="close">Close</button>`)}
 
@@ -1859,6 +1861,7 @@ const H={
  share:()=>{const u=netLink();if(navigator.share)navigator.share({title:'Critter Hollow',text:`Come live in my town in Critter Hollow! Town code ${Net.code}`,url:u}).catch(()=>{});else H.copylink()},
  copylink:()=>{const u=netLink();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied!'),()=>toast(u))},
  join:()=>{const c=($('jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Town codes are 4 to 8 letters or numbers.');return}if(c===Net.code){toast("You're already in that town.");return}save();try{localStorage.setItem('ch_room',c)}catch(e){}location.href=location.pathname+'?room='+c+'&me='+Net.pid},
+ tmorning:()=>setTimeOfDay(8),tevening:()=>setTimeOfDay(19.75),tnight:()=>setTimeOfDay(22),
  reset2:()=>{try{if(Net.on&&S.me&&S.me.c)Net.base.child('claims/'+S.me.c).remove()}catch(e){}try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
 };
 $('sheet').addEventListener('click',e=>{const mi=e.target.closest('.mi');if(mi&&modalKind==='map'){H.mapsel(mi.dataset.k);return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;H[b.dataset.a]&&H[b.dataset.a](b.dataset.v)});
