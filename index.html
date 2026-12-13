@@ -1474,7 +1474,7 @@ const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
  const plT=canvasTex(256,96,(c,W,H)=>{c.fillStyle='#e9d8b4';c.fillRect(0,0,W,H);c.strokeStyle='#b89a6a';c.lineWidth=8;c.strokeRect(6,6,W-12,H-12);c.fillStyle='#6a4a2a';c.font='800 58px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('BANK',W/2,H/2+4)});
  const pl=new THREE.Mesh(new THREE.BoxGeometry(1.9,.62,.06),[creamD,creamD,creamD,creamD,new THREE.MeshLambertMaterial({map:plT}),creamD]);pl.position.set(0,h+B+.68,FZ+1.37);pl.userData.keep=1;g.add(pl);
  const coinT=canvasTex(128,128,(c,W,H)=>{c.fillStyle='#e3b24a';c.beginPath();c.arc(64,64,64,0,7);c.fill();c.strokeStyle='#b8862a';c.lineWidth=8;c.beginPath();c.arc(64,64,52,0,7);c.stroke();c.fillStyle='#9a6a1e';c.font='800 78px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('$',64,70)});
- const coin=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.08,28),[gold,new THREE.MeshLambertMaterial({map:coinT}),gold]);coin.rotation.x=Math.PI/2;coin.position.set(0,h+B+1.25,FZ+1.38);coin.userData.keep=1;g.add(coin);
+ const coin=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.08,28),[gold,new THREE.MeshLambertMaterial({map:coinT}),gold]);
  for(let i=0;i<3;i++)add(box(3.4,.14,.42),stoneD,0,B-.07-i*.13,PZ+.5+i*.38);add(box(3.9,B,1.6),stoneD,0,B/2,FZ+.65);
  // corner shrubs
  for(const[x,z]of[[-w/2-.3,FZ-.2],[w/2+.3,FZ-.2]]){add(sph(.6,12,10),M('#5f9a48'),x,.5,z).scale.y=.85;for(let i=0;i<6;i++){const a=i*1.1;add(sph(.07,6,5),M('#fffaf0'),x+Math.cos(a)*.45,.55+Math.sin(i*2.3)*.15,z+Math.sin(a)*.45)}}
