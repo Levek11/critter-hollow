@@ -1018,7 +1018,7 @@ const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05},DOORRIG={};let cafeRigS
   add(box(W+oh*2+.04,.22,.22),edge,0,top+rh+th*.8,0);for(const s of[-1,1])add(box(W+oh*2+.04,.18,.18),edge,0,top+rh-half*Math.tan(ang)+th/2,s*half)}
  const GW=3.6,GH=2.1,gd=1.0;gableRoof(add,roofM,edge,0,GW,D/2+gd,(D/2+gd)/2-.25,top,GH,.3);
  add(gableGeo(GW,GH,.1),wallM,0,top,FZ+gd-.05);add(box(GW,.12,gd+.1),wallM,0,top-.02,FZ+gd/2-.05);
- for(const s of[-1,1]){const b=add(box(.14,GH*1.2,.1),tim,s*GW*.27,top+GH*.42,FZ+gd+.02);b.rotation.z=s*.95}add(box(GW*.95,.14,.12),tim,0,top+.08,FZ+gd+.02);
+ add(box(GW*.95,.14,.12),tim,0,top+.08,FZ+gd+.02);
  for(const s of[-1,1])add(box(.18,.9,.18),tim,s*(GW/2-.1),top-.4,FZ+gd-.1);
  const sgT=canvasTex(256,180,(c,w,h)=>{c.fillStyle='#7a4b2e';c.beginPath();c.ellipse(w/2,h/2,124,86,0,0,7);c.fill();c.fillStyle='#f6e2b8';c.beginPath();c.ellipse(w/2,h/2,112,75,0,0,7);c.fill();
   c.fillStyle='#7a4b2e';c.beginPath();c.moveTo(w/2-18,40);c.lineTo(w/2+14,40);c.lineTo(w/2+10,62);c.lineTo(w/2-14,62);c.closePath();c.fill();c.lineWidth=4;c.strokeStyle='#7a4b2e';c.beginPath();c.arc(w/2+16,49,7,-1.4,1.4);c.stroke();
@@ -1026,7 +1026,7 @@ const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05},DOORRIG={};let cafeRigS
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.62),new THREE.MeshBasicMaterial({map:sgT,transparent:true}));sg.position.set(0,top+.95,FZ+1.12);sg.userData.keep=1;g.add(sg);
  // arched door with glowing panes
  {const fr=new THREE.ExtrudeGeometry(archShape(1.3,2.15),{depth:.1,bevelEnabled:false});scaleUV(fr,1);add(fr,tim,0,.42,FZ);
-  cafeRigSpec={x:0,y:.43,z:FZ+.03,w:1.06,h:2.0,arch:1,depth:.12,mat:hMat('door','#9b5d34'),glowZ:FZ+.105,extras:(hg,w,h,d)=>{for(const[a,b]of[[-.2,1.75],[.2,1.75],[-.2,1.42],[.2,1.42]]){const p=new THREE.Mesh(new THREE.BoxGeometry(.3,.26,.04),wm);p.position.set(w/2+a,b,d+.02);hg.add(p)}}};add(box(1.7,.14,.6),stoneM,0,.07,FZ+.32)}
+  cafeRigSpec={x:0,y:.43,z:FZ+.03,w:1.06,h:2.0,arch:1,depth:.12,mat:hMat('door','#9b5d34'),glowZ:FZ+.105};add(box(1.7,.14,.6),stoneM,0,.07,FZ+.32)}
  // windows, flower boxes, awnings, lanterns
  const awT=canvasTex(128,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf3e0':'#3f8a4a';c.fillRect(i*16,0,16,46)}for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf3e0':'#3f8a4a';c.beginPath();c.arc(i*16+8,46,8,0,Math.PI);c.fill()}});
  const awM=new THREE.MeshLambertMaterial({map:awT,alphaTest:.5,side:THREE.DoubleSide});
