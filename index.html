@@ -1162,7 +1162,7 @@ const FRUITC={apple:'#e0453a',orange:'#f08a24',lemon:'#f2d33a'};
 function fruitMesh(k){const g=new THREE.Group(),c=FRUITC[k];if(k==='lemon'){const b=mesh(sph(.17,12,10),M(c),0,0,0);b.scale.set(1,.82,.82);b.rotation.z=.5;g.add(b);const t=mesh(sph(.04,6,4),M('#d8b82a'),.16,.08,0);g.add(t)}
  else{g.add(mesh(sph(k==='orange'?.18:.19,12,10),M(c),0,0,0));g.add(mesh(cyl(.012,.012,.08,5),M('#6b4a2a'),0,.2,0))}
  const l=mesh(sph(.07,6,4),M('#5aa05a'),.07,.2,0);l.scale.set(1.4,.4,.8);l.rotation.z=-.4;g.add(l);return g}
-function makeTree(x,z,kind,fk){const g=new THREE.Group();g.position.set(x,0,z);const bark=M('#9a6a44');g.add(mesh(trunkG,bark,0,.85,0));
+function makeTree(x,z,kind,fk){const rot=srnd()*6,g=new THREE.Group();g.position.set(x,0,z);const bark=M('#9a6a44');g.add(mesh(trunkG,bark,0,.85,0));
  for(let i=0;i<4;i++){const a=i*1.57+.4,r=mesh(rootG,bark,Math.sin(a)*.34,.14,Math.cos(a)*.34);r.rotation.set(Math.cos(a)*.9,0,-Math.sin(a)*.9);g.add(r)}
  const kn=mesh(sph(.11,8,6),M('#6b4026'),0,.85,.3,false);kn.scale.set(.8,1.5,.45);g.add(kn);
  const fruits=[];let face=null;
@@ -1170,8 +1170,8 @@ function makeTree(x,z,kind,fk){const g=new THREE.Group();g.position.set(x,0,z);c
  else{const set=kind==='fruit'?0:1,cl=[[0,2.35,0,1.1],[.85,2.25,.3,.8],[-.85,2.3,-.1,.82],[.3,2.3,-.85,.78],[-.3,2.2,.85,.8],[.5,3.0,.2,.8],[-.5,2.95,-.3,.78],[0,3.45,0,.62],[.95,2.75,-.5,.58],[-.9,2.8,.5,.58],[.55,2.55,.85,.62],[-.6,2.6,-.85,.6]];
   cl.forEach(([a,b,c2,r],i)=>{const key=set*3+i%3;if(!treeLeafMats[key]){const mm=new THREE.MeshPhongMaterial({color:'#4aa04c',flatShading:true,shininess:0});mm.userData={li:i%3,set};treeLeafMats[key]=mm}const m=mesh(leafG,treeLeafMats[key],a,b,c2);m.scale.setScalar(r);m.rotation.set(i,i*2,i*.5);g.add(m)});
   if(kind==='fruit'){face=new THREE.Group();g.add(face);   // fruit always on the camera side of the canopy
-   for(const[a,b]of[[-.75,2.45],[.75,2.45],[0,3.2]]){const zf=Math.sqrt(Math.max(0,1.55**2-(a*.75)**2-((b-2.5)*.9)**2))+.12;const f=fruitMesh(fk);f.scale.setScalar(1.3);f.position.set(a,b,zf);face.add(f);fruits.push(f)}}}
- const rot=srnd()*6;g.rotation.y=rot;if(face)face.rotation.y=-rot;town.add(g);circles.push({x,z,r:.8});const t={x,z,kind,fk,g,fruits,i:trees.length,shake:0};trees.push(t);return t}
+   for(const[a,b]of[[-.75,2.45],[.75,2.45],[0,3.2]]){let zf=0;for(const[cx0,cy,cz0,r]of cl){const cx=cx0*Math.cos(rot)+cz0*Math.sin(rot),cz=-cx0*Math.sin(rot)+cz0*Math.cos(rot),q=(r*.93)**2-(a-cx)**2-(b-cy)**2;if(q>0)zf=Math.max(zf,cz+Math.sqrt(q))}zf+=.06;const f=fruitMesh(fk);f.scale.setScalar(1.3);f.position.set(a,b,zf);face.add(f);fruits.push(f)}}}
+ g.rotation.y=rot;if(face)face.rotation.y=-rot;town.add(g);circles.push({x,z,r:.8});const t={x,z,kind,fk,g,fruits,i:trees.length,shake:0};trees.push(t);return t}
 function applySeason(se=seasonNow()){const P=SEASONLEAF[se];for(const m of treeLeafMats){if(!m)continue;const u=m.userData;m.color.set(P[u.set][u.li])}}
 [[-24.5,16],[-1.5,4.5],[-13,11],[-1.5,-4],[24,.5],[12.5,4],[8.5,-1.5]].forEach((p,i)=>makeTree(tc(p[0]),tc(p[1]),'fruit',['apple','orange','lemon'][i%3]));applySeason();
 [[-15,4],[-23,9],[10,8],[20,6.5],[-25.5,-20],[0,-23],[18,-15],[-12,-24],[20.5,-24],[-9,-9]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
