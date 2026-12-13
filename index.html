@@ -59,7 +59,7 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 #fade p{color:var(--paper);font:600 26px Fredoka,sans-serif}
 .dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:6px;vertical-align:-3px;border:1px solid rgba(0,0,0,.2)}
 .bar{height:10px;border-radius:9px;background:var(--paper2);overflow:hidden;margin-top:4px}.bar b{display:block;height:100%;background:var(--leaf)}
-.stat{padding:8px 0;border-bottom:2px dashed var(--paper2)}.stat .top{display:flex;justify-content:space-between;gap:8px}
+.hearts{color:#e2677c;letter-spacing:1px;font-size:.95em}.hearts i{font-style:normal;color:#e7d9c4}.stat{padding:8px 0;border-bottom:2px dashed var(--paper2)}.stat .top{display:flex;justify-content:space-between;gap:8px}
 .sheet h3{font:700 18px Fredoka,sans-serif;margin:16px 0 2px}
 </style>
 <canvas id="c"></canvas>
@@ -577,7 +577,7 @@ DISH.forEach(d=>ITEMS[d.k]={n:d.n,p:d.p,kind:'dish',c:d.c,fill:d.fill});
 const SK=[['fishing','Fishing'],['foraging','Foraging'],['cooking','Cooking'],['charm','Friendliness'],['work','Work']];
 const LVX=[0,8,25,55,100];
 const TITLES=['Shop Helper','Stock Keeper','Cashier','Assistant Manager','Shop Manager'];
-const FRL=[[0,'Acquaintance'],[8,'Friend'],[20,'Good friend'],[40,'Best friend']];
+const FRL=[[0,'Newcomer'],[3,'Acquaintance'],[8,'Friend'],[20,'Good friend'],[40,'Best friend']];const FRTOP=FRL.length-1;
 const LIKEW={dish:'home-cooked food',fish:'fish',furn:'furniture',fruit:'fruit'};
 const CAFE=[
  {k:'coffee',n:'Acorn Coffee',cost:120,en:20,kind:'drink',c:'#7a4b2e'},
@@ -615,11 +615,11 @@ let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const TPARAM=(()=>{const t=new URLSearchParams(location.search).get('t');if(t==null)return null;const h=t==='evening'?19.75:t==='night'?22:t==='morning'?8:parseFloat(t);return isFinite(h)&&h>=0&&h<24?Math.round(h*60):null})();
 if(S&&TPARAM!=null)S.mins=TPARAM;
 if(!S||S.v!==1){S=fresh();if(TPARAM!=null)S.mins=TPARAM}
-S.gift=S.gift||{};S.needs=S.needs||{hunger:100,energy:100};S.sk=S.sk||{};S.fr=S.fr||{};S.talked=S.talked||{};S.gave=S.gave||{};
+S.gift=S.gift||{};S.needs=S.needs||{hunger:100,energy:100};S.sk=S.sk||{};if(!S.fr||typeof S.fr!=='object')S.fr={};S.seenFr=S.seenFr||{};S.favor=S.favor||{};S.favDay=S.favDay||{};S.knowLike=S.knowLike||{};S.talked=S.talked||{};S.gave=S.gave||{};
 S.homeLv=S.homeLv||0;S.cafe=S.cafe||{d:0,c:0};if(typeof S.newcomer==='number')S.newcomer=S.newcomer>=0?'pepper':null;if(S.newcomer===undefined)S.newcomer=null;S.wall=S.wall||0;S.floor=S.floor||0;S.hstyle=S.hstyle||'cottage';
 {let ref=0;S.inv=(S.inv||[]).filter(it=>{if(OLDFURN[it.k]){ref+=OLDFURN[it.k]*(it.n||1);return false}return true});S.house=(S.house||[]).filter(it=>FURNBY[it.k]);if(ref){S.bells=(S.bells||0)+ref;S.furnRefund=ref}}
 const lvl=k=>{const x=S.sk[k]||0;let l=1;while(l<5&&x>=LVX[l])l++;return l};
-const frLv=n=>{const p=S.fr[n]||0;let i=0;while(i<3&&p>=FRL[i+1][0])i++;return i};
+const frLv=n=>{const p=S.fr[n]||0;let i=0;while(i<FRL.length-1&&p>=FRL[i+1][0])i++;return i};
 const room=()=>SIZES[S.homeLv]||SIZES[0];
 function save(){S.pos={x:me.x,z:me.z,loc,hr:typeof homeRoom==='string'?homeRoom:'living'};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof netPush==='function')netPush()}
 const MAXSLOTS=20;
@@ -1186,7 +1186,7 @@ function makeTree(x,z,kind,fk,nf=3){const rot=srnd()*6,g=new THREE.Group();g.pos
 function applySeason(se=seasonNow()){const P=SEASONLEAF[se];for(const m of treeLeafMats){if(!m)continue;const u=m.userData;m.color.set(P[u.set][u.li])}}
 [[-24.5,16],[-1.5,4.5],[-13,11],[-1.5,-4],[24,.5],[12.5,4],[8.5,-1.5]].forEach((p,i)=>makeTree(tc(p[0]),tc(p[1]),'fruit',['apple','orange','lemon'][i%3],7));applySeason();
 var FRUIT_RESET=1;  // bump to regrow every fruit tree once, for everyone
-if((S.fr|0)<FRUIT_RESET){S.trees={};S.treeLeft={};S.fr=FRUIT_RESET}
+if((S.frr|0)<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET}
 [[-15,4],[-23,9],[10,8],[20,6.5],[-25.5,-20],[0,-23],[18,-15],[-12,-24],[20.5,-24],[-9,-9]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
 for(let x=-28;x<=28;x+=3.3){if(x>6&&x<13)continue;srnd();srnd();srnd()}
 for(const sx of[-1,1])for(let z=-25;z<=18;z+=3.3){srnd();srnd();srnd()}
@@ -1761,20 +1761,21 @@ function openMenu(armed){openModal('menu',`<h2>Menu</h2><p class="sub">${esc(S.m
 const pay=()=>300+100*(lvl('work')-1);
 function openStats(){const nb=x=>`<div class="stat"><div class="top"><span>${x[0]}</span><b>${x[1]}</b></div>${x[2]!=null?`<div class="bar"><b style="width:${x[2]}%"></b></div>`:''}</div>`;
  const sk=SK.map(([k,n])=>{const L=lvl(k),x=S.sk[k]||0,pct=L>=5?100:Math.round((x-LVX[L-1])/(LVX[L]-LVX[L-1])*100);return nb([n,'Level '+L,pct])}).join('');
- const fr=NB.map(n=>{const L=frLv(n.n),p=S.fr[n.n]||0,pct=L>=3?100:Math.round((p-FRL[L][0])/(FRL[L+1][0]-FRL[L][0])*100);return nb([esc(n.n)+' <small>· loves '+LIKEW[n.likes]+'</small>',FRL[L][1],pct])}).join('');
+ const fr=NB.map(n=>{const L=frLv(n.n),p=S.fr[n.n]||0,pct=L>=FRTOP?100:Math.round((p-FRL[L][0])/(FRL[L+1][0]-FRL[L][0])*100),f=favorLive(n);return nb([esc(n.n)+' '+hearts(L)+'<br><small>Loves '+likeTxt(n)+(f?' · wants '+favName(f.k,f.q):'')+'</small>',FRL[L][1],pct])}).join('');
  openModal('stats',`<h2>${esc(S.me.name)}</h2><p class="sub">Hazel's ${TITLES[lvl('work')-1]} · ${SIZES[S.homeLv][2]} house</p>
  <h3>Needs</h3>${nb(['Food',Math.round(S.needs.hunger)+'%',S.needs.hunger])}${nb(['Energy',Math.round(S.needs.energy)+'%',S.needs.energy])}
  <p class="note">Eat apples or cooked food from your bag. Sleep in your bed at night to fill energy.</p>
  <h3>Skills</h3>${sk}<p class="note">Skills grow as you fish, shake trees, cook, chat and work. Higher levels mean longer bite windows, extra apples, double portions, nicer gifts and better pay.</p>
- <h3>Friends</h3>${fr}<button class="b big alt" data-a="close">Close</button>`)}
+ <h3>Friends</h3>${fr}<p class="note">Chat every day, give gifts they love and help with favors. Friends you haven't seen in over a week drift a little, but never lose a level.</p><button class="b big alt" data-a="close">Close</button>`)}
 function openDesign(){openModal('design',`<h2>Walls &amp; floor</h2><p class="sub">Free to change anytime.</p>
  <label>Wallpaper</label><div class="chips">${WALLS.map((w,i)=>`<button class="chip${S.wall===i?' on':''}" data-a="wall" data-v="${i}"><span class="dot" style="background:${w[1]}"></span>${w[0]}</button>`).join('')}</div>
  <label>Floor</label><div class="chips">${FLOORS.map((f,i)=>`<button class="chip${S.floor===i?' on':''}" data-a="floor" data-v="${i}"><span class="dot" style="background:${f[1]}"></span>${f[0]}</button>`).join('')}</div>
  ${loc!=='home'?'<p class="note">Head inside your house to see the changes.</p>':''}<button class="b big alt" data-a="close">Done</button>`,loc==='home')}
 function openCook(){const fishN=S.inv.filter(s=>ITEMS[s.k].kind==='fish').reduce((a,s)=>a+s.n,0),have=k=>k==='fish'?fishN:countItem(k);
  openModal('cook',`<h2>Kitchen Stove</h2><p class="sub">Cooking level ${lvl('cooking')} · you have ${fishN} fish and ${countItem('apple')} apples</p>${DISH.map(d=>{const ok=d.need.every(([k,n])=>have(k)>=n);return`<div class="row"><div class="ico">${icon(d.k)}</div><div class="nm"><b>${esc(d.n)}</b><br><small>${d.need.map(([k,n])=>n+' '+(k==='fish'?'fish (any kind)':n>1?'apples':'apple')).join(' + ')} · fills ${d.fill}</small></div><button class="b" data-a="cook" data-v="${d.k}" ${ok?'':'disabled'}>Cook</button></div>`}).join('')}<button class="b big alt" data-a="close">Close</button>`)}
-function talkMenu(nb){openModal('talk',`<h2>${esc(nb.n)}</h2><p class="sub">${FRL[frLv(nb.n)][1]} · loves ${LIKEW[nb.likes]}</p><button class="b big" data-a="chat" data-v="${esc(nb.n)}">Keep chatting</button><button class="b big alt" data-a="giftpick" data-v="${esc(nb.n)}">Give a gift</button><button class="b big alt" data-a="bye" data-v="${esc(nb.n)}">Bye!</button>`);nb.talk=true}
-function giftPick(nb){openModal('talk',`<h2>Give ${esc(nb.n)} a gift</h2><p class="sub">${esc(nb.n)} loves ${LIKEW[nb.likes]}.</p>${S.inv.length?S.inv.map((s,i)=>`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(ITEMS[s.k].n)}</b>${s.n>1?' ×'+s.n:''}</div><button class="b" data-a="give" data-v="${esc(nb.n)}|${i}">Give</button></div>`).join(''):'<p class="note">Your bag is empty.</p>'}<button class="b big alt" data-a="chat" data-v="${esc(nb.n)}">Never mind</button>`);nb.talk=true}
+function talkMenu(nb){const f=favorLive(nb),L=frLv(nb.n),have=f?favHave(f):0;
+ openModal('talk',`<h2>${esc(nb.n)}</h2><p class="sub">${hearts(L)} ${FRL[L][1]} · loves ${likeTxt(nb)}</p>${f?`<p class="note">${esc(nb.n)} asked for ${favName(f.k,f.q)}.</p>`:''}${f&&have>=f.q?`<button class="b big" data-a="favdo" data-v="${esc(nb.n)}">Give ${favName(f.k,f.q)}</button>`:''}<button class="b big${f&&have>=f.q?' alt':''}" data-a="chat" data-v="${esc(nb.n)}">Keep chatting</button><button class="b big alt" data-a="giftpick" data-v="${esc(nb.n)}">Give a gift</button><button class="b big alt" data-a="bye" data-v="${esc(nb.n)}">Bye!</button>`);nb.talk=true}
+function giftPick(nb){openModal('talk',`<h2>Give ${esc(nb.n)} a gift</h2><p class="sub">${S.knowLike[nb.n]?esc(nb.n)+' loves '+LIKEW[nb.likes]+'.':'You haven\'t learned what '+esc(nb.n)+' likes yet.'}</p>${S.inv.length?S.inv.map((s,i)=>`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(ITEMS[s.k].n)}</b>${s.n>1?' ×'+s.n:''}</div><button class="b" data-a="give" data-v="${esc(nb.n)}|${i}">Give</button></div>`).join(''):'<p class="note">Your bag is empty.</p>'}<button class="b big alt" data-a="chat" data-v="${esc(nb.n)}">Never mind</button>`);nb.talk=true}
 function showCatch(f){const rare=f.r<=1.2;openModal('catch',`<div class="catch"><div class="big">${icon(f.k)}</div><h2>${f.junk?'Oh… an '+esc(f.n):'You caught a '+esc(f.n)+'!'}</h2><p class="sub">${rare?'A rare one! ':''}Hazel will pay ${f.p.toLocaleString()} bells for it.</p><button class="b big" data-a="close">Nice!</button></div>`)}
 
 /* café + mayor */
@@ -1865,13 +1866,17 @@ const H={
   const two=Math.random()<.15*(lvl('cooking')-1);addItem(v);if(two)addItem(v);xp('cooking',3);S.needs.energy=Math.max(0,S.needs.energy-3);sfx('yay');save();openCook();toast(two?`Perfect! You made two ${d.n}!`:`You made ${d.n}!`)},
  chat:v=>{const nb=NB.find(n=>n.n===v);closeModal();nb.talk=true;const p=nb.lines[Math.floor(Math.random()*nb.lines.length)];say(nb.n,[p.replace(/\{n\}/g,S.me.name)],()=>talkMenu(nb))},
  giftpick:v=>giftPick(NB.find(n=>n.n===v)),
+ favdo:v=>{const nb=NB.find(n=>n.n===v),f=nb&&S.favor[nb.n];if(!f||favHave(f)<f.q)return;closeModal();nb.talk=true;
+  if(f.k==='fish'){for(let j=0;j<f.q;j++){const st=S.inv.filter(x=>ITEMS[x.k].kind==='fish').sort((a,b)=>ITEMS[a.k].p-ITEMS[b.k].p)[0];if(st)removeItem(st.k,1)}}else removeItem(f.k,f.q);
+  delete S.favor[nb.n];const pay=120*f.q+40*frLv(nb.n);addBells(pay);addFr(nb,5);xp('charm',3);save();hud();sfx('yay');
+  say(nb.n,[`You remembered! Thank you so much, ${S.me.name}!`,`Here, take this for your trouble. *${pay.toLocaleString()} bells*!`],()=>talkMenu(nb))},
  give:v=>{const[n,i]=v.split('|');const nb=NB.find(x=>x.n===n),s=S.inv[+i];if(!s)return;const it=ITEMS[s.k],nm=S.me.name;closeModal();nb.talk=true;
   if(S.gave[nb.n]===S.day){say(nb.n,["You already gave me something today! Save it for tomorrow."],()=>talkMenu(nb));return}
   S.gave[nb.n]=S.day;removeItem(s.k,1);const liked=it.kind===nb.likes||(nb.likes==='dish'&&it.kind==='fruit'),junk=it.kind==='junk';
-  addFr(nb,junk?0:liked?4:2);xp('charm',2);save();sfx(junk?'no':'yay');
+  if(liked&&!S.knowLike[nb.n]){S.knowLike[nb.n]=1}addFr(nb,junk?0:liked?4:2);xp('charm',2);save();sfx(junk?'no':'yay');
   say(nb.n,[junk?`An ${it.n.toLowerCase()}… Well, it's the thought that counts?`:liked?`*${it.n}*! I love it! You know me so well, ${nm}!`:`A ${it.n}? How thoughtful. Thank you, ${nm}!`],()=>talkMenu(nb))},
  bye:v=>{const nb=NB.find(n=>n.n===v);closeModal();
-  if(S.gift[nb.n]!==S.day&&Math.random()<.25+.05*(lvl('charm')-1)&&S.inv.length<MAXSLOTS){S.gift[nb.n]=S.day;const pool=FURN.slice().sort((a,b)=>a.p-b.p),top=[6,10,16,20][frLv(nb.n)],f=pool[Math.floor(Math.random()*top)];addItem(f.k);save();sfx('yay');nb.talk=true;say(nb.n,[`Oh! Before you go, ${S.me.name}, I have something for you. Here's a *${f.n}*!`],()=>{nb.talk=false;toast(f.n+' is in your bag.')})}
+  if(S.gift[nb.n]!==S.day&&frLv(nb.n)>=1&&Math.random()<.25+.05*(lvl('charm')-1)&&S.inv.length<MAXSLOTS){S.gift[nb.n]=S.day;const pool=FURN.slice().sort((a,b)=>a.p-b.p),top=[4,6,10,16,20][frLv(nb.n)],f=pool[Math.floor(Math.random()*top)];addItem(f.k);save();sfx('yay');nb.talk=true;say(nb.n,[`Oh! Before you go, ${S.me.name}, I have something for you. Here's a *${f.n}*!`],()=>{nb.talk=false;toast(f.n+' is in your bag.')})}
   else S.gift[nb.n]=S.gift[nb.n]===S.day?S.day:S.gift[nb.n]},
  turn:v=>{turnFurn(+v)},
  pickup:v=>{closeModal();pickFurn(+v)},
@@ -1900,7 +1905,18 @@ $('bagBtn').onclick=()=>{if(!S.me||busy())return;bagSel=-1;openBag()};
 $('menuBtn').onclick=()=>{if(!S.me||busy())return;openMenu(false)};
 
 function xp(k,n){const a=lvl(k);S.sk[k]=(S.sk[k]||0)+n;const b=lvl(k);if(b>a){setTimeout(()=>{sfx('yay');toast(`${SK.find(q=>q[0]===k)[1]} skill is now level ${b}!`)},500);if(k==='work'&&b>a)setTimeout(()=>toast(`Promoted to ${TITLES[b-1]}!`),2900)}}
-function addFr(nb,n){const a=frLv(nb.n);S.fr[nb.n]=(S.fr[nb.n]||0)+n;const b=frLv(nb.n);if(b>a)setTimeout(()=>toast(`You and ${nb.n} are now ${FRL[b][1].toLowerCase()}s!`),400)}
+function addFr(nb,n){const a=frLv(nb.n);S.fr[nb.n]=(S.fr[nb.n]||0)+n;S.seenFr[nb.n]=S.day;const b=frLv(nb.n);if(b>a){if(b>=1&&!S.knowLike[nb.n])S.knowLike[nb.n]=1;setTimeout(()=>{sfx('yay');toast(`You and ${nb.n} are now ${FRL[b][1].toLowerCase()}s!`)},400)}}
+const likeTxt=nb=>S.knowLike[nb.n]?LIKEW[nb.likes]:'???';
+const hearts=L=>'<span class="hearts">'+'♥'.repeat(L)+'<i>'+'♥'.repeat(FRTOP-L)+'</i></span>';
+// gentle fade: after a week without seeing a neighbor, lose a little each day, never dropping a level
+function frFade(){if(!S.me||S.frDay===S.day)return;const d0=S.frDay||S.day;S.frDay=S.day;let ch=false;
+ for(const nb of NB){const n=nb.n,last=S.seenFr[n];if(frLv(n)>=1)S.knowLike[n]=1;if(last==null){S.seenFr[n]=S.day;continue}const loss=Math.max(0,S.day-Math.max(d0,last+7));if(!loss||!S.fr[n])continue;const floor=FRL[frLv(n)][0];const v=Math.max(floor,S.fr[n]-loss);if(v!==S.fr[n]){S.fr[n]=v;ch=true}}
+ if(ch)save()}
+// favors: friends sometimes ask for something
+const FAVOR={fruit:[['apple',2],['orange',2],['lemon',2],['apple',3]],fish:[['fish',1],['fish',2]],dish:[['apple',3],['orange',2]],furn:[['lemon',2],['orange',3]]};
+const favName=(k,q)=>k==='fish'?(q>1?q+' fish':'a fish'):(q>1?q+' '+ITEMS[k].n.toLowerCase()+(/s$/.test(ITEMS[k].n)?'':'s'):'a '+ITEMS[k].n.toLowerCase());
+const favHave=f=>f.k==='fish'?S.inv.filter(x=>ITEMS[x.k].kind==='fish').reduce((a,x)=>a+x.n,0):S.inv.filter(x=>x.k===f.k).reduce((a,x)=>a+x.n,0);
+function favorLive(nb){const f=S.favor[nb.n];if(f&&S.day-f.day>3){delete S.favor[nb.n];save();return null}return f||null}
 function newDay(){S.day++;refreshTrees();
 }
 function sleep(){const h=S.mins/60;
@@ -1988,6 +2004,9 @@ function talk(nb){nb.talk=true;const nm=S.me.name,fill=t=>t.replace(/\{n\}/g,nm)
  const pick=nb.lines[Math.floor(Math.random()*nb.lines.length)];
  const lines=[h<10?nb.am:h>=18?nb.pm:pick];if(h<10||h>=18)lines.push(pick);
  if(S.talked[nb.n]!==S.day){S.talked[nb.n]=S.day;addFr(nb,lvl('charm')>=3?2:1);xp('charm',1);save()}
+ S.seenFr[nb.n]=S.day;
+ const old=S.favor[nb.n];if(old&&S.day-old.day>3){delete S.favor[nb.n];lines.push(`Oh, about that ${favName(old.k,old.q)} I asked for. Don't worry, I sorted it out!`)}
+ else if(!S.favor[nb.n]&&frLv(nb.n)>=2&&S.favDay[nb.n]!==S.day){S.favDay[nb.n]=S.day;if(Math.random()<.4){const P=FAVOR[nb.likes]||FAVOR.fruit,[k,q]=P[Math.floor(Math.random()*P.length)];S.favor[nb.n]={k,q,day:S.day};lines.push(`Say, ${nm}, could you do me a favor? I'd love ${favName(k,q)}. No rush!`);save()}}
  sfx('pop');say(nb.n,lines.map(fill),()=>talkMenu(nb))}
 /* picking something up: crouch, lift it overhead for a beat, then it pops into the bag */
 let picking=0;const pickAnims=[];
@@ -2213,7 +2232,7 @@ function update(dt,T){
    else{const st=Math.min(dd,1.7*dt);let nx=nb.x+dx/dd*st,nz=nb.z+dz/dd*st;if(blocked(nx,nz,nb)){if(!blocked(nx,nb.z,nb))nz=nb.z;else if(!blocked(nb.x,nz,nb))nx=nb.x}if(blocked(nx,nz,nb)){nb.wait=rnd(.3,1.0);if(nb.path){nb.bt=(nb.bt||0)+1;if(nb.bt>4){nb.bt=0;const g=nb.path.length?nb.path[nb.path.length-1]:[nb.tx,nb.tz],pth=navPath(nb.x+rnd(-.6,.6),nb.z+rnd(-.6,.6),g[0],g[1]);if(pth){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}}}else if(nb.v){const D=visitDoor(nb.v.k),pth=navPath(nb.x,nb.z,D.x,D.z+.2);if(pth){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}else{nb.v=null;nb.tx=nb.x;nb.tz=nb.z}}else if(false){let ok=false;for(let k=0;k<10&&!ok;k++){const a=Math.atan2(dx,dz)+(Math.random()<.5?1:-1)*rnd(.9,1.8),r=rnd(1.5,3.5);nb.tx=nb.x+Math.sin(a)*r;nb.tz=nb.z+Math.cos(a)*r;ok=!blocked(nb.tx,nb.tz,nb)}if(!ok){nb.tx=nb.x;nb.tz=nb.z}}else{nb.tx=nb.x;nb.tz=nb.z}}else{nb.x=nx;nb.z=nz;mv=true;const want=Math.atan2(dx,dz);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}}}
   nb.phase=mv?nb.phase+dt*8:nb.phase*.85;const s2=Math.sin(nb.phase)*.6*(mv?1:0);
   g.position.set(nb.x,nb.pose==='sit'?.43:nb.pose?SEATY:nb.loc==='town'?groundY(nb.x,nb.z):0,nb.z);g.rotation.y=nb.rot;nb.c.set(nb.pose&&!mv?nb.pose:mv?'walk':'idle');if(g.visible)nb.c.tick(dt,T+nb.hx)}
- netUpdate(dt,T);
+ netUpdate(dt,T);if(S.me&&S.frDay!==S.day)frFade();
 
  if(HZ.st!=='idle')hzTick(dt);
  if(INT[loc]){const n=INT[loc].npc;if(!(loc==='shop'&&HZ.st!=='idle')){const want=Math.atan2(me.x-n.g.position.x,me.z-n.g.position.z);n.g.rotation.y+=(clamp(want,-1,1)-n.g.rotation.y)*Math.min(1,dt*4)}n.g.position.y=n.baseY||0;n.tick(dt,T)}
@@ -2252,17 +2271,17 @@ const ALNUM='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rcode=n=>Array.from({length:n},()
 const netLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'install/?room='+Net.code;
 function addBells(n){S.bells=Math.max(0,S.bells+n);if(Net.on)setTimeout(netPush,0)}  // each player has their own wallet
 function netClock(){if(Net.on)Net.base.child('clock').set({day:S.day,mins:Math.round(S.mins*10)/10})}
-const shObj=()=>({fr:S.fr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null});
-const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells});
+const shObj=()=>({frr:S.frr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null});
+const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,seenFr:S.seenFr,favor:S.favor,favDay:S.favDay,knowLike:S.knowLike,frDay:S.frDay||0,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
  if(S.me){const b=JSON.stringify(plObj());if(b!==Net.lastPl){Net.lastPl=b;Net.base.child('players/'+Net.pid).set(JSON.parse(b))}}}
 function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle};
- S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.fr=v.fr|0;let frReset=false;if(S.fr<FRUIT_RESET){S.trees={};S.treeLeft={};S.fr=FRUIT_RESET;frReset=true}S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
+ S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.frr=v.frr|0;let frReset=false;if(S.frr<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET;frReset=true}S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
  Net.lastSh=frReset?'':JSON.stringify(shObj());if(frReset)setTimeout(netPush,50);
  const sb=ensureStarterBeds(); if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse();
  renderHouse();renderGround();refreshTrees();if(sb)save();const chg=ensureCast();if(chg||oc!==JSON.stringify([S.cast,S.newcomer]))buildNeighbors();if(chg)setTimeout(netPush,50);
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function applyPlayer(v){S.me=v.me;S.inv=Object.values(v.inv||[]);S.needs=v.needs||{hunger:100,energy:100};S.sk=v.sk||{};S.fr=v.fr||{};S.talked=v.talked||{};S.gave=v.gave||{};S.gift=v.gift||{};S.shiftDay=v.shiftDay||0;S.shiftN=v.shiftN||0;S.intro=v.intro||1;S.cafe=v.cafe||{d:0,c:0};S.metMayor=v.metMayor||0;if(v.bells!=null)S.bells=v.bells;
+function applyPlayer(v){S.me=v.me;S.inv=Object.values(v.inv||[]);S.needs=v.needs||{hunger:100,energy:100};S.sk=v.sk||{};S.fr=v.fr&&typeof v.fr==='object'?v.fr:{};S.seenFr=v.seenFr||{};S.favor=v.favor||{};S.favDay=v.favDay||{};S.knowLike=v.knowLike||{};S.frDay=v.frDay||S.frDay;S.talked=v.talked||{};S.gave=v.gave||{};S.gift=v.gift||{};S.shiftDay=v.shiftDay||0;S.shiftN=v.shiftN||0;S.intro=v.intro||1;S.cafe=v.cafe||{d:0,c:0};S.metMayor=v.metMayor||0;if(v.bells!=null)S.bells=v.bells;
  Net.lastPl=JSON.stringify(plObj());if(S.me&&S.me.c){rebuildMe(S.me);if(modalKind==='creator')closeModal()}else if(S.me&&modalKind!=='creator')openCreator()}
 function makeTag(name){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='700 34px Fredoka, sans-serif';const w=Math.min(240,g.measureText(name).width+36);g.fillStyle='rgba(255,246,224,.92)';g.beginPath();g.roundRect?g.roundRect((256-w)/2,8,w,48,24):g.rect((256-w)/2,8,w,48);g.fill();g.fillStyle='#4a3a2a';g.textAlign='center';g.textBaseline='middle';g.fillText(name,128,33);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(1.6,.4,1);sp.position.y=1.95;sp.renderOrder=5;return sp}
@@ -2324,7 +2343,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?curRoom()[1]/2-1.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
