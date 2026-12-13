@@ -570,7 +570,7 @@ const NB=[];
 const ITEMS={};
 FISH.forEach(f=>ITEMS[f.k]={n:f.n,p:f.p,kind:f.junk?'junk':'fish',c:f.c});
 FURN.forEach(f=>ITEMS[f.k]={n:f.n,p:Math.round(f.p/2),kind:'furn',c:f.plant?({round:'#ede2cf',basket:'#c8964a',ribbed:'#eadcc2',twotone:'#b07a48',pattern:'#efe0c4',terra:'#c8673a'})[PLANTS.find(x=>x.id===f.plant).pot]:f.ctab?(CTCFG[f.ctab].topc||CTCFG[f.ctab].body):f.nst?(NSCFG[f.nst].df||NSCFG[f.nst].body):f.dress?DRESSCFG[f.dress].body:f.bed?BEDSTYLES.find(x=>x.id===f.bed).c:(SEATCFG[f.seat].fc[1]&&SEATCFG[f.seat].fab!=='floral'?SEATCFG[f.seat].fc[1]:SEATCFG[f.seat].fc[0]==='#f7ecd6'?'#ef8a7a':SEATCFG[f.seat].fc[0])});
-ITEMS.apple={n:'Apple',p:100,kind:'fruit',c:'#e0453a',fill:15};
+ITEMS.apple={n:'Apple',p:100,kind:'fruit',c:'#e0453a',fill:15};ITEMS.orange={n:'Orange',p:100,kind:'fruit',c:'#f08a24',fill:15};ITEMS.lemon={n:'Lemon',p:100,kind:'fruit',c:'#f2d33a',fill:12};
 const FURNBY=Object.fromEntries(FURN.map(f=>[f.k,f]));
 const DISH=[{k:'slices',n:'Apple Slices',need:[['apple',1]],fill:20,p:150,c:'#f6d27a'},{k:'grilled',n:'Grilled Fish',need:[['fish',1]],fill:35,p:300,c:'#d98a4a'},{k:'pie',n:'Apple Pie',need:[['apple',3]],fill:55,p:550,c:'#d9a35a'},{k:'stew',n:'Fish & Apple Stew',need:[['fish',1],['apple',2]],fill:80,p:800,c:'#c96a3a'}];
 DISH.forEach(d=>ITEMS[d.k]={n:d.n,p:d.p,kind:'dish',c:d.c,fill:d.fill});
@@ -1152,17 +1152,28 @@ function drawHallClock(){const k=Math.floor(S.mins/5);if(k===hallClockK)return;h
  boxes.push({x0:HALLP.x-w/2-.4,x1:HALLP.x+w/2+.4,z0:HALLP.z-d/2-.3,z1:HALLP.z+d/2+1.65},{x0:bx-.9+HALLP.x,x1:bx+.9+HALLP.x,z0:HALLP.z+bz-.3,z1:HALLP.z+bz+.3});circles.push({x:HALLP.x+fx,z:HALLP.z+fz,r:.3})}
 
 // trees
-const trunkG=new THREE.CylinderGeometry(.26,.42,1.6,8),leafG=new THREE.IcosahedronGeometry(1,0);
-const trees=[];
-function makeTree(x,z,kind){const g=new THREE.Group();g.position.set(x,0,z);g.add(mesh(trunkG,M('#9a5a3c'),0,.8,0));
- const kn=mesh(sph(.12,8,6),M('#6b3b26'),0,.75,.35,false);kn.scale.set(1,1.5,.45);g.add(kn);
- const fruits=[];
+const trunkG=new THREE.CylinderGeometry(.24,.4,1.7,10),leafG=new THREE.IcosahedronGeometry(1,1),rootG=new THREE.ConeGeometry(.16,.5,6);
+const trees=[],treeLeafMats=[];
+/* seasons follow the real calendar (like Animal Crossing): foliage shifts slightly through the year */
+function seasonNow(){const m=new Date().getMonth();return m<2||m===11?'winter':m<5?'spring':m<8?'summer':'autumn'}
+const SEASONLEAF={spring:[['#6cbf4a','#8ed05a','#7cc552'],['#5fb24a','#86cc58','#72bf50']],summer:[['#3f9a4a','#56b459','#49a84e'],['#2f8a40','#4aa850','#3a9846']],
+ autumn:[['#e0a032','#c9c24a','#e07a2a'],['#d88a2a','#b8b040','#cf5a2a']],winter:[['#4f7f52','#6a8f62','#5a8558'],['#45754a','#5f8a5c','#527c52']]};
+const FRUITC={apple:'#e0453a',orange:'#f08a24',lemon:'#f2d33a'};
+function fruitMesh(k){const g=new THREE.Group(),c=FRUITC[k];if(k==='lemon'){const b=mesh(sph(.17,12,10),M(c),0,0,0);b.scale.set(1,.82,.82);b.rotation.z=.5;g.add(b);const t=mesh(sph(.04,6,4),M('#d8b82a'),.16,.08,0);g.add(t)}
+ else{g.add(mesh(sph(k==='orange'?.18:.19,12,10),M(c),0,0,0));g.add(mesh(cyl(.012,.012,.08,5),M('#6b4a2a'),0,.2,0))}
+ const l=mesh(sph(.07,6,4),M('#5aa05a'),.07,.2,0);l.scale.set(1.4,.4,.8);l.rotation.z=-.4;g.add(l);return g}
+function makeTree(x,z,kind,fk){const g=new THREE.Group();g.position.set(x,0,z);const bark=M('#9a6a44');g.add(mesh(trunkG,bark,0,.85,0));
+ for(let i=0;i<4;i++){const a=i*1.57+.4,r=mesh(rootG,bark,Math.sin(a)*.34,.14,Math.cos(a)*.34);r.rotation.set(Math.cos(a)*.9,0,-Math.sin(a)*.9);g.add(r)}
+ const kn=mesh(sph(.11,8,6),M('#6b4026'),0,.85,.3,false);kn.scale.set(.8,1.5,.45);g.add(kn);
+ const fruits=[];let face=null;
  if(kind==='pine'){for(const[r,h,y]of[[1.6,1.8,1.7],[1.25,1.6,2.6],[.85,1.3,3.4]])g.add(mesh(new THREE.ConeGeometry(r,h,8),PH(y>3?'#3d915b':'#2e7c4e'),0,y,0))}
- else{const A=kind==='fruit'?['#3f9a4a','#56b459','#49a84e']:['#3a8d45','#5ab95c','#46a04b'];
-  [[0,2.3,0,1.05],[.8,2.25,.3,.78],[-.8,2.3,-.1,.8],[.3,2.3,-.8,.75],[-.3,2.2,.8,.75],[.5,2.95,.2,.78],[-.5,2.9,-.3,.75],[0,3.4,0,.6],[.9,2.7,-.5,.55],[-.85,2.75,.5,.55]].forEach(([a,b,c2,r],i)=>{const m=mesh(leafG,PH(A[i%3]),a,b,c2);m.scale.setScalar(r);m.rotation.set(i,i*2,i*.5);g.add(m)});
-  if(kind==='fruit')for(const[a,b,cz]of[[1.1,2.05,.9],[-1.15,2.45,.7],[.35,3.0,1.0]]){const f=mesh(sph(.19,10,8),M('#e0453a'),a,b,cz);g.add(f);fruits.push(f)}}
- g.rotation.y=srnd()*6;town.add(g);circles.push({x,z,r:.8});const t={x,z,kind,g,fruits,i:trees.length,shake:0};trees.push(t);return t}
-[[-24.5,16],[-1.5,4.5],[-13,11],[-1.5,-4],[24,.5],[12.5,4],[8.5,-1.5]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'fruit'));
+ else{const set=kind==='fruit'?0:1,cl=[[0,2.35,0,1.1],[.85,2.25,.3,.8],[-.85,2.3,-.1,.82],[.3,2.3,-.85,.78],[-.3,2.2,.85,.8],[.5,3.0,.2,.8],[-.5,2.95,-.3,.78],[0,3.45,0,.62],[.95,2.75,-.5,.58],[-.9,2.8,.5,.58],[.55,2.55,.85,.62],[-.6,2.6,-.85,.6]];
+  cl.forEach(([a,b,c2,r],i)=>{const key=set*3+i%3;if(!treeLeafMats[key]){const mm=new THREE.MeshPhongMaterial({color:'#4aa04c',flatShading:true,shininess:0});mm.userData={li:i%3,set};treeLeafMats[key]=mm}const m=mesh(leafG,treeLeafMats[key],a,b,c2);m.scale.setScalar(r);m.rotation.set(i,i*2,i*.5);g.add(m)});
+  if(kind==='fruit'){face=new THREE.Group();g.add(face);   // fruit always on the camera side of the canopy
+   for(const[a,b]of[[-.72,2.1],[.78,2.3],[.05,2.95],[-.45,2.7],[.62,2.85]].slice(0,fk==='lemon'?4:5)){const zf=Math.sqrt(Math.max(0,1.55**2-(a*.75)**2-((b-2.5)*.9)**2))+.05;const f=fruitMesh(fk);f.position.set(a,b,zf);face.add(f);fruits.push(f)}}}
+ const rot=srnd()*6;g.rotation.y=rot;if(face)face.rotation.y=-rot;town.add(g);circles.push({x,z,r:.8});const t={x,z,kind,fk,g,fruits,i:trees.length,shake:0};trees.push(t);return t}
+function applySeason(se=seasonNow()){const P=SEASONLEAF[se];for(const m of treeLeafMats){if(!m)continue;const u=m.userData;m.color.set(P[u.set][u.li])}}
+[[-24.5,16],[-1.5,4.5],[-13,11],[-1.5,-4],[24,.5],[12.5,4],[8.5,-1.5]].forEach((p,i)=>makeTree(tc(p[0]),tc(p[1]),'fruit',['apple','orange','lemon'][i%3]));applySeason();
 [[-15,4],[-23,9],[10,8],[20,6.5],[-25.5,-20],[0,-23],[18,-15],[-12,-24],[20.5,-24],[-9,-9]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
 for(let x=-28;x<=28;x+=3.3){if(x>6&&x<13)continue;srnd();srnd();srnd()}
 for(const sx of[-1,1])for(let z=-25;z<=18;z+=3.3){srnd();srnd();srnd()}
@@ -1412,7 +1423,7 @@ function renderHouse(){while(furnG.children.length)furnG.remove(furnG.children[0
 
 /* ---------------- ground items ---------------- */
 const groundG=new THREE.Group();town.add(groundG);
-function renderGround(){while(groundG.children.length)groundG.remove(groundG.children[0]);for(const it of S.ground){const g=new THREE.Group();g.add(mesh(sph(.22,10,8),M('#e0453a'),0,.22,0));const l=mesh(sph(.08,6,4),M('#5aa05a'),.06,.44,0);l.scale.set(1.4,.5,.8);g.add(l);g.position.set(it.x,0,it.z);groundG.add(g)}}
+function renderGround(){while(groundG.children.length)groundG.remove(groundG.children[0]);for(const it of S.ground){const g=new THREE.Group();const f=fruitMesh(FRUITC[it.k]?it.k:'apple');f.position.y=.2;f.scale.setScalar(1.15);g.add(f);g.position.set(it.x,0,it.z);groundG.add(g)}}
 function refreshTrees(){for(const t of trees)if(t.kind==='fruit'){const ok=(S.trees[t.i]||0)<=S.day;t.fruits.forEach(f=>f.visible=ok)}}
 
 /* ---------------- player ---------------- */
@@ -1909,7 +1920,7 @@ function getAct(){
  const tn=nearNb();if(tn)return{l:'Talk',f:()=>talk(tn)};
  for(const nb of NB)if(Math.hypot(me.x-nb.door.x,me.z-nb.door.z)<1.3)return{l:'Knock',f:()=>{sfx('pop');toast(asleep()?`${nb.n} is asleep. Shh!`:`${nb.n} is out somewhere in town.`)}};
  let gi=-1,gd=1.2;S.ground.forEach((g,i)=>{const d=Math.hypot(g.x-me.x,g.z-me.z);if(d<gd){gd=d;gi=i}});
- if(gi>=0)return{l:'Pick up',f:()=>{const g=S.ground[gi];if(!addItem('apple')){toast('Your bag is full!');sfx('no');return}S.ground.splice(gi,1);renderGround();save();sfx('pop')}};
+ if(gi>=0)return{l:'Pick up',f:()=>{const g=S.ground[gi];if(!addItem(g.k||'apple')){toast('Your bag is full!');sfx('no');return}S.ground.splice(gi,1);renderGround();save();sfx('pop')}};
  const p=fwd(1);for(const t of trees){if(t.kind==='pine')continue;if(Math.hypot(t.x-p.x,t.z-p.z)<1.3)return{l:'Shake',f:()=>shake(t)}}
  for(const d of[1.6,2.2,2.8]){const q=fwd(d),w=waterType(q.x,q.z);if(w){const c=fwd(d+.6),cw=waterType(c.x,c.z)?c:q;return{l:'Cast',f:()=>cast(w,cw.x,cw.z)}}}
  return null}
@@ -1932,8 +1943,8 @@ function talk(nb){nb.talk=true;const nm=S.me.name,fill=t=>t.replace(/\{n\}/g,nm)
  if(S.talked[nb.n]!==S.day){S.talked[nb.n]=S.day;addFr(nb,lvl('charm')>=3?2:1);xp('charm',1);save()}
  sfx('pop');say(nb.n,lines.map(fill),()=>talkMenu(nb))}
 function shake(t){if(S.needs.energy<5){toast("You're too tired. Get some rest!");return}t.shake=.7;sfx('rustle');S.needs.energy=Math.max(0,S.needs.energy-2);
- if(t.kind==='fruit'&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=Math.random()<.2*(lvl('foraging')-1);for(let k=-1;k<=(extra?2:1);k++){const a=a0+k*.7;S.ground.push({k:'apple',x:t.x+Math.sin(a)*1.25,z:t.z+Math.cos(a)*1.25})}refreshTrees();renderGround();save();setTimeout(()=>sfx('pop'),250)}
- else if(t.kind==='fruit')toast('No more apples. They grow back tomorrow.')}
+ if(t.kind==='fruit'&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=Math.random()<.2*(lvl('foraging')-1);for(let k=-1;k<=(extra?2:1);k++){const a=a0+k*.7;S.ground.push({k:t.fk||'apple',x:t.x+Math.sin(a)*1.25,z:t.z+Math.cos(a)*1.25})}refreshTrees();renderGround();save();setTimeout(()=>sfx('pop'),250)}
+ else if(t.kind==='fruit')toast(`No more ${t.fk||'apple'}s. They grow back tomorrow.`)}
 function goIn(){doorEnter('home')}
 /* short walk-through-the-door animations */
 let cine=null;
@@ -2221,7 +2232,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?curRoom()[1]/2-1.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
