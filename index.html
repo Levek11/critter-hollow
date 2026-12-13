@@ -2154,7 +2154,7 @@ function update(dt,T){
  for(const nb of NB){const g=nb.c.g;nb.loc=nb.loc||'town';g.visible=!sl&&nb.loc===loc&&(loc!=='shop'||shopFloor===1);if(sl){if(nb.loc!=='town'){setNbLoc(nb,'town')}nb.v=null;nb.path=null;nb.pose=null;nb.dr=null;nb.x=nb.door.x;nb.z=nb.door.z+.6;continue}
   let mv=false;
   if(nb.talk){const want=Math.atan2(me.x-nb.x,me.z-nb.z);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}
-  else if(Net.on&&!Net.host&&Net.npc[nb.n]){const t=Net.npc[nb.n],nl=NBLOCS[t[3]|0]||'town';if(nl!==nb.loc){setNbLoc(nb,nl);nb.x=t[0];nb.z=t[1]}nb.pose=t[4]===1?'siteat':t[4]===2?'sitdrink':t[4]===3?'sit':null;const dx=t[0]-nb.x,dz=t[1]-nb.z,dd=Math.hypot(dx,dz);if(dd>3){nb.x=t[0];nb.z=t[1]}else{nb.x+=dx*Math.min(1,dt*8);nb.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10)}
+  else if(Net.on&&!Net.host&&Net.npc[nb.n]){const t=Net.npc[nb.n],nl=NBLOCS[t[3]|0]||'town';if(nl!==nb.loc){setNbLoc(nb,nl);nb.x=t[0];nb.z=t[1]}nb.pose=t[4]===1?'siteat':t[4]===2?'sitdrink':t[4]===3?'sit':null;{const dk=t[5]?VISITS[t[5]-1]:null;if(dk!==nb.drSync){if(nb.drSync)rigSet(doorRigOf(nb.drSync),false);if(dk)rigSet(doorRigOf(dk),true);nb.drSync=dk}}const dx=t[0]-nb.x,dz=t[1]-nb.z,dd=Math.hypot(dx,dz);if(dd>3){nb.x=t[0];nb.z=t[1]}else{nb.x+=dx*Math.min(1,dt*8);nb.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10)}
   else if(nb.dr)mv=npcDoorTick(nb,dt);
   else if(nb.loc!=='town')mv=nbInside(nb,dt);
   else if(nb.v&&(nb.v.t+=dt)>90){nb.v=null;nb.path=null}
@@ -2245,7 +2245,7 @@ function netUpdate(dt,T){
  Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'?(meal.pose==='sitdrink'?2:1):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0};
   const j=JSON.stringify(L);if(S.me&&j!==Net.lastLive){Net.lastLive=j;Net.base.child('live/'+Net.pid).set(L)}}
  if(Net.host){Net.clockT+=dt;if(Net.clockT>3){Net.clockT=0;netClock()}
-  Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100,Math.max(0,NBLOCS.indexOf(nb.loc||'town')),nb.pose==='siteat'?1:nb.pose==='sitdrink'?2:nb.pose==='sit'?3:0];if(mayorOut())o.Mayor=[Math.round(MT.x*100)/100,Math.round(MT.z*100)/100,Math.round(MT.rot*100)/100];Net.base.child('npcs').set(o)}}}
+  Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100,Math.max(0,NBLOCS.indexOf(nb.loc||'town')),nb.pose==='siteat'?1:nb.pose==='sitdrink'?2:nb.pose==='sit'?3:0,nb.dr?VISITS.indexOf(nb.dr.k)+1:0];if(mayorOut())o.Mayor=[Math.round(MT.x*100)/100,Math.round(MT.z*100)/100,Math.round(MT.rot*100)/100];Net.base.child('npcs').set(o)}}}
 function claimChar(c){const old=S.me&&S.me.c;if(!Net.on)return Promise.resolve(true);
  return Net.base.child('claims/'+c).transaction(v=>(v==null||v===Net.pid)?Net.pid:undefined).then(r=>{if(!r.committed)return false;if(old&&old!==c)Net.base.child('claims/'+old).transaction(v=>v===Net.pid?null:undefined);return true}).catch(()=>true)}
 function netInit(){
@@ -2280,7 +2280,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?curRoom()[1]/2-1.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
