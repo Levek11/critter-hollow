@@ -2095,7 +2095,7 @@ function fitRoomCam(W,D){const key=[W,D,camera.aspect.toFixed(3)].join(',');if(f
  const box=d=>{cam.position.copy(T).addScaledVector(dir,d);cam.lookAt(T);cam.updateMatrixWorld();let x0=9,x1=-9,y0=9,y1=-9;for(const p of pts){v.set(...p).project(cam);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}return{x0,x1,y0,y1}};
  for(let it=0;it<4;it++){let lo=2,hi=80;for(let k=0;k<30;k++){const m=(lo+hi)/2,b=box(m);const fit=Math.max(b.x1,-b.x0)<=side&&(b.y1-b.y0)<=top-bot;if(fit)hi=m;else lo=m}
   const b=box(hi);best=hi;const shift=((b.y1+b.y0)/2-(top+bot)/2);const up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);T.addScaledVector(up,shift*hi*Math.tan(cam.fov*Math.PI/360));}
- const r={t:T.clone(),p:T.clone().addScaledVector(dir,best)};return fitCache[key]=r}
+ const r={t:T.clone(),p:T.clone().addScaledVector(dir,best*(innerWidth>innerHeight?.92:1))};return fitCache[key]=r}
 let last=performance.now(),saveT=0,camInit=false,warnH=0,warnE=0;const camT=new THREE.Vector3(),camP=new THREE.Vector3(),tip=new THREE.Vector3();
 /* simple town navigation grid + A* so neighbors can find their way around buildings and over bridges */
 var NAV=null;const NR=.625,NO=-26.25,NN=85;
