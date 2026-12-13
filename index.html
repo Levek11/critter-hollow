@@ -1612,7 +1612,7 @@ function openBank(){const wv=S.bells,bv=bankVal(),a=bankAmt;
 let shopFloor=1,shopBuying=false;
 {const W=14,D=10,g=new THREE.Group();g.visible=false;scene.add(g);
  const wood=(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=(y/32)%2?'#b98a5c':'#ad7f52';c.fillRect(0,y,w,30);c.fillStyle='#8a6240';c.fillRect(0,y+30,w,2);c.fillRect((y*41)%w,y,2,30);c.fillRect((y*97+100)%w,y,2,30)}};
- const f1=makeRoom(W,D,wood,'#f4e6c8','#6f8f5a','#7a4b2e',0xffe2b0),f2=makeRoom(W,D,(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=(y/32)%2?'#c4976a':'#b98c5f';c.fillRect(0,y,w,30);c.fillStyle='#93694a';c.fillRect(0,y+30,w,2);c.fillRect((y*59)%w,y,2,30)}},'#eef0dc','#5f7f9a','#7a4b2e',0xfff0d0);
+ const f1=makeRoom(W,D,wood,'#e6d3ad','#5f7f4c','#6a4128',0xffdca4),f2=makeRoom(W,D,(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=(y/32)%2?'#c4976a':'#b98c5f';c.fillRect(0,y,w,30);c.fillStyle='#93694a';c.fillRect(0,y+30,w,2);c.fillRect((y*59)%w,y,2,30)}},'#dfdcc2','#506f88','#6a4128',0xffe6c0);
  g.add(f1);g.add(f2);f1.visible=true;f2.visible=false;f2.remove(f2.children[4]);
  const dk=M('#7a4b2e'),wd=M('#a8734a'),cream=M('#f6efe0');
  // counter + register (floor 1, back left)
@@ -2053,7 +2053,7 @@ function drawSky(T){const W=Math.round(clamp(innerWidth*Math.min(devicePixelRati
 function applySky(T){lerpSeg(S.mins/60);const I=skyI,night=I<.4;
  if(loc==='town'){if(Math.abs(camera.position.x-skyCX)>.02||--skyT<=0){skyT=15;skyCX=camera.position.x;drawSky(T)}scene.background=skyTex;scene.fog.color.copy(skyHor);scene.fog.near=20;scene.fog.far=50;
   sun.intensity=.2+.7*I;hemi.intensity=.35+.42*I;hemi.color.copy(tint);hemi.groundColor.set('#6b8f4e');sun.color.copy(tint).lerp(cA.set('#ffffff'),.35);CURVE.value=.011}
- else{scene.background=homeBg;scene.fog.near=60;scene.fog.far=120;sun.intensity=0;hemi.intensity=loc==='cafe'?.72:loc==='bank'?.8:loc==='hall'?.9:1.05;hemi.color.set(loc==='cafe'?'#ffe6c4':'#ffffff');hemi.groundColor.set(loc==='cafe'?'#9a7450':'#d8c3a0');CURVE.value=0}
+ else{scene.background=homeBg;scene.fog.near=60;scene.fog.far=120;sun.intensity=0;hemi.intensity=loc==='cafe'?.72:loc==='bank'?.8:loc==='shop'?.84:loc==='hall'?.9:1.05;hemi.color.set(loc==='cafe'?'#ffe6c4':'#ffffff');hemi.groundColor.set(loc==='cafe'?'#9a7450':'#d8c3a0');CURVE.value=0}
  skyWin.color.copy(skyHor);bulbMats.forEach(m=>m.emissive.set(night?'#ffd27a':'#000000'));porchGlow.forEach(q=>q.visible=night);{const k=clamp((.5-I)/.25,0,1);lampGlows.forEach(g=>{g.visible=k>0&&loc==='town';g.material.opacity=k})}winMats.forEach(m=>m.emissive.set(night?'#d89a3c':'#000000'));
  waterMats.forEach(m=>m.color.set(night?'#7d92c4':I<.8?'#ffd9c8':'#ffffff'))}
 
