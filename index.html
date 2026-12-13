@@ -1510,10 +1510,10 @@ const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
  for(const x of[-5.4,5.4]){const f=makeFurn('fern');f.position.set(x,0,D/2-.8);g.add(f)}
  {const bx=-5.0,bz=-D/2+.27,bw=1.6,bh=2.3,bd=.46,fw=M('#6a4128');
   for(const sx of[-1,1])g.add(mesh(box(.07,bh,bd),fw,bx+sx*(bw/2-.035),bh/2,bz));g.add(mesh(box(bw,.07,bd),fw,bx,bh-.035,bz),mesh(box(bw-.1,bh,.03),M('#4a2e1c'),bx,bh/2,bz-bd/2+.02),mesh(box(bw+.08,.06,bd+.06),fw,bx,bh+.03,bz));
-  const BC=['#2f5a45','#8a2f2a','#c9a24a','#3c5a86','#6a4a7a','#b8662e','#4a3a2a','#2a6a6a'];let r=3;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  const BC=['#2f5a45','#4a7a5a','#6e9a74','#25463a','#8a8f8c','#6b706e','#a9aeab','#4f5552'];let r=3;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
   for(let i=0;i<5;i++){const y=.08+i*.44;g.add(mesh(box(bw-.1,.05,bd-.04),fw,bx,y,bz));
-   let x=bx-bw/2+.1;while(x<bx+bw/2-.18){const t=.07+rnd()*.06,hh=.24+rnd()*.12;if(i===2&&x>bx+.1){g.add(mesh(sph(.12,10,8),M('#d9a441'),bx+.45,y+.16,bz));break}
-    const bk=mesh(box(t,hh,.28),M(BC[Math.floor(rnd()*BC.length)]),x+t/2,y+.025+hh/2,bz+.02);if(rnd()<.12&&x>bx-bw/2+.3)bk.rotation.z=.25;g.add(bk);x+=t+.01}}}
+   const odd=i%2,xs=odd?bx+.05:bx-bw/2+.1,xe=odd?bx+bw/2-.12:bx-.05;let x=xs;while(x<xe){const t=.07+rnd()*.06,hh=.24+rnd()*.12;
+    const bk=mesh(box(t,hh,.28),M(BC[Math.floor(rnd()*BC.length)]),x+t/2,y+.025+hh/2,bz+.02);if(rnd()<.15&&x>xs+.2)bk.rotation.z=odd?-.25:.25;g.add(bk);x+=t+.01}}}
  const pn=makeKit('penny',0);pn.g.position.set(0,0,-3.2);g.add(pn.g);
  INT.bank={g,W,D,obs:[{x0:-3.6,x1:3.6,z0:-D/2,z1:-1.9},{x0:-5.85,x1:-4.15,z0:-D/2,z1:-D/2+.55},{x0:3.0,x1:W/2,z0:-D/2,z1:-D/2+.4},{x0:-2.3,x1:.9,z0:.3,z1:.5}],circ:[{x:-5.4,z:D/2-.8,r:.5},{x:5.4,z:D/2-.8,r:.5}],door:BANKDOOR,npc:pn}}
 /* bank money: each player has a wallet (S.bells); the bank balance is shared by the town */
