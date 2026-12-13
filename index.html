@@ -2055,7 +2055,9 @@ function doorEnter(k){if(cine)return;if(k==='cafe'&&asleep()){sfx('no');toast(`T
    iris(true,()=>irisAt(f.x,.9,f.z),()=>{cine=null;closeDoorFx(true);doorCam=null;camInit=false;camInit2=false;goInto(k,true);const zD=curRoom()[1]/2;me.x=0;me.z=zD-.1;me.rot=Math.PI;
     setTimeout(()=>{walkTo([[0,zD-1.35]],null,1.9);iris(false,charPt)},220)},560)},1.6)})},Math.atan2(hx+f.w*.82-sx,f.z+.15-sz))},Math.atan2(hx+f.w*.82-sx,f.z+.15-sz))},2.6)}
 function doorExit(){if(cine)return;const zD=curRoom()[1]/2;const k=loc;
- walkTo([[0,zD-.7]],()=>{walkTo([[0,zD+.2]],null,1.9);iris(true,charPt,()=>{cine=null;goOut(true);const f=doorFace(k);me.x=f.x;me.z=f.z-.45;me.rot=0;
+ // only line up first if we're still back in the room; at the door, walk out from right where we stand (no turn-around)
+ const lineUp=me.z<zD-.7?[[0,zD-.7]]:[];
+ walkTo(lineUp.length?lineUp:[[me.x,me.z]],()=>{walkTo([[0,zD+.2]],null,1.9);iris(true,charPt,()=>{cine=null;goOut(true);const f=doorFace(k);me.x=f.x;me.z=f.z-.45;me.rot=0;
   openDoorFx(k);doorFx.t=1;doorFxTick(0);doorCam=f;camInit=false;camInit2=false;sfx('pop');
   setTimeout(()=>{iris(false,()=>irisAt(f.x,.9,f.z));walkTo([[f.x+.1,f.z+.7],[f.x+.45,f.z+1.45]],()=>{closeDoorFx();holdCine(.35,()=>{doorCam=null},0)},1.8)},220)})},2.6)}
 let pulling=false;
