@@ -1554,7 +1554,7 @@ const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
  const bankRig={x:0,y:B,z:FZ,w:1.4,h:2.05,arch:0,depth:.1,mat:M('#7a4a2a'),glowZ:FZ+.055,extras:(hg,w,h,dd)=>{hg.add(mesh(box(.03,h-.1,.02),M('#3e2616'),w/2,h/2,dd+.01));for(const a of[-.12,.12])hg.add(mesh(cyl(.025,.025,.34,6),gold,w/2+a,h*.5,dd+.04));for(const[a,b]of[[-.35,1.45],[.35,1.45],[-.35,.55],[.35,.55]])hg.add(mesh(box(.5,.7,.02),M('#8a5a36'),w/2+a,b,dd+.012))}};
  const out=mergeStatic(g);DOORRIG.bank=doorRig(out,bankRig);out.userData.occ=1;town.add(out);
  // +10% brightness on the porch wall and door while the lanterns are lit
- {const pm=new THREE.MeshBasicMaterial({color:'#1a1a1a',fog:false,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.DstColorFactor,blendDst:THREE.OneFactor,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});bend(pm);
+ {const pm=new THREE.MeshBasicMaterial({color:'#808080',fog:false,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.DstColorFactor,blendDst:THREE.OneFactor,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});bend(pm);
   const dw=bankRig.w/2,dh=B+bankRig.h,top=h+B-.1,pl=(pw,ph,px,py,pz,par)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),pm);q.position.set(px,py,pz);q.visible=false;q.userData.noOcc=1;q.renderOrder=3;par.add(q);porchGlow.push(q)};
   pl(1.5-dw,top-B,-(1.5+dw)/2,(top+B)/2,FZ+.012,out);pl(1.5-dw,top-B,(1.5+dw)/2,(top+B)/2,FZ+.012,out);pl(2*dw,top-dh,0,(top+dh)/2,FZ+.012,out);
   pl(bankRig.w,bankRig.h,bankRig.w/2,bankRig.h/2,bankRig.depth+.026,DOORRIG.bank.hinge)}
