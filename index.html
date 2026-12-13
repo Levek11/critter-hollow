@@ -1247,11 +1247,11 @@ function flowerProto(k){const B=[],C=[],G=[],S=new THREE.SphereGeometry(1,8,6),C
 const KS=.88;
 /* soft contact shadows for indoors (no key light inside) */
 let blobIn=false;const blobs=[],blobTex=canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(40,25,15,.55)');r.addColorStop(.55,'rgba(40,25,15,.32)');r.addColorStop(1,'rgba(40,25,15,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
-const blobMat=new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false});
+const blobMat=new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});
 function addBlob(parent,w,d,y=.015,always){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),blobMat);m.rotation.x=-Math.PI/2;m.position.y=y;m.renderOrder=1;m.userData.always=!!always;m.visible=!!always||blobIn;parent.add(m);if(!always)blobs.push(m);return m}
 function makeKit(id,outfit,opt){if(!ROSTER[id])id='gus';const sp=ROSTER[id],ch=CritterKit.create(THREE,sp,Object.assign({noLine:true},opt||{}));ch.setOutfit(clamp(outfit|0,0,sp.outfits.length-1));ch.root.scale.multiplyScalar(KS);ch.state.emotes=false;
  ch.root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const sc=o.scale,r=g.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z);o.castShadow=r>.13&&!(o.material&&o.material.transparent);o.receiveShadow=false});
- addBlob(ch.root,.95/KS,.8/KS,.02/KS);
+ addBlob(ch.root,.95/KS,.8/KS,.032/KS);
  const w={id,g:ch.root,ch,head:ch.head,pose:'idle',set(p){if(this.pose!==p){this.pose=p;ch.setPose(p)}},tick(dt,T){ch.update(dt,T)}};return w}
 
 function spawnCrit(nb){nb.c=makeKit(nb.id,0);nb.x=nb.door.x;nb.z=nb.door.z+.6;nb.rot=0;nb.wait=rnd(.5,3);nb.tx=nb.x;nb.tz=nb.z;nb.phase=0;nb.talk=false;town.add(nb.c.g)}
