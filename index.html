@@ -1095,9 +1095,9 @@ const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05},DOORRIG={};let cafeRigS
  const shelfT=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#ffe2a6';c.fillRect(0,0,w,h);c.fillStyle='#8a5a36';for(const y of[40,84,124])c.fillRect(0,y,w,6);const J=['#d24a3c','#5f8a3e','#f2c43c','#7a9cc6','#e8a05a','#b07083'];for(let r=0;r<3;r++)for(let i=0;i<6;i++){const x=8+i*20,y=[40,84,124][r];c.fillStyle=J[(i+r*2)%6];c.fillRect(x,y-22,14,22);c.fillStyle='#f6efe0';c.fillRect(x+1,y-26,12,5)}});
  const shelfM=new THREE.MeshLambertMaterial({map:shelfT,emissive:'#000000'});winMats.push(shelfM);
  for(const s of[-1,1]){const x=s*2.2;add(box(1.85,1.45,.1),tim,x,1.6,FZ+.03);add(box(1.65,1.27,.06),shelfM,x,1.6,FZ+.06);for(const a of[-.42,.42])add(box(.05,1.27,.08),tim,x+a,1.6,FZ+.1);add(box(1.65,.05,.08),tim,x,1.82,FZ+.1);add(box(2.0,.12,.3),wood,x,.82,FZ+.15)}
- add(box(1.22,2.55,.1),tim,0,1.275,FZ+.14);const shopRig={x:0,y:.01,z:FZ+.14,w:1.02,h:2.39,arch:0,depth:.1,mat:M('#4f7a4a'),glowZ:FZ+.195,extras:(hg,w,h,d)=>{for(const a of[-.25,.25]){const p=new THREE.Mesh(new THREE.BoxGeometry(.36,.5,.04),warm);p.position.set(w/2+a,1.94,d+.02);hg.add(p)}}};
+ add(box(1.22,2.55,.1),tim,0,1.275,FZ+.14);const shopRig={x:0,y:.01,z:FZ+.14,w:1.02,h:2.39,arch:0,depth:.1,mat:M('#4f7a4a'),glowZ:FZ+.195};
  const oT=canvasTex(128,48,(c,w,h)=>{c.fillStyle='#f6e6c2';c.fillRect(0,0,w,h);c.strokeStyle='#7a4b2e';c.lineWidth=5;c.strokeRect(2,2,w-4,h-4);c.fillStyle='#5a3a24';c.font='700 30px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('OPEN',w/2,h/2+2)});
- const os=new THREE.Mesh(new THREE.PlaneGeometry(.55,.21),new THREE.MeshBasicMaterial({map:oT}));os.position.set(.51,1.54,.105);shopRig.sign=os;window.__shopOpen={tex:oT,m:os};
+ const os=new THREE.Mesh(new THREE.PlaneGeometry(.55,.21),new THREE.MeshBasicMaterial({map:oT}));os.position.set(.51,1.8,.105);shopRig.sign=os;window.__shopOpen={tex:oT,m:os};
  add(box(1.7,.14,.62),stoneM,0,.07,FZ+.43);
  // wall lanterns + hanging basket sign
  for(const s of[-1,1]){const bm=new THREE.MeshLambertMaterial({color:'#fff2c0',emissive:'#000000'});bulbMats.push(bm);const lx=s*.95;add(box(.06,.06,.22),M('#2e3238'),lx,2.25,FZ+.12);add(box(.22,.3,.22),bm,lx,2.1,FZ+.26);add(box(.26,.06,.26),M('#2e3238'),lx,2.28,FZ+.26)}
