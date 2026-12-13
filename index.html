@@ -1428,7 +1428,7 @@ function renderHouse(){while(furnG.children.length)furnG.remove(furnG.children[0
 /* ---------------- ground items ---------------- */
 const groundG=new THREE.Group();town.add(groundG);
 function renderGround(){while(groundG.children.length)groundG.remove(groundG.children[0]);for(const it of S.ground){const g=new THREE.Group();const f=fruitMesh(FRUITC[it.k]?it.k:'apple');f.position.y=.2;f.scale.setScalar(1.15);g.add(f);g.position.set(it.x,0,it.z);groundG.add(g)}}
-function refreshTrees(){for(const t of trees)if(t.kind==='fruit'){const ok=(S.trees[t.i]||0)<=S.day;t.fruits.forEach(f=>f.visible=ok)}}
+function refreshTrees(){for(const t of trees)if(t.kind==='fruit'){const ok=(S.trees[t.i]||0)<=S.day;t.fruits.forEach((f,i)=>f.visible=ok||(i===6&&S.treeLeft&&S.treeLeft[t.i]===S.trees[t.i]))}}
 
 /* ---------------- player ---------------- */
 const me={x:S.pos.x,z:S.pos.z,rot:0,phase:0,speed:0,crit:null};
@@ -1947,7 +1947,7 @@ function talk(nb){nb.talk=true;const nm=S.me.name,fill=t=>t.replace(/\{n\}/g,nm)
  if(S.talked[nb.n]!==S.day){S.talked[nb.n]=S.day;addFr(nb,lvl('charm')>=3?2:1);xp('charm',1);save()}
  sfx('pop');say(nb.n,lines.map(fill),()=>talkMenu(nb))}
 function shake(t){if(S.needs.energy<5){toast("You're too tired. Get some rest!");return}t.shake=.7;sfx('rustle');S.needs.energy=Math.max(0,S.needs.energy-2);
- if(t.kind==='fruit'&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=Math.random()<.2*(lvl('foraging')-1);for(let k=-1;k<=(extra?2:1);k++){const a=a0+k*.7;S.ground.push({k:t.fk||'apple',x:t.x+Math.sin(a)*1.25,z:t.z+Math.cos(a)*1.25})}refreshTrees();renderGround();save();setTimeout(()=>sfx('pop'),250)}
+ if(t.kind==='fruit'&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;S.treeLeft=S.treeLeft||{};xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=Math.random()<.2*(lvl('foraging')-1);const n=extra?7:6;if(!extra)S.treeLeft[t.i]=S.trees[t.i];else delete S.treeLeft[t.i];for(let k=0;k<n;k++){const a=a0+(k-(n-1)/2)*(Math.PI*1.6/n),r=k%2?1.15:1.45;S.ground.push({k:t.fk||'apple',x:t.x+Math.sin(a)*r,z:t.z+Math.cos(a)*r})}refreshTrees();renderGround();save();setTimeout(()=>sfx('pop'),250)}
  else if(t.kind==='fruit')toast(`No more ${t.fk||'apple'}s. They grow back tomorrow.`)}
 function goIn(){doorEnter('home')}
 /* short walk-through-the-door animations */
@@ -2164,12 +2164,12 @@ const ALNUM='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rcode=n=>Array.from({length:n},()
 const netLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'install/?room='+Net.code;
 function addBells(n){S.bells=Math.max(0,S.bells+n);if(Net.on)setTimeout(netPush,0)}  // each player has their own wallet
 function netClock(){if(Net.on)Net.base.child('clock').set({day:S.day,mins:Math.round(S.mins*10)/10})}
-const shObj=()=>({house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null});
+const shObj=()=>({house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null});
 const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
  if(S.me){const b=JSON.stringify(plObj());if(b!==Net.lastPl){Net.lastPl=b;Net.base.child('players/'+Net.pid).set(JSON.parse(b))}}}
 function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle};
- S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
+ S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
  Net.lastSh=JSON.stringify(shObj());
  const sb=ensureStarterBeds(); if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse();
  renderHouse();renderGround();refreshTrees();if(sb)save();const chg=ensureCast();if(chg||oc!==JSON.stringify([S.cast,S.newcomer]))buildNeighbors();if(chg)setTimeout(netPush,50);
