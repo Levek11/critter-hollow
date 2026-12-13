@@ -1505,7 +1505,7 @@ const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
  const sT=canvasTex(320,64,(c,w,h)=>{c.fillStyle='#2f5a45';c.fillRect(0,0,w,h);c.strokeStyle='#d9a441';c.lineWidth=5;c.strokeRect(4,4,w-8,h-8);c.fillStyle='#f6e8c4';c.font='700 30px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Critter Hollow Bank',w/2,h/2+2)});
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.64),new THREE.MeshBasicMaterial({map:sT}));sg.position.set(0,2.75,-D/2+.04);g.add(sg);
  // rope stanchions + plants
- for(const x of[-.85,.85]){const zs=[-1.35,.15,1.65];for(const z of zs)g.add(mesh(cyl(.04,.04,.9,8),gold,x,.45,z),mesh(sph(.07,8,6),gold,x,.92,z),mesh(cyl(.16,.18,.05,12),gold,x,.025,z));
+ for(const x of[-.85,.85]){const zs=[-1.35,.15,1.65];for(const z of zs){if(x>0&&z<0)continue;g.add(mesh(cyl(.04,.04,.9,8),gold,x,.45,z),mesh(sph(.07,8,6),gold,x,.92,z),mesh(cyl(.16,.18,.05,12),gold,x,.025,z))}
   for(let i=x>0?1:0;i<2;i++){const z0=zs[i],z1=zs[i+1];g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x,.82,z0),new THREE.Vector3(x,.55,(z0+z1)/2),new THREE.Vector3(x,.82,z1)),12,.035,6),M('#a8262a')))}}
  for(const x of[-5.4,5.4]){const f=makeFurn('fern');f.position.set(x,0,D/2-.8);g.add(f)}
  {const bx=-5.0,bz=-D/2+.27,bw=1.6,bh=2.3,bd=.46,fw=M('#6a4128');
@@ -1515,7 +1515,7 @@ const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
    const odd=i%2,xs=odd?bx+.05:bx-bw/2+.1,xe=odd?bx+bw/2-.12:bx-.05;let x=xs;while(x<xe){const t=.07+rnd()*.06,hh=.24+rnd()*.12;
     const bk=mesh(box(t,hh,.28),M(BC[Math.floor(rnd()*BC.length)]),x+t/2,y+.025+hh/2,bz+.02);if(rnd()<.15&&x>xs+.2)bk.rotation.z=odd?-.25:.25;g.add(bk);x+=t+.01}}}
  const pn=makeKit('penny',0);pn.g.position.set(0,0,-3.2);g.add(pn.g);
- INT.bank={g,W,D,obs:[{x0:-3.6,x1:3.6,z0:-D/2,z1:-1.9},{x0:-5.85,x1:-4.15,z0:-D/2,z1:-D/2+.55},{x0:3.0,x1:W/2,z0:-D/2,z1:-D/2+.4},{x0:-1.0,x1:-.7,z0:-1.5,z1:1.8},{x0:.7,x1:1.0,z0:0,z1:1.8},{x0:.75,x1:.95,z0:-1.45,z1:-1.25}],circ:[{x:-5.4,z:D/2-.8,r:.5},{x:5.4,z:D/2-.8,r:.5}],door:BANKDOOR,npc:pn}}
+ INT.bank={g,W,D,obs:[{x0:-3.6,x1:3.6,z0:-D/2,z1:-1.9},{x0:-5.85,x1:-4.15,z0:-D/2,z1:-D/2+.55},{x0:3.0,x1:W/2,z0:-D/2,z1:-D/2+.4},{x0:-1.0,x1:-.7,z0:-1.5,z1:1.8},{x0:.7,x1:1.0,z0:0,z1:1.8}],circ:[{x:-5.4,z:D/2-.8,r:.5},{x:5.4,z:D/2-.8,r:.5}],door:BANKDOOR,npc:pn}}
 /* bank money: each player has a wallet (S.bells); the bank balance is shared by the town */
 let bankAmt=1000;const bankVal=()=>Net.on?(Net.bank|0):(S.bank|0);
 function bankAdd(n){return new Promise(res=>{if(!Net.on){if((S.bank|0)+n<0)return res(false);S.bank=(S.bank|0)+n;save();return res(true)}
