@@ -1962,7 +1962,7 @@ function pickTick(dt){if(picking>0)picking-=dt;for(let i=pickAnims.length-1;i>=0
 const falls=[];let shaking=0;
 function shake(t){if(cine||shaking>0)return;if(S.needs.energy<5){toast("You're too tired. Get some rest!");return}
  me.rot=Math.atan2(t.x-me.x,t.z-me.z);shaking=.8;holdCine(.8,null,me.rot);t.shake=.9;sfx('rustle');S.needs.energy=Math.max(0,S.needs.energy-2);leafBurst(t);
- if(t.kind==='fruit'&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;S.treeLeft=S.treeLeft||{};xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=Math.random()<.2*(lvl('foraging')-1);const n=extra?7:6;if(!extra)S.treeLeft[t.i]=S.trees[t.i];else delete S.treeLeft[t.i];
+ if(t.kind==='fruit'&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;S.treeLeft=S.treeLeft||{};xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=false;const n=7;delete S.treeLeft[t.i];
   // pick the n tree fruit nearest to the player's side so they visibly fall toward you
   const cam=new THREE.Vector3(me.x,1.5,me.z),order=t.fruits.map((f,i)=>{const w=new THREE.Vector3();f.getWorldPosition(w);return{f,i,w,d:w.distanceTo(cam)}}).sort((a,b)=>a.d-b.d).slice(0,n);
   const items=[];order.forEach((o,k)=>{const a=a0+(k-(n-1)/2)*(Math.PI*1.6/n),r=k%2?1.15:1.45,it={k:t.fk||'apple',x:t.x+Math.sin(a)*r,z:t.z+Math.cos(a)*r};items.push(it);
