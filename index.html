@@ -1951,13 +1951,13 @@ function talk(nb){nb.talk=true;const nm=S.me.name,fill=t=>t.replace(/\{n\}/g,nm)
 /* picking something up: crouch, lift it overhead for a beat, then it pops into the bag */
 let picking=0;const pickAnims=[];
 function pickUp(gi){if(cine)return;const g=S.ground[gi];if(!g)return;if(!addItem(g.k||'apple')){toast('Your bag is full!');sfx('no');return}
- S.ground.splice(gi,1);renderGround();save();me.rot=Math.atan2(g.x-me.x,g.z-me.z);picking=.9;holdCine(.9,null,me.rot);
+ S.ground.splice(gi,1);renderGround();save();me.rot=Math.atan2(g.x-me.x,g.z-me.z);picking=.7;holdCine(.7,null,me.rot);
  const m=fruitMesh(FRUITC[g.k]?g.k:'apple');m.scale.setScalar(1.15);m.position.set(g.x,.2,g.z);town.add(m);pickAnims.push({m,t:0,x0:g.x,z0:g.z})}
 function pickTick(dt){if(picking>0)picking-=dt;for(let i=pickAnims.length-1;i>=0;i--){const P=pickAnims[i];P.t+=dt;const t=P.t,m=P.m;
- if(t<.28){}                                                             // character bends down to it
- else if(t<.5){const u=(t-.28)/.22;m.position.set(P.x0+(me.x-P.x0)*u,.2+u*1.55,P.z0+(me.z-P.z0)*u)}   // lifted up
- else if(t<.85){m.position.set(me.x,1.75+Math.sin((t-.5)*9)*.04,me.z);m.scale.setScalar(1.15+Math.sin(Math.min(1,(t-.5)/.12)*Math.PI)*.25)}  // held overhead
- else{town.remove(m);pickAnims.splice(i,1);sfx('pop')}}}
+ if(t<.22){}                                                             // reach down to it
+ else if(t<.42){const u=(t-.22)/.2,hx=me.x+Math.sin(me.rot)*.3,hz=me.z+Math.cos(me.rot)*.3;m.position.set(P.x0+(hx-P.x0)*u,.2+u*.25,P.z0+(hz-P.z0)*u);m.scale.setScalar(1.15*(1-u*.85))}   // into the hand, then the pocket
+ else if(t<.45)m.visible=false
+ else{town.remove(m);pickAnims.splice(i,1)}if(t>=.42&&!P.popped){P.popped=1;sfx('pop')}}}
 /* shake a tree: the character grabs the trunk and shakes, the canopy wobbles, leaves flutter, and fruit drops one by one to the ground */
 const falls=[];let shaking=0;
 function shake(t){if(cine||shaking>0)return;if(S.needs.energy<5){toast("You're too tired. Get some rest!");return}
@@ -2135,7 +2135,7 @@ function update(dt,T){
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
  doorFxTick(dt);mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
- c.set(creating?'wave':picking>.62?'pickup':picking>0?'cheer':shaking>0?'shake':pulling?'pull':seated?meal.pose:F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?SEATY:groundY(me.x,me.z);
+ c.set(creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?meal.pose:F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?SEATY:groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
  for(const nb of NB){const g=nb.c.g;nb.loc=nb.loc||'town';g.visible=!sl&&nb.loc===loc&&(loc!=='shop'||shopFloor===1);if(sl){if(nb.loc!=='town'){setNbLoc(nb,'town')}nb.v=null;nb.path=null;nb.pose=null;nb.x=nb.door.x;nb.z=nb.door.z+.6;continue}
