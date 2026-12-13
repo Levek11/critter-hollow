@@ -1170,7 +1170,7 @@ function makeTree(x,z,kind,fk){const g=new THREE.Group();g.position.set(x,0,z);c
  else{const set=kind==='fruit'?0:1,cl=[[0,2.35,0,1.1],[.85,2.25,.3,.8],[-.85,2.3,-.1,.82],[.3,2.3,-.85,.78],[-.3,2.2,.85,.8],[.5,3.0,.2,.8],[-.5,2.95,-.3,.78],[0,3.45,0,.62],[.95,2.75,-.5,.58],[-.9,2.8,.5,.58],[.55,2.55,.85,.62],[-.6,2.6,-.85,.6]];
   cl.forEach(([a,b,c2,r],i)=>{const key=set*3+i%3;if(!treeLeafMats[key]){const mm=new THREE.MeshPhongMaterial({color:'#4aa04c',flatShading:true,shininess:0});mm.userData={li:i%3,set};treeLeafMats[key]=mm}const m=mesh(leafG,treeLeafMats[key],a,b,c2);m.scale.setScalar(r);m.rotation.set(i,i*2,i*.5);g.add(m)});
   if(kind==='fruit'){face=new THREE.Group();g.add(face);   // fruit always on the camera side of the canopy
-   for(const[a,b]of[[-.72,2.1],[.78,2.3],[.05,2.95],[-.45,2.7],[.62,2.85]].slice(0,fk==='lemon'?4:5)){const zf=Math.sqrt(Math.max(0,1.55**2-(a*.75)**2-((b-2.5)*.9)**2))+.05;const f=fruitMesh(fk);f.position.set(a,b,zf);face.add(f);fruits.push(f)}}}
+   for(const[a,b]of[[-.75,2.15],[.75,2.15],[0,2.95]]){const zf=Math.sqrt(Math.max(0,1.55**2-(a*.75)**2-((b-2.5)*.9)**2))+.05;const f=fruitMesh(fk);f.position.set(a,b,zf);face.add(f);fruits.push(f)}}}
  const rot=srnd()*6;g.rotation.y=rot;if(face)face.rotation.y=-rot;town.add(g);circles.push({x,z,r:.8});const t={x,z,kind,fk,g,fruits,i:trees.length,shake:0};trees.push(t);return t}
 function applySeason(se=seasonNow()){const P=SEASONLEAF[se];for(const m of treeLeafMats){if(!m)continue;const u=m.userData;m.color.set(P[u.set][u.li])}}
 [[-24.5,16],[-1.5,4.5],[-13,11],[-1.5,-4],[24,.5],[12.5,4],[8.5,-1.5]].forEach((p,i)=>makeTree(tc(p[0]),tc(p[1]),'fruit',['apple','orange','lemon'][i%3]));applySeason();
