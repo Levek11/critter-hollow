@@ -1693,7 +1693,7 @@ function hzTick(dt){const g=hazel.g,P=g.position;
  let r=Math.atan2(me.x-P.x,me.z-P.z)-g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));g.rotation.y+=r*Math.min(1,dt*8);hazel.set('idle');
  if(HZ.st==='wait'&&!modalKind&&$('dlg').classList.contains('hide')){const tgt=HZ.fl===2?HZSTAIR:HZHOME,p=hzPath(P.x,P.z,tgt.x,tgt.z);HZ.pts=p||[tgt];HZ.st='back'}}
 function openShopItem(k){const F=FURNBY[k],full=S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===k&&x.n<10);
- openModal('shopitem',`<h2>${esc(F.n)}</h2><div class="row" style="border:0"><div class="ico" style="width:64px;height:64px">${icon(k)}</div><div class="nm"><b class="pr">${F.p.toLocaleString()} bells</b><br><small>Takes ${F.tw}×${F.td} tiles · you have ${S.bells.toLocaleString()} bells</small></div></div>
+ openModal('shopitem',`<h2>${esc(F.n)}</h2><div class="row" style="border:0"><div class="ico" style="width:64px;height:64px">${icon(k)}</div><div class="nm"><b class="pr">${F.p.toLocaleString()} bells</b></div></div>
  ${full?'<p class="note">Your bag is full.</p>':S.bells<F.p?"<p class=\"note\">You don't have enough bells.</p>":''}<div class="obtn"><button class="b" data-a="sbuy" data-v="${k}" ${S.bells<F.p||full?'disabled':''}>Buy it</button><button class="b alt" data-a="close">Not now</button></div>`)}
 function openShop(){const sellable=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]}));
  const quick=S.inv.filter(s=>['fish','fruit','junk','dish'].includes(ITEMS[s.k].kind)).reduce((a,s)=>a+ITEMS[s.k].p*s.n,0);
