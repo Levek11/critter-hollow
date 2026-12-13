@@ -1508,7 +1508,6 @@ const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
  for(const x of[-2.2,-.7,.8]){g.add(mesh(cyl(.04,.04,.9,8),gold,x,.45,.4),mesh(sph(.07,8,6),gold,x,.92,.4),mesh(cyl(.16,.18,.05,12),gold,x,.025,.4))}
  for(let i=0;i<2;i++){const x0=-2.2+i*1.5,r=new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x0,.82,.4),new THREE.Vector3(x0+.75,.55,.4),new THREE.Vector3(x0+1.5,.82,.4)),12,.035,6),M('#a8262a'));g.add(r)}
  for(const x of[-5.4,5.4]){const f=makeFurn('fern');f.position.set(x,0,D/2-.8);g.add(f)}
- backWin(g,-4.6,D);
  const pn=makeKit('penny',0);pn.g.position.set(0,0,-3.2);g.add(pn.g);
  INT.bank={g,W,D,obs:[{x0:-3.6,x1:3.6,z0:-D/2,z1:-1.9},{x0:3.0,x1:W/2,z0:-D/2,z1:-D/2+.4},{x0:-2.3,x1:.9,z0:.3,z1:.5}],circ:[{x:-5.4,z:D/2-.8,r:.5},{x:5.4,z:D/2-.8,r:.5}],door:BANKDOOR,npc:pn}}
 /* bank money: each player has a wallet (S.bells); the bank balance is shared by the town */
