@@ -1532,7 +1532,7 @@ const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
   const sur=new THREE.Mesh(new THREE.ExtrudeGeometry(archShape(1.25,1.75),{depth:.06,bevelEnabled:false}),cream);sur.position.y=-.88;gw.add(sur);
   const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(archShape(1.0,1.55),{depth:.1,bevelEnabled:false}),woodD);fr.position.y=-.78;gw.add(fr);
   const gl=new THREE.Mesh(new THREE.ShapeGeometry(archShape(.82,1.42)),wm);gl.position.set(0,-.72,.105);gw.add(gl);
-  gw.add(mesh(box(.05,1.35,.04),woodD,0,-.05,.12));gw.add(mesh(box(.82,.05,.04),woodD,0,.05,.12));gw.add(mesh(box(.82,.05,.04),woodD,0,-.38,.12));
+  gw.add(mesh(box(.05,1.43,.04),woodD,0,-.005,.12));gw.add(mesh(box(.82,.05,.04),woodD,0,.05,.12));gw.add(mesh(box(.82,.05,.04),woodD,0,-.38,.12));
   if(box2){gw.add(mesh(box(1.2,.3,.36),M('#9a6a3e'),0,-.98,.2));for(let i=0;i<7;i++){const fx=-.5+i*.167;gw.add(mesh(sph(.13,8,6),M(i%2?'#5f9a48':'#6aa84f'),fx,-.78,.22));for(const[ox,oy]of[[.04,.1],[-.05,.02]])gw.add(mesh(sph(.06,6,5),M('#fffaf0'),fx+ox,-.78+oy,.33))}}
   else gw.add(mesh(box(1.15,.1,.18),creamD,0,-.82,.08))};
  for(const s of[-1,1]){archWin(s*2.62,FZ+.01,0,1);archWin(s*(w/2+.01),-.2,s*Math.PI/2,0)}
