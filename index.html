@@ -1537,7 +1537,7 @@ const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
  const PZ=FZ+1.1;
  for(const s of[-1,1]){const cx=s*1.45;add(uvBox(.5,h-.25,.5,1.2),cream,cx,h/2+B-.08,PZ);add(box(.66,.2,.66),creamD,cx,B+.1,PZ);add(box(.66,.18,.66),creamD,cx,h+B-.15,PZ);
   add(uvBox(.5,h,.5,1.2),cream,cx,h/2+B,FZ+.2);
-  const lm=new THREE.MeshLambertMaterial({color:'#f6ecd4',emissive:'#000000'});bulbMats.push(lm);add(box(.2,.3,.2),lm,cx+s*.36,B+1.85,PZ);add(cyl(.02,.17,.14,4),M('#2e2a28'),cx+s*.36,B+2.07,PZ,0,Math.PI/4);add(box(.24,.04,.24),M('#2e2a28'),cx+s*.36,B+1.69,PZ);add(box(.2,.04,.04),M('#2e2a28'),cx+s*.28,B+2.0,PZ)}
+  const lm=new THREE.MeshLambertMaterial({color:'#f6ecd4',emissive:'#000000'});bulbMats.push(lm);add(box(.2,.3,.2),lm,cx-s*.36,B+1.85,PZ);add(cyl(.02,.17,.14,4),M('#2e2a28'),cx-s*.36,B+2.07,PZ,0,Math.PI/4);add(box(.24,.04,.24),M('#2e2a28'),cx-s*.36,B+1.69,PZ);add(box(.2,.04,.04),M('#2e2a28'),cx-s*.28,B+2.0,PZ)}
  add(box(3.9,.4,1.5),cream,0,h+B+.1,FZ+.6);
  const tri=new THREE.Shape();tri.moveTo(-2.15,0);tri.lineTo(2.15,0);tri.lineTo(0,1.35);tri.closePath();
  add(new THREE.ExtrudeGeometry(tri,{depth:1.55,bevelEnabled:false}),cream,0,h+B+.3,FZ-.2);
