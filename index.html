@@ -722,7 +722,7 @@ function makeCritter(o){
 const POND={x:POND0.x,z:POND0.z,r:POND0.pr-.4};const SHORE=28.1,BEACH=21,CLH=3.8,CLX=27.8;
 const BRS=BRIDGES.map(([x,z])=>{const r=rivNear(x,z);return{x:r.qx,z:r.qz,tx:r.tx,tz:r.tz}});
 const onBridge=(x,z)=>BRS.some(b=>{const dx=x-b.x,dz=z-b.z;return Math.abs(dx*b.tz-dz*b.tx)<2.1&&Math.abs(dx*b.tx+dz*b.tz)<1.24});
-const groundY=(x,z)=>{if(loc!=='town')return 0;{const dx=x-16.25,lz=z-12.6;if(Math.abs(dx)<1.95&&lz>-.3&&lz<2.6)return lz<1.42?.4:.4*Math.max(0,Math.min(1,(2.6-lz)/1.18))}for(const b of BRS){const dx=x-b.x,dz=z-b.z,a=Math.abs(dx*b.tz-dz*b.tx),l=Math.abs(dx*b.tx+dz*b.tz);if(l<1.5&&a<2.3)return .23*Math.max(0,Math.min(1,(2.3-a)/.45))}return 0};
+const groundY=(x,z)=>{if(loc!=="town")return 0;if(GROUNDS){let y=-1;for(const g of GROUNDS)if(x>g.x0&&x<g.x1&&z>g.z0&&z<g.z1&&g.y>y)y=g.y;if(y>=0)return y}{const dx=x-16.25,lz=z-12.6;if(Math.abs(dx)<1.95&&lz>-.3&&lz<2.6)return lz<1.42?.4:.4*Math.max(0,Math.min(1,(2.6-lz)/1.18))}for(const b of BRS){const dx=x-b.x,dz=z-b.z,a=Math.abs(dx*b.tz-dz*b.tx),l=Math.abs(dx*b.tx+dz*b.tz);if(l<1.5&&a<2.3)return .23*Math.max(0,Math.min(1,(2.3-a)/.45))}return 0};
 function inRiver(x,z,sh=0){if(x<rvMinX||x>rvMaxX)return false;const r=rivNear(x,z);return r.u>-RHW+wv(r.s)+sh&&r.u<RHW+wv(r.s+50)-sh}
 function waterType(x,z){if(z>SHORE)return'sea';if(z<SHORE+.5&&inRiver(x,z,.4))return onBridge(x,z)?null:'river';if(Math.hypot(x-POND.x,z-POND.z)<POND.r)return'pond';return null}
 const boxes=[],circles=[];
@@ -925,9 +925,9 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
   if(o.sill)add(box(w+.26,.08,.16),white,px,py-h/2-.1,pz+.06)};
  const arched=st.type!=='sidegable',dX=styleK==='garden'&&lv?W*.12:styleK==='forest'?W*.18:0;
  const doorW=lv>=3?1.25:1.0,doorH=1.75;let rigSpec=null;
- const door=(px,pz)=>{if(arched){const fr=new THREE.ExtrudeGeometry(archShape(doorW+.24,doorH+.12),{depth:.1,bevelEnabled:false});scaleUV(fr,1);add(fr,trim,px,.38,pz);
-   rigSpec={x:px,y:.4,z:pz+.03,w:doorW,h:doorH,arch:1,depth:.12,mat:doorM,glowZ:pz+.105,extras:styleK==='cottage'?(hg,w,h,d)=>{const hm=new THREE.Mesh(new THREE.CircleGeometry(.24,16,0,Math.PI),wm);hm.position.set(w/2,h-.55,d+.01);hg.add(hm)}:null}}
-  else{add(box(doorW+.2,doorH+.12,.08),trim,px,.4+doorH/2,pz);rigSpec={x:px,y:.4,z:pz-.01,w:doorW,h:doorH,arch:0,depth:.1,mat:doorM,glowZ:pz+.045}}
+ const door=(px,pz)=>{if(arched){const fr=new THREE.ExtrudeGeometry(archShape(doorW+.24,doorH+.5),{depth:.11,bevelEnabled:false});scaleUV(fr,1);add(fr,trim,px,0,pz+.01);
+   rigSpec={x:px,y:.01,z:pz+.05,w:doorW,h:doorH+.39,arch:1,depth:.12,mat:doorM,glowZ:pz+.125,extras:styleK==='cottage'?(hg,w,h,d)=>{const hm=new THREE.Mesh(new THREE.CircleGeometry(.24,16,0,Math.PI),wm);hm.position.set(w/2,h-.55,d+.01);hg.add(hm)}:null}}
+  else{add(box(doorW+.2,doorH+.52,.08),trim,px,(doorH+.52)/2,pz+.06);rigSpec={x:px,y:.01,z:pz+.1,w:doorW,h:doorH+.39,arch:0,depth:.1,mat:doorM,glowZ:pz+.12}}
   add(box(doorW+.6,.14,.55),stoneM,px,.07,pz+.3)};
  let rf;
  if(st.type==='front'){rf=frontRoof(W,D,0,top,W/2*pitch*1.1);
@@ -969,7 +969,7 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
  // name sign
  if(opt.sign){const t=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#fff6e0';c.beginPath();c.roundRect?c.roundRect(3,3,w-6,h-6,20):c.rect(3,3,w-6,h-6);c.fill();c.lineWidth=5;c.strokeStyle='#7a4b2e';c.stroke();c.fillStyle='#4a3a2a';c.font='700 32px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(opt.sign,w/2,h/2+2)});
   const sx=W/2+.15,sz=FZ+1.2;add(box(.08,.9,.08),M('#8a5a3b'),sx,.45,sz);const s=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.3),new THREE.MeshBasicMaterial({map:t,transparent:true}));s.position.set(sx,.95,sz+.05);s.userData.keep=1;g.add(s)}
- const out=mergeStatic(g);out.userData.rig=rigSpec&&doorRig(out,rigSpec);out.userData.box={x0:x-W/2-.35,x1:x+W/2+.35,z0:zFront-D-.35,z1:zFront+(styleK==='manor'?1.0:.3)};out.userData.door={x:dX+x,z:zFront+(styleK==='manor'?1.7:.9)};out.userData.dface={x:dX+x,z:zFront+(styleK==='manor'?.75:0)+.15,w:doorW,h:doorH};
+ const out=mergeStatic(g);out.userData.rig=rigSpec&&doorRig(out,rigSpec);out.userData.box={x0:x-W/2-.35,x1:x+W/2+.35,z0:zFront-D-.35,z1:zFront+(styleK==='manor'?1.0:.3)};out.userData.door={x:dX+x,z:zFront+(styleK==='manor'?1.7:.9)};out.userData.dface={x:dX+x,z:zFront+(styleK==='manor'?.75:0)+.18,w:doorW,h:doorH};
  out.userData.fenceZ=zFront+(styleK==='manor'?1.3:.75);
  {const fz=out.userData.fenceZ,E=[];E.push({x0:x-W/2-.3,x1:x+dX-doorW/2-.55,z0:fz-.16,z1:fz+.16},{x0:x+dX+doorW/2+.55,x1:x+W/2+.3,z0:fz-.16,z1:fz+.16});
   if(opt.mailbox){const mx=x+dX-doorW/2-.4;E.push({x0:mx-.22,x1:mx+.22,z0:fz-.45,z1:fz+.05})}
@@ -1088,10 +1088,10 @@ const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05},DOORRIG={};let cafeRigS
  const shelfT=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#ffe2a6';c.fillRect(0,0,w,h);c.fillStyle='#8a5a36';for(const y of[40,84,124])c.fillRect(0,y,w,6);const J=['#d24a3c','#5f8a3e','#f2c43c','#7a9cc6','#e8a05a','#b07083'];for(let r=0;r<3;r++)for(let i=0;i<6;i++){const x=8+i*20,y=[40,84,124][r];c.fillStyle=J[(i+r*2)%6];c.fillRect(x,y-22,14,22);c.fillStyle='#f6efe0';c.fillRect(x+1,y-26,12,5)}});
  const shelfM=new THREE.MeshLambertMaterial({map:shelfT,emissive:'#000000'});winMats.push(shelfM);
  for(const s of[-1,1]){const x=s*2.2;add(box(1.85,1.45,.1),tim,x,1.6,FZ+.03);add(box(1.65,1.27,.06),shelfM,x,1.6,FZ+.06);for(const a of[-.42,.42])add(box(.05,1.27,.08),tim,x+a,1.6,FZ+.1);add(box(1.65,.05,.08),tim,x,1.82,FZ+.1);add(box(2.0,.12,.3),wood,x,.82,FZ+.15)}
- add(box(1.22,2.15,.1),tim,0,1.42,FZ+.14);const shopRig={x:0,y:.4,z:FZ+.14,w:1.02,h:2.0,arch:0,depth:.1,mat:M('#4f7a4a'),glowZ:FZ+.195,extras:(hg,w,h,d)=>{for(const a of[-.25,.25]){const p=new THREE.Mesh(new THREE.BoxGeometry(.36,.5,.04),warm);p.position.set(w/2+a,1.55,d+.02);hg.add(p)}}};
+ add(box(1.22,2.55,.1),tim,0,1.275,FZ+.14);const shopRig={x:0,y:.01,z:FZ+.14,w:1.02,h:2.39,arch:0,depth:.1,mat:M('#4f7a4a'),glowZ:FZ+.195,extras:(hg,w,h,d)=>{for(const a of[-.25,.25]){const p=new THREE.Mesh(new THREE.BoxGeometry(.36,.5,.04),warm);p.position.set(w/2+a,1.94,d+.02);hg.add(p)}}};
  const oT=canvasTex(128,48,(c,w,h)=>{c.fillStyle='#f6e6c2';c.fillRect(0,0,w,h);c.strokeStyle='#7a4b2e';c.lineWidth=5;c.strokeRect(2,2,w-4,h-4);c.fillStyle='#5a3a24';c.font='700 30px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('OPEN',w/2,h/2+2)});
- const os=new THREE.Mesh(new THREE.PlaneGeometry(.55,.21),new THREE.MeshBasicMaterial({map:oT}));os.position.set(.51,1.15,.105);shopRig.sign=os;window.__shopOpen={tex:oT,m:os};
- add(box(1.7,.4,.62),stoneM,0,.2,FZ+.43);
+ const os=new THREE.Mesh(new THREE.PlaneGeometry(.55,.21),new THREE.MeshBasicMaterial({map:oT}));os.position.set(.51,1.54,.105);shopRig.sign=os;window.__shopOpen={tex:oT,m:os};
+ add(box(1.7,.14,.62),stoneM,0,.07,FZ+.43);
  // wall lanterns + hanging basket sign
  for(const s of[-1,1]){const bm=new THREE.MeshLambertMaterial({color:'#fff2c0',emissive:'#000000'});bulbMats.push(bm);const lx=s*.95;add(box(.06,.06,.22),M('#2e3238'),lx,2.25,FZ+.12);add(box(.22,.3,.22),bm,lx,2.1,FZ+.26);add(box(.26,.06,.26),M('#2e3238'),lx,2.28,FZ+.26)}
  add(box(.06,.06,.75),M('#2e3238'),W/2+.03,2.45,FZ-.25,0,Math.PI/2,0).position.set(W/2+.35,2.45,FZ-.2);
@@ -1105,7 +1105,7 @@ const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05},DOORRIG={};let cafeRigS
  const so=mergeStatic(g);DOORRIG.shop=doorRig(so,shopRig);DOORRIG.shop.hinge.add(shopRig.sign);so.userData.occ=1;town.add(so);boxes.push({x0:SX-W/2-.35,x1:SX+W/2+.95,z0:SZ-D/2-.35,z1:SZ+D/2+.45});circles.push({x:SX-1.35,z:SZ+FZ+.65,r:.45},{x:SX+1.35,z:SZ+FZ+.65,r:.45},{x:SX+W/2+.55,z:SZ+FZ+.6,r:.5})}
 
 /* ---- Town Hall ---- */
-const HALLP={x:-20,z:-9.25},HALLDOOR={x:-20,z:-3.85};
+var GROUNDS=[];const HALLP={x:-20,z:-9.25},HALLDOOR={x:-20,z:-3.85};
 const hallClock=canvasTex(128,128,()=>{});let hallClockK=-1;
 function drawHallClock(){const k=Math.floor(S.mins/5);if(k===hallClockK)return;hallClockK=k;const c=hallClock.image.getContext('2d');c.clearRect(0,0,128,128);
  c.fillStyle='#e8dcc0';c.beginPath();c.arc(64,64,62,0,7);c.fill();c.fillStyle='#4a3a2a';c.beginPath();c.arc(64,64,57,0,7);c.fill();c.fillStyle='#fffaf0';c.beginPath();c.arc(64,64,53,0,7);c.fill();c.fillStyle='#4a3a2a';
@@ -1126,11 +1126,11 @@ function drawHallClock(){const k=Math.floor(S.mins/5);if(k===hallClockK)return;h
  for(const s of[-1,1]){const x=s*3.05;add(box(1.55,1.75,.1),cream,x,2.0,FZ+.02);add(box(1.3,1.5,.08),wm,x,2.0,FZ+.05);for(const a of[-.32,.32])add(box(.06,1.5,.1),frame,x+a,2.0,FZ+.08);for(const b of[-.35,.35])add(box(1.3,.06,.1),frame,x,2.0+b,FZ+.08);add(box(1.7,.12,.22),cream,x,1.1,FZ+.1);add(box(1.7,.16,.16),cream,x,2.95,FZ+.08)}
  for(const s of[-1,1])for(const z of[-1.2,1.2]){const sx=s*(w/2+.02);add(box(.1,1.4,1.1),cream,sx,2.0,z);const gl=add(box(.08,1.2,.9),wm,sx+s*.03,2.0,z);add(box(.1,.06,.9),frame,sx+s*.06,2.0,z);add(box(.1,1.2,.06),frame,sx+s*.06,2.0,z)}
  // central pavilion: cream stone, columns, pediment with clock, own hip roof
- const PW=3.3,PD=1.1,pz=FZ+PD/2-.1,PH2=h+1.1;add(uvBox(PW,PH2,PD+.2,1.6),cream,0,PH2/2+.4,pz-.1);
+ const PW=3.3,PD=1.1,pz=FZ+PD/2-.1,PH2=h+1.1;GROUNDS.push({x0:HALLP.x-(PW+.3)/2,x1:HALLP.x+(PW+.3)/2,z0:HALLP.z+pz-(PD+.5)/2,z1:HALLP.z+pz+.8,y:.3},{x0:HALLP.x-(PW+.9)/2,x1:HALLP.x+(PW+.9)/2,z0:HALLP.z+pz+.4,z1:HALLP.z+pz+1.5,y:.16});add(uvBox(PW,PH2,PD+.2,1.6),cream,0,PH2/2+.4,pz-.1);
  add(uvBox(PW+.3,.3,PD+.5,1.4),hMat('stone','#d8ccb2'),0,.15,pz);add(box(PW+.9,.16,1.1),hMat('stone','#d8ccb2'),0,.08,pz+.95);
  for(const s of[-1,1]){const cx=s*1.25;add(cyl(.2,.23,h-.1,14),M('#f3e8cf'),cx,h/2+.4,pz+.62);add(box(.55,.16,.55),creamD,cx,.4,pz+.62);add(box(.55,.2,.55),creamD,cx,h+.35,pz+.62);add(box(.5,.5,.5),creamD,cx,h+.65,pz+.45)}
  add(box(PW+.3,.34,PD+.6),cream,0,h+.55,pz+.1);
- add(box(1.5,2.3,.1),frame,0,.4+1.15,pz+PD/2);const hallRig={x:0,y:.4,z:pz+PD/2,w:1.3,h:2.1,arch:0,depth:.1,mat:door,glowZ:pz+PD/2+.055,extras:(hg,w,h,d)=>{for(const y of[.7,1.5]){const l=new THREE.Mesh(new THREE.BoxGeometry(1.0,.06,.04),frame);l.position.set(w/2,y,d+.02);hg.add(l)}}};
+ add(box(1.5,2.4,.1),frame,0,.3+1.2,pz+PD/2);const hallRig={x:0,y:.31,z:pz+PD/2,w:1.3,h:2.19,arch:0,depth:.1,mat:door,glowZ:pz+PD/2+.055,extras:(hg,w,h,d)=>{for(const y of[.7,1.5]){const l=new THREE.Mesh(new THREE.BoxGeometry(1.0,.06,.04),frame);l.position.set(w/2,y,d+.02);hg.add(l)}}};
  add(box(1.8,.22,.2),creamD,0,.4+2.42,pz+PD/2+.06);const lp=add(gableGeo(1.6,.3,.16),creamD,0,.4+2.52,pz+PD/2+.04);
  const ptop=h+.4+1.1;add(gableGeo(PW+.4,1.15,.3),cream,0,ptop,pz+PD/2-.05);add(gableGeo(PW-.1,.9,.32),creamD,0,ptop+.12,pz+PD/2-.04);
  const ck=new THREE.Mesh(new THREE.CircleGeometry(.5,28),new THREE.MeshBasicMaterial({map:hallClock,transparent:true}));ck.position.set(0,ptop+.47,pz+PD/2+.13);ck.userData.keep=1;g.add(ck);
@@ -1992,7 +1992,7 @@ function holdCine(sec,cb,face){cine={pts:[],wait:sec,cb,face}}
 function doorFace(k){if(k==='home')return myHouse.userData.dface;
  if(k==='cafe')return{x:CAFEP.x,z:CAFEP.z+2.5+.17,w:1.06,h:2.2};
  if(k==='bank')return{x:BANKP.x,z:BANKP.z+2.6+.1,w:1.4,h:2.05};
- if(k==='shop')return{x:SHOPDOOR.x,z:-21.25+2.5+.24,w:1.02,h:2.0};
+ if(k==='shop')return{x:SHOPDOOR.x,z:-21.25+2.5+.24,w:1.02,h:2.2};
  return{x:HALLP.x,z:HALLP.z+3.55+.1,w:1.3,h:2.1}}
 const doorRigOf=k=>k==='home'?myHouse.userData.rig:DOORRIG[k];
 let doorFx=null,doorCam=null;
