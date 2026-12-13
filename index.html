@@ -872,6 +872,11 @@ const hMat=(kind,col,o)=>{const k='hm'+kind+col+(o?JSON.stringify(o):'');return 
 function uvBox(w,h,d,s=2){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv,dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let i=0;i<4;i++){const j=f*4+i;uv.setXY(j,uv.getX(j)*dims[f][0]/s,uv.getY(j)*dims[f][1]/s)}return g}
 function scaleUV(g,s){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/s,uv.getY(i)/s);return g}
 function gableGeo(w,h,d){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);return scaleUV(g,2)}
+// porch brightening overlays (shown while lanterns are lit): list of [geometry,x,y,z,parent]
+let porchM=null;const PORCH_LIFT='#808080';
+function porchLit(par,list){if(!porchM){porchM=new THREE.MeshBasicMaterial({color:PORCH_LIFT,fog:false,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.DstColorFactor,blendDst:THREE.OneFactor,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});bend(porchM)}
+ for(const[geo,x,y,z,p]of list){const q=new THREE.Mesh(geo,porchM);q.position.set(x,y,z);q.visible=false;q.userData.noOcc=1;q.renderOrder=3;(p||par).add(q);porchGlow.push(q)}}
+const archGeo=(w,h,dx=0)=>{const g=new THREE.ShapeGeometry(archShape(w,h));g.translate(dx,0,0);return g},rectGeo=(w,h)=>new THREE.PlaneGeometry(w,h);
 function archShape(w,h){const s=new THREE.Shape(),r=w/2;s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,h-r);s.absarc(0,h-r,r,0,Math.PI,false);s.closePath();return s}
 // merge child meshes per material into a few draw calls
 function mergeStatic(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),B=new Map(),keep=[];
@@ -1040,7 +1045,7 @@ const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05},DOORRIG={};let cafeRigS
  add(uvBox(.62,1.9,.62,1.2),new THREE.MeshLambertMaterial({map:brickTex('#b5654a')}),W*.36,top+rh*.55+.5,-D*.2);add(box(.78,.14,.78),M('#7a4232'),W*.36,top+rh*.55+1.5,-D*.2);
  // paving
  {const pv=new THREE.Mesh(new THREE.PlaneGeometry(W+.6,2.6),new THREE.MeshLambertMaterial({map:(()=>{const t=hTex('stone','#a3abbd').clone();t.repeat.set(4,1.2);t.needsUpdate=true;return t})()}));pv.rotation.x=-Math.PI/2;pv.position.set(0,.011,FZ+1.25);pv.receiveShadow=true;g.add(pv)}
- {const co=mergeStatic(g);DOORRIG.cafe=doorRig(co,cafeRigSpec);co.userData.occ=1;town.add(co)}boxes.push({x0:CAFEP.x-W/2-.35,x1:CAFEP.x+W/2+.35,z0:CAFEP.z-D/2-.35,z1:CAFEP.z+D/2+.25})
+ {const co=mergeStatic(g);DOORRIG.cafe=doorRig(co,cafeRigSpec);co.userData.occ=1;town.add(co);const R=cafeRigSpec;porchLit(co,[[rectGeo(2.3,2.58),0,.42+1.29,FZ+.012],[archGeo(1.3,2.57),0,0,FZ+.125],[archGeo(R.w,R.h,R.w/2),0,0,R.depth+.006,DOORRIG.cafe.hinge]])}boxes.push({x0:CAFEP.x-W/2-.35,x1:CAFEP.x+W/2+.35,z0:CAFEP.z-D/2-.35,z1:CAFEP.z+D/2+.25})
  // patio: umbrella table, chalkboard, potted shrub
  const P=new THREE.Group(),padd=(geo,m,px,py,pz,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,px,py,pz);o.rotation.set(rx,ry,rz);P.add(o);return o},wd=M('#b07a45'),dk=M('#4a3a2a');
  {const tx=CAFEP.x+3.3,tz=CAFEP.z+5.1;padd(cyl(.5,.5,.06,16),wd,tx,.74,tz);padd(cyl(.05,.07,.74,6),dk,tx,.37,tz);padd(cyl(.03,.03,2.2,6),M('#d9cbb0'),tx,1.1,tz);padd(new THREE.ConeGeometry(1.2,.5,10),M('#f3e7cc'),tx,2.15,tz);padd(cyl(.09,.11,.1,8),M('#ffffff'),tx+.15,.82,tz);
@@ -1104,7 +1109,7 @@ const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05},DOORRIG={};let cafeRigS
  crate(W/2+.55,FZ+.6,.6,.2);crate(W/2+.6,FZ-.15,.5,-.15);crate(W/2+.55,FZ+.6+0,.42,.5);g.children[g.children.length-3].position.y=.6+.21;
  for(const x of[-1.35,1.35]){add(cyl(.32,.28,.6,12),M('#9a6a42'),x,.3,FZ+.65);for(const y of[.12,.48])add(new THREE.TorusGeometry(.31,.025,6,16),M('#5a4a3a'),x,y,FZ+.65,Math.PI/2);for(let i=0;i<6;i++){add(sph(.13,8,6),PH('#4f9a45'),x+Math.cos(i)*.15,.66,FZ+.65+Math.sin(i)*.15);add(sph(.07,6,4),M('#fff6e0'),x+Math.cos(i*1.3)*.16,.78,FZ+.65+Math.sin(i*1.3)*.16)}}
  for(const s of[-1,1])for(const[a,b,r]of[[0,.35,.45],[.3,.3,.32],[-.25,.28,.3]])add(sph(r,10,8),PH('#4f9a45'),s*(W/2+.2)+a*s,b,FZ+.15);
- const so=mergeStatic(g);DOORRIG.shop=doorRig(so,shopRig);DOORRIG.shop.hinge.add(shopRig.sign);so.userData.occ=1;town.add(so);boxes.push({x0:SX-W/2-.35,x1:SX+W/2+.95,z0:SZ-D/2-.35,z1:SZ+D/2+.45});circles.push({x:SX-1.35,z:SZ+FZ+.65,r:.45},{x:SX+1.35,z:SZ+FZ+.65,r:.45},{x:SX+W/2+.55,z:SZ+FZ+.6,r:.5})}
+ const so=mergeStatic(g);DOORRIG.shop=doorRig(so,shopRig);DOORRIG.shop.hinge.add(shopRig.sign);so.userData.occ=1;town.add(so);porchLit(so,[[rectGeo(2.55,H1),0,H1/2,FZ+.012],[rectGeo(1.22,2.55),0,1.275,FZ+.195],[rectGeo(shopRig.w,shopRig.h),shopRig.w/2,shopRig.h/2,shopRig.depth+.045,DOORRIG.shop.hinge]]);boxes.push({x0:SX-W/2-.35,x1:SX+W/2+.95,z0:SZ-D/2-.35,z1:SZ+D/2+.45});circles.push({x:SX-1.35,z:SZ+FZ+.65,r:.45},{x:SX+1.35,z:SZ+FZ+.65,r:.45},{x:SX+W/2+.55,z:SZ+FZ+.6,r:.5})}
 
 /* ---- Town Hall ---- */
 var GROUNDS=[];const HALLP={x:-20,z:-9.25},HALLDOOR={x:-20,z:-3.85};
@@ -1555,11 +1560,8 @@ const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
  const bankRig={x:0,y:B,z:FZ,w:1.4,h:2.05,arch:0,depth:.1,mat:M('#7a4a2a'),glowZ:FZ+.055,extras:(hg,w,h,dd)=>{hg.add(mesh(box(.03,h-.1,.02),M('#3e2616'),w/2,h/2,dd+.01));for(const a of[-.12,.12])hg.add(mesh(cyl(.025,.025,.34,6),gold,w/2+a,h*.5,dd+.04));for(const[a,b]of[[-.35,1.45],[.35,1.45],[-.35,.55],[.35,.55]])hg.add(mesh(box(.5,.7,.02),M('#8a5a36'),w/2+a,b,dd+.012))}};
  const out=mergeStatic(g);DOORRIG.bank=doorRig(out,bankRig);out.userData.occ=1;town.add(out);
- // +10% brightness on the porch wall and door while the lanterns are lit
- {const pm=new THREE.MeshBasicMaterial({color:'#808080',fog:false,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.DstColorFactor,blendDst:THREE.OneFactor,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});bend(pm);
-  const dw=bankRig.w/2,dh=B+bankRig.h,top=h+B-.1,pl=(pw,ph,px,py,pz,par)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),pm);q.position.set(px,py,pz);q.visible=false;q.userData.noOcc=1;q.renderOrder=3;par.add(q);porchGlow.push(q)};
-  pl(1.5-dw,top-B,-(1.5+dw)/2,(top+B)/2,FZ+.012,out);pl(1.5-dw,top-B,(1.5+dw)/2,(top+B)/2,FZ+.012,out);pl(2*dw,top-dh,0,(top+dh)/2,FZ+.012,out);
-  pl(bankRig.w,bankRig.h,bankRig.w/2,bankRig.h/2,bankRig.depth+.026,DOORRIG.bank.hinge)}
+ // brighten the porch wall and door while the lanterns are lit
+ {const dw=bankRig.w/2,dh=B+bankRig.h,top=h+B-.1;porchLit(out,[[rectGeo(1.5-dw,top-B),-(1.5+dw)/2,(top+B)/2,FZ+.012],[rectGeo(1.5-dw,top-B),(1.5+dw)/2,(top+B)/2,FZ+.012],[rectGeo(2*dw,top-dh),0,(top+dh)/2,FZ+.012],[rectGeo(bankRig.w,bankRig.h),bankRig.w/2,bankRig.h/2,bankRig.depth+.026,DOORRIG.bank.hinge]])}
  boxes.push({x0:BANKP.x-w/2-.15,x1:BANKP.x+w/2+.15,z0:BANKP.z-d/2-.15,z1:BANKP.z+FZ+.45},{x0:BANKP.x-2.05,x1:BANKP.x-1.45,z0:BANKP.z+FZ,z1:BANKP.z+PZ+.3},{x0:BANKP.x+1.45,x1:BANKP.x+2.05,z0:BANKP.z+FZ,z1:BANKP.z+PZ+.3});
  for(const x of[-w/2-.3,w/2+.3])circles.push({x:BANKP.x+x,z:BANKP.z+FZ-.2,r:.6});
  // props: stone bench (front right) and a $ banner pole (front left)
