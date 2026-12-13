@@ -2093,7 +2093,18 @@ function pickBench(nb,k){const I=INT[k],ez=I.D/2-.35,v=nb.v,free=I.benchSeats.fi
  else{const ax=Math.sign(b[0])*4.3;v.pts=[[0,ez-.4],[ax,b[1]],[b[0],b[1]]];v.out=[[ax,b[1]],[0,ez-.4],[0,ez]]}
  v.stay=rnd(20,40);return true}
 function enterBuilding(nb){const k=nb.v.k,I=INT[k];setNbLoc(nb,k);nb.x=0;nb.z=I.D/2-.35;nb.rot=Math.PI;planInside(nb,k)}
-function leaveBuilding(nb){const k=nb.loc,D=visitDoor(k);setNbLoc(nb,'town');nb.x=D.x;nb.z=D.z+.35;nb.rot=0;nb.v=null;nb.path=null;nb.tx=D.x+rnd(-1,1);nb.tz=D.z+rnd(1.2,2);nb.wait=0}
+/* neighbors use the real doors too: the door swings open, they walk into (or out of) the warm doorway, it swings shut */
+const rigAnim=new Map();
+function rigSet(r,open){if(!r)return;const a=rigAnim.get(r)||{t:doorFx&&doorFx.r===r?doorFx.t:0,open};a.open=open;rigAnim.set(r,a);r.glow.visible=true}
+function rigTick(dt){for(const[r,a]of rigAnim){if(doorFx&&doorFx.r===r){rigAnim.delete(r);continue}a.t=clamp(a.t+(a.open?dt:-dt*1.2)/.45,0,1);const e=a.open?1-Math.pow(1-a.t,2.2):a.t*a.t*(3-2*a.t);r.hinge.rotation.y=-e*1.85;if(!a.open&&a.t<=0){r.hinge.rotation.y=0;r.glow.visible=false;rigAnim.delete(r)}}}
+function npcDoorTick(nb,dt){const d=nb.dr;d.t+=dt;const f=doorFace(d.k),r=doorRigOf(d.k);
+ if(d.phase==='in'){if(d.t<.4){let a=Math.PI-nb.rot;a=Math.atan2(Math.sin(a),Math.cos(a));nb.rot+=a*Math.min(1,dt*10);return false}
+  const tx=f.x,tz=f.z-.55,dx=tx-nb.x,dz=tz-nb.z,dd=Math.hypot(dx,dz);if(dd>.05){const st=Math.min(dd,1.4*dt);nb.x+=dx/dd*st;nb.z+=dz/dd*st;nb.rot=Math.atan2(dx,dz);return true}
+  nb.dr=null;rigSet(r,false);enterBuilding(nb);return false}
+ const tx=f.x,tz=f.z+1.0,dx=tx-nb.x,dz=tz-nb.z,dd=Math.hypot(dx,dz);if(d.t<.35)return false;if(dd>.05){const st=Math.min(dd,1.4*dt);nb.x+=dx/dd*st;nb.z+=dz/dd*st;nb.rot=Math.atan2(dx,dz);return true}
+ nb.dr=null;rigSet(r,false);nb.wait=.4;return false}
+function startDoorIn(nb){const k=nb.v.k;nb.dr={phase:'in',k,t:0};rigSet(doorRigOf(k),true)}
+function leaveBuilding(nb){const k=nb.loc,D=visitDoor(k),f=doorFace(k);setNbLoc(nb,'town');nb.x=f.x;nb.z=f.z-.5;nb.rot=0;nb.dr={phase:'out',k,t:0};rigSet(doorRigOf(k),true);nb.v=null;nb.path=null;nb.tx=D.x+rnd(-1,1);nb.tz=D.z+rnd(1.2,2);nb.wait=0}
 function nbInside(nb,dt){const v=nb.v;if(!v){leaveBuilding(nb);return false}
  if(v.stage==='walkin'||v.stage==='walkout'){if(!v.pts.length){if(v.stage==='walkout'){leaveBuilding(nb);return false}v.stage='stay';if(v.sitPose){nb.pose=v.sitPose}if(v.face!=null)nb.rot=v.face;return false}
   const[tx,tz]=v.pts[0],dx=tx-nb.x,dz=tz-nb.z,dd=Math.hypot(dx,dz);if(dd<.06){v.pts.shift();return true}const st=Math.min(dd,1.5*dt);nb.x+=dx/dd*st;nb.z+=dz/dd*st;
@@ -2136,21 +2147,22 @@ function update(dt,T){
  if(loc==='home'&&!homeGo){const[W,D]=homeDims();if(Math.abs(me.x)>W/2-.05&&Math.abs(me.z-DOORZ(D))<.6){homeGo=1;setTimeout(()=>homeGo=0,1800);goHomeRoom(homeRoom!=='living'?'living':me.x<0?'left':'right')}}
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
- doorFxTick(dt);mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
+ doorFxTick(dt);rigTick(dt);mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
  c.set(creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?meal.pose:F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?SEATY:groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
- for(const nb of NB){const g=nb.c.g;nb.loc=nb.loc||'town';g.visible=!sl&&nb.loc===loc&&(loc!=='shop'||shopFloor===1);if(sl){if(nb.loc!=='town'){setNbLoc(nb,'town')}nb.v=null;nb.path=null;nb.pose=null;nb.x=nb.door.x;nb.z=nb.door.z+.6;continue}
+ for(const nb of NB){const g=nb.c.g;nb.loc=nb.loc||'town';g.visible=!sl&&nb.loc===loc&&(loc!=='shop'||shopFloor===1);if(sl){if(nb.loc!=='town'){setNbLoc(nb,'town')}nb.v=null;nb.path=null;nb.pose=null;nb.dr=null;nb.x=nb.door.x;nb.z=nb.door.z+.6;continue}
   let mv=false;
   if(nb.talk){const want=Math.atan2(me.x-nb.x,me.z-nb.z);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}
   else if(Net.on&&!Net.host&&Net.npc[nb.n]){const t=Net.npc[nb.n],nl=NBLOCS[t[3]|0]||'town';if(nl!==nb.loc){setNbLoc(nb,nl);nb.x=t[0];nb.z=t[1]}nb.pose=t[4]===1?'siteat':t[4]===2?'sitdrink':t[4]===3?'sit':null;const dx=t[0]-nb.x,dz=t[1]-nb.z,dd=Math.hypot(dx,dz);if(dd>3){nb.x=t[0];nb.z=t[1]}else{nb.x+=dx*Math.min(1,dt*8);nb.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10)}
+  else if(nb.dr)mv=npcDoorTick(nb,dt);
   else if(nb.loc!=='town')mv=nbInside(nb,dt);
   else if(nb.v&&(nb.v.t+=dt)>90){nb.v=null;nb.path=null}
   else if(nb.wait>0)nb.wait-=dt;
   else{const dx=nb.tx-nb.x,dz=nb.tz-nb.z,dd=Math.hypot(dx,dz);
    if(dd<.2&&nb.path&&nb.path.length){const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}
    else if(dd<.2){nb.path=null;const v=nb.v;
-    if(v){const D=visitDoor(v.k);if(Math.hypot(D.x-nb.x,D.z-nb.z)<1.0){enterBuilding(nb)}else{const pth=navPath(nb.x,nb.z,D.x,D.z+.2);if(pth&&pth.length){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}else nb.v=null}}
+    if(v){const D=visitDoor(v.k);if(Math.hypot(D.x-nb.x,D.z-nb.z)<1.0){startDoorIn(nb)}else{const pth=navPath(nb.x,nb.z,D.x,D.z+.2);if(pth&&pth.length){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}else nb.v=null}}
     else{nb.wait=rnd(2,6);const far=Math.hypot(nb.door.x-nb.x,nb.door.z-nb.z)>9;
      if(!far&&Math.random()<.3&&!(Net.on&&!Net.host)){const k=VISITS[Math.floor(Math.random()*VISITS.length)];if(k!=='cafe'||!asleep())startVisit(nb,k)}
      if(!nb.v&&far){const pth=navPath(nb.x,nb.z,nb.door.x,nb.door.z+1.5);if(pth){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}}
