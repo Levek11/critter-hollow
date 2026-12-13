@@ -827,7 +827,7 @@ function cliffPath(segs){const out=[];for(const sg of segs){if(sg.arc){const[cx,
  // a couple of rocks where the side cliffs meet the beach
  for(const[x,z,s]of[[-26,24.5,.9],[-25.2,26.4,.55],[26.1,23.6,.8],[25.4,25.8,.6]]){const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.5,z);r.rotation.set(x,z,s);town.add(r);circles.push({x,z,r:s+.3})}
 }
-const winMats=[],bulbMats=[];
+const winMats=[],bulbMats=[],porchGlow=[];
 const PH=c=>matCache['p'+c]||(matCache['p'+c]=new THREE.MeshPhongMaterial({color:c,flatShading:true,shininess:0}));
 function makeBuilding(x,z,w,d,h,wall,roof,sign){
  const g=new THREE.Group();g.position.set(x,0,z);
@@ -1553,6 +1553,11 @@ const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
  const bankRig={x:0,y:B,z:FZ,w:1.4,h:2.05,arch:0,depth:.1,mat:M('#7a4a2a'),glowZ:FZ+.055,extras:(hg,w,h,dd)=>{hg.add(mesh(box(.03,h-.1,.02),M('#3e2616'),w/2,h/2,dd+.01));for(const a of[-.12,.12])hg.add(mesh(cyl(.025,.025,.34,6),gold,w/2+a,h*.5,dd+.04));for(const[a,b]of[[-.35,1.45],[.35,1.45],[-.35,.55],[.35,.55]])hg.add(mesh(box(.5,.7,.02),M('#8a5a36'),w/2+a,b,dd+.012))}};
  const out=mergeStatic(g);DOORRIG.bank=doorRig(out,bankRig);out.userData.occ=1;town.add(out);
+ // +10% brightness on the porch wall and door while the lanterns are lit
+ {const pm=new THREE.MeshBasicMaterial({color:'#1a1a1a',fog:false,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.DstColorFactor,blendDst:THREE.OneFactor,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});bend(pm);
+  const dw=bankRig.w/2,dh=B+bankRig.h,top=h+B-.1,pl=(pw,ph,px,py,pz,par)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),pm);q.position.set(px,py,pz);q.visible=false;q.userData.noOcc=1;q.renderOrder=3;par.add(q);porchGlow.push(q)};
+  pl(1.5-dw,top-B,-(1.5+dw)/2,(top+B)/2,FZ+.012,out);pl(1.5-dw,top-B,(1.5+dw)/2,(top+B)/2,FZ+.012,out);pl(2*dw,top-dh,0,(top+dh)/2,FZ+.012,out);
+  pl(bankRig.w,bankRig.h,bankRig.w/2,bankRig.h/2,bankRig.depth+.026,DOORRIG.bank.hinge)}
  boxes.push({x0:BANKP.x-w/2-.15,x1:BANKP.x+w/2+.15,z0:BANKP.z-d/2-.15,z1:BANKP.z+FZ+.45},{x0:BANKP.x-2.05,x1:BANKP.x-1.45,z0:BANKP.z+FZ,z1:BANKP.z+PZ+.3},{x0:BANKP.x+1.45,x1:BANKP.x+2.05,z0:BANKP.z+FZ,z1:BANKP.z+PZ+.3});
  for(const x of[-w/2-.3,w/2+.3])circles.push({x:BANKP.x+x,z:BANKP.z+FZ-.2,r:.6});
  // props: stone bench (front right) and a $ banner pole (front left)
@@ -2042,7 +2047,7 @@ function applySky(T){lerpSeg(S.mins/60);const I=skyI,night=I<.4;
  if(loc==='town'){if(Math.abs(camera.position.x-skyCX)>.02||--skyT<=0){skyT=15;skyCX=camera.position.x;drawSky(T)}scene.background=skyTex;scene.fog.color.copy(skyHor);scene.fog.near=20;scene.fog.far=50;
   sun.intensity=.2+.7*I;hemi.intensity=.35+.42*I;hemi.color.copy(tint);hemi.groundColor.set('#6b8f4e');sun.color.copy(tint).lerp(cA.set('#ffffff'),.35);CURVE.value=.011}
  else{scene.background=homeBg;scene.fog.near=60;scene.fog.far=120;sun.intensity=0;hemi.intensity=loc==='cafe'?.72:loc==='bank'?.8:loc==='hall'?.9:1.05;hemi.color.set(loc==='cafe'?'#ffe6c4':'#ffffff');hemi.groundColor.set(loc==='cafe'?'#9a7450':'#d8c3a0');CURVE.value=0}
- skyWin.color.copy(skyHor);bulbMats.forEach(m=>m.emissive.set(night?'#ffd27a':'#000000'));{const k=clamp((.5-I)/.25,0,1);lampGlows.forEach(g=>{g.visible=k>0&&loc==='town';g.material.opacity=k})}winMats.forEach(m=>m.emissive.set(night?'#d89a3c':'#000000'));
+ skyWin.color.copy(skyHor);bulbMats.forEach(m=>m.emissive.set(night?'#ffd27a':'#000000'));porchGlow.forEach(q=>q.visible=night);{const k=clamp((.5-I)/.25,0,1);lampGlows.forEach(g=>{g.visible=k>0&&loc==='town';g.material.opacity=k})}winMats.forEach(m=>m.emissive.set(night?'#d89a3c':'#000000'));
  waterMats.forEach(m=>m.color.set(night?'#7d92c4':I<.8?'#ffd9c8':'#ffffff'))}
 
 /* ---------------- loop ---------------- */
