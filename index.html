@@ -1233,6 +1233,7 @@ function flowerProto(k){const B=[],C=[],G=[],S=new THREE.SphereGeometry(1,8,6),C
 {const N=90,m=new THREE.Matrix4(),c=new THREE.Color();let i=0,tries=0;const spots=[];
  const ftaken=new Set();while(i<N&&tries<2000){tries++;const x=tc(srnd()*52-26),z=tc(srnd()*44-26);if(ftaken.has(x+','+z))continue;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>19||(x>12&&x<22&&z>-11&&z<-1.5)||(x>8&&x<18.5&&z>-19.6&&z<-14.5)||(x>-26&&x<-13&&z>-6.5&&z<-1)||SLOTS.some(q=>Math.abs(x-q.x)<3.4&&Math.abs(z-q.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
   ftaken.add(x+','+z);spots.push([x,z]);i++}
+ for(let j=spots.length-1;j>=0;j--){const[x,z]=spots[j];if(Math.abs(x-16.25)<2.8&&z>12&&z<16)spots.splice(j,1)}// keep the bank steps clear
  const hsh=(a,b)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
  // group the flowers into little patches of the same kind
  const per=FLOWERS.map(()=>[]);spots.forEach(([x,z])=>{const fk=Math.floor(hsh(Math.floor(x/6),Math.floor(z/6))*FLOWERS.length)%FLOWERS.length,F=FLOWERS[fk],col=F.c[Math.floor(hsh(x,z)*F.c.length)%F.c.length];
