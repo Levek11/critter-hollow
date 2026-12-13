@@ -1178,6 +1178,8 @@ function makeTree(x,z,kind,fk,nf=3){const rot=srnd()*6,g=new THREE.Group();g.pos
  g.rotation.y=rot;if(face)face.rotation.y=-rot;town.add(g);circles.push({x,z,r:.8});const t={x,z,kind,fk,g,fruits,i:trees.length,shake:0};trees.push(t);return t}
 function applySeason(se=seasonNow()){const P=SEASONLEAF[se];for(const m of treeLeafMats){if(!m)continue;const u=m.userData;m.color.set(P[u.set][u.li])}}
 [[-24.5,16],[-1.5,4.5],[-13,11],[-1.5,-4],[24,.5],[12.5,4],[8.5,-1.5]].forEach((p,i)=>makeTree(tc(p[0]),tc(p[1]),'fruit',['apple','orange','lemon'][i%3],7));applySeason();
+var FRUIT_RESET=1;  // bump to regrow every fruit tree once, for everyone
+if((S.fr|0)<FRUIT_RESET){S.trees={};S.treeLeft={};S.fr=FRUIT_RESET}
 [[-15,4],[-23,9],[10,8],[20,6.5],[-25.5,-20],[0,-23],[18,-15],[-12,-24],[20.5,-24],[-9,-9]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
 for(let x=-28;x<=28;x+=3.3){if(x>6&&x<13)continue;srnd();srnd();srnd()}
 for(const sx of[-1,1])for(let z=-25;z<=18;z+=3.3){srnd();srnd();srnd()}
@@ -2192,13 +2194,13 @@ const ALNUM='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rcode=n=>Array.from({length:n},()
 const netLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'install/?room='+Net.code;
 function addBells(n){S.bells=Math.max(0,S.bells+n);if(Net.on)setTimeout(netPush,0)}  // each player has their own wallet
 function netClock(){if(Net.on)Net.base.child('clock').set({day:S.day,mins:Math.round(S.mins*10)/10})}
-const shObj=()=>({house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null});
+const shObj=()=>({fr:S.fr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null});
 const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
  if(S.me){const b=JSON.stringify(plObj());if(b!==Net.lastPl){Net.lastPl=b;Net.base.child('players/'+Net.pid).set(JSON.parse(b))}}}
 function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle};
- S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
- Net.lastSh=JSON.stringify(shObj());
+ S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.fr=v.fr|0;let frReset=false;if(S.fr<FRUIT_RESET){S.trees={};S.treeLeft={};S.fr=FRUIT_RESET;frReset=true}S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
+ Net.lastSh=frReset?'':JSON.stringify(shObj());if(frReset)setTimeout(netPush,50);
  const sb=ensureStarterBeds(); if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse();
  renderHouse();renderGround();refreshTrees();if(sb)save();const chg=ensureCast();if(chg||oc!==JSON.stringify([S.cast,S.newcomer]))buildNeighbors();if(chg)setTimeout(netPush,50);
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
