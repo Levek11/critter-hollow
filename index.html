@@ -181,7 +181,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 <script src="characters/waddle/spec.js"></script><script>ROSTER.waddle=CHARACTER</script>
 <script src="characters/barnaby/spec.js"></script><script>ROSTER.barnaby=CHARACTER</script>
 <script src="characters/hazel/spec.js"></script><script>ROSTER.hazel=CHARACTER</script>
-<script src="characters/penny/spec.js"></script><script>ROSTER.penny=CHARACTER</script>
+<script src="characters/rocco/spec.js"></script><script>ROSTER.rocco=CHARACTER</script>
 <script src="characters/daisy/spec.js"></script><script>ROSTER.daisy=CHARACTER</script>
 <script src="characters/ziggy/spec.js"></script><script>ROSTER.ziggy=CHARACTER</script>
 <script src="characters/coco/spec.js"></script><script>ROSTER.coco=CHARACTER</script>
@@ -1400,7 +1400,7 @@ function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clear
 let dlgQ=[],dlgDone=null;
 const fmt=t=>{let h=esc(t).replace(/\*(.+?)\*/g,'<span class="hl">$1</span>');if(S.me&&S.me.name){const n=esc(S.me.name);h=h.split(n).join('<span class="pn">'+n+'</span>')}return h};
 let talker=null,talkTO=0;
-function speakerFor(name){if(name==='Hazel')return hazel;if(name==='Penny')return INT.bank&&INT.bank.npc;if(name===MAYOR)return mayorOut()&&loc==='town'?MT.c:INT.hall&&INT.hall.npc;if(name===BARISTA)return INT.cafe&&INT.cafe.npc;const nb=NB.find(n=>n.n===name);return nb?nb.c:null}
+function speakerFor(name){if(name==='Hazel')return hazel;if(name==='Rocco')return INT.bank&&INT.bank.npc;if(name===MAYOR)return mayorOut()&&loc==='town'?MT.c:INT.hall&&INT.hall.npc;if(name===BARISTA)return INT.cafe&&INT.cafe.npc;const nb=NB.find(n=>n.n===name);return nb?nb.c:null}
 function lip(name,text){if(talker){talker.ch.talk(false)}clearTimeout(talkTO);talker=speakerFor(name);if(!talker)return;talker.ch.setExpr('happy');talker.ch.talk(true);const w=talker;talkTO=setTimeout(()=>{w.ch.talk(false)},Math.min(3200,400+String(text).length*38))}
 function unlip(){clearTimeout(talkTO);if(talker){talker.ch.talk(false);talker.ch.setExpr('neutral')}talker=null}
 function say(name,lines,done){dlgQ=lines.slice();dlgDone=done||null;$('dlgN').textContent=name;const t=dlgQ.shift();$('dlgT').innerHTML=fmt(t);lip(name,t);$('dlg').classList.remove('hide')}
@@ -1514,7 +1514,7 @@ const BANKP={x:16.25,z:10},BANKDOOR={x:16.25,z:14.55};
   for(let i=0;i<5;i++){const y=.08+i*.44;g.add(mesh(box(bw-.1,.05,bd-.04),fw,bx,y,bz));
    const odd=i%2,xs=odd?bx+.05:bx-bw/2+.1,xe=odd?bx+bw/2-.12:bx-.05;let x=xs;while(x<xe){const t=.07+rnd()*.06,hh=.24+rnd()*.12;
     const bk=mesh(box(t,hh,.28),M(BC[Math.floor(rnd()*BC.length)]),x+t/2,y+.025+hh/2,bz+.02);if(rnd()<.15&&x>xs+.2)bk.rotation.z=odd?-.25:.25;g.add(bk);x+=t+.01}}}
- const pn=makeKit('penny',0);pn.g.position.set(0,0,-3.2);g.add(pn.g);
+ const pn=makeKit('rocco',0);pn.g.position.set(0,0,-3.2);g.add(pn.g);
  INT.bank={g,W,D,obs:[{x0:-3.6,x1:3.6,z0:-D/2,z1:-1.9},{x0:-5.85,x1:-4.15,z0:-D/2,z1:-D/2+.55},{x0:3.0,x1:W/2,z0:-D/2,z1:-D/2+.4},{x0:-1.0,x1:-.7,z0:-1.5,z1:1.8},{x0:.7,x1:1.0,z0:0,z1:1.8}],circ:[{x:-5.4,z:D/2-.8,r:.5},{x:5.4,z:D/2-.8,r:.5}],door:BANKDOOR,npc:pn}}
 /* bank money: each player has a wallet (S.bells); the bank balance is shared by the town */
 let bankAmt=1000;const bankVal=()=>Net.on?(Net.bank|0):(S.bank|0);
@@ -1842,7 +1842,7 @@ function getAct(){
   if(loc==='hall'&&me.z<-I.D/2+3.6&&Math.abs(me.x)<2.6)return mayorOutHours()?{l:'Read',f:()=>{sfx('pop');say('Note on the desk',[`Out for a stroll around town. Come find me! — ${MAYOR}`])}}:{l:'Talk',f:talkMayor};
   if(loc==='hall'&&Math.hypot(me.x-I.board.x,me.z-I.board.z)<1.5)return{l:'Read',f:openNews};
   if(loc==='shop')return shopAct();
-  if(loc==='bank'&&me.z<-1.3&&Math.abs(me.x)<3.4)return{l:'Talk',f:()=>say('Penny',["Welcome to the Critter Hollow Bank! Your bells are safe with me."],openBank)};
+  if(loc==='bank'&&me.z<-1.3&&Math.abs(me.x)<3.4)return{l:'Talk',f:()=>say('Rocco',["Welcome to the Critter Hollow Bank! Your bells are safe with me."],openBank)};
   return null}
  if(Math.hypot(me.x-CAFEDOOR.x,me.z-CAFEDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('cafe')};
  if(Math.hypot(me.x-HALLDOOR.x,me.z-HALLDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('hall')};

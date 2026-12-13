@@ -1,4 +1,4 @@
-window.CHARACTER={id:'penny',name:'Penny',title:'Penny the raccoon',subtitle:'Bank teller · Critter Hollow',pronoun:'her',line:"Every bell counts, dear. Shall I tuck some away for you?",
+window.CHARACTER={id:'rocco',name:'Rocco',title:'Rocco the raccoon',subtitle:'Bank teller · Critter Hollow',pronoun:'him',line:"Every bell counts, friend. Shall I tuck some away for you?",
  colors:{fur:'#8f8079',mark:'#4a3a32',tail:'#8f8079',ear:'#6e5f58',leg:'#3e302a',foot:'#3e302a',paw:'#3e302a',dark:'#1e1614',pink:'#f2a5a8'},
  head:{scale:[1.14,.95,.98]},ears:'bear',tail:'stripe',arms:'paw',feet:'paw',
  eyes:{x:24,y:88,rx:25,ry:33,brow:'#2e2420',browY:66},
