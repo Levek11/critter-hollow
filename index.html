@@ -1969,6 +1969,8 @@ function shake(t){if(cine||shaking>0)return;if(S.needs.energy<5){toast("You're t
    const m=fruitMesh(it.k);m.scale.setScalar(1.3);m.position.copy(o.w);m.visible=false;town.add(m);falls.push({m,src:o.f,from:o.w.clone(),to:new THREE.Vector3(it.x,.2,it.z),t:-.3-k*.09,it,spin:(Math.random()-.5)*8})});
   if(extra)t.fruits.forEach(f=>{if(!order.some(o=>o.f===f))f.visible=false});
   t.pending=items;save()}
+ else if(t.kind==='fruit'&&S.treeLeft&&S.treeLeft[t.i]===S.trees[t.i]){const f=t.fruits.find(f=>f.visible);delete S.treeLeft[t.i];
+  if(f){const w=new THREE.Vector3();f.getWorldPosition(w);const a0=Math.atan2(me.x-t.x,me.z-t.z),it={k:t.fk||'apple',x:t.x+Math.sin(a0+.5)*1.3,z:t.z+Math.cos(a0+.5)*1.3},m=fruitMesh(it.k);m.scale.setScalar(1.3);m.position.copy(w);m.visible=false;town.add(m);falls.push({m,src:f,from:w.clone(),to:new THREE.Vector3(it.x,.2,it.z),t:-.3,it,spin:(Math.random()-.5)*8})}save()}
 }
 function fallTick(dt){if(shaking>0)shaking-=dt;for(let i=falls.length-1;i>=0;i--){const F=falls[i];F.t+=dt;if(F.t<0)continue;
   if(!F.m.visible){F.m.visible=true;F.src.visible=false}const T=.55,u=Math.min(1,F.t/T);
