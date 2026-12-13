@@ -35,7 +35,7 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 #c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;display:block;touch-action:none}
 #clockP{background:#fde38a;border:3px solid #f2b940;color:#6b4a12;padding:3px 13px 3px 4px;box-shadow:0 3px 0 rgba(160,110,20,.35)}
 #wk{width:30px;height:30px;border-radius:50%;background:#3fae5a;color:#fff;display:grid;place-items:center;font:700 11px Fredoka,sans-serif;flex:none}
-#wk.sun{background:#e0503c}
+#wk.night{background:#4a5a8c}
 #hud{position:fixed;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));z-index:10;pointer-events:none}
 .pill{background:var(--paper);border-radius:999px;padding:7px 14px;box-shadow:0 3px 0 rgba(74,58,42,.25);font:600 15px Fredoka,sans-serif;white-space:nowrap;display:flex;align-items:center;gap:6px;pointer-events:auto}
 .pill svg{width:18px;height:18px;flex:none}
@@ -64,7 +64,7 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 </style>
 <canvas id="c"></canvas>
 <div id="hud">
- <div class="pill" id="clockP"><b id="wk">Mon</b><span id="clock">Day 1 · 8:00 a.m.</span></div>
+ <div class="pill" id="clockP"><b id="wk">☀</b><span id="clock">8:00 a.m.</span></div>
  <div class="pill" id="bellsP"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#f2b93b" stroke="#a8761c" stroke-width="2"/><path d="M7 10h6M10 7v6" stroke="#a8761c" stroke-width="2" stroke-linecap="round"/></svg><span id="bells">500</span></div>
  <span class="grow"></span>
  <button class="pill btn" id="mapBtn" aria-label="Map" style="padding:7px 10px"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#9ad06a" stroke="#4a3a2a" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#4a3a2a" stroke-width="1.4"/><path d="M11.5 9.5c0-1.6 3-1.6 3 0 0 1.4-1.5 2.6-1.5 2.6s-1.5-1.2-1.5-2.6z" fill="#e2503f"/></svg></button>
@@ -74,7 +74,7 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 <div id="needs" class="pill"><span>Food</span><i><b id="nh"></b></i><span>Energy</span><i><b id="ne"></b></i></div>
 <button id="net" class="pill btn">Solo</button>
 <div id="iris" style="position:fixed;inset:0;z-index:61;display:none;pointer-events:auto"></div>
-<div id="fade" class="hide"><p id="fadeT"></p></div>
+<div id="fade" class="hide"><div style="text-align:center"><p id="fadeT"></p><button id="wakeB" class="b alt hide" style="margin-top:18px;min-width:160px">Wake up</button></div></div>
 
 <style>
 #joyzone{position:fixed;left:0;bottom:0;width:55%;height:60%;touch-action:none;z-index:5}
@@ -613,7 +613,7 @@ const KEY='critterHollow_v1';
 const fresh=()=>({v:1,me:null,intro:0,bells:500,inv:[],house:[],trees:{},ground:[],day:1,mins:480,pos:{x:17,z:-2.4,loc:'town'}});
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const TPARAM=(()=>{const t=new URLSearchParams(location.search).get('t');if(t==null)return null;const h=t==='evening'?19.75:t==='night'?22:t==='morning'?8:parseFloat(t);return isFinite(h)&&h>=0&&h<24?Math.round(h*60):null})();
-if(S&&TPARAM!=null)S.mins=TPARAM;
+
 if(!S||S.v!==1){S=fresh();if(TPARAM!=null)S.mins=TPARAM}
 S.gift=S.gift||{};S.needs=S.needs||{hunger:100,energy:100};S.sk=S.sk||{};if(!S.fr||typeof S.fr!=='object')S.fr={};S.seenFr=S.seenFr||{};S.favor=S.favor||{};S.favDay=S.favDay||{};S.knowLike=S.knowLike||{};S.talked=S.talked||{};S.gave=S.gave||{};
 S.homeLv=S.homeLv||0;S.cafe=S.cafe||{d:0,c:0};if(typeof S.newcomer==='number')S.newcomer=S.newcomer>=0?'pepper':null;if(S.newcomer===undefined)S.newcomer=null;S.wall=S.wall||0;S.floor=S.floor||0;S.hstyle=S.hstyle||'cottage';
@@ -1280,6 +1280,14 @@ function ensureCast(){if(!S.cast){makeCast(!!S.me);return true}const t=takenChar
  if(S.newcomer&&t.has(S.newcomer)){ch=true;S.newcomer=pick();S.cast.nc=S.newcomer}
  if(S.cast.nc&&t.has(S.cast.nc)){ch=true;S.cast.nc=pick()}return ch}
 function refreshCast(){if(ensureCast()){buildNeighbors();save()}}
+/* Town clock: runs in real time (1 real second = .6 game minutes, ~40 min per game day), even while nobody plays.
+   The first login after real-world midnight starts a fresh game morning; a session that crosses midnight keeps going. */
+const GMS=.6,realDate=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let CLK=null;
+function clockAt(c){const t=c.mins+Math.max(0,(Date.now()-c.at)/1000*GMS);return{day:c.day+Math.floor(t/1440),mins:t%1440}}
+function clockLogin(c){if(c&&c.at&&c.date===realDate()){CLK=c;return false}const d=(c&&c.day)||S.day||1;CLK={day:d+(c?1:0),mins:420,at:Date.now(),date:realDate()};return true}
+function clockTick(){if(!CLK)return;const c=clockAt(CLK),up=c.day>S.day;S.mins=c.mins;if(c.day!==S.day){S.day=c.day;if(up){refreshTrees();if(S.me&&S.mins<600)toast('Good morning!')}}}
+clockLogin(S.clk||null);if(TPARAM!=null){CLK.mins=TPARAM;CLK.at=Date.now()}S.clk=CLK;{const c=clockAt(CLK);S.day=c.day;S.mins=c.mins}
 const asleep=()=>{const h=S.mins/60;return h>=22||h<6};
 
 /* ---------------- home interior ---------------- */
@@ -1490,7 +1498,7 @@ function closeModal(){NB.forEach(n=>n.talk=false);MT.talk=false;modalKind=null;$
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal')&&modalKind&&modalKind!=='creator')closeModal()});
 const busy=()=>!!cine||!!meal||!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
 function fade(text,mid){$('fadeT').textContent=text;$('fade').classList.remove('hide');requestAnimationFrame(()=>$('fade').classList.add('on'));setTimeout(()=>{mid&&mid();hud()},900);setTimeout(()=>{$('fade').classList.remove('on')},1700)}
-function hud(){$('bells').textContent=S.bells.toLocaleString();const nh=$('nh'),ne=$('ne');nh.style.width=S.needs.hunger+'%';ne.style.width=S.needs.energy+'%';nh.classList.toggle('low',S.needs.hunger<25);ne.classList.toggle('low',S.needs.energy<25);const h=Math.floor(S.mins/60),m=Math.floor(S.mins%60/10)*10;$('clock').textContent=`Day ${S.day} · ${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'a.m.':'p.m.'}`;const wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][S.day%7];$('wk').textContent=wd;$('wk').classList.toggle('sun',wd==='Sun')}
+function hud(){$('bells').textContent=S.bells.toLocaleString();const nh=$('nh'),ne=$('ne');nh.style.width=S.needs.hunger+'%';ne.style.width=S.needs.energy+'%';nh.classList.toggle('low',S.needs.hunger<25);ne.classList.toggle('low',S.needs.energy<25);const h=Math.floor(S.mins/60),m=Math.floor(S.mins%60/10)*10;$('clock').textContent=`${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'a.m.':'p.m.'}`;const nt=h>=19||h<6;$('wk').textContent=nt?'☾':'☀';$('wk').classList.toggle('night',nt)}
 
 /* creator */
 let draft=null;
@@ -1749,7 +1757,7 @@ function openMap(){if(!mapTerrain)mapTerrain=buildMapTerrain();const L=mapItems(
  openModal('map',`<h2>${esc(S.townName||'Critter Hollow')} Town Map</h2><div class="mapwrap"><div class="mapbox"><img src="${mapTerrain}" alt="Town map">${icons}</div><div class="mlist"><button class="ml ${mapSel==='me'?'on':''}" data-a="mapsel" data-v="me"><span class="mli">${MAPICON.me()}</span>You are here</button>${list}</div></div><button class="b big alt" data-a="close">Close</button>`)}
 
 function setTimeOfDay(h){closeModal();S.mins=Math.round(h*60);netClock();save();hud()}
-function openMenu(armed){openModal('menu',`<h2>Menu</h2><p class="sub">${esc(S.me?S.me.name:'')} · Day ${S.day}</p>
+function openMenu(armed){openModal('menu',`<h2>Menu</h2><p class="sub">${esc(S.me?S.me.name:'')}</p>
  <button class="b big" data-a="stats">My critter</button>
  <button class="b big alt" data-a="design">Walls &amp; floor</button>
  <button class="b big alt" data-a="look">Change my look</button>
@@ -1824,7 +1832,7 @@ function talkMayor(){const n=S.me.name,h=S.mins/60,f=t=>t.replace(/\{n\}/g,n);sf
 function mayorMenu(){openModal('talk',`<h2>${esc(MAYOR)}</h2><p class="sub">Mayor of Critter Hollow</p><button class="b big" data-a="mchat">Keep chatting</button><button class="b big alt" data-a="mnews">Town news</button><button class="b big alt" data-a="close">Bye!</button>`)}
 function openNews(){const rows=[[`Hazel's Goods`,`Hazel buys fish & fruit, sells furniture, and hires helpers 8 AM–5 PM.`],[`Waddles Café`,`Open 6 AM–10 PM. Coffee, cocoa, muffins and more.`],[`Town Hall`,`${MAYOR} is at his desk every other couple of hours, and out strolling around town the rest of the day.`]];
  const res=NB.map(n=>`${esc(n.n)} the ${n.sp}`).join(', ');const lot=movedIn<0?'<p class="note">Someone is moving into the empty lot soon!</p>':'';
- openModal('news',`<h2>Notice board</h2><p class="sub">Critter Hollow · Day ${S.day}</p>${rows.map(([a,b])=>`<div class="stat"><b>${a}</b><br><small>${b}</small></div>`).join('')}<h3>Neighbors</h3><p>${res}.</p>${lot}<button class="b big alt" data-a="close">Close</button>`)}
+ openModal('news',`<h2>Notice board</h2><p class="sub">Critter Hollow</p>${rows.map(([a,b])=>`<div class="stat"><b>${a}</b><br><small>${b}</small></div>`).join('')}<h3>Neighbors</h3><p>${res}.</p>${lot}<button class="b big alt" data-a="close">Close</button>`)}
 const H={
  cadd:v=>{const d=CAFE.find(x=>x.k===v);if(!d||cart.length>=CARTMAX||S.bells-cartCost()<d.cost)return;cart.push(v);sfx('pop');openCafe()},
  crem:v=>{cart.splice(+v,1);sfx('pop');openCafe()},
@@ -1854,7 +1862,7 @@ const H={
  eat:()=>{const s=S.inv[bagSel];if(!s)return;const it=ITEMS[s.k];
   if(it.en){if(S.needs.hunger>=97&&S.needs.energy>=97){toast("You're full!");return}const[f,e]=consume(s.k);removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;sfx('pop');toast(`Yum! ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`);save();hud();openBag();return}
   if(S.needs.hunger>=97){toast("You're full!");return}const add=Math.round(it.fill*(it.kind==='dish'&&!CAFE.some(c=>c.k===s.k)?1+.1*(lvl('cooking')-1):1));S.needs.hunger=Math.min(100,S.needs.hunger+add);removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;sfx('pop');toast(`Yum! +${add} food`);save();hud();openBag()},
- shift:()=>{closeModal();fade('Stocking shelves…',()=>{if(S.shiftDay!==S.day){S.shiftDay=S.day;S.shiftN=0}S.shiftN++;const p=pay();addBells(p);S.mins=Math.min(S.mins+180,1439);netClock();S.needs.energy=Math.max(0,S.needs.energy-25);S.needs.hunger=Math.max(0,S.needs.hunger-15);xp('work',4);save();setTimeout(()=>say('Hazel',[['Great work today, dear!','You sorted every shelf. Wonderful!',"Customers loved you. Well, one customer. But they loved you a lot."][Math.floor(Math.random()*3)],`Here's your pay: *${p.toLocaleString()} bells*.`]),900)})},
+ shift:()=>{closeModal();fade('Stocking shelves…',()=>{if(S.shiftDay!==S.day){S.shiftDay=S.day;S.shiftN=0}S.shiftN++;const p=pay();addBells(p);if(!partnersAwake().length){S.mins=Math.min(S.mins+180,1439);netClock()}S.needs.energy=Math.max(0,S.needs.energy-25);S.needs.hunger=Math.max(0,S.needs.hunger-15);xp('work',4);save();setTimeout(()=>say('Hazel',[['Great work today, dear!','You sorted every shelf. Wonderful!',"Customers loved you. Well, one customer. But they loved you a lot."][Math.floor(Math.random()*3)],`Here's your pay: *${p.toLocaleString()} bells*.`]),900)})},
  mapsel:v=>{mapSel=mapSel===v?null:v;const y=$('sheet').scrollTop;openMap();$('sheet').scrollTop=y},
  hstyle:v=>{const st=HSTYLES[v];if(!st||st.unlock>S.homeLv)return;S.hstyle=v;buildMyHouse();sfx('pop');save();openShop();toast('Your house is now '+(/^[AEIOU]/.test(st.n)?'an ':'a ')+st.n+' house!')},
  expand:()=>{const c=EXPAND[S.homeLv+1];if(!c||bankVal()<c)return;bankAdd(-c).then(ok=>{if(!ok){toast('Not enough in savings.');return}S.homeLv++;buildRoom();buildMyHouse();sfx('yay');save();hud();openShop();toast('Your house is bigger now! Paid from savings.')})},
@@ -1919,10 +1927,27 @@ const favHave=f=>f.k==='fish'?S.inv.filter(x=>ITEMS[x.k].kind==='fish').reduce((
 function favorLive(nb){const f=S.favor[nb.n];if(f&&S.day-f.day>3){delete S.favor[nb.n];save();return null}return f||null}
 function newDay(){S.day++;refreshTrees();
 }
+/* Sleeping: the night only skips when everyone online is in bed. */
+const SLP={on:false,t:0,since:0};
+const partnersAwake=()=>Net.on?Object.values(Net.partners).filter(p=>!p.zz):[];
+function skipNight(){const h=S.mins/60;fade('Zzz…',()=>{if(h>=20)newDay();S.mins=420;S.needs.energy=100;S.needs.hunger=Math.max(0,S.needs.hunger-15);netClock();save();setTimeout(()=>toast('Good morning!'),800)})}
 function sleep(){const h=S.mins/60;
- if(h>=20||h<5)fade('Zzz…',()=>{if(h>=20)newDay();S.mins=420;S.needs.energy=100;S.needs.hunger=Math.max(0,S.needs.hunger-15);netClock();save();setTimeout(()=>toast(`Good morning! It's day ${S.day}.`),800)});
+ if(h>=20||h<5){const aw=partnersAwake();if(!aw.length){skipNight();return}
+  SLP.on=true;SLP.t=0;SLP.since=performance.now();$('fadeT').textContent=`Zzz… waiting for ${aw.map(p=>p.name).join(' & ')} to go to bed`;$('wakeB').classList.remove('hide');$('fade').classList.remove('hide');requestAnimationFrame(()=>$('fade').classList.add('on'));save()}
  else if(S.needs.energy>85)toast("You're not sleepy. Beds work best after 8 PM.");
+ else if(partnersAwake().length)fade('Taking a nap…',()=>{S.needs.energy=Math.min(100,S.needs.energy+35);save()});
  else fade('Taking a nap…',()=>{S.mins=Math.min(S.mins+120,1439);S.needs.energy=Math.min(100,S.needs.energy+35);netClock();save()})}
+function sleepWake(woke){if(!SLP.on)return;SLP.on=false;$('wakeB').classList.add('hide');
+ if(!woke){S.needs.energy=100;S.needs.hunger=Math.max(0,S.needs.hunger-15);save();hud()}
+ setTimeout(()=>$('fade').classList.remove('on'),woke?0:700);setTimeout(()=>toast(woke?'You got out of bed.':'Good morning!'),woke?100:1300)}
+function sleepTick(dt){if(!SLP.on)return;SLP.t-=dt;if(SLP.t>0)return;SLP.t=.4;
+ if(S.mins>=420&&S.mins<600){sleepWake();return}  // morning came on its own
+ const aw=partnersAwake();
+ if(aw.length){$('fadeT').textContent=`Zzz… waiting for ${aw.map(p=>p.name).join(' & ')} to go to bed`;SLP.since=performance.now();return}
+ $('fadeT').textContent='Zzz…';
+ const ids=[Net.pid||'',...Object.keys(Net.partners)].sort();
+ if(ids[0]===(Net.pid||'')||performance.now()-SLP.since>4000){if(S.mins/60>=20)newDay();S.mins=420;netClock();sleepWake()}}
+$('wakeB').onclick=e=>{e.stopPropagation();sleepWake(true)};
 function turnFurn(i){const it=S.house[i];if(!it)return;const nr=(it.r+1)%4,[fw,fd]=fpOf(it.k,nr),[W,D]=roomDims(it.rm),pc=Math.round((it.x-fw*TS/2+W/2)/TS),pr=Math.round((it.z-fd*TS/2+D/2)/TS);
  for(const[dc,dr]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])if(tileFree(it.rm,pc+dc,pr+dr,fw,fd,i)){const p=tileCenter(it.rm,pc+dc,pr+dr,fw,fd);it.r=nr;it.x=p.x;it.z=p.z;renderHouse();save();sfx('pop');return}
  sfx('no');toast("There's no room to turn it here.")}
@@ -2190,10 +2215,9 @@ function blocked(x,z,self){
  return false}
 function update(dt,T){
  const creating=modalKind==='creator';
- if(S.me&&!busy()){S.mins+=dt*.6;const N=S.needs;N.hunger=Math.max(0,N.hunger-dt*.042);N.energy=Math.max(0,N.energy-dt*.034);
+ clockTick();sleepTick(dt);if(S.me&&!busy()){const N=S.needs;N.hunger=Math.max(0,N.hunger-dt*.042);N.energy=Math.max(0,N.energy-dt*.034);
   if(N.hunger<25&&!warnH){warnH=1;toast("Your tummy's rumbling. Eat something!")}if(N.hunger>40)warnH=0;
   if(N.energy<25&&!warnE){warnE=1;toast("You're getting sleepy. Head home to bed soon.")}if(N.energy>40)warnE=0}
- if(S.mins>=1440){if(Net.on&&!Net.host)S.mins=1439.9;else{S.mins-=1440;newDay();netClock();save();toast(`It's past midnight. Day ${S.day}!`)}}
  // movement
  let vx=0,vz=0;
  if(!busy()){vx=joy.x+((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0);vz=joy.y+((keys.KeyS||keys.ArrowDown)?1:0)-((keys.KeyW||keys.ArrowUp)?1:0)}
@@ -2271,7 +2295,7 @@ const Net={claims:{},on:false,code:null,pid:null,base:null,host:true,partners:{}
 const ALNUM='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rcode=n=>Array.from({length:n},()=>ALNUM[Math.floor(Math.random()*ALNUM.length)]).join('');
 const netLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'install/?room='+Net.code;
 function addBells(n){S.bells=Math.max(0,S.bells+n);if(Net.on)setTimeout(netPush,0)}  // each player has their own wallet
-function netClock(){if(Net.on)Net.base.child('clock').set({day:S.day,mins:Math.round(S.mins*10)/10})}
+function netClock(){CLK={day:S.day,mins:Math.round(S.mins*10)/10,at:Date.now(),date:(CLK&&CLK.date)||realDate()};S.clk=CLK;if(Net.on)Net.base.child('clock').set(CLK)}
 const shObj=()=>({frr:S.frr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null});
 const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,seenFr:S.seenFr,favor:S.favor,favDay:S.favDay,knowLike:S.knowLike,frDay:S.frDay||0,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
@@ -2294,7 +2318,7 @@ function onLive(all){all=all||{};const ids=Object.keys(all).filter(k=>all[k]&&al
   if(!p||p.look!==look){if(p){scene.remove(p.crit.g)}if(!p)toast(`${d.n} is here!`);const crit=addSil(makeKit(dc,d.o|0),'#a9bcd6');const tg=makeTag(d.n);tg.position.y=2.25;tg.scale.set(1.6/crit.g.scale.x,.4/crit.g.scale.x,1);crit.g.add(tg);bendAll();scene.add(crit.g);
    const bob=bobber.clone();bob.visible=false;scene.add(bob);
    p=Net.partners[id]={crit,look,c:dc,name:d.n,x:d.x,z:d.z,rot:d.r,phase:0,bob:p?p.bob:bob};if(p.bob!==bob)scene.remove(bob)}
-  Object.assign(p,{c:dc,tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall','shop','bank'][d.l|0]||'town',hr:['living','left','right'][d.hr|0]||'living',fl:(d.hr|0)+1,moving:!!d.m,f:d.f||0,st:d.st|0,name:d.n})}
+  if(d.zz&&!p.zz&&p.tx!=null)toast(`${d.n} is in bed. Head to bed when you're ready!`);Object.assign(p,{zz:d.zz|0,c:dc,tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall','shop','bank'][d.l|0]||'town',hr:['living','left','right'][d.hr|0]||'living',fl:(d.hr|0)+1,moving:!!d.m,f:d.f||0,st:d.st|0,name:d.n})}
  if(modalKind==='creator'&&cStep===0)drawCreator();
  for(const id in Net.partners)if(!seen[id]){const p=Net.partners[id];scene.remove(p.crit.g);scene.remove(p.bob);toast(`${p.name} left town.`);delete Net.partners[id]}
  setStatus()}
@@ -2306,7 +2330,7 @@ function netUpdate(dt,T){
   g.position.set(p.x,p.st?SEATY:p.loc==='town'?groundY(p.x,p.z):0,p.z);g.rotation.y=p.rot;c.set(p.st?(p.st===2?'sitdrink':'siteat'):p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
   p.bob.visible=!!p.f&&p.loc===loc&&loc==='town';if(p.f){p.bob.position.set(p.f[0],WY+.05+(p.f[2]?-.18:Math.sin(T*3)*.02),p.f[1])}}
  if(!Net.on)return;
- Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'?(meal.pose==='sitdrink'?2:1):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0};
+ Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'?(meal.pose==='sitdrink'?2:1):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0,zz:SLP.on?1:0};
   const j=JSON.stringify(L);if(S.me&&j!==Net.lastLive){Net.lastLive=j;Net.base.child('live/'+Net.pid).set(L)}}
  if(Net.host){Net.clockT+=dt;if(Net.clockT>3){Net.clockT=0;netClock()}
   Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100,Math.max(0,NBLOCS.indexOf(nb.loc||'town')),nb.pose==='siteat'?1:nb.pose==='sitdrink'?2:nb.pose==='sit'?3:0,nb.dr?VISITS.indexOf(nb.dr.k)+1:0];if(mayorOut())o.Mayor=[Math.round(MT.x*100)/100,Math.round(MT.z*100)/100,Math.round(MT.rot*100)/100];Net.base.child('npcs').set(o)}}}
@@ -2324,11 +2348,11 @@ function netInit(){
  db.ref('.info/connected').on('value',s=>{if(s.val()){base.child('live/'+pid).onDisconnect().remove();Net.lastLive=''}});
  base.child('shared').once('value').then(s=>{const v=s.val();Net.on=true;if(v)applyShared(v);else{Net.lastSh='';netPush()}
   return base.child('bells').once('value')}).then(s=>{const v=s.val();if(v!=null)Net.oldPot=v;  // old shared pot: seeds each wallet once
-  return base.child('clock').once('value')}).then(s=>{const v=s.val();if(v){S.day=v.day;S.mins=v.mins;refreshTrees()}else netClock();if(TPARAM!=null){S.mins=TPARAM;netClock()}
+  return base.child('clock').once('value')}).then(s=>{const v=s.val();const fresh=clockLogin(v);S.clk=CLK;S.day=CLK.day;clockTick();refreshTrees();if(fresh){S.day=CLK.day;S.mins=CLK.mins;netClock()}if(TPARAM!=null){S.mins=TPARAM;netClock()}
   return base.child('players/'+pid).once('value')}).then(s=>{const v=s.val();if(v&&v.me){if(v.bells==null&&Net.oldPot!=null)v.bells=Math.max(Net.oldPot,S.bells);applyPlayer(v);if(v.bells!=null){Net.lastPl='';netPush()}}else{Net.lastPl='';netPush()}hud();
   if(S.me&&S.me.c)claimChar(S.me.c).then(ok=>{if(!ok){toast('Your partner is already playing as that critter. Pick a new one!');S.me.c=null;openCreator()}});
   base.child('shared').on('value',x=>{const v=x.val();if(v&&JSON.stringify(v)!==Net.lastSh)applyShared(v)});
-  base.child('clock').on('value',x=>{const v=x.val();if(!v)return;if(v.day!==S.day||Math.abs(v.mins-S.mins)>3){const up=v.day>S.day;S.day=v.day;S.mins=v.mins;if(up){refreshTrees();toast(`Good morning! It's day ${S.day}.`)}}});
+  base.child('clock').on('value',x=>{const v=x.val();if(!v||!v.at)return;if(!CLK||v.at!==CLK.at||v.mins!==CLK.mins||v.day!==CLK.day){CLK=v;S.clk=v;clockTick();if(SLP.on&&S.mins>=400&&S.mins<500)sleepWake()}});
   base.child('live').on('value',x=>onLive(x.val()));
   base.child('npcs').on('value',x=>{Net.npc=x.val()||{}});
   base.child('bank').on('value',x=>{Net.bank=x.val()|0;if(modalKind==='bank')openBank()});
