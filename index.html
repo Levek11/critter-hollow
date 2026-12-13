@@ -1946,9 +1946,27 @@ function talk(nb){nb.talk=true;const nm=S.me.name,fill=t=>t.replace(/\{n\}/g,nm)
  const lines=[h<10?nb.am:h>=18?nb.pm:pick];if(h<10||h>=18)lines.push(pick);
  if(S.talked[nb.n]!==S.day){S.talked[nb.n]=S.day;addFr(nb,lvl('charm')>=3?2:1);xp('charm',1);save()}
  sfx('pop');say(nb.n,lines.map(fill),()=>talkMenu(nb))}
-function shake(t){if(S.needs.energy<5){toast("You're too tired. Get some rest!");return}t.shake=.7;sfx('rustle');S.needs.energy=Math.max(0,S.needs.energy-2);
- if(t.kind==='fruit'&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;S.treeLeft=S.treeLeft||{};xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=Math.random()<.2*(lvl('foraging')-1);const n=extra?7:6;if(!extra)S.treeLeft[t.i]=S.trees[t.i];else delete S.treeLeft[t.i];for(let k=0;k<n;k++){const a=a0+(k-(n-1)/2)*(Math.PI*1.6/n),r=k%2?1.15:1.45;S.ground.push({k:t.fk||'apple',x:t.x+Math.sin(a)*r,z:t.z+Math.cos(a)*r})}refreshTrees();renderGround();save();setTimeout(()=>sfx('pop'),250)}
- else if(t.kind==='fruit')toast(`No more ${t.fk||'apple'}s. They grow back tomorrow.`)}
+/* shake a tree: the character grabs the trunk and shakes, the canopy wobbles, leaves flutter, and fruit drops one by one to the ground */
+const falls=[];let shaking=0;
+function shake(t){if(cine||shaking>0)return;if(S.needs.energy<5){toast("You're too tired. Get some rest!");return}
+ me.rot=Math.atan2(t.x-me.x,t.z-me.z);shaking=.8;holdCine(.8,null,me.rot);t.shake=.9;sfx('rustle');S.needs.energy=Math.max(0,S.needs.energy-2);leafBurst(t);
+ if(t.kind==='fruit'&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;S.treeLeft=S.treeLeft||{};xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=Math.random()<.2*(lvl('foraging')-1);const n=extra?7:6;if(!extra)S.treeLeft[t.i]=S.trees[t.i];else delete S.treeLeft[t.i];
+  // pick the n tree fruit nearest to the player's side so they visibly fall toward you
+  const cam=new THREE.Vector3(me.x,1.5,me.z),order=t.fruits.map((f,i)=>{const w=new THREE.Vector3();f.getWorldPosition(w);return{f,i,w,d:w.distanceTo(cam)}}).sort((a,b)=>a.d-b.d).slice(0,n);
+  const items=[];order.forEach((o,k)=>{const a=a0+(k-(n-1)/2)*(Math.PI*1.6/n),r=k%2?1.15:1.45,it={k:t.fk||'apple',x:t.x+Math.sin(a)*r,z:t.z+Math.cos(a)*r};items.push(it);
+   const m=fruitMesh(it.k);m.scale.setScalar(1.3);m.position.copy(o.w);m.visible=false;town.add(m);falls.push({m,src:o.f,from:o.w.clone(),to:new THREE.Vector3(it.x,.2,it.z),t:-.3-k*.09,it,spin:(Math.random()-.5)*8})});
+  if(extra)t.fruits.forEach(f=>{if(!order.some(o=>o.f===f))f.visible=false});
+  t.pending=items;save()}
+ else if(t.kind==='fruit')setTimeout(()=>toast(`No more ${t.fk||'apple'}s. They grow back tomorrow.`),500)}
+function fallTick(dt){if(shaking>0)shaking-=dt;for(let i=falls.length-1;i>=0;i--){const F=falls[i];F.t+=dt;if(F.t<0)continue;
+  if(!F.m.visible){F.m.visible=true;F.src.visible=false}const T=.55,u=Math.min(1,F.t/T);
+  F.m.position.x=F.from.x+(F.to.x-F.from.x)*u;F.m.position.z=F.from.z+(F.to.z-F.from.z)*u;
+  if(u<1)F.m.position.y=F.from.y+(F.to.y-F.from.y)*u*u;else{const b=F.t-T;F.m.position.y=F.to.y+Math.max(0,Math.sin(b*14)*.18*Math.exp(-b*6))}
+  F.m.rotation.x+=F.spin*dt*(u<1?1:.2);F.m.scale.setScalar(1.3-.15*u);
+  if(F.t>T+.35){town.remove(F.m);S.ground.push(F.it);falls.splice(i,1);sfx('pop');renderGround();if(!falls.length)save()}}}
+const leafBits=[];function leafBurst(t){const P=t.kind==='pine'?'#2e7c4e':'#5aa04c';for(let i=0;i<9;i++){const l=new THREE.Mesh(leafGeo('round'),leafM(i%2?P:'#7ab04e'));l.scale.setScalar(.14);const a=Math.random()*6.28,r=.6+Math.random()*.9;
+ l.position.set(t.x+Math.sin(a)*r,2.0+Math.random()*1.3,t.z+Math.cos(a)*r);l.rotation.set(Math.random()*3,Math.random()*3,0);town.add(l);leafBits.push({l,v:new THREE.Vector3(Math.sin(a)*.6,.3+Math.random()*.4,Math.cos(a)*.6),t:0,w:Math.random()*6})}}
+function leafTick(dt){for(let i=leafBits.length-1;i>=0;i--){const L=leafBits[i];L.t+=dt;L.v.y-=1.2*dt;L.l.position.addScaledVector(L.v,dt);L.l.position.x+=Math.sin(L.t*5+L.w)*.01;L.l.rotation.x+=dt*3;L.l.rotation.z+=dt*2;if(L.t>1.2||L.l.position.y<.05){town.remove(L.l);leafBits.splice(i,1)}}}
 function goIn(){doorEnter('home')}
 /* short walk-through-the-door animations */
 let cine=null;
@@ -2104,8 +2122,8 @@ function update(dt,T){
  if(loc==='home'&&!homeGo){const[W,D]=homeDims();if(Math.abs(me.x)>W/2-.05&&Math.abs(me.z-DOORZ(D))<.6){homeGo=1;setTimeout(()=>homeGo=0,1800);goHomeRoom(homeRoom!=='living'?'living':me.x<0?'left':'right')}}
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
- doorFxTick(dt);mealTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
- c.set(creating?'wave':pulling?'pull':seated?meal.pose:F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?SEATY:groundY(me.x,me.z);
+ doorFxTick(dt);mealTick(dt);fallTick(dt);leafTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
+ c.set(creating?'wave':shaking>0?'shake':pulling?'pull':seated?meal.pose:F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?SEATY:groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
  for(const nb of NB){const g=nb.c.g;nb.loc=nb.loc||'town';g.visible=!sl&&nb.loc===loc&&(loc!=='shop'||shopFloor===1);if(sl){if(nb.loc!=='town'){setNbLoc(nb,'town')}nb.v=null;nb.path=null;nb.pose=null;nb.x=nb.door.x;nb.z=nb.door.z+.6;continue}
@@ -2146,7 +2164,7 @@ function update(dt,T){
   if(F.state==='wait'){if(F.t>F.nib&&F.t<F.nib+.12)y-=.05;if(F.t>F.nib+.12)F.nib+=rnd(.7,1.6);if(F.t>=F.biteAt){F.state='bite';sfx('bite');buzz([40,30,40]);splash(F.x,F.z)}}
   else if(F.state==='bite'){y=WY-.13;if(F.t-F.biteAt>.95+.15*(lvl('fishing')-1)){endFish();toast('It got away…');sfx('no')}}
   bobber.position.y=y;const rr=me.crit.ch.props.rod;rr.updateMatrixWorld(true);tip.set(0,1.5,0);rr.localToWorld(tip);const pa=lineGeo.attributes.position;pa.setXYZ(0,tip.x,tip.y,tip.z);pa.setXYZ(1,bobber.position.x,bobber.position.y+.05,bobber.position.z);pa.needsUpdate=true}
- for(const t of trees)if(t.shake>0){t.shake-=dt;t.g.rotation.z=Math.sin(t.shake*40)*.05*t.shake}
+ for(const t of trees)if(t.shake>0){t.shake-=dt;t.g.rotation.z=Math.sin(t.shake*38)*.06*t.shake;t.g.rotation.x=Math.cos(t.shake*31)*.03*t.shake}
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;f.m.scale.setScalar(1+f.t*4);f.m.material.opacity=Math.max(0,.9-f.t*1.3);if(f.t>.7){scene.remove(f.m);f.m.material.dispose();fx.splice(i,1)}}
  // action button
  const a=busy()?null:getAct();const key=a?a.l+'|'+(a.l2||'')+'|'+!!a.hot:'';
