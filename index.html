@@ -577,7 +577,7 @@ DISH.forEach(d=>ITEMS[d.k]={n:d.n,p:d.p,kind:'dish',c:d.c,fill:d.fill});
 const SK=[['fishing','Fishing'],['foraging','Foraging'],['cooking','Cooking'],['charm','Friendliness'],['work','Work']];
 const LVX=[0,8,25,55,100];
 const TITLES=['Shop Helper','Stock Keeper','Cashier','Assistant Manager','Shop Manager'];
-const FRL=[[0,'Newcomer'],[3,'Acquaintance'],[8,'Friend'],[20,'Good friend'],[40,'Best friend']];const FRTOP=FRL.length-1;
+const FRL=[[0,'Stranger'],[3,'Acquaintance'],[8,'Friend'],[20,'Good friend'],[40,'Best friend']];const FRTOP=FRL.length-1,FRMAX=50;
 const LIKEW={dish:'home-cooked food',fish:'fish',furn:'furniture',fruit:'fruit'};
 const CAFE=[
  {k:'coffee',n:'Acorn Coffee',cost:120,en:20,kind:'drink',c:'#7a4b2e'},
@@ -1766,7 +1766,7 @@ function openStats(){const nb=x=>`<div class="stat"><div class="top"><span>${x[0
  <h3>Needs</h3>${nb(['Food',Math.round(S.needs.hunger)+'%',S.needs.hunger])}${nb(['Energy',Math.round(S.needs.energy)+'%',S.needs.energy])}
  <p class="note">Eat apples or cooked food from your bag. Sleep in your bed at night to fill energy.</p>
  <h3>Skills</h3>${sk}<p class="note">Skills grow as you fish, shake trees, cook, chat and work. Higher levels mean longer bite windows, extra apples, double portions, nicer gifts and better pay.</p>
- <h3>Friends</h3>${fr}<p class="note">Chat every day, give gifts they love and help with favors. Friends you haven't seen in over a week drift a little, but never lose a level.</p><button class="b big alt" data-a="close">Close</button>`)}
+ <h3>Friends</h3>${fr}<p class="note">Chat every day, give gifts they love and help with favors. If you haven't seen a friend in over a week, the friendship slowly fades. What you've learned about them stays.</p><button class="b big alt" data-a="close">Close</button>`)}
 function openDesign(){openModal('design',`<h2>Walls &amp; floor</h2><p class="sub">Free to change anytime.</p>
  <label>Wallpaper</label><div class="chips">${WALLS.map((w,i)=>`<button class="chip${S.wall===i?' on':''}" data-a="wall" data-v="${i}"><span class="dot" style="background:${w[1]}"></span>${w[0]}</button>`).join('')}</div>
  <label>Floor</label><div class="chips">${FLOORS.map((f,i)=>`<button class="chip${S.floor===i?' on':''}" data-a="floor" data-v="${i}"><span class="dot" style="background:${f[1]}"></span>${f[0]}</button>`).join('')}</div>
@@ -1905,12 +1905,12 @@ $('bagBtn').onclick=()=>{if(!S.me||busy())return;bagSel=-1;openBag()};
 $('menuBtn').onclick=()=>{if(!S.me||busy())return;openMenu(false)};
 
 function xp(k,n){const a=lvl(k);S.sk[k]=(S.sk[k]||0)+n;const b=lvl(k);if(b>a){setTimeout(()=>{sfx('yay');toast(`${SK.find(q=>q[0]===k)[1]} skill is now level ${b}!`)},500);if(k==='work'&&b>a)setTimeout(()=>toast(`Promoted to ${TITLES[b-1]}!`),2900)}}
-function addFr(nb,n){const a=frLv(nb.n);S.fr[nb.n]=(S.fr[nb.n]||0)+n;S.seenFr[nb.n]=S.day;const b=frLv(nb.n);if(b>a){if(b>=1&&!S.knowLike[nb.n])S.knowLike[nb.n]=1;setTimeout(()=>{sfx('yay');toast(`You and ${nb.n} are now ${FRL[b][1].toLowerCase()}s!`)},400)}}
+function addFr(nb,n){const a=frLv(nb.n);S.fr[nb.n]=Math.min(FRMAX,(S.fr[nb.n]||0)+n);S.seenFr[nb.n]=S.day;const b=frLv(nb.n);if(b>a){if(b>=1&&!S.knowLike[nb.n])S.knowLike[nb.n]=1;setTimeout(()=>{sfx('yay');toast(`You and ${nb.n} are now ${FRL[b][1].toLowerCase()}s!`)},400)}}
 const likeTxt=nb=>S.knowLike[nb.n]?LIKEW[nb.likes]:'???';
 const hearts=L=>'<span class="hearts">'+'♥'.repeat(L)+'<i>'+'♥'.repeat(FRTOP-L)+'</i></span>';
-// gentle fade: after a week without seeing a neighbor, lose a little each day, never dropping a level
+// slow fade: after a week without seeing a neighbor, lose 1 point a day (Best friend to Stranger in about 8 weeks); learned likes are kept
 function frFade(){if(!S.me||S.frDay===S.day)return;const d0=S.frDay||S.day;S.frDay=S.day;let ch=false;
- for(const nb of NB){const n=nb.n,last=S.seenFr[n];if(frLv(n)>=1)S.knowLike[n]=1;if(last==null){S.seenFr[n]=S.day;continue}const loss=Math.max(0,S.day-Math.max(d0,last+7));if(!loss||!S.fr[n])continue;const floor=FRL[frLv(n)][0];const v=Math.max(floor,S.fr[n]-loss);if(v!==S.fr[n]){S.fr[n]=v;ch=true}}
+ for(const nb of NB){const n=nb.n,last=S.seenFr[n];if(frLv(n)>=1)S.knowLike[n]=1;if(last==null){S.seenFr[n]=S.day;continue}const loss=Math.max(0,S.day-Math.max(d0,last+7));if(!loss||!S.fr[n])continue;const v=Math.max(0,Math.min(FRMAX,S.fr[n])-loss);if(v!==S.fr[n]){S.fr[n]=v;ch=true}}
  if(ch)save()}
 // favors: friends sometimes ask for something
 const FAVOR={fruit:[['apple',2],['orange',2],['lemon',2],['apple',3]],fish:[['fish',1],['fish',2]],dish:[['apple',3],['orange',2]],furn:[['lemon',2],['orange',3]]};
@@ -2003,6 +2003,7 @@ function nearNb(){if(asleep())return null;let best=null,bd=loc==='town'?1.7:1.3;
 function talk(nb){nb.talk=true;const nm=S.me.name,fill=t=>t.replace(/\{n\}/g,nm),h=S.mins/60;
  const pick=nb.lines[Math.floor(Math.random()*nb.lines.length)];
  const lines=[h<10?nb.am:h>=18?nb.pm:pick];if(h<10||h>=18)lines.push(pick);
+ {const last=S.seenFr[nb.n];if(last!=null&&S.day-last>7&&(S.fr[nb.n]||0)>0)lines.unshift(`${nm}! It's been a while! I missed you.`)}
  if(S.talked[nb.n]!==S.day){S.talked[nb.n]=S.day;addFr(nb,lvl('charm')>=3?2:1);xp('charm',1);save()}
  S.seenFr[nb.n]=S.day;
  const old=S.favor[nb.n];if(old&&S.day-old.day>3){delete S.favor[nb.n];lines.push(`Oh, about that ${favName(old.k,old.q)} I asked for. Don't worry, I sorted it out!`)}
