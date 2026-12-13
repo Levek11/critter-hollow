@@ -1025,8 +1025,8 @@ const CAFEP={x:12.5,z:-21.25},CAFEDOOR={x:12.5,z:-18.05},DOORRIG={};let cafeRigS
   c.font='700 46px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Waddles',w/2,94);c.font='700 40px Fredoka, sans-serif';c.fillText('Café',w/2,136)});
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.27),new THREE.MeshBasicMaterial({map:sgT,transparent:true}));sg.position.set(0,top+.8,FZ+1.09);sg.userData.keep=1;g.add(sg);
  // arched door with glowing panes
- {const fr=new THREE.ExtrudeGeometry(archShape(1.3,2.15),{depth:.1,bevelEnabled:false});scaleUV(fr,1);add(fr,tim,0,.42,FZ);
-  cafeRigSpec={x:0,y:.43,z:FZ+.03,w:1.06,h:2.0,arch:1,depth:.12,mat:hMat('door','#9b5d34'),glowZ:FZ+.105};add(box(1.7,.14,.6),stoneM,0,.07,FZ+.32)}
+ {const fr=new THREE.ExtrudeGeometry(archShape(1.3,2.57),{depth:.11,bevelEnabled:false});scaleUV(fr,1);add(fr,tim,0,0,FZ+.01);
+  cafeRigSpec={x:0,y:.01,z:FZ+.05,w:1.06,h:2.42,arch:1,depth:.12,mat:hMat('door','#9b5d34'),glowZ:FZ+.125};add(box(1.7,.14,.6),stoneM,0,.07,FZ+.32)}
  // windows, flower boxes, awnings, lanterns
  const awT=canvasTex(128,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf3e0':'#3f8a4a';c.fillRect(i*16,0,16,46)}for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf3e0':'#3f8a4a';c.beginPath();c.arc(i*16+8,46,8,0,Math.PI);c.fill()}});
  const awM=new THREE.MeshLambertMaterial({map:awT,alphaTest:.5,side:THREE.DoubleSide});
@@ -1990,7 +1990,7 @@ function holdCine(sec,cb,face){cine={pts:[],wait:sec,cb,face}}
 /* Animal Crossing–style doors: the door swings open onto warm light, you walk into it, the camera
    leans in and a circle closes on the doorway; inside, the circle opens on you walking in. */
 function doorFace(k){if(k==='home')return myHouse.userData.dface;
- if(k==='cafe')return{x:CAFEP.x,z:CAFEP.z+2.5+.15,w:1.06,h:2.0};
+ if(k==='cafe')return{x:CAFEP.x,z:CAFEP.z+2.5+.17,w:1.06,h:2.2};
  if(k==='bank')return{x:BANKP.x,z:BANKP.z+2.6+.1,w:1.4,h:2.05};
  if(k==='shop')return{x:SHOPDOOR.x,z:-21.25+2.5+.24,w:1.02,h:2.0};
  return{x:HALLP.x,z:HALLP.z+3.55+.1,w:1.3,h:2.1}}
