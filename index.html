@@ -612,6 +612,8 @@ function icon(k){const it=ITEMS[k],c=it.c;
 const KEY='critterHollow_v1';
 const fresh=()=>({v:1,me:null,intro:0,bells:500,inv:[],house:[],trees:{},ground:[],day:1,mins:480,pos:{x:17,z:-2.4,loc:'town'}});
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const TPARAM=(()=>{const t=new URLSearchParams(location.search).get('t');if(t==null)return null;const h=t==='evening'?19.75:t==='night'?22:t==='morning'?8:parseFloat(t);return isFinite(h)&&h>=0&&h<24?Math.round(h*60):null})();
+if(S&&TPARAM!=null)S.mins=TPARAM;
 if(!S||S.v!==1)S=fresh();
 S.gift=S.gift||{};S.needs=S.needs||{hunger:100,energy:100};S.sk=S.sk||{};S.fr=S.fr||{};S.talked=S.talked||{};S.gave=S.gave||{};
 S.homeLv=S.homeLv||0;S.cafe=S.cafe||{d:0,c:0};if(typeof S.newcomer==='number')S.newcomer=S.newcomer>=0?'pepper':null;if(S.newcomer===undefined)S.newcomer=null;S.wall=S.wall||0;S.floor=S.floor||0;S.hstyle=S.hstyle||'cottage';
@@ -2266,7 +2268,7 @@ function netInit(){
  db.ref('.info/connected').on('value',s=>{if(s.val()){base.child('live/'+pid).onDisconnect().remove();Net.lastLive=''}});
  base.child('shared').once('value').then(s=>{const v=s.val();Net.on=true;if(v)applyShared(v);else{Net.lastSh='';netPush()}
   return base.child('bells').once('value')}).then(s=>{const v=s.val();if(v!=null)Net.oldPot=v;  // old shared pot: seeds each wallet once
-  return base.child('clock').once('value')}).then(s=>{const v=s.val();if(v){S.day=v.day;S.mins=v.mins;refreshTrees()}else netClock();
+  return base.child('clock').once('value')}).then(s=>{const v=s.val();if(v){S.day=v.day;S.mins=v.mins;refreshTrees()}else netClock();if(TPARAM!=null){S.mins=TPARAM;netClock()}
   return base.child('players/'+pid).once('value')}).then(s=>{const v=s.val();if(v&&v.me){if(v.bells==null&&Net.oldPot!=null)v.bells=Math.max(Net.oldPot,S.bells);applyPlayer(v);if(v.bells!=null){Net.lastPl='';netPush()}}else{Net.lastPl='';netPush()}hud();
   if(S.me&&S.me.c)claimChar(S.me.c).then(ok=>{if(!ok){toast('Your partner is already playing as that critter. Pick a new one!');S.me.c=null;openCreator()}});
   base.child('shared').on('value',x=>{const v=x.val();if(v&&JSON.stringify(v)!==Net.lastSh)applyShared(v)});
