@@ -1615,8 +1615,6 @@ let shopFloor=1,shopBuying=false;
  const f1=makeRoom(W,D,wood,'#e6d3ad','#5f7f4c','#6a4128',0xffdca4),f2=makeRoom(W,D,(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=(y/32)%2?'#c4976a':'#b98c5f';c.fillRect(0,y,w,30);c.fillStyle='#93694a';c.fillRect(0,y+30,w,2);c.fillRect((y*59)%w,y,2,30)}},'#dfdcc2','#506f88','#6a4128',0xffe6c0);
  g.add(f1);g.add(f2);f1.visible=true;f2.visible=false;f2.remove(f2.children[4]);
  const dk=M('#7a4b2e'),wd=M('#a8734a'),cream=M('#f6efe0');
- // counter + register (floor 1, back left)
- f1.add(mesh(box(3.2,.95,.8),wd,-4.6,.475,-3.5),mesh(box(3.4,.08,.95),M('#5a3520'),-4.6,.99,-3.5),mesh(box(.5,.3,.4),M('#4f7a4a'),-5.4,1.18,-3.5),mesh(box(.42,.06,.3),M('#f2b93b'),-5.4,1.36,-3.45),mesh(box(.4,.04,.32),cream,-3.9,1.05,-3.4));
  const sgT=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#4f7a4a';c.fillRect(0,0,w,h);c.fillStyle='#fff6e0';c.font='700 30px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText("Hazel's Goods",w/2,h/2+2)});
  const sgn=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:sgT}));sgn.position.set(-4.6,2.45,-D/2+.03);f1.add(sgn);
  // wall shelves full of jars (both floors)
@@ -1636,7 +1634,7 @@ let shopFloor=1,shopBuying=false;
  f2.add(mesh(box(.08,.08,D/2+SZ0+.1),dk,SX0-.04,1.0,(SZ0-D/2)/2));for(let i=0;i<5;i++)f2.add(mesh(cyl(.04,.04,1,8),dk,SX0-.04,.5,SZ0-i*(D/2+SZ0)/4));
  const upT=canvasTex(128,48,(c,w,h)=>{c.fillStyle='#f6e6c2';c.fillRect(0,0,w,h);c.strokeStyle='#7a4b2e';c.lineWidth=4;c.strokeRect(2,2,w-4,h-4);c.fillStyle='#5a3a24';c.font='700 26px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('2F ↑',w/2,h/2+2)});
  const up=new THREE.Mesh(new THREE.PlaneGeometry(.7,.26),new THREE.MeshBasicMaterial({map:upT}));up.position.set(SX0-.06,1.5,SZ0+.4);up.rotation.y=-Math.PI/2;f1.add(up);
- const base1=[{x0:-6.3,x1:-2.9,z0:-D/2,z1:-3.0},{x0:SX0-.1,x1:W/2,z0:-D/2,z1:SZ0},{x0:-2.6,x1:.2,z0:-D/2,z1:-D/2+.4}],
+ const base1=[{x0:-5.1,x1:-4.1,z0:-D/2,z1:-3.85},{x0:SX0-.1,x1:W/2,z0:-D/2,z1:SZ0},{x0:-2.6,x1:.2,z0:-D/2,z1:-D/2+.4}],
   base2=[{x0:SX0-.15,x1:W/2,z0:-D/2,z1:SZ0},{x0:-5.8,x1:.2,z0:-D/2,z1:-D/2+.4}];
  const hz=makeKit('hazel',0);hz.g.position.set(-4.6,0,-4.3);f1.add(hz.g);
  INT.shop={g,W,D,f1,f2,obs:base1.slice(),circ:[{x:-6.3,z:D/2-.7,r:.5}],base:[base1,base2],door:SHOPDOOR,npc:hz,disp:[]}}
@@ -1660,7 +1658,7 @@ function setShopObs(){const I=INT.shop;I.obs=I.base[shopFloor-1].concat(I.disp.f
 function showShopFloor(){const I=INT.shop;I.f1.visible=shopFloor===1;I.f2.visible=shopFloor===2;setShopObs();camInit=false;camInit2=false}
 function shopStairs(){if(cine)return;cine={pts:[],wait:9,cb:null};quickFade(()=>{shopFloor=shopFloor===1?2:1;showShopFloor();me.x=5.5;me.z=-.5;me.rot=0;cine=null;save()},140)}
 function shopAct(){const I=INT.shop;
- if(shopFloor===1&&me.z<-2.5&&me.x>-6.4&&me.x<-2.8)return{l:'Talk',f:()=>{shopTab='sell';say('Hazel',[S.inv.length?'Welcome back! What have you got for me today?':"Hello, dear! Today's furniture is out on the floor, and there's more upstairs."],openShop)}};
+ if(shopFloor===1&&Math.hypot(me.x+4.6,me.z+4.3)<1.7)return{l:'Talk',f:()=>{shopTab='sell';say('Hazel',[S.inv.length?'Welcome back! What have you got for me today?':"Hello, dear! Today's furniture is out on the floor, and there's more upstairs."],openShop)}};
  let best=null,bd=.95;for(const d of I.disp){if(d.fl!==shopFloor)continue;const dx=Math.max(Math.abs(me.x-d.x)-d.w/2,0),dz=Math.max(Math.abs(me.z-d.z)-d.d/2,0),dd=Math.hypot(dx,dz);if(dd<bd){bd=dd;best=d}}
  if(best){const F=FURNBY[best.k];return best.sold?{l:'Look',f:()=>{sfx('no');toast(`${F.n} is sold out today.`)}}:{l:'Look',f:()=>openShopItem(best.k)}}
  return null}
