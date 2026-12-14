@@ -315,11 +315,11 @@ function makeSeat(sid,n){const c=SEATCFG[sid]||SEATCFG.classic,st=SERIES.find(s=
  const rbox=(w,h,d,m,x,y,z)=>{const o=add(new THREE.BoxGeometry(w,h,d,2,2,2),m,x,y,z);return o};
  const cushions=(x0,x1,y,z,d,th=.18,m=fab)=>{const nc=n===2?2:1,cw=(x1-x0)/nc;for(let i=0;i<nc;i++){const cx=x0+cw*(i+.5);rbox(cw-.04,th,d,m,cx,y,z);add(sph(.08,6,4),m,cx,y,z).scale.set(cw*5.5,th*5,d*5.5)}};
  if(c.t==='roll'||c.t==='box'){const armW=c.t==='box'?.2:.26,armH=c.t==='box'?.62:.66,seatY=.42;
-  rbox(W,.3,D,fabD,0,.27,0);
+  rbox(W-.03,.3,D-.03,fabD,0,.27,0);
   cushions(-W/2+armW,W/2-armW,seatY+.08,.06,D-.24);
-  const bh=c.t==='box'?.62:.7;rbox(W-.06,bh,.26,fab,0,.42+bh/2,-D/2+.13);
+  const bh=c.t==='box'?.62:.7;rbox(W-.06,bh,.25,fab,0,.42+bh/2,-D/2+.14);
   if(c.t==='roll'){const nb=n===2?2:1,bw=(W-armW*2)/nb;for(let i=0;i<nb;i++){const b=add(sph(.3,14,10),fab,-W/2+armW+bw*(i+.5),.42+bh+.02,-D/2+.16);b.scale.set(bw/.62,.42,.45)}}
-  for(const s of[-1,1]){rbox(armW,armH-.12,D,fab,s*(W/2-armW/2),(armH-.12)/2+.12,0);if(c.t==='roll'){const r=add(cyl(.17,.17,D,14),fab,s*(W/2-armW/2+.02),armH,0,Math.PI/2);r.scale.set(1,1,1)}}
+  for(const s of[-1,1]){rbox(armW,armH-.12,D,fab,s*(W/2-armW/2),(armH-.12)/2+.12,0);if(c.t==='roll'){const r=add(cyl(.17,.17,D+.04,14),fab,s*(W/2-armW/2+.02),armH,0,Math.PI/2);r.scale.set(1,1,1)}}
   if(c.feet==='bun')for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])add(sph(.07,8,6),M('#6b4226'),a*(W/2-.12),.06,b*(D/2-.12));
   else for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])add(cyl(.035,.025,.14,8),M('#4a3428'),a*(W/2-.12),.07,b*(D/2-.12));
   if(c.pil){for(const s of n===2?[-1,1]:[0]){const p=add(box(.42,.4,.12),M(c.pil),s*(W/2-armW-.28),.8,-D/2+.32,-.25,s*.3,0)}}}
