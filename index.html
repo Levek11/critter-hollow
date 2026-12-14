@@ -2329,7 +2329,8 @@ function update(dt,T){
   // conversation camera: ease in and swing to the side so both faces are framed
   talkCam.g.getWorldPosition(_tv);const sx=_tv.x,sz=_tv.z,dx=sx-me.x,dz=sz-me.z,d=Math.max(.6,Math.hypot(dx,dz)),ax=dx/d,az=dz/d;
   let nx=az,nz=-ax;if(nz<0){nx=-nx;nz=-nz}const P=innerWidth<innerHeight,mx=(sx+me.x)/2,mz=(sz+me.z)/2,far=(P?8:4)+d*(P?1.6:.5),ty=loc==='town'?groundY(mx,mz):0;
-  camT.set(mx,ty+(P?.35:.75),mz);camP.set(mx+nx*far,ty+(P?3.6:1.9),mz+nz*far);
+  const th=.62,cx=nx*Math.cos(th)-ax*Math.sin(th),cz=nz*Math.cos(th)-az*Math.sin(th),fx=me.x+ax*d*.62,fz=me.z+az*d*.62;  // over your shoulder, angled toward the speaker
+  camT.set(fx,ty+(P?.45:.8),fz);camP.set(fx+cx*far,ty+(P?3.4:2.2),fz+cz*far);
   {let r=Math.atan2(dx,dz)-me.rot;r=Math.atan2(Math.sin(r),Math.cos(r));me.rot+=r*Math.min(1,dt*8)}}
  else if(loc==='home'){const f=fitRoomCam(...homeDims());camT.copy(f.t);camP.copy(f.p)}
  else if(doorCam&&loc==='town'){const P=innerWidth>innerHeight;const q=doorCam.h/1.75;camT.set(doorCam.x,1.0*q,doorCam.z+.4);camP.set(doorCam.x,(P?4.2:5.0)*q,doorCam.z+(P?6.0:8.0)*q*q)}
