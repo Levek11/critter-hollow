@@ -104,6 +104,32 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 <div id="dlg" class="hide"><b id="dlgN"></b><p id="dlgT"></p><span class="more" id="dlgM">▼</span></div>
 
 <style>
+#bag{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif}
+#bagDots{position:absolute;inset:0;background:radial-gradient(circle,#fff2d2 15px,transparent 16px) 0 0/58px 58px,radial-gradient(circle,#fff2d2 15px,transparent 16px) 29px 29px/58px 58px,#e9b34c;clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}
+#bagPanel{--s:min(56px,calc((94vw - 44px - 50px)/5.5));position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));width:min(700px,94vw);max-height:calc(100vh - 90px);transform:translate(-50%,115%);transition:transform .34s cubic-bezier(.25,1.1,.35,1);background:#f29a2e;border:6px solid #fff0c2;border-radius:30px;box-shadow:0 6px 0 rgba(120,60,10,.25);padding:16px 16px 14px;box-sizing:border-box}
+#bag.open #bagPanel{transform:translate(-50%,0)}
+.bgTabs{position:absolute;top:-46px;left:18px;right:18px;display:flex;gap:8px;justify-content:space-between;pointer-events:none}
+.bgTab{pointer-events:auto;width:62px;height:40px;border-radius:12px 12px 4px 4px;border:4px solid #fff0c2;display:grid;place-items:center;font-size:20px;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.bgTab.bagT{background:#f7c843}.bgTab.close{background:#3fa7e0;cursor:pointer;margin-left:auto}
+.bgTop{display:flex;gap:14px;align-items:center}
+.bgInfo{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.bgName{position:relative;background:#fff;border-radius:40px;padding:10px 22px;font:700 22px Fredoka,sans-serif;color:#2c2424;box-shadow:5px 5px 0 #8a55b8;align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgName:after{content:'';position:absolute;right:-12px;bottom:6px;border:12px solid transparent;border-left:18px solid #fff;transform:rotate(25deg)}
+.bgBells{display:flex;align-items:center;gap:10px;background:#c9ecf8;border-radius:40px;padding:6px 18px 6px 8px;font:700 30px Fredoka,sans-serif;color:#1d48c8;box-shadow:4px 4px 0 #8a55b8;align-self:flex-start}
+.bgBells i{width:44px;height:44px;border-radius:50%;background:#7fc4ea;display:grid;place-items:center;font-style:normal;font-size:26px}
+.bgPort{width:132px;height:132px;border-radius:50%;flex:none;background:linear-gradient(#9fbff5 0 68%,#6cc25a 68%);border:5px solid #fff0c2;overflow:hidden;display:grid;place-items:end center}
+.bgPort img{width:118%;margin-bottom:-6%}
+.bgItems{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.bgRow{display:flex;gap:10px}.bgRow.off{margin-left:calc(var(--s) + 10px)}
+.bgSlot{width:var(--s);height:var(--s);border-radius:50%;background:#f7c843;border:3px solid #2f3f9c;display:grid;place-items:center;position:relative;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.bgSlot svg{width:72%;height:62%}.bgSlot .n{position:absolute;right:-4px;bottom:-4px;background:#fff;color:#2f3f9c;border-radius:10px;padding:0 6px;font:700 12px Fredoka,sans-serif}
+.bgSlot.empty{background:#f6b866;border:3px solid #e48d2a;box-shadow:inset 0 3px 0 rgba(0,0,0,.08)}
+.bgSlot.sel{background:#fff1a6;transform:scale(1.08)}
+.bgPop{position:absolute;z-index:3;background:#e9f8d8;border:3px solid #5aa548;border-radius:16px;padding:8px 6px;box-shadow:0 4px 0 rgba(0,0,0,.18);min-width:170px}
+.bgPop .tag{position:absolute;top:-30px;left:10px;background:#dff3c8;border:2px solid #5aa548;border-radius:20px;padding:2px 12px;font:600 14px Fredoka,sans-serif;color:#2c4a22;white-space:nowrap}
+.bgPop button{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 12px;font:600 17px Fredoka,sans-serif;color:#2c3a2a;border-radius:10px}
+.bgPop button:active{background:#cfeeb4}.bgPop small{display:block;padding:0 12px 4px;color:#5a6a50;font-size:12px}
+@media (orientation:landscape) and (max-height:560px){#bagPanel{padding:10px 14px}.bgPort{width:96px;height:96px}.bgName{font-size:18px;padding:6px 18px}.bgBells{font-size:22px}.bgBells i{width:32px;height:32px;font-size:18px}.bgPanelX{}#bagPanel{--s:44px}.bgItems{margin-top:6px;gap:3px}.bgRow{gap:8px}}
 #modal{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(40,30,20,.25)}
 #modal.clear{background:none;pointer-events:none}
 .sheet{pointer-events:auto;width:min(620px,100vw);max-height:82vh;overflow:auto;background:var(--paper);border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -4px 0 rgba(74,58,42,.15)}
@@ -171,6 +197,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 }
 </style>
 <div id="modal" class="hide"><div class="sheet" id="sheet"></div></div>
+<div id="bag" class="hide"><div id="bagDots"></div><div id="bagPanel"></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
@@ -1501,7 +1528,7 @@ function say(name,lines,done){dlgQ=lines.slice();dlgDone=done||null;$('dlgN').te
 $('dlg').addEventListener('pointerdown',e=>{e.preventDefault();if(!typeDone()){typeFinish();return}if(dlgQ.length){const t=dlgQ.shift();typeLine(t);lip($('dlgN').textContent,t);sfx('pop')}else{$('dlg').classList.add('hide');unlip();const d=dlgDone;dlgDone=null;d&&d()}});
 let modalKind=null;
 function openModal(kind,html,clear){modalKind=kind;$('sheet').className='sheet'+(kind==='map'?' mapsheet':'');$('sheet').innerHTML=html;$('modal').classList.toggle('clear',!!clear);$('modal').classList.remove('hide')}
-function closeModal(){NB.forEach(n=>n.talk=false);MT.talk=false;modalKind=null;$('modal').classList.add('hide');$('sheet').innerHTML=''}
+function closeModal(){NB.forEach(n=>n.talk=false);MT.talk=false;if(modalKind==='bag')bagClose();modalKind=null;$('modal').classList.add('hide');$('sheet').innerHTML=''}
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal')&&modalKind&&modalKind!=='creator')closeModal()});
 const busy=()=>!!cine||!!meal||!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
 function fade(text,mid){$('fadeT').textContent=text;$('fade').classList.remove('hide');requestAnimationFrame(()=>$('fade').classList.add('on'));setTimeout(()=>{mid&&mid();hud()},900);setTimeout(()=>{$('fade').classList.remove('on')},1700)}
@@ -1525,13 +1552,31 @@ function drawCreator(){const first=!S.me||!S.me.c,legacy=S.me&&!S.me.c,[k,q,sub]
 
 /* bag */
 let bagSel=-1;
-function openBag(){const inv=S.inv;let det='';
- if(bagSel>=0&&inv[bagSel]){const s=inv[bagSel],it=ITEMS[s.k];const canPlace=it.kind==='furn'&&loc==='home';
-  det=`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(it.n)}</b>${s.n>1?' ×'+s.n:''}<br><small>Hazel pays ${it.p} bells${it.fill?' · fills '+it.fill+' food':''}${it.en?' · +'+it.en+' energy':''}</small></div></div>
-  <div class="tabs">${it.fill||it.en?`<button class="b" data-a="eat">${it.kind==='drink'?'Drink':'Eat'}</button>`:''}${canPlace?'<button class="b" data-a="place">Place here</button>':''}<button class="b alt" data-a="toss">Toss 1</button></div>${it.kind==='furn'&&loc!=='home'?'<p class="note">Go inside your house to place furniture.</p>':''}`}
- const slots=[];for(let i=0;i<MAXSLOTS;i++){const s=inv[i];slots.push(s?`<button class="slot${i===bagSel?' sel':''}" data-a="slot" data-v="${i}">${icon(s.k)}${s.n>1?`<span class="n">${s.n}</span>`:''}</button>`:'<div class="slot empty"></div>')}
- openModal('bag',`<h2>Bag</h2><p class="sub">${inv.length}/${MAXSLOTS} slots · tap an item</p><div class="grid">${slots.join('')}</div>${det}<button class="b big alt" data-a="close">Close</button>`,loc==='home')}
-
+/* Bag: Animal Crossing-style pocket screen (polka-dot wipe, orange panel, round item slots) */
+let bagOpen=false,bagAnim=0,portCache={k:'',url:''};
+function bagPortrait(){const k=(S.me&&S.me.c)+'|'+(S.me&&S.me.o|0);if(portCache.k===k)return portCache.url;
+ try{const R=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.setSize(240,240);const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8fae7a,.9));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(2,4,5);sc.add(dl);
+  const kit=makeKit(S.me.c||'gus',S.me.o|0);kit.set&&kit.set('idle');kit.tick&&kit.tick(0,0);sc.add(kit.g);const cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,1.05,4.6);cam.lookAt(0,.8,0);
+  const cv=CURVE.value;CURVE.value=0;R.render(sc,cam);CURVE.value=cv;portCache={k,url:R.domElement.toDataURL()};R.dispose();R.forceContextLoss&&R.forceContextLoss()}catch(e){portCache={k,url:''}}return portCache.url}
+function dotsWipe(show,dur,cb){const el=$('bagDots'),t0=performance.now(),T=12,amp=4;cancelAnimationFrame(bagAnim);
+ const step=now=>{let u=Math.min(1,(now-t0)/dur);u=u*u*(3-2*u);const X=show?100-u*112:-12+u*112;   // leading edge position (%)
+  const pts=[`${X}% 0%`,`112% 0%`,`112% 100%`,`${X}% 100%`];for(let k=T;k>=0;k--){pts.push(`${X+(k%2?-amp:0)}% ${k/T*100}%`)}
+  el.style.clipPath=`polygon(${show?pts.join(','):pts.map(p=>p).join(',')})`;if(u<1)bagAnim=requestAnimationFrame(step);else cb&&cb()};
+ if(!show){// retreat to the right: the covered area is from the edge to the right side
+  const step2=now=>{let u=Math.min(1,(now-t0)/dur);u=u*u*(3-2*u);const X=-12+u*124;const pts=[`${X}% 0%`,`112% 0%`,`112% 100%`,`${X}% 100%`];for(let k=T;k>=0;k--)pts.push(`${X+(k%2?-amp:0)}% ${k/T*100}%`);el.style.clipPath=`polygon(${pts.join(',')})`;if(u<1)bagAnim=requestAnimationFrame(step2);else cb&&cb()};bagAnim=requestAnimationFrame(step2);return}
+ bagAnim=requestAnimationFrame(step)}
+function openBag(){const inv=S.inv;modalKind='bag';
+ const slot=i=>{const s=inv[i];return s?`<button class="bgSlot${i===bagSel?' sel':''}" data-a="slot" data-v="${i}" data-i="${i}">${icon(s.k)}${s.n>1?`<span class="n">${s.n}</span>`:''}</button>`:`<div class="bgSlot empty" data-i="${i}"></div>`};
+ const rows=[];for(let r=0;r*5<MAXSLOTS;r++){const c=[];for(let i=r*5;i<Math.min(MAXSLOTS,r*5+5);i++)c.push(slot(i));rows.push(`<div class="bgRow${r%2?' off':''}">${c.join('')}</div>`)}
+ let pop='';if(bagSel>=0&&inv[bagSel]){const s=inv[bagSel],it=ITEMS[s.k],canPlace=it.kind==='furn'&&loc==='home';
+  pop=`<div class="bgPop" id="bgPop"><span class="tag">${esc(it.n)}${s.n>1?' ×'+s.n:''}</span>${it.fill||it.en?`<button data-a="eat">${it.kind==='drink'?'Drink':'Eat'}</button>`:''}${canPlace?'<button data-a="place">Place here</button>':''}<button data-a="toss">Drop on ground</button><button data-a="bagnever">Never mind</button>${it.kind==='furn'&&loc!=='home'?'<small>Place furniture inside your house.</small>':''}<small>Hazel pays ${it.p} bells</small></div>`}
+ const url=bagPortrait();
+ $('bagPanel').innerHTML=`<div class="bgTabs"><span class="bgTab bagT">👜</span><span class="bgTab close" data-a="bagclose">▼</span></div>
+  <div class="bgTop"><div class="bgInfo"><div class="bgName">${esc(S.me?S.me.name:'')}</div><div class="bgBells"><i>💰</i>${S.bells.toLocaleString()}</div></div><div class="bgPort">${url?`<img src="${url}" alt="">`:''}</div></div>
+  <div class="bgItems">${rows.join('')}</div>${pop}`;
+ if(pop){const sl=$('bagPanel').querySelector(`[data-i="${bagSel}"]`),pp=$('bgPop'),P=$('bagPanel').getBoundingClientRect(),r=sl.getBoundingClientRect();let x=r.left-P.left+r.width*.6,y=r.top-P.top-pp.offsetHeight-10;if(y<30){y=r.bottom-P.top+34;if(y+pp.offsetHeight>P.height-8){x=r.right-P.left+12;y=Math.max(30,Math.min(P.height-pp.offsetHeight-10,r.top-P.top))}}x=Math.min(x,P.width-pp.offsetWidth-14);pp.style.left=x+'px';pp.style.top=y+'px'}
+ if(!bagOpen){bagOpen=true;const b=$('bag');b.classList.remove('hide','open');sfx('pop');dotsWipe(true,320,()=>{b.classList.add('open')})}}
+function bagClose(){if(!bagOpen)return;bagOpen=false;bagSel=-1;const b=$('bag');b.classList.remove('open');setTimeout(()=>dotsWipe(false,320,()=>{b.classList.add('hide');$('bagPanel').innerHTML=''}),230)}
 /* shop */
 let shopTab='sell',buyCat='bed';
 /* ---- Bank (from the bank sheet): stone blocks, green roof, square-pillar portico with BANK plaque + gold coin, chimney ---- */
@@ -1860,7 +1905,9 @@ const H={
  movein:()=>{const n=$('nm').value.trim();if(!n){$('nm').focus();$('nm').placeholder='Pick a name first';return}draft.name=n;if(!draft.c){cStep=0;drawCreator();return}
   claimChar(draft.c).then(ok=>{if(!ok){toast('Your partner just picked that critter. Choose another!');cStep=0;draft.c=null;drawCreator();return}
    const first=!S.me;S.me={name:draft.name,c:draft.c,o:draft.o|0};closeModal();refreshCast();save();sfx('yay');if(first&&!S.intro)intro()})},
- slot:v=>{bagSel=+v;sfx('pop');openBag()},
+ slot:v=>{bagSel=bagSel===+v?-1:+v;sfx('pop');openBag()},
+ bagnever:()=>{bagSel=-1;openBag()},
+ bagclose:()=>{sfx('pop');closeModal()},
  toss:()=>{const s=S.inv[bagSel];if(!s)return;removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;save();openBag()},
  place:()=>{const s=S.inv[bagSel];if(!s)return;const f=FURNBY[s.k],t=placeTarget(s.k);if(!t.ok){sfx('no');toast('No room there. Face an open spot.');return}
   const p=tileCenter(t.rm,t.c0,t.r0,t.fw,t.fd);S.house.push({k:s.k,x:p.x,z:p.z,r:t.r,rm:t.rm});removeItem(s.k,1);bagSel=-1;renderHouse();save();closeModal();sfx('pop');toast(f.n+' placed!')},
@@ -1914,6 +1961,8 @@ const H={
  tmorning:()=>setTimeOfDay(8),tevening:()=>setTimeOfDay(19.75),tnight:()=>setTimeOfDay(22),
  reset2:()=>{try{if(Net.on&&S.me&&S.me.c)Net.base.child('claims/'+S.me.c).remove()}catch(e){}try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
 };
+$('bagPanel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(bagSel>=0&&!e.target.closest('.bgPop')){bagSel=-1;openBag()}return}H[b.dataset.a]&&H[b.dataset.a](b.dataset.v)});
+$('bagDots').addEventListener('click',()=>{if(bagOpen)closeModal()});
 $('sheet').addEventListener('click',e=>{const mi=e.target.closest('.mi');if(mi&&modalKind==='map'){H.mapsel(mi.dataset.k);return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;H[b.dataset.a]&&H[b.dataset.a](b.dataset.v)});
 $('mapBtn').onclick=()=>{if(!S.me||busy())return;mapSel=null;openMap()};
 $('bagBtn').onclick=()=>{if(!S.me||busy())return;bagSel=-1;openBag()};
