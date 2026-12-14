@@ -1523,8 +1523,10 @@ function talkOcclude(dt,on){if(!on){if(talkHidden.size){for(const o of talkHidde
  const keep=new Set();
  root.traverse(o=>{if(o===root||!(o.isMesh||o.isGroup)||o.isInstancedMesh)return;if(o.parent!==root&&!(o.parent&&o.parent.parent===root))return;
   {const top=o.parent===root?o:o.parent;if(top===talkCam.g||top===me.crit.g||(top.userData&&top.userData.noHide)||NB.some(n=>n.c.g===top)||Object.values(Net.partners).some(p=>p.crit&&p.crit.g===top))return}
-  if(!o.userData.bs){_bx.setFromObject(o);if(_bx.isEmpty()){o.userData.bs={r:1e9};return}_bx.getBoundingSphere(_sph);o.userData.bs={x:_sph.center.x,y:_sph.center.y,z:_sph.center.z,r:_sph.radius}}
+  if(!o.userData.bs){_bx.setFromObject(o);if(_bx.isEmpty()){o.userData.bs={r:1e9};return}_bx.getBoundingSphere(_sph);o.userData.bs={x:_sph.center.x,y:_sph.center.y,z:_sph.center.z,r:_sph.radius,top:_bx.max.y,x0:_bx.min.x,x1:_bx.max.x,z0:_bx.min.z,z1:_bx.max.z}}
   const b=o.userData.bs;if(b.r>4)return;
+  // keep low furniture right by the speaker (a counter they stand behind, a bench they sit on): it's part of the scene, not in the way
+  if(b.top<1.7){const near=(px,pz)=>Math.max(b.x0-px,0,px-b.x1)**2+Math.max(b.z0-pz,0,pz-b.z1)**2<1.4*1.4;if(near(_tv.x,_tv.z)||near(me.x,me.z))return}
   for(const t of tg){if(segDist(b,cam,t)<b.r*.85){keep.add(o);break}}});
  for(const o of talkHidden)if(!keep.has(o)){o.visible=true;talkHidden.delete(o)}
  for(const o of keep)if(o.visible||talkHidden.has(o)){o.visible=false;talkHidden.add(o)}}
