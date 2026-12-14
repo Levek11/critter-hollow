@@ -801,11 +801,11 @@ const sandY=z=>z<BEACH+4.6?0:-(z-BEACH-4.6)*.32;
  [W,E,PD].forEach(p=>bankStrip(p));[WS,ES].forEach(p=>bankStrip(p,1));[UW,UE].forEach(p=>{bankStrip(p).position.y=CLH})}
 function strip(cx,cz,len,w,rot,y){const t=canvasTex(256,64,(g,W,H)=>{g.fillStyle='#d49a58';g.fillRect(0,13,W,38);for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x,14,10,0,7);g.fill();g.beginPath();g.arc(x+8,50,10,0,7);g.fill()}
   g.globalCompositeOperation='source-atop';for(let i=0;i<300;i++){g.fillStyle=['#c3874a','#e2ad6c','#b97d42'][i%3];g.beginPath();g.arc(srnd()*W,srnd()*H,.8+srnd()*1.8,0,7);g.fill()}},[len/(w*4),1]);
- const m=new THREE.Mesh(new THREE.PlaneGeometry(len,w,Math.ceil(len),1),carveM(new THREE.MeshLambertMaterial({map:t,alphaTest:.5})));m.rotation.set(-Math.PI/2,0,rot);m.position.set(cx,y,cz);m.receiveShadow=true;town.add(m)}
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(len,w,Math.ceil(len),6),carveM(new THREE.MeshLambertMaterial({map:t,alphaTest:.5})));m.rotation.set(-Math.PI/2,0,rot);m.position.set(cx,y,cz);m.receiveShadow=true;town.add(m)}
 PATHS.forEach(([a,b,c,d],i)=>{const len=Math.hypot(c-a,d-b)+2.5;strip((a+c)/2,(b+d)/2,len,2.5,a===c?Math.PI/2:0,.014+i*.0007)});
 {const t=canvasTex(256,256,(g,W,H)=>{g.beginPath();for(let a=0;a<=Math.PI*2+.01;a+=.05){const r=116+7*Math.sin(a*16);g.lineTo(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r)}g.closePath();g.fillStyle='#6b7690';g.fill();g.save();g.clip();
   for(let y=0;y<H;y+=24)for(let x=(y/24%2)*12;x<W;x+=24){g.fillStyle=['#9ba8c0','#aab6cc','#8e9bb4'][(x+y)%3];g.beginPath();g.ellipse(x+srnd()*4,y+srnd()*4,10+srnd()*2,9+srnd()*2,srnd()*3,0,7);g.fill()}g.restore()});
- const pl=new THREE.Mesh(new THREE.CircleGeometry(3.6,40),new THREE.MeshLambertMaterial({map:t,alphaTest:.5}));pl.rotation.x=-Math.PI/2;pl.position.set(SHOPPLAZA.x,.022,SHOPPLAZA.z);pl.receiveShadow=true;town.add(pl)}
+ const pl=new THREE.Mesh(new THREE.RingGeometry(0,3.6,40,8),new THREE.MeshLambertMaterial({map:t,alphaTest:.5}));pl.rotation.x=-Math.PI/2;pl.position.set(SHOPPLAZA.x,.022,SHOPPLAZA.z);pl.receiveShadow=true;town.add(pl)}
 // bridge
 for(const b of BRS){const g=new THREE.Group(),wood=M('#b98352'),dk=M('#8a5a3b');for(const x of[-1.1,1.1])for(const z of[-1.2,1.2])g.add(mesh(box(.22,1.1,.22),dk,x,-.5,z));g.add(mesh(box(4.4,.22,3),wood,0,.12,0));for(const s of[-1,1]){g.add(mesh(box(4.4,.12,.12),dk,0,.75,s*1.4));for(const x of[-2,0,2])g.add(mesh(box(.16,.7,.16),dk,x,.45,s*1.4))}g.position.set(b.x,0,b.z);g.rotation.y=Math.atan2(b.tx,b.tz);town.add(g);for(const s of[-1,1])for(const e of[-1,1]){const px=b.x+b.tz*e*2.05+b.tx*s*1.5,pz=b.z-b.tx*e*2.05+b.tz*s*1.5;circles.push({x:px,z:pz,r:.2})}}
 
