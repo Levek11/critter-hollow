@@ -93,7 +93,7 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 #dlg::before{top:-11px}#dlg::after{bottom:-11px;transform:scaleY(-1)}
 .hl{color:#d8459a}.pn{color:#3a7be0}
 #dlgN{position:absolute;top:-22px;left:22px;background:#d4f0f8;color:#2f5cb0;border:3px solid #fff;padding:3px 16px;border-radius:999px;font:700 16px Fredoka,sans-serif;z-index:1;box-shadow:0 2px 0 rgba(58,79,143,.15)}
-#dlgT{margin:0;font:600 18px/1.45 Fredoka,Nunito,sans-serif}
+#dlgT{margin:0;font:600 18px/1.45 Fredoka,Nunito,sans-serif}#dlgT .tw{opacity:0}#dlgT .tw.on{opacity:1}#dlg .more{position:absolute;right:26px;bottom:6px;color:#f0a33a;font-size:16px;opacity:0;transition:opacity .15s}#dlg.done .more{opacity:1;animation:mbounce .7s ease-in-out infinite}@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 @media (orientation:landscape) and (max-height:560px){#dlg{bottom:calc(18px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 340px));padding:18px 22px 10px}#dlgT{font-size:16px}}
 .more{display:block;text-align:right;font-size:12px;opacity:.6;margin-top:6px}
 </style>
@@ -101,7 +101,7 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 <div id="joy"><div id="knob"></div></div>
 <div id="acts"><button id="act2" class="act2 hide"></button><button id="act" class="act off"><span id="actL">·</span></button></div>
 <div id="toast"></div>
-<div id="dlg" class="hide"><b id="dlgN"></b><p id="dlgT"></p><span class="more">tap to continue</span></div>
+<div id="dlg" class="hide"><b id="dlgN"></b><p id="dlgT"></p><span class="more" id="dlgM">▼</span></div>
 
 <style>
 #modal{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(40,30,20,.25)}
@@ -1486,12 +1486,19 @@ let toastT=0;
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2300)}
 let dlgQ=[],dlgDone=null;
 const fmt=t=>{let h=esc(t).replace(/\*(.+?)\*/g,'<span class="hl">$1</span>');if(S.me&&S.me.name){const n=esc(S.me.name);h=h.split(n).join('<span class="pn">'+n+'</span>')}return h};
-let talker=null,talkTO=0;
+let talker=null,talkTO=0,talkCam=null;const _tv=new THREE.Vector3();
 function speakerFor(name){if(name==='Hazel')return hazel;if(name==='Rocco')return INT.bank&&INT.bank.npc;if(name===MAYOR)return mayorOut()&&loc==='town'?MT.c:INT.hall&&INT.hall.npc;if(name===BARISTA)return INT.cafe&&INT.cafe.npc;const nb=NB.find(n=>n.n===name);return nb?nb.c:null}
-function lip(name,text){if(talker){talker.ch.talk(false)}clearTimeout(talkTO);talker=speakerFor(name);if(!talker)return;talker.ch.setExpr('happy');talker.ch.talk(true);const w=talker;talkTO=setTimeout(()=>{w.ch.talk(false)},Math.min(3200,400+String(text).length*38))}
+function lip(name,text){if(talker){talker.ch.talk(false)}clearTimeout(talkTO);talker=speakerFor(name);if(!talker)return;talkCam=talker;talker.ch.setExpr('happy');talker.ch.talk(true);const w=talker;talkTO=setTimeout(()=>{w.ch.talk(false)},Math.min(3200,400+String(text).length*38))}
 function unlip(){clearTimeout(talkTO);if(talker){talker.ch.talk(false);talker.ch.setExpr('neutral')}talker=null}
-function say(name,lines,done){dlgQ=lines.slice();dlgDone=done||null;$('dlgN').textContent=name;const t=dlgQ.shift();$('dlgT').innerHTML=fmt(t);lip(name,t);$('dlg').classList.remove('hide')}
-$('dlg').addEventListener('pointerdown',e=>{e.preventDefault();if(dlgQ.length){const t=dlgQ.shift();$('dlgT').innerHTML=fmt(t);lip($('dlgN').textContent,t);sfx('pop')}else{$('dlg').classList.add('hide');unlip();const d=dlgDone;dlgDone=null;d&&d()}});
+/* dialogue: Animal Crossing-style typed text */
+const TW={spans:[],i:0,acc:0};
+function typeLine(t){const el=$('dlgT');el.innerHTML=fmt(t);const walk=n=>{for(const c of[...n.childNodes]){if(c.nodeType===3){const f=document.createDocumentFragment();for(const ch of c.textContent){const sp=document.createElement('span');sp.className='tw';sp.textContent=ch;f.appendChild(sp)}c.replaceWith(f)}else walk(c)}};walk(el);
+ TW.spans=[...el.querySelectorAll('.tw')];TW.i=0;TW.acc=0;$('dlg').classList.remove('done')}
+function typeDone(){return TW.i>=TW.spans.length}
+function typeFinish(){for(const sp of TW.spans)sp.classList.add('on');TW.i=TW.spans.length;$('dlg').classList.add('done')}
+function typeTick(dt){if($('dlg').classList.contains('hide')||typeDone())return;TW.acc+=dt*46;while(TW.acc>=1&&TW.i<TW.spans.length){const sp=TW.spans[TW.i++];sp.classList.add('on');TW.acc-=/[.,!?…]/.test(sp.textContent)?6:1}if(typeDone())$('dlg').classList.add('done')}
+function say(name,lines,done){dlgQ=lines.slice();dlgDone=done||null;$('dlgN').textContent=name;const t=dlgQ.shift();typeLine(t);lip(name,t);$('dlg').classList.remove('hide')}
+$('dlg').addEventListener('pointerdown',e=>{e.preventDefault();if(!typeDone()){typeFinish();return}if(dlgQ.length){const t=dlgQ.shift();typeLine(t);lip($('dlgN').textContent,t);sfx('pop')}else{$('dlg').classList.add('hide');unlip();const d=dlgDone;dlgDone=null;d&&d()}});
 let modalKind=null;
 function openModal(kind,html,clear){modalKind=kind;$('sheet').className='sheet'+(kind==='map'?' mapsheet':'');$('sheet').innerHTML=html;$('modal').classList.toggle('clear',!!clear);$('modal').classList.remove('hide')}
 function closeModal(){NB.forEach(n=>n.talk=false);MT.talk=false;modalKind=null;$('modal').classList.add('hide');$('sheet').innerHTML=''}
@@ -2267,7 +2274,14 @@ function update(dt,T){
  if(INT[loc]){const n=INT[loc].npc;if(!(loc==='shop'&&HZ.st!=='idle')){const want=Math.atan2(me.x-n.g.position.x,me.z-n.g.position.z);n.g.rotation.y+=(clamp(want,-1,1)-n.g.rotation.y)*Math.min(1,dt*4)}n.g.position.y=n.baseY||0;n.tick(dt,T)}
  if(loc==='town')drawHallClock();
  // camera
+ typeTick(dt);if(talkCam&&$('dlg').classList.contains('hide')&&!['talk','bag','shopitem'].includes(modalKind))talkCam=null;
  if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L,L?.5:-.9,me.z);camP.set(me.x+L,L?1.6:2.6,me.z+(L?5.2:6.8))}
+ else if(talkCam&&talkCam.g&&talkCam.g.parent&&(!$('dlg').classList.contains('hide')||['talk','bag','shopitem'].includes(modalKind))&&!meal&&!doorFx){
+  // conversation camera: ease in and swing to the side so both faces are framed
+  talkCam.g.getWorldPosition(_tv);const sx=_tv.x,sz=_tv.z,dx=sx-me.x,dz=sz-me.z,d=Math.max(.6,Math.hypot(dx,dz)),ax=dx/d,az=dz/d;
+  let nx=az,nz=-ax;if(nz<0){nx=-nx;nz=-nz}const P=innerWidth<innerHeight,mx=(sx+me.x)/2,mz=(sz+me.z)/2,far=(P?8:4)+d*(P?1.6:.5),ty=loc==='town'?groundY(mx,mz):0;
+  camT.set(mx,ty+(P?.35:.75),mz);camP.set(mx+nx*far,ty+(P?3.6:1.9),mz+nz*far);
+  {let r=Math.atan2(dx,dz)-me.rot;r=Math.atan2(Math.sin(r),Math.cos(r));me.rot+=r*Math.min(1,dt*8)}}
  else if(loc==='home'){const f=fitRoomCam(...homeDims());camT.copy(f.t);camP.copy(f.p)}
  else if(doorCam&&loc==='town'){const P=innerWidth>innerHeight;const q=doorCam.h/1.75;camT.set(doorCam.x,1.0*q,doorCam.z+.4);camP.set(doorCam.x,(P?4.2:5.0)*q,doorCam.z+(P?6.0:8.0)*q*q)}
  else if(meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine){const f=meal.st.s<0,P=innerWidth>innerHeight;camT.set(me.x*.85,.65,me.z+(f?.4:-.3));camP.set(me.x*.85,P?4.1:4.6,me.z+(f?(P?5.6:7.0):4.6))}
