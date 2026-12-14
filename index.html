@@ -88,20 +88,20 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 .act2{min-width:76px;height:44px;border-radius:999px;border:3px solid var(--leaf);background:var(--paper);box-shadow:0 3px 0 var(--leafd);padding:0 14px;touch-action:none}
 #toast{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translate(-50%,-10px);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:14px;font:600 15px Fredoka,sans-serif;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:86vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#dlg{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,92vw);background:#fff;color:#3a4f8f;border-radius:46px;padding:24px 26px 14px;box-shadow:0 8px 0 rgba(58,79,143,.16);z-index:30}
-#dlg::before,#dlg::after{content:'';position:absolute;left:30px;right:30px;height:16px;background:radial-gradient(circle at 50% 100%,#fff 11px,transparent 12px) 0 0/26px 16px repeat-x}
-#dlg::before{top:-11px}#dlg::after{bottom:-11px;transform:scaleY(-1)}
+#dlg{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,92vw);background:none;color:#3a4f8f;padding:30px 40px 24px;z-index:30;box-sizing:border-box}#dlgS{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none}
+
+
 .hl{color:#d8459a}.pn{color:#3a7be0}
-#dlgN{position:absolute;top:-22px;left:22px;background:#d4f0f8;color:#2f5cb0;border:3px solid #fff;padding:3px 16px;border-radius:999px;font:700 16px Fredoka,sans-serif;z-index:1;box-shadow:0 2px 0 rgba(58,79,143,.15)}
-#dlgT{margin:0;font:600 18px/1.45 Fredoka,Nunito,sans-serif}#dlgT .tw{opacity:0}#dlgT .tw.on{opacity:1}#dlg .more{position:absolute;right:26px;bottom:6px;color:#f0a33a;font-size:16px;opacity:0;transition:opacity .15s}#dlg.done .more{opacity:1;animation:mbounce .7s ease-in-out infinite}@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
-@media (orientation:landscape) and (max-height:560px){#dlg{bottom:calc(18px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 340px));padding:18px 22px 10px}#dlgT{font-size:16px}}
+#dlgN{position:absolute;top:-12px;left:38px;background:#d4f0f8;color:#2f5cb0;border:3px solid #fff;padding:3px 16px;border-radius:999px;font:700 16px Fredoka,sans-serif;z-index:1;box-shadow:0 2px 0 rgba(58,79,143,.15)}
+#dlgT{margin:0;font:600 19px/1.45 Fredoka,Nunito,sans-serif}#dlgT .tw{opacity:0}#dlgT .tw.on{opacity:1}#dlg .more{position:absolute;right:26px;bottom:6px;color:#f0a33a;font-size:16px;opacity:0;transition:opacity .15s}#dlg.done .more{opacity:1;animation:mbounce .7s ease-in-out infinite}@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media (orientation:landscape) and (max-height:560px){#dlg{bottom:calc(18px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 340px));padding:24px 34px 18px}#dlgT{font-size:16.8px}}
 .more{display:block;text-align:right;font-size:12px;opacity:.6;margin-top:6px}
 </style>
 <div id="joyzone"></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="acts"><button id="act2" class="act2 hide"></button><button id="act" class="act off"><span id="actL">·</span></button></div>
 <div id="toast"></div>
-<div id="dlg" class="hide"><b id="dlgN"></b><p id="dlgT"></p><span class="more" id="dlgM">▼</span></div>
+<div id="dlg" class="hide"><svg id="dlgS"><path id="dlgSh" fill="#2b2a33"/><path id="dlgSf" fill="#fff" stroke="#2b2a33" stroke-width="3.2" stroke-linejoin="round"/></svg><b id="dlgN"></b><p id="dlgT"></p><span class="more" id="dlgM">▼</span></div>
 
 <style>
 #bag{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif}
@@ -1519,12 +1519,21 @@ function lip(name,text){if(talker){talker.ch.talk(false)}clearTimeout(talkTO);ta
 function unlip(){clearTimeout(talkTO);if(talker){talker.ch.talk(false);talker.ch.setExpr('neutral')}talker=null}
 /* dialogue: Animal Crossing-style typed text */
 const TW={spans:[],i:0,acc:0};
+// cloud-shaped bubble outline (like the reference): ~6 soft humps top and bottom, two lobes per side
+function dlgShape(){const d=$('dlg');if(d.classList.contains('hide'))return;const W=d.offsetWidth,H=d.offsetHeight;if(!W||!H)return;
+ const m=6,x0=m+H*.18,x1=W-m-H*.18,y0=m+8,y1=H-m-8,n=Math.max(4,Math.round((x1-x0)/92)),c=(x1-x0)/n,r=c*.8;
+ let p=`M${x0},${y0}`;for(let i=1;i<=n;i++)p+=` A${r},${r} 0 0 1 ${x0+c*i},${y0}`;
+ const sh=(y1-y0)/2,sr=sh*.62,sw=H*.18;p+=` A${sr+sw*.4},${sr} 0 0 1 ${x1},${y0+sh} A${sr+sw*.4},${sr} 0 0 1 ${x1},${y1}`;
+ for(let i=1;i<=n;i++)p+=` A${r},${r} 0 0 1 ${x1-c*i},${y1}`;
+ p+=` A${sr+sw*.4},${sr} 0 0 1 ${x0},${y1-sh} A${sr+sw*.4},${sr} 0 0 1 ${x0},${y0} Z`;
+ $('dlgSf').setAttribute('d',p);$('dlgSh').setAttribute('d',p);$('dlgSh').setAttribute('transform','translate(3,4)');$('dlgS').setAttribute('viewBox',`0 0 ${W} ${H}`)}
+addEventListener('resize',()=>dlgShape());
 function typeLine(t){const el=$('dlgT');el.innerHTML=fmt(t);const walk=n=>{for(const c of[...n.childNodes]){if(c.nodeType===3){const f=document.createDocumentFragment();for(const ch of c.textContent){const sp=document.createElement('span');sp.className='tw';sp.textContent=ch;f.appendChild(sp)}c.replaceWith(f)}else walk(c)}};walk(el);
- TW.spans=[...el.querySelectorAll('.tw')];TW.i=0;TW.acc=0;$('dlg').classList.remove('done')}
+ TW.spans=[...el.querySelectorAll('.tw')];TW.i=0;TW.acc=0;$('dlg').classList.remove('done');requestAnimationFrame(dlgShape)}
 function typeDone(){return TW.i>=TW.spans.length}
 function typeFinish(){for(const sp of TW.spans)sp.classList.add('on');TW.i=TW.spans.length;$('dlg').classList.add('done')}
 function typeTick(dt){if($('dlg').classList.contains('hide')||typeDone())return;TW.acc+=dt*46;while(TW.acc>=1&&TW.i<TW.spans.length){const sp=TW.spans[TW.i++];sp.classList.add('on');TW.acc-=/[.,!?…]/.test(sp.textContent)?6:1}if(typeDone())$('dlg').classList.add('done')}
-function say(name,lines,done){dlgQ=lines.slice();dlgDone=done||null;$('dlgN').textContent=name;const t=dlgQ.shift();typeLine(t);lip(name,t);$('dlg').classList.remove('hide')}
+function say(name,lines,done){dlgQ=lines.slice();dlgDone=done||null;$('dlgN').textContent=name;const t=dlgQ.shift();typeLine(t);lip(name,t);$('dlg').classList.remove('hide');dlgShape()}
 $('dlg').addEventListener('pointerdown',e=>{e.preventDefault();if(!typeDone()){typeFinish();return}if(dlgQ.length){const t=dlgQ.shift();typeLine(t);lip($('dlgN').textContent,t);sfx('pop')}else{$('dlg').classList.add('hide');unlip();const d=dlgDone;dlgDone=null;d&&d()}});
 let modalKind=null;
 function openModal(kind,html,clear){modalKind=kind;$('sheet').className='sheet'+(kind==='map'?' mapsheet':'');$('sheet').innerHTML=html;$('modal').classList.toggle('clear',!!clear);$('modal').classList.remove('hide')}
