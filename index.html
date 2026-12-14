@@ -1240,7 +1240,7 @@ function makeStreetLamp(x,z){const g=new THREE.Group(),bz=M('#4e3d2f'),bz2=M('#6
  add(cyl(.22,.15,.46,4),gl,2.34,Math.PI/4);                                         // glass (tapered, 4 panes)
  for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4,f=mesh(box(.035,.48,.035),bz,Math.sin(a)*.18,2.34,Math.cos(a)*.18);f.rotation.set(Math.cos(a)*.15,0,-Math.sin(a)*.15);g.add(f)}
  add(cyl(.3,.27,.07,4),bz,2.6,Math.PI/4);add(cyl(.08,.29,.2,4),bz2,2.73,Math.PI/4);add(sph(.075,10,8),bz,2.9);add(cyl(.03,.05,.08,8),bz,2.83);
- g.traverse(o=>{if(o.isMesh)o.castShadow=true});const out=mergeStatic(g);out.position.set(x,0,z);town.add(out);circles.push({x,z,r:.35});
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});const out=mergeStatic(g);out.position.set(x,0,z);town.add(out);circles.push({x,z,r:.62});
  const glow=new THREE.Mesh(new THREE.CircleGeometry(3.2,28),new THREE.MeshBasicMaterial({map:lampGlowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
  glow.rotation.x=-Math.PI/2;glow.position.set(x,.05,z);glow.renderOrder=2;glow.visible=false;bend(glow.material);town.add(glow);lampGlows.push(glow)}
 for(const[x,z]of LAMPS)makeStreetLamp(tc(x),tc(z));
@@ -1463,7 +1463,7 @@ const INT={},CAFE_TABLES=[[-4.0,1.0],[-1.9,1.0],[1.9,1.0],[4.0,1.0]];
 /* Mayor Barnaby strolls the town every other 2-hour block (6-8, 10-12, 2-4, 6-8) and is at his desk otherwise */
 const MT={n:MAYOR,c:makeKit('barnaby',0),x:HALLDOOR.x,z:HALLDOOR.z+.6,rot:0,wait:1,tx:HALLDOOR.x,tz:HALLDOOR.z+.6,talk:false,home:true};
 MT.c.g.visible=false;town.add(MT.c.g);
-const MTSPOTS=[{x:-13,z:-6},{x:-6,z:-12.5},{x:0,z:-11.5},{x:-16,z:-1.5},{x:-10,z:-15},{x:-2,z:-7}];
+const MTSPOTS=[[6,4.5],[11,-1.5],[16,-1.5],[3,7.5],[10,-5.5],[17,3]].map(([dx,dz])=>({x:HALLP.x+dx,z:HALLP.z+dz}));  // strolling spots around Town Hall
 const mayorOutHours=()=>!asleep()&&Math.floor(S.mins/120)%2===1;
 const mayorOut=()=>mayorOutHours()&&!MT.home;
 const mayorHeadingBack=()=>S.mins%120>=100;
@@ -2103,7 +2103,7 @@ function updateMayor(dt,T){const outH=mayorOutHours(),hallNpc=INT.hall.npc;
  else{const back=mayorHeadingBack();if(back){MT.tx=HALLDOOR.x;MT.tz=HALLDOOR.z+.2;MT.wait=0}
   if(MT.wait>0)MT.wait-=dt;
   else{const dx=MT.tx-MT.x,dz=MT.tz-MT.z,dd=Math.hypot(dx,dz);
-   if(dd<.25){if(back){MT.home=true;g.visible=false;hallNpc.g.visible=true;return}MT.wait=rnd(2,5);let ok=false;for(let k=0;k<14&&!ok;k++){const c=MTSPOTS[Math.floor(Math.random()*MTSPOTS.length)],a=Math.random()*6.28,r=rnd(0,2.5);MT.tx=c.x+Math.sin(a)*r;MT.tz=c.z+Math.cos(a)*r;ok=!blocked(MT.tx,MT.tz,MT)&&!waterType(MT.tx,MT.tz)}if(!ok){MT.tx=MT.x;MT.tz=MT.z}}
+   if(dd<.25){if(back){MT.home=true;g.visible=false;hallNpc.g.visible=true;return}MT.wait=rnd(2,5);let ok=false;for(let k=0;k<14&&!ok;k++){const c=MTSPOTS[Math.floor(Math.random()*MTSPOTS.length)],a=Math.random()*6.28,r=rnd(0,2.5);MT.tx=c.x+Math.sin(a)*r;MT.tz=c.z+Math.cos(a)*r;ok=!blocked(MT.tx,MT.tz,MT)&&!waterType(MT.tx,MT.tz)&&lineClear(MT.x,MT.z,MT.tx,MT.tz,MT)}if(!ok){MT.tx=MT.x;MT.tz=MT.z}}
    else{const st=Math.min(dd,1.6*dt),nx=MT.x+dx/dd*st,nz=MT.z+dz/dd*st;if(blocked(nx,nz,MT)&&!back){MT.wait=rnd(.5,1.2);MT.tx=MT.x;MT.tz=MT.z}else{MT.x=nx;MT.z=nz;mv=true;const want=Math.atan2(dx,dz);let d=want-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*8)}}}}
  g.position.set(MT.x,groundY(MT.x,MT.z),MT.z);g.rotation.y=MT.rot;MT.c.set(mv?'walk':'idle');if(g.visible)MT.c.tick(dt,T)}
 function nearNb(){if(asleep())return null;let best=null,bd=loc==='town'?1.7:1.3;for(const nb of NB){if((nb.loc||'town')!==loc||(loc==='shop'&&shopFloor!==1))continue;const d=Math.hypot(nb.x-me.x,nb.z-me.z);if(d<bd){bd=d;best=nb}}return best}
