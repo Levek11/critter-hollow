@@ -1514,6 +1514,20 @@ function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clear
 let dlgQ=[],dlgDone=null;
 const fmt=t=>{let h=esc(t).replace(/\*(.+?)\*/g,'<span class="hl">$1</span>');if(S.me&&S.me.name){const n=esc(S.me.name);h=h.split(n).join('<span class="pn">'+n+'</span>')}return h};
 let talker=null,talkTO=0,talkCam=null;const _tv=new THREE.Vector3();
+/* during a conversation, hide small things (trees, bushes, lamps, rocks…) that block the view of the two speakers */
+const talkHidden=new Set();let talkOccT=0;const _sph=new THREE.Sphere(),_bx=new THREE.Box3();
+function segDist(p,a,b){const abx=b.x-a.x,aby=b.y-a.y,abz=b.z-a.z,L=abx*abx+aby*aby+abz*abz;let t=L?((p.x-a.x)*abx+(p.y-a.y)*aby+(p.z-a.z)*abz)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(a.x+abx*t-p.x,a.y+aby*t-p.y,a.z+abz*t-p.z)}
+function talkOcclude(dt,on){if(!on){if(talkHidden.size){for(const o of talkHidden)o.visible=true;talkHidden.clear()}return}
+ if((talkOccT-=dt)>0)return;talkOccT=.15;const root=loc==='town'?town:INT[loc]&&INT[loc].g;if(!root)return;
+ const cam=camera.position,tg=[];talkCam.g.getWorldPosition(_tv);for(const y of[.5,1.1])tg.push(new THREE.Vector3(_tv.x,_tv.y+y,_tv.z),new THREE.Vector3(me.x,y,me.z));
+ const keep=new Set();
+ root.traverse(o=>{if(o===root||!(o.isMesh||o.isGroup)||o.isInstancedMesh)return;if(o.parent!==root&&!(o.parent&&o.parent.parent===root))return;
+  {const top=o.parent===root?o:o.parent;if(top===talkCam.g||top===me.crit.g||(top.userData&&top.userData.noHide)||NB.some(n=>n.c.g===top)||Object.values(Net.partners).some(p=>p.crit&&p.crit.g===top))return}
+  if(!o.userData.bs){_bx.setFromObject(o);if(_bx.isEmpty()){o.userData.bs={r:1e9};return}_bx.getBoundingSphere(_sph);o.userData.bs={x:_sph.center.x,y:_sph.center.y,z:_sph.center.z,r:_sph.radius}}
+  const b=o.userData.bs;if(b.r>4)return;
+  for(const t of tg){if(segDist(b,cam,t)<b.r*.85){keep.add(o);break}}});
+ for(const o of talkHidden)if(!keep.has(o)){o.visible=true;talkHidden.delete(o)}
+ for(const o of keep)if(o.visible||talkHidden.has(o)){o.visible=false;talkHidden.add(o)}}
 function speakerFor(name){if(name==='Hazel')return hazel;if(name==='Rocco')return INT.bank&&INT.bank.npc;if(name===MAYOR)return mayorOut()&&loc==='town'?MT.c:INT.hall&&INT.hall.npc;if(name===BARISTA)return INT.cafe&&INT.cafe.npc;const nb=NB.find(n=>n.n===name);return nb?nb.c:null}
 function lip(name,text){if(talker){talker.ch.talk(false)}clearTimeout(talkTO);talker=speakerFor(name);if(!talker)return;talkCam=talker;talker.ch.setExpr('happy');talker.ch.talk(true);const w=talker;talkTO=setTimeout(()=>{w.ch.talk(false)},Math.min(3200,400+String(text).length*38))}
 function unlip(){clearTimeout(talkTO);if(talker){talker.ch.talk(false);talker.ch.setExpr('neutral')}talker=null}
@@ -2336,6 +2350,7 @@ function update(dt,T){
  if(loc==='town')drawHallClock();
  // camera
  typeTick(dt);if(talkCam&&$('dlg').classList.contains('hide')&&!['talk','bag','shopitem'].includes(modalKind))talkCam=null;
+ talkOcclude(dt,!!(talkCam&&talkCam.g&&talkCam.g.parent&&camInit));
  if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L,L?.5:-.9,me.z);camP.set(me.x+L,L?1.6:2.6,me.z+(L?5.2:6.8))}
  else if(talkCam&&talkCam.g&&talkCam.g.parent&&(!$('dlg').classList.contains('hide')||['talk','bag','shopitem'].includes(modalKind))&&!meal&&!doorFx){
   // conversation camera: ease in and swing to the side so both faces are framed
