@@ -2253,7 +2253,7 @@ function update(dt,T){
     else{nb.wait=rnd(2,6);const far=Math.hypot(nb.door.x-nb.x,nb.door.z-nb.z)>9;
      if(!far&&Math.random()<.3&&!(Net.on&&!Net.host)){const k=VISITS[Math.floor(Math.random()*VISITS.length)];if(k!=='cafe'||!asleep())startVisit(nb,k)}
      if(!nb.v&&far){const pth=navPath(nb.x,nb.z,nb.door.x,nb.door.z+1.5);if(pth){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}}
-     if(!nb.v&&!nb.path){let ok=false;for(let k=0;k<12&&!ok;k++){let tx,tz;if(far){const a=Math.atan2(nb.door.x-nb.x,nb.door.z+1-nb.z)+rnd(-.8,.8),r=rnd(3,5);tx=nb.x+Math.sin(a)*r;tz=nb.z+Math.cos(a)*r}else{const a=Math.random()*6.28,r=rnd(1.5,6);tx=nb.door.x+Math.sin(a)*r;tz=nb.door.z+1+Math.cos(a)*r}nb.tx=tx;nb.tz=tz;ok=!blocked(nb.tx,nb.tz,nb)}if(!ok){nb.tx=nb.x;nb.tz=nb.z}}}}
+     if(!nb.v&&!nb.path){let ok=false;for(let k=0;k<12&&!ok;k++){let tx,tz;if(far){const a=Math.atan2(nb.door.x-nb.x,nb.door.z+1-nb.z)+rnd(-.8,.8),r=rnd(3,5);tx=nb.x+Math.sin(a)*r;tz=nb.z+Math.cos(a)*r}else{const a=Math.random()*6.28,r=rnd(1.5,6);tx=nb.door.x+Math.sin(a)*r;tz=nb.door.z+1+Math.cos(a)*r}nb.tx=tx;nb.tz=tz;ok=!blocked(nb.tx,nb.tz,nb)&&lineClear(nb.x,nb.z,tx,tz,nb)}if(!ok){nb.tx=nb.x;nb.tz=nb.z}}}}
    else{const st=Math.min(dd,1.7*dt);let nx=nb.x+dx/dd*st,nz=nb.z+dz/dd*st;if(blocked(nx,nz,nb)){if(!blocked(nx,nb.z,nb))nz=nb.z;else if(!blocked(nb.x,nz,nb))nx=nb.x}if(blocked(nx,nz,nb)){nb.wait=rnd(.3,1.0);if(nb.path){nb.bt=(nb.bt||0)+1;if(nb.bt>4){nb.bt=0;const g=nb.path.length?nb.path[nb.path.length-1]:[nb.tx,nb.tz],pth=navPath(nb.x+rnd(-.6,.6),nb.z+rnd(-.6,.6),g[0],g[1]);if(pth){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}}}else if(nb.v){const D=visitDoor(nb.v.k),pth=navPath(nb.x,nb.z,D.x,D.z+.2);if(pth){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}else{nb.v=null;nb.tx=nb.x;nb.tz=nb.z}}else if(false){let ok=false;for(let k=0;k<10&&!ok;k++){const a=Math.atan2(dx,dz)+(Math.random()<.5?1:-1)*rnd(.9,1.8),r=rnd(1.5,3.5);nb.tx=nb.x+Math.sin(a)*r;nb.tz=nb.z+Math.cos(a)*r;ok=!blocked(nb.tx,nb.tz,nb)}if(!ok){nb.tx=nb.x;nb.tz=nb.z}}else{nb.tx=nb.x;nb.tz=nb.z}}else{nb.x=nx;nb.z=nz;mv=true;const want=Math.atan2(dx,dz);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}}}
   nb.phase=mv?nb.phase+dt*8:nb.phase*.85;const s2=Math.sin(nb.phase)*.6*(mv?1:0);
   g.position.set(nb.x,nb.pose==='sit'?.43:nb.pose?SEATY:nb.loc==='town'?groundY(nb.x,nb.z):0,nb.z);g.rotation.y=nb.rot;nb.c.set(nb.pose&&!mv?nb.pose:mv?'walk':'idle');if(g.visible)nb.c.tick(dt,T+nb.hx)}
@@ -2287,6 +2287,8 @@ function update(dt,T){
  saveT+=dt;if(saveT>6&&S.me){saveT=0;save()}
 }
 let bendT=0;
+// a neighbor only wanders somewhere it can walk to in a straight line (no pushing into fences or walls)
+function lineClear(x0,z0,x1,z1,self){const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/.25);for(let k=1;k<=n;k++){const t=k/n;if(blocked(x0+(x1-x0)*t,z0+(z1-z0)*t,self))return false}return true}
 let posChecked=false;
 function loop(now){requestAnimationFrame(loop);if(!posChecked){posChecked=true;if(loc==='town'&&(blocked(me.x,me.z)||waterType(me.x,me.z))){me.x=HOUSEDOOR.x;me.z=HOUSEDOOR.z+1.2}}if(++bendT%30===0)bendAll();const dt=Math.min(.05,(now-last)/1000);last=now;update(dt,now/1000);renderer.render(scene,camera)}
 
