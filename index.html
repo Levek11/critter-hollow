@@ -1521,11 +1521,14 @@ function unlip(){clearTimeout(talkTO);if(talker){talker.ch.talk(false);talker.ch
 const TW={spans:[],i:0,acc:0};
 // cloud-shaped bubble outline (like the reference): ~6 soft humps top and bottom, two lobes per side
 function dlgShape(){const d=$('dlg');if(d.classList.contains('hide'))return;const W=d.offsetWidth,H=d.offsetHeight;if(!W||!H)return;
- const m=6,x0=m+H*.18,x1=W-m-H*.18,y0=m+8,y1=H-m-8,n=Math.max(4,Math.round((x1-x0)/92)),c=(x1-x0)/n,r=c*.8;
- let p=`M${x0},${y0}`;for(let i=1;i<=n;i++)p+=` A${r},${r} 0 0 1 ${x0+c*i},${y0}`;
- const sh=(y1-y0)/2,sr=sh*.62,sw=H*.18;p+=` A${sr+sw*.4},${sr} 0 0 1 ${x1},${y0+sh} A${sr+sw*.4},${sr} 0 0 1 ${x1},${y1}`;
- for(let i=1;i<=n;i++)p+=` A${r},${r} 0 0 1 ${x1-c*i},${y1}`;
- p+=` A${sr+sw*.4},${sr} 0 0 1 ${x0},${y1-sh} A${sr+sw*.4},${sr} 0 0 1 ${x0},${y0} Z`;
+ const m=6,x0=m+H*.18,x1=W-m-H*.18,y0=m+8,y1=H-m-8,n=8,L=x1-x0;
+ // hump widths vary a little, and the bottom row uses a different pattern so humps don't line up top-to-bottom
+ const widths=ph=>{const w=[];for(let i=0;i<n;i++)w.push(1+.22*Math.sin(i*2.1+ph)+.1*Math.sin(i*4.7+ph*2));const t=w.reduce((a,b)=>a+b,0);return w.map(v=>v/t*L)};
+ const top=widths(.4),bot=widths(2.3);
+ let p=`M${x0},${y0}`,x=x0;for(const c of top){x+=c;const r=c*.8;p+=` A${r},${r} 0 0 1 ${x},${y0}`}
+ const sh=(y1-y0)/2,sr=sh*.62,sw=H*.18;p+=` A${sr+sw*.4},${sr} 0 0 1 ${x1},${y0+sh*1.08} A${sr+sw*.4},${sr} 0 0 1 ${x1},${y1}`;
+ x=x1;for(const c of bot){x-=c;const r=c*.8;p+=` A${r},${r} 0 0 1 ${x},${y1}`}
+ p+=` A${sr+sw*.4},${sr} 0 0 1 ${x0},${y1-sh*.92} A${sr+sw*.4},${sr} 0 0 1 ${x0},${y0} Z`;
  $('dlgSf').setAttribute('d',p);$('dlgSh').setAttribute('d',p);$('dlgSh').setAttribute('transform','translate(3,4)');$('dlgS').setAttribute('viewBox',`0 0 ${W} ${H}`)}
 addEventListener('resize',()=>dlgShape());
 function typeLine(t){const el=$('dlgT');el.innerHTML=fmt(t);const walk=n=>{for(const c of[...n.childNodes]){if(c.nodeType===3){const f=document.createDocumentFragment();for(const ch of c.textContent){const sp=document.createElement('span');sp.className='tw';sp.textContent=ch;f.appendChild(sp)}c.replaceWith(f)}else walk(c)}};walk(el);
