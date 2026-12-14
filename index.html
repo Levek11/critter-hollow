@@ -2078,7 +2078,7 @@ function holdCine(sec,cb,face){cine={pts:[],wait:sec,cb,face}}
 function doorFace(k){if(k==='home')return myHouse.userData.dface;
  if(k==='cafe')return{x:CAFEP.x,z:CAFEP.z+2.5+.17,w:1.06,h:2.2};
  if(k==='bank')return{x:BANKP.x,z:BANKP.z+2.6+.1,w:1.4,h:2.05};
- if(k==='shop')return{x:SHOPDOOR.x,z:-21.25+2.5+.24,w:1.02,h:2.2};
+ if(k==='shop')return{x:SHOPDOOR.x,z:SHOPDOOR.z-3.4+2.5+.24,w:1.02,h:2.2};
  return{x:HALLP.x,z:HALLP.z+3.55+.1,w:1.3,h:2.1}}
 const doorRigOf=k=>k==='home'?myHouse.userData.rig:DOORRIG[k];
 let doorFx=null,doorCam=null;
