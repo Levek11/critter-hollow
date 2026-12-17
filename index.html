@@ -1236,7 +1236,7 @@ function applySeason(se=SEASON){const P=SEASONLEAF[se];for(const m of treeLeafMa
 if(WINTER)setTimeout(()=>refreshTrees(),0);
 var FRUIT_RESET=1;  // bump to regrow every fruit tree once, for everyone
 if((S.frr|0)<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET}
-[[-15,4],[-23,9],[25.5,-14],[27,20.5],[-28,-16.5],[-2.5,-24],[19,-17.5],[-20,-27.5],[18,16.5],[-9.5,-14]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
+[[-15,4],[-23,9],[25.5,-14],[27,20.5],[-28,-16.5],[-2.5,-24],[19,-17.5],[-20,-27.5],[18,16.5],[-11,-13.5]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
 for(let x=-28;x<=28;x+=3.3){if(x>6&&x<13)continue;srnd();srnd();srnd()}
 for(const sx of[-1,1])for(let z=-25;z<=18;z+=3.3){srnd();srnd();srnd()}
 function cliffForest(){
