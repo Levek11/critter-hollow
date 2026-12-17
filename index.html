@@ -1368,11 +1368,17 @@ const skyWin=new THREE.MeshBasicMaterial({color:'#9fd7ff'});
 const roomG=new THREE.Group();home.add(roomG);
 function shade(c,k){return'#'+new THREE.Color(c).multiplyScalar(k).getHexString()}
 let homeRoom='living',homeGo=0;
+/* soft natural shadow in the two back vertical corners of a room */
+let cornerM=null;function cornerShadows(G,W,D){if(!cornerM){const ct=canvasTex(64,4,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(40,24,12,.21)');g.addColorStop(.35,'rgba(40,24,12,.08)');g.addColorStop(1,'rgba(40,24,12,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
+  cornerM=new THREE.MeshBasicMaterial({map:ct,transparent:true,side:THREE.DoubleSide,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}const cm=cornerM,CW=.9;
+ for(const sx of[-1,1]){const b=new THREE.Mesh(new THREE.PlaneGeometry(CW,4),cm);b.position.set(sx*(W/2-CW/2),2,-D/2+.002);if(sx>0)b.scale.x=-1;G.add(b);
+  const sd=new THREE.Mesh(new THREE.PlaneGeometry(CW,4),cm);sd.rotation.y=-sx*Math.PI/2;sd.position.set(sx*(W/2-.002),2,-D/2+CW/2);if(sx<0)sd.scale.x=-1;G.add(sd)}}
 function roomBox(G,W,D,wm,ft,doors){// floor, back wall with window(s), side walls with black open doorways
  G.add(mesh(new THREE.BoxGeometry(W,.2,D),new THREE.MeshLambertMaterial({map:ft}),0,-.1,0,false));
  {const P=[];for(let x=-W/2;x<=W/2+.01;x+=TS)P.push(x,.016,-D/2,x,.016,D/2);for(let z=-D/2;z<=D/2+.01;z+=TS)P.push(-W/2,.016,z,W/2,.016,z);const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
   const gl=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({color:'#5a3a20',transparent:true,opacity:.4}));gl.name='grid';gl.visible=false;G.add(gl)}
  G.add(mesh(new THREE.BoxGeometry(W+.4,4,.2),wm,0,2,-D/2-.1,false));
+ cornerShadows(G,W,D);
  /* no timber beams; plain walls keep a thin baseboard, image wallpapers have their own wainscot */
  if(!wm.userData.wimg){const bb=M('#6b4229');G.add(mesh(box(W,.3,.08),bb,0,.15,-D/2+.04,false));for(const sx of[-1,1])G.add(mesh(box(.08,.3,D),bb,sx*(W/2-.04),.15,0,false))}
  const fr=M('#8a5a3b'),voidM=new THREE.MeshBasicMaterial({color:'#000000'}),gw=1.5;
@@ -1453,6 +1459,7 @@ function makeRoom(W,D,floorDraw,a,b,band,lightCol){const g=new THREE.Group();g.v
  g.add(mesh(new THREE.BoxGeometry(W,.2,D),new THREE.MeshLambertMaterial({map:canvasTex(256,256,floorDraw,[W/4,D/4])}),0,-.1,0,false));
  g.add(mesh(new THREE.BoxGeometry(W+.4,4,.2),wallTex(a,b,W,band),0,2,-D/2-.1,false),mesh(new THREE.BoxGeometry(.2,4,D+.2),wallTex(a,b,D,band),-W/2-.1,2,0,false),mesh(new THREE.BoxGeometry(.2,4,D+.2),wallTex(a,b,D,band),W/2+.1,2,0,false));
  g.add(flat(1.6,.9,M('#9b6a44'),0,D/2-.5,.02));
+ cornerShadows(g,W,D);
  const L=new THREE.PointLight(lightCol||0xffd9a0,.95,W*1.8);L.position.set(0,3.6,.5);g.add(L);return g}
 const backWin=(g,x,D)=>g.add(mesh(box(1.5,1.3,.05),skyWin,x,2.3,-D/2+.02,false),mesh(box(1.7,.12,.2),M('#ffffff'),x,1.6,-D/2+.05,false));
 const INT={},CAFE_TABLES=[[-4.0,1.0],[-1.9,1.0],[1.9,1.0],[4.0,1.0]];
