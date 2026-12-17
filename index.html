@@ -1373,11 +1373,8 @@ function roomBox(G,W,D,wm,ft,doors){// floor, back wall with window(s), side wal
  {const P=[];for(let x=-W/2;x<=W/2+.01;x+=TS)P.push(x,.016,-D/2,x,.016,D/2);for(let z=-D/2;z<=D/2+.01;z+=TS)P.push(-W/2,.016,z,W/2,.016,z);const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
   const gl=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({color:'#5a3a20',transparent:true,opacity:.4}));gl.name='grid';gl.visible=false;G.add(gl)}
  G.add(mesh(new THREE.BoxGeometry(W+.4,4,.2),wm,0,2,-D/2-.1,false));
- const tm=M('#7a4b2e'),bb=M('#6b4229');G.add(mesh(box(W,.3,.08),bb,0,.15,-D/2+.04,false),mesh(box(W+.1,.16,.1),tm,0,3.92,-D/2+.04,false));
- for(const sx of[-1,1])G.add(mesh(box(.08,.3,D),bb,sx*(W/2-.04),.15,0,false),mesh(box(.1,.16,D),tm,sx*(W/2-.04),3.92,0,false),mesh(box(.3,4,.3),tm,sx*(W/2-.05),2,-D/2+.05,false));
- const nP=Math.max(1,Math.round(W/3.2));for(let i=1;i<nP;i++){const x=-W/2+W*i/nP;G.add(mesh(box(.22,3.9,.08),tm,x,2,-D/2+.03,false))}
- G.add(mesh(box(W,.14,.08),tm,0,2.9,-D/2+.04,false));
- if(W>=10)for(let i=0;i<nP;i++){const xa=-W/2+W*i/nP,xb=-W/2+W*(i+1)/nP,c=(xa+xb)/2,b1=mesh(box((xb-xa)*.62,.16,.08),tm,0,0,-D/2+.05,false);b1.position.set(c-(xb-xa)*.22,3.5,-D/2+.05);b1.rotation.z=.5;const b2=b1.clone();b2.position.x=c+(xb-xa)*.22;b2.rotation.z=-.5;G.add(b1,b2)}
+ /* no timber beams; plain walls keep a thin baseboard, image wallpapers have their own wainscot */
+ if(!wm.userData.wimg){const bb=M('#6b4229');G.add(mesh(box(W,.3,.08),bb,0,.15,-D/2+.04,false));for(const sx of[-1,1])G.add(mesh(box(.08,.3,D),bb,sx*(W/2-.04),.15,0,false))}
  const fr=M('#8a5a3b'),voidM=new THREE.MeshBasicMaterial({color:'#000000'}),gw=1.5;
  for(const sx of[-1,1]){const x=sx*(W/2+.1);if(!doors.includes(sx)){G.add(mesh(new THREE.BoxGeometry(.2,4,D+.2),wm,x,2,0,false));continue}
   const gz=DOORZ(D),z0=-D/2-.1,z1=gz-gw/2,z2=gz+gw/2,z3=D/2+.1;
