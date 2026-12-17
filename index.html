@@ -1842,10 +1842,24 @@ function hzTick(dt){const g=hazel.g,P=g.position;
   let r=Math.atan2(dx,dz)-g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));g.rotation.y+=r*Math.min(1,dt*14);hazel.set('run');
   if(HZ.st==='go'&&cine&&cine.wait>1e8)cine.face=Math.atan2(P.x-me.x,P.z-me.z);return}
  let r=Math.atan2(me.x-P.x,me.z-P.z)-g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));g.rotation.y+=r*Math.min(1,dt*8);hazel.set('idle');
- if(HZ.st==='wait'&&!modalKind&&$('dlg').classList.contains('hide')){const tgt=HZ.fl===2?HZSTAIR:HZHOME,p=hzPath(P.x,P.z,tgt.x,tgt.z);HZ.pts=p||[tgt];HZ.st='back'}}
+ if(HZ.st==='wait'&&!modalKind&&!tryD&&$('dlg').classList.contains('hide')){const tgt=HZ.fl===2?HZSTAIR:HZHOME,p=hzPath(P.x,P.z,tgt.x,tgt.z);HZ.pts=p||[tgt];HZ.st='back'}}
+/* "Try it": Hazel puts the wallpaper or flooring up on her 2nd floor for a moment */
+let tryD=null;
+function tryDecor(k){const D=DECOR[k],I=INT.shop,f2=I.f2;if(tryD)endTry(true);
+ const meshes=D.wall!=null?[1,2,3].map(i=>f2.children[i]):[f2.children[0]];
+ const saved=meshes.map(o=>({o,m:o.material,g:o.geometry}));let mat;
+ if(D.wall!=null){const wl=WALLS[D.wall];mat=new THREE.MeshLambertMaterial({map:wl[3]?wallImgTex(wl):canvasTex(64,64,(g,ww,h)=>drawWallpaper(g,ww,h,wl),[I.W,3])});
+  for(const o of meshes){o.geometry=o.geometry.clone();o.material=mat}if(wl[3]){mat.userData.wimg=1;wallUVs(f2,mat)}}
+ else{const fl=FLOORS[D.floor];mat=new THREE.MeshLambertMaterial({map:fl[2]?floorImgTex(fl,I.W/(fl[3]||1.7),I.D/(fl[3]||1.7)):canvasTex(256,256,(g,ww,h)=>drawFlooring(g,ww,h,fl),[I.W/3.3,I.D/2.7])});meshes[0].material=mat}
+ tryD={k,saved,mat,t:setTimeout(()=>endTry(),4500)};sfx('pop');toast(`Here's the ${D.n.toLowerCase()}! Tap to put it back.`);
+ setTimeout(()=>{if(tryD)addEventListener('pointerdown',tryTap,{once:true,capture:true})},300)}
+function tryTap(e){if(!tryD)return;e.stopPropagation();e.preventDefault();endTry()}
+function endTry(silent){if(!tryD)return;const{k,saved,mat,t}=tryD;tryD=null;clearTimeout(t);removeEventListener('pointerdown',tryTap,{capture:true});
+ for(const x of saved){if(x.o.geometry!==x.g)x.o.geometry.dispose();x.o.geometry=x.g;x.o.material=x.m}if(mat.map)mat.map.dispose();mat.dispose();
+ if(!silent&&loc==='shop'&&!soldToday().includes(k))openShopItem(k)}
 function openShopItem(k){const F=shopDef(k),full=S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===k&&x.n<10);
  openModal('shopitem',`<h2>${esc(F.n)}</h2><div class="row" style="border:0"><div class="ico" style="width:64px;height:64px">${icon(k)}</div><div class="nm"><b class="pr">${F.p.toLocaleString()} bells</b></div></div>
- ${full?'<p class="note">Your bag is full.</p>':S.bells<F.p?"<p class=\"note\">You don't have enough bells.</p>":''}<div class="obtn"><button class="b" data-a="sbuy" data-v="${k}" ${S.bells<F.p||full?'disabled':''}>Buy it</button><button class="b alt" data-a="close">Not now</button></div>`)}
+ ${full?'<p class="note">Your bag is full.</p>':S.bells<F.p?"<p class=\"note\">You don't have enough bells.</p>":''}<div class="obtn"><button class="b" data-a="sbuy" data-v="${k}" ${S.bells<F.p||full?'disabled':''}>Buy it</button>${DECOR[k]?`<button class="b alt" data-a="trydecor" data-v="${k}">Try it</button>`:''}<button class="b alt" data-a="close">Not now</button></div>`)}
 function openShop(){const sellable=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]}));
  const quick=S.inv.filter(s=>['fish','fruit','junk','dish'].includes(ITEMS[s.k].kind)).reduce((a,s)=>a+ITEMS[s.k].p*s.n,0);
  let body='';
@@ -2042,6 +2056,7 @@ const H={
  bdep:()=>{const a=Math.min(bankAmt,S.bells);if(a<1)return;S.bells-=a;hud();bankAdd(a).then(ok=>{if(!ok){S.bells+=a;toast("Couldn't reach the bank. Try again.")}else{sfx('coin');toast(`Deposited ${a.toLocaleString()} bells.`)}save();hud();modalKind==='bank'&&openBank()})},
  bdepall:()=>{const a=S.bells;if(a<1)return;S.bells=0;hud();bankAdd(a).then(ok=>{if(!ok){S.bells+=a;toast("Couldn't reach the bank. Try again.")}else{sfx('coin');toast(`Deposited ${a.toLocaleString()} bells.`)}save();hud();modalKind==='bank'&&openBank()})},
  bwd:()=>{const a=Math.min(bankAmt,bankVal());if(a<1)return;bankAdd(-a).then(ok=>{if(ok){S.bells+=a;sfx('coin');toast(`Withdrew ${a.toLocaleString()} bells.`)}else toast("There aren't enough bells in savings.");save();hud();modalKind==='bank'&&openBank()})},
+ trydecor:v=>{closeModal();tryDecor(v)},
  sbuy:v=>{const F=shopDef(v);if(!F||S.bells<F.p||soldToday().includes(v)||shopBuying)return;
   const done=()=>{shopBuying=false;if(!addItem(v)){toast('Your bag is full!');if(Net.on)Net.base.child('shopSold/'+S.day+'/'+v).remove();return}addBells(-F.p);if(!soldToday().includes(v))soldToday().push(v);sfx('coin');save();hud();closeModal();stockShop();toast(F.n+' is in your bag. Thank you, dear!')};
   if(!Net.on){done();return}shopBuying=true;
@@ -2258,7 +2273,7 @@ function doorExit(){if(cine)return;const zD=curRoom()[1]/2;const k=loc;
 let pulling=false;
 function goInto(k,quiet){if(k==='home'){homeRoom='living';showHomeRoom()}if(k==='shop'){shopFloor=1;showShopFloor();stockShop()}loc=k;me.x=0;me.z=curRoom()[1]/2-1.2;me.rot=Math.PI;if(!quiet)sfx('pop');applyLoc();save()}
 function goOut(quiet){const d=INT[loc]?INT[loc].door:HOUSEDOOR;loc='town';me.x=d.x;me.z=d.z+.6;me.rot=0;if(!quiet)sfx('pop');applyLoc();save()}
-function applyLoc(){blobIn=loc!=='town';sun.castShadow=loc==='town';for(const b of blobs)b.visible=blobIn;town.visible=loc==='town';home.visible=loc==='home';for(const k in INT)INT[k].g.visible=loc===k;if(loc==='shop'&&INT.shop&&!INT.shop.disp.length){showShopFloor();stockShop()}endFish();camInit=false}
+function applyLoc(){if(loc!=='shop'&&typeof endTry==='function')endTry(true);blobIn=loc!=='town';sun.castShadow=loc==='town';for(const b of blobs)b.visible=blobIn;town.visible=loc==='town';home.visible=loc==='home';for(const k in INT)INT[k].g.visible=loc===k;if(loc==='shop'&&INT.shop&&!INT.shop.disp.length){showShopFloor();stockShop()}endFish();camInit=false}
 let cur=null;
 function doAct(n){if(busy())return;const a=getAct();if(!a)return;if(n===2){a.f2&&a.f2()}else a.f()}
 
