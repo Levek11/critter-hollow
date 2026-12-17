@@ -1098,7 +1098,7 @@ const CAFEP={x:13,z:-28.25},CAFEDOOR={x:13,z:-25.05},DOORRIG={};let cafeRigSpec=
   cafeRigSpec={x:0,y:.01,z:FZ+.05,w:1.06,h:2.42,arch:1,depth:.12,mat:hMat('door','#9b5d34'),glowZ:FZ+.125};add(box(1.7,.14,.6),stoneM,0,.07,FZ+.32)}
  // windows, flower boxes, awnings, lanterns
  const awT=canvasTex(128,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf3e0':'#3f8a4a';c.fillRect(i*16,0,16,46)}for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf3e0':'#3f8a4a';c.beginPath();c.arc(i*16+8,46,8,0,Math.PI);c.fill()}});
- const awM=new THREE.MeshLambertMaterial({map:awT,alphaTest:.5,side:THREE.DoubleSide});
+ const awM=new THREE.MeshLambertMaterial({map:awT,alphaTest:.5,side:THREE.DoubleSide});awM.userData.noSnow=1;
  for(const s of[-1,1])for(const wx of[1.78,3.28]){const x=s*wx;add(box(1.25,1.05,.08),tim,x,1.6,FZ+.02);add(box(1.08,.9,.06),wm,x,1.6,FZ+.05);add(box(.06,.9,.08),tim,x,1.6,FZ+.08);add(box(1.08,.06,.08),tim,x,1.6,FZ+.08);
   add(uvBox(1.35,.3,.34,1),hMat('planks','#8a5a36'),x,.95,FZ+.18);for(let i=0;i<5;i++){add(sph(.13,8,6),PH('#4f9a45'),x-.52+i*.26,1.16,FZ+.22);add(sph(.075,6,4),M(i%2?'#fbe58a':'#ffffff'),x-.52+i*.26,1.27,FZ+.3)}
   const aw=add(new THREE.PlaneGeometry(1.4,.8),awM,x,2.35,FZ+.32,-1.0);
@@ -1150,7 +1150,7 @@ const CAFEP={x:13,z:-28.25},CAFEDOOR={x:13,z:-25.05},DOORRIG={};let cafeRigSpec=
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:sT,transparent:true}));sg.position.set(0,y2+.22,FZ+.6);sg.userData.keep=1;g.add(sg);
  // red-and-cream awning
  const awT=canvasTex(128,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#f8ecd2':'#c8463a';c.fillRect(i*16,0,16,46)}for(let i=0;i<8;i++){c.fillStyle=i%2?'#f8ecd2':'#c8463a';c.beginPath();c.arc(i*16+8,46,8,0,Math.PI);c.fill()}});awT.wrapS=THREE.RepeatWrapping;awT.repeat.set(2.4,1);
- add(new THREE.PlaneGeometry(W+.2,1.05),new THREE.MeshLambertMaterial({map:awT,alphaTest:.5,side:THREE.DoubleSide}),0,y2-.3,FZ+.5,-1.0);
+ {const am=new THREE.MeshLambertMaterial({map:awT,alphaTest:.5,side:THREE.DoubleSide});am.userData.noSnow=1;add(new THREE.PlaneGeometry(W+.2,1.05),am,0,y2-.3,FZ+.5,-1.0)}
  // shop windows full of jars + green door with OPEN sign
  const shelfT=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#ffe2a6';c.fillRect(0,0,w,h);c.fillStyle='#8a5a36';for(const y of[40,84,124])c.fillRect(0,y,w,6);const J=['#d24a3c','#5f8a3e','#f2c43c','#7a9cc6','#e8a05a','#b07083'];for(let r=0;r<3;r++)for(let i=0;i<6;i++){const x=8+i*20,y=[40,84,124][r];c.fillStyle=J[(i+r*2)%6];c.fillRect(x,y-22,14,22);c.fillStyle='#f6efe0';c.fillRect(x+1,y-26,12,5)}});
  const shelfM=new THREE.MeshLambertMaterial({map:shelfT,emissive:'#000000'});winMats.push(shelfM);
@@ -2491,7 +2491,7 @@ function snowTick(dt,T){if(!SNOWFALL)return;const on=loc==='town';SNOWFALL.pts.v
  pts.geometry.attributes.position.needsUpdate=true}
 // winter: a patchy layer of snow on roofs (and other high, upward-facing surfaces) of every building and house
 const ROOFSNOWM=new THREE.MeshLambertMaterial({color:'#eef3f8',polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});ROOFSNOWM.userData.roofSnow=1;
-function addRoofSnow(root){if(!WINTER)return;const add=[];root.traverse(o=>{if(!o.isMesh||o.userData.snowDup||o.userData.roofSnowed||o.isInstancedMesh)return;const g=o.geometry;if(!g||!g.attributes.normal)return;
+function addRoofSnow(root){if(!WINTER)return;const add=[];root.traverse(o=>{if(!o.isMesh||o.userData.snowDup||o.userData.roofSnowed||o.isInstancedMesh||(o.material&&o.material.userData&&o.material.userData.noSnow))return;const g=o.geometry;if(!g||!g.attributes.normal)return;
   if(!g.boundingBox)g.computeBoundingBox();o.updateMatrixWorld(true);const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.y<1.9)return;o.userData.roofSnowed=1;add.push(o)});
  for(const o of add){const d=new THREE.Mesh(o.geometry,ROOFSNOWM);d.userData.snowDup=1;d.userData.noOcc=1;d.position.copy(o.position);d.quaternion.copy(o.quaternion);d.scale.copy(o.scale);d.castShadow=false;d.receiveShadow=true;o.parent.add(d)}}
 if(WINTER){for(const c of town.children)if(c.userData&&c.userData.occ)addRoofSnow(c);bend(ROOFSNOWM)}
