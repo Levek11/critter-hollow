@@ -2378,12 +2378,14 @@ function blocked(x,z,self){
  if(!self&&loc==='home'){const[W,D]=homeDims(),gz=DOORZ(D),inRoom=Math.abs(x)<W/2-.3&&z>-D/2+.4&&z<D/2-.1,inDoor=Math.abs(x)<W/2+.3&&Math.abs(z-gz)<.55&&(homeRoom==='living'||(homeRoom==='left'?x>0:x<0));
   if(!inRoom&&!inDoor)return true;for(const it of S.house){if((it.rm||'living')!==homeRoom)continue;const f=FURNBY[it.k];if(!f)continue;const[fw,fd]=fpOf(it.k,it.r),hx=fw*TS/2-.12,hz=fd*TS/2-.12;if(Math.abs(x-it.x)<hx&&Math.abs(z-it.z)<hz&&!(Math.abs(me.x-it.x)<hx&&Math.abs(me.z-it.z)<hz))return true}return false}
  if(x<-CLX+1.2||x>CLX-1.2||z<-CLX+1.2||z>SHORE-.5)return true;
- if(!onBridge(x,z))for(const[a,b]of[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]])if(waterType(x+a,z+b))return true;
+ if(!onBridge(x,z)){const wh=(px,pz)=>{let n=0;for(const[a,b]of[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]])if(waterType(px+a,pz+b))n++;return n},w=wh(x,z);
+  /* a neighbor that ended up hugging the water may walk out (just never into the water itself) */
+  if(w&&!(self&&!waterType(x,z)&&!onBridge(self.x,self.z)&&wh(self.x,self.z)))return true}
  {const pr=self?0:.32;for(const b of boxes)if(x>b.x0-pr&&x<b.x1+pr&&z>b.z0-pr&&z<b.z1+pr)return true;
  for(const c of circles)if((x-c.x)**2+(z-c.z)**2<(c.r+pr*.6)**2)return true}
  if(!self&&mayorOut()&&(x-MT.x)**2+(z-MT.z)**2<CHG&&(me.x-MT.x)**2+(me.z-MT.z)**2>=CHG)return true;
  if(!asleep())for(const nb of NB){if(nb===self||(nb.loc&&nb.loc!=='town'))continue;const ox=self?self.x:me.x,oz=self?self.z:me.z;if((x-nb.x)**2+(z-nb.z)**2<CHG&&(ox-nb.x)**2+(oz-nb.z)**2>=CHG)return true}
- if(self&&loc==='town'&&(x-me.x)**2+(z-me.z)**2<CHG*1.1)return true;
+ if(self&&loc==='town'){const dn=(x-me.x)**2+(z-me.z)**2;if(dn<CHG*1.1&&dn<=(self.x-me.x)**2+(self.z-me.z)**2)return true}
  return false}
 function update(dt,T){
  const creating=modalKind==='creator';
@@ -2585,7 +2587,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?curRoom()[1]/2-1.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={get tryD(){return tryD},goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={get tryD(){return tryD},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
