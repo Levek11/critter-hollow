@@ -617,11 +617,18 @@ CAFE.forEach(d=>ITEMS[d.k]={n:d.n,p:Math.round(d.cost*.3),kind:d.kind,c:d.c,fill
 const MAYOR='Mayor Barnaby',BARISTA='Waddle';
 
 const LOT={x:21,z:14.3};
-const WALLS=[['Cream','#fbefd9','#f3dfbd'],['Mint','#dff3e4','#c9e8d1'],['Sky','#dcebfa','#c5dcf3'],['Rose','#fbe1e4','#f3c9cf'],['Lavender','#ece3f7','#ddd0f0'],['Sunny','#fff3c4','#f7e39b']];
+const WALLS=[['Cream','#fbefd9','#f3dfbd'],['Mint','#dff3e4','#c9e8d1'],['Sky','#dcebfa','#c5dcf3'],['Rose','#fbe1e4','#f3c9cf'],['Lavender','#ece3f7','#ddd0f0'],['Sunny','#fff3c4','#f7e39b'],
+ /* series wallpaper (from the wallpaper sheet): [name, color, trim color, image, width in world units]; the first six are old starters, no longer sold */
+ ['Classic','#ecd9b4','#e2cfae','img/wall/classic.jpg',3.68],['Country','#cfdcb8','#eadcbf','img/wall/country.jpg',3.68],['Modern','#a98c6c','#8a5a32','img/wall/modern.jpg',2.24],['Vintage','#f2dfbe','#6e4229','img/wall/vintage.jpg',3.68],['Coastal','#b9cfdf','#f1ece2','img/wall/coastal.jpg',1.57],
+ ['Cabin','#a8642e','#8a4f24','img/wall/cabin.jpg',2.14],['Floral','#f1e4c4','#94ab86','img/wall/garden.jpg',3.68],['Mid-Century','#d7a25a','#b06c2c','img/wall/midcentury.jpg',3.68],['Patchwork','#d6dbe0','#eadfc6','img/wall/patchwork.jpg',3.68],['Rattan','#e0a85a','#c98d42','img/wall/rattan.jpg',2.24]];
 const FLOORS=[['Oak','#c99a6b'],['Walnut','#8f6544'],['Birch','#e3c9a0'],['Tile','#e9e4da'],['Moss','#9cc28a'],
  /* series flooring (from the flooring sheet); the first five are the old starter floors and are no longer sold */
  ['Classic','#d88d3d','img/floor/classic.jpg'],['Country','#f0d0a7','img/floor/country.jpg'],['Modern','#908277','img/floor/modern.jpg'],['Vintage','#ccb292','img/floor/vintage.jpg',2.6],['Coastal','#acb4b6','img/floor/coastal.jpg'],
  ['Cabin','#9a6132','img/floor/cabin.jpg'],['Floral','#ebcca3','img/floor/garden.jpg',2.6],['Mid-Century','#ca935a','img/floor/midcentury.jpg',2.6],['Patchwork','#c3baa5','img/floor/patchwork.jpg',2.6],['Rattan','#e5a858','img/floor/rattan.jpg']];
+function wallImgTex(wl){const t=new THREE.TextureLoader().load(wl[3]);t.wrapS=THREE.MirroredRepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.repeat.set(1/wl[4],1);t.anisotropy=4;return t}
+/* image wallpaper: give each wall box UVs in world units so the pattern keeps its size and the wainscot sits on the floor */
+function wallUVs(G,wm){for(const o of G.children){if(!o.isMesh||o.material!==wm)continue;const g=o.geometry,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,p=o.position;
+ for(let i=0;i<P.count;i++){const x=P.getX(i)+p.x,y=P.getY(i)+p.y,z=P.getZ(i)+p.z;U.setXY(i,Math.abs(N.getX(i))>.5?z:x,y/4)}U.needsUpdate=true}}
 function floorImgTex(fl,rx,ry){const t=new THREE.TextureLoader().load(fl[2]);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t}
 /* wallpaper and flooring are bought from Hazel like furniture (2 of each in stock per day) */
 const DECOR={};WALLS.forEach((w,i)=>DECOR['wp'+i]={k:'wp'+i,n:w[0]+' Wallpaper',p:1200,wall:i,c:w[1]});FLOORS.forEach((f,i)=>DECOR['fl'+i]={k:'fl'+i,n:f[0]+' Flooring',p:1400,floor:i,c:f[1]});
@@ -638,6 +645,7 @@ function icon(k){const it=ITEMS[k],c=it.c;
  if(it.kind==='fruit')return`<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="${c}" stroke="#4a3a2a" stroke-width="1.5"/><path d="M12 6q4-5 8-2-4 4-8 2z" fill="#5aa05a"/></svg>`;
  if(it.kind==='dish')return`<svg viewBox="0 0 24 24"><path d="M3 11h18a9 7 0 0 1-18 0z" fill="#fff6e0" stroke="#4a3a2a" stroke-width="1.5"/><ellipse cx="12" cy="11" rx="8" ry="2.3" fill="${c}"/><path d="M9 7q1.5-2 0-4M14 7q1.5-2 0-4" stroke="#b8a68a" stroke-width="1.3" fill="none"/></svg>`;
  if(it.kind==='drink')return`<svg viewBox="0 0 24 24"><path d="M5 8h12l-1.5 12h-9z" fill="#fff6e0" stroke="#4a3a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 11h2a2 2 0 0 1 0 4h-2.4" fill="none" stroke="#4a3a2a" stroke-width="1.5"/><ellipse cx="11" cy="8.6" rx="5.6" ry="1.5" fill="${c}"/><path d="M9 5q1.5-2 0-4M13 5q1.5-2 0-4" stroke="#b8a68a" stroke-width="1.3" fill="none"/></svg>`;
+ if(it.kind==='wall'&&DECOR[k]&&WALLS[DECOR[k].wall][3])return`<img src="${WALLS[DECOR[k].wall][3]}" alt="" style="width:62%;height:84%;object-fit:cover;border-radius:4px;border:1.5px solid #4a3a2a;transform:rotate(-6deg)">`;
  if(it.kind==='wall')return`<svg viewBox="0 0 24 24"><rect x="4" y="3" width="13" height="18" rx="1.5" fill="${c}" stroke="#4a3a2a" stroke-width="1.5"/><path d="M7.5 3v18" stroke="${shade(c,.85)}" stroke-width="2.2"/><ellipse cx="17" cy="12" rx="3" ry="9" fill="${shade(c,.9)}" stroke="#4a3a2a" stroke-width="1.4"/><ellipse cx="17" cy="12" rx="1.1" ry="3.4" fill="#fff6e0" stroke="#4a3a2a" stroke-width="1"/></svg>`;
  if(it.kind==='floor'&&DECOR[k]&&FLOORS[DECOR[k].floor][2])return`<img src="${FLOORS[DECOR[k].floor][2]}" alt="" style="width:78%;aspect-ratio:1;object-fit:cover;border-radius:5px;border:1.5px solid #4a3a2a;transform:rotate(-8deg)">`;
  if(it.kind==='floor')return`<svg viewBox="0 0 24 24"><path d="M12 4 22 10 12 16 2 10Z" fill="${c}" stroke="#4a3a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 10v3l10 6 10-6v-3" fill="${shade(c,.8)}" stroke="#4a3a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 7l10 6M9.5 5.5l10 6" stroke="${shade(c,.75)}" stroke-width="1"/></svg>`;
@@ -1375,13 +1383,13 @@ function roomBox(G,W,D,wm,ft,doors){// floor, back wall with window(s), side wal
   const gz=DOORZ(D),z0=-D/2-.1,z1=gz-gw/2,z2=gz+gw/2,z3=D/2+.1;
   G.add(mesh(new THREE.BoxGeometry(.2,4,z1-z0),wm,x,2,(z0+z1)/2,false),mesh(new THREE.BoxGeometry(.2,4,z3-z2),wm,x,2,(z2+z3)/2,false),mesh(new THREE.BoxGeometry(.2,1.4,gw),wm,x,3.3,gz,false));
   const v=new THREE.Mesh(new THREE.PlaneGeometry(gw,2.6),voidM);v.position.set(x+sx*.12,1.3,gz);v.rotation.y=-sx*Math.PI/2;G.add(v);
-  G.add(mesh(box(.34,2.7,.16),fr,x,1.35,z1+.06,false),mesh(box(.34,2.7,.16),fr,x,1.35,z2-.06,false),mesh(box(.34,.16,gw+.2),fr,x,2.65,gz,false))}}
+  G.add(mesh(box(.34,2.7,.16),fr,x,1.35,z1+.06,false),mesh(box(.34,2.7,.16),fr,x,1.35,z2-.06,false),mesh(box(.34,.16,gw+.2),fr,x,2.65,gz,false))}if(wm.userData.wimg)wallUVs(G,wm)}
 const DOORZ=D=>-D*.08,BEDR={w:5*TS,d:5*TS};
 function buildRoom(){
  for(const o of roomG.children.slice()){roomG.remove(o);o.traverse(q=>{if(q.material&&q.material.map)q.material.map.dispose()})}
  const[W,D]=room(),wl=WALLS[S.wall]||WALLS[0],fl=FLOORS[S.floor]||FLOORS[0],tile=fl[0]==='Tile';
  const ftex=(w,d)=>fl[2]?floorImgTex(fl,w/(fl[3]||1.7),d/(fl[3]||1.7)):canvasTex(256,256,(g,ww,h)=>drawFlooring(g,ww,h,fl),[w/3.3,d/2.7]);
- const wtex=w=>new THREE.MeshLambertMaterial({map:canvasTex(64,64,(g,ww,h)=>drawWallpaper(g,ww,h,wl),[w,3])});
+ const wtex=w=>{if(wl[3]){const m=new THREE.MeshLambertMaterial({map:wallImgTex(wl)});m.userData.wimg=1;return m}return new THREE.MeshLambertMaterial({map:canvasTex(64,64,(g,ww,h)=>drawWallpaper(g,ww,h,wl),[w,3])})};
  // living room
  const Lv=new THREE.Group();Lv.name='living';roomBox(Lv,W,D,wtex(W),ftex(W,D),[-1,1]);
  const xs=W>=14?[-W*.3,0,W*.3]:[-W*.26,W*.26];
@@ -1768,12 +1776,12 @@ const SHOPSLOTS=[[[-4.6,.2],[-1.2,-2.4],[1.9,-2.4],[-4.6,3.4],[2.3,1.1],[5.1,3.2
 function shopRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function todaysStock(){const r=shopRng(S.day*7919+101),keys=FURN.map(f=>f.k);for(let i=keys.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]]}
  const n1=4+Math.floor(r()*3),n2=4+Math.floor(r()*3);return[keys.slice(0,n1),keys.slice(n1,n1+n2),todaysDecor()]}
-function todaysDecor(){const r=shopRng(S.day*104729+7),pick=(n,pre)=>{const a=[...Array(n).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,2).map(i=>pre+i)};const fp=FLOORS.map((f,i)=>i).filter(i=>FLOORS[i][2]);return pick(WALLS.length,'wp').concat(pick(fp.length,'fl').map(k=>'fl'+fp[+k.slice(2)]))}
+function todaysDecor(){const r=shopRng(S.day*104729+7),pick=(n,pre)=>{const a=[...Array(n).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,2).map(i=>pre+i)};const fp=FLOORS.map((f,i)=>i).filter(i=>FLOORS[i][2]);const wp=WALLS.map((w,i)=>i).filter(i=>WALLS[i][3]);return pick(wp.length,'wp').map(k=>'wp'+wp[+k.slice(2)]).concat(pick(fp.length,'fl').map(k=>'fl'+fp[+k.slice(2)]))}
 /* decor corner on the 2nd floor: wallpaper stands on the right wall, flooring mats in front of them */
 const DECSLOTS=[[6.3,.4],[6.3,2.6],[4.3,.4],[4.3,2.6]];
 function decorDisplay(k,sold){const D=DECOR[k],g=new THREE.Group(),dk=M('#7a4b2e');
  if(D.wall!=null){g.add(mesh(box(.5,.12,1.4),dk,0,.06,0,false));
-  if(!sold){g.add(mesh(box(.08,1.75,1.3),dk,.12,.95,0));const t=canvasTex(64,96,(c,w,h)=>drawWallpaper(c,w,h,WALLS[D.wall]),[2,1]);
+  if(!sold){g.add(mesh(box(.08,1.75,1.3),dk,.12,.95,0));const WL=WALLS[D.wall],t=WL[3]?(()=>{const x=wallImgTex(WL);x.repeat.set(1.14/(WL[4]*.4),1);return x})():canvasTex(64,96,(c,w,h)=>drawWallpaper(c,w,h,WL),[2,1]);
    const pn=new THREE.Mesh(new THREE.PlaneGeometry(1.14,1.58),new THREE.MeshLambertMaterial({map:t}));pn.rotation.y=-Math.PI/2;pn.position.set(.075,.97,0);g.add(pn);
    const roll=mesh(cyl(.09,.09,1.2,10),M(WALLS[D.wall][2]),-.12,.24,0);roll.rotation.x=Math.PI/2;g.add(roll)}
   return{g,w:.6,d:1.4}}
