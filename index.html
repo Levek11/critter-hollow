@@ -1479,10 +1479,9 @@ const INT={},CAFE_TABLES=[[-4.0,1.0],[-1.9,1.0],[1.9,1.0],[4.0,1.0]];
  backWin(g,-4.4,D);backWin(g,4.4,D);
  const obs=[{x0:-3.3,x1:3.3,z0:-D/2,z1:-D/2+2.15}],circ=[];
  for(const[x,z]of CAFE_TABLES){const t=makeFurn('table');t.position.set(x,0,z);t.scale.setScalar(.85);g.add(t);for(const s of[-1,1]){const ch=makeFurn('chair');ch.position.set(x,0,z+s*.95);ch.rotation.y=s<0?0:Math.PI;ch.scale.setScalar(.85);g.add(ch)}obs.push({x0:x-.62,x1:x+.62,z0:z-1.32,z1:z+1.32})}
- // warm wall sconces instead of hanging lamps, and a little candle on each table
+ // warm wall sconces instead of hanging lamps
  const brass=M('#b8893c'),glow=new THREE.MeshBasicMaterial({color:'#ffd98a'});
  for(const[x,z,ry]of[[-2.6,-D/2+.12,0],[2.6,-D/2+.12,0],[-W/2+.12,1.8,Math.PI/2],[W/2-.12,1.8,-Math.PI/2]]){const s2=new THREE.Group();s2.add(mesh(box(.22,.34,.06),brass,0,0,0,false),mesh(box(.06,.06,.22),brass,0,-.05,.12,false),mesh(cyl(.13,.09,.22,10),M('#f6e2b8'),0,.12,.26,false),mesh(sph(.07,8,6),glow,0,.08,.26,false));s2.position.set(x,2.35,z);s2.rotation.y=ry;g.add(s2)}
- for(const[x,z]of CAFE_TABLES){g.add(mesh(cyl(.07,.07,.16,10),M('#f6efe0'),x,.95,z,false),mesh(sph(.045,6,4),glow,x,1.06,z,false))}
  for(const x of[-5.4,5.4]){const f=makePlant(x<0?'monstera':'paradise');f.position.set(x,0,-D/2+.6);g.add(f);circ.push({x,z:-D/2+.6,r:.5})}
  const pip=makeKit('waddle',0);
  pip.g.position.set(0,.5,-D/2+.75);pip.baseY=.5;g.add(mesh(box(1.2,.5,.8),M('#8a5a3b'),0,.25,-D/2+.75));g.add(pip.g);
