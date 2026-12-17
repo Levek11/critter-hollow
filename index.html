@@ -1233,8 +1233,7 @@ const lampGlowTex=canvasTex(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,
 function makeStreetLamp(x,z){const g=new THREE.Group(),bz=M('#4e3d2f'),bz2=M('#6b5039'),gold=M('#8a5f2e'),gl=new THREE.MeshLambertMaterial({color:'#f6ecd4',emissive:'#000000'});bulbMats.push(gl);
  const add=(geo,m,y,ry=0)=>{const o=mesh(geo,m,0,y,0);o.rotation.y=ry;g.add(o);return o},oc=Math.PI/8;
  add(cyl(.36,.4,.14,8),bz,.07,oc);add(cyl(.32,.34,.1,8),bz2,.19,oc);            // octagonal foot
- add(cyl(.17,.28,.62,8),bz,.55,oc);                                                // fluted skirt
- for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=mesh(box(.03,.56,.03),bz2,Math.sin(a)*.215,.55,Math.cos(a)*.215);r.rotation.set(Math.cos(a)*.17,0,-Math.sin(a)*.17);g.add(r)}
+ add(cyl(.17,.28,.62,8),bz,.55,oc);                                                // tapered skirt
  add(cyl(.2,.2,.08,12),gold,.9);add(cyl(.075,.085,1.1,10),bz,1.48);                 // ring + post
  add(cyl(.12,.12,.08,12),gold,1.86);add(cyl(.09,.12,.14,10),bz,1.97);add(cyl(.2,.13,.08,8),bz,2.07,oc);
  add(cyl(.22,.15,.46,4),gl,2.34,Math.PI/4);                                         // glass (tapered, 4 panes)
