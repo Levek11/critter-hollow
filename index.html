@@ -793,9 +793,11 @@ const SNOWM=new THREE.MeshLambertMaterial({color:'#eef3f8'});
 const grass=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#57ab45';g.fillRect(0,0,w,h);const C=['#68c254','#4c9c3c','#74cd5f'];
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const x=c*32+(r%2?16:0)+(srnd()*6-3),y=r*32+(srnd()*6-3),col=C[(r*3+c)%3];
   for(const ox of[-256,0,256])for(const oy of[-256,0,256]){if(x+ox<-16||x+ox>272||y+oy<-16||y+oy>272)continue;g.fillStyle=col;for(const[a,b]of[[0,-6],[6,0],[0,6],[-6,0]]){g.beginPath();g.arc(x+ox+a,y+oy+b,7,0,7);g.fill()}g.fillStyle='rgba(30,80,25,.35)';g.beginPath();g.arc(x+ox,y+oy,2.3,0,7);g.fill()}}},[24,24]);
-const snowTex=(()=>{let a=7;const r=()=>{a=(a*16807)%2147483647;return a/2147483647};return canvasTex(256,256,(g,w,h)=>{g.fillStyle='#dfe7f0';g.fillRect(0,0,w,h);
-  for(let i=0;i<90;i++){const x=r()*w,y=r()*h,rr=12+r()*30;const gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,r()<.5?'rgba(170,188,214,.75)':'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-rr,y-rr,rr*2,rr*2)}
-  for(let i=0;i<160;i++){g.fillStyle=r()<.5?'rgba(190,206,226,.5)':'rgba(255,255,255,.9)';g.beginPath();g.arc(r()*w,r()*h,.6+r()*1.3,0,7);g.fill()}},[24,24])})();
+const snowTex=(()=>{let a=7;const r=()=>{a=(a*16807)%2147483647;return a/2147483647};return canvasTex(512,512,(g,w,h)=>{g.fillStyle='#dfe7f0';g.fillRect(0,0,w,h);
+  /* seamless: every blob and speck is also drawn wrapped around the edges, so tiles join with no visible seam */
+  const wrap=(x,y,rr,f)=>{for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const X=x+ox,Y=y+oy;if(X+rr<0||X-rr>w||Y+rr<0||Y-rr>h)continue;f(X,Y)}};
+  for(let i=0;i<420;i++){const x=r()*w,y=r()*h,rr=12+r()*34,c=r()<.5?'rgba(170,188,214,.62)':'rgba(255,255,255,.9)';wrap(x,y,rr,(X,Y)=>{const gr=g.createRadialGradient(X,Y,0,X,Y,rr);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(X-rr,Y-rr,rr*2,rr*2)})}
+  for(let i=0;i<700;i++){const x=r()*w,y=r()*h,rr=.6+r()*1.3;g.fillStyle=r()<.5?'rgba(190,206,226,.5)':'rgba(255,255,255,.9)';wrap(x,y,rr,(X,Y)=>{g.beginPath();g.arc(X,Y,rr,0,7);g.fill()})}},[12,12])})();
 const grassMat=carveM(new THREE.MeshLambertMaterial({map:WINTER?snowTex:grass,color:WINTER?'#c9d3df':'#ffffff'}));town.add(flat(90,90,grassMat,0,BEACH-45,0));
 const speckTex=(base,cols,n,rep)=>canvasTex(128,128,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=cols[i%cols.length];g.beginPath();g.arc(srnd()*w,srnd()*h,.8+srnd()*1.8,0,7);g.fill()}},rep);
 const sandM=r=>carveM(new THREE.MeshLambertMaterial({map:speckTex('#f2cb7c',['#e2b45f','#f9dc9c','#d9a955'],420,r)}));
