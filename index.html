@@ -2368,18 +2368,22 @@ function nbInside(nb,dt){const v=nb.v;if(!v){leaveBuilding(nb);return false}
  if(v.stage==='stay'){v.stay-=dt;if(v.face!=null&&!nb.talk){let d=v.face-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*6)}
   if(v.stay<=0&&!nb.talk){nb.pose=null;v.stage='walkout';v.pts=v.out.slice();v.seat=null;v.bench=null;v.teller=false}}
  return false}
+/* characters keep a comfortable gap so heads and bodies don't clip */
+const CHG=1.05;
+function pHit(x,z){for(const id in Net.partners){const p=Net.partners[id];if(!p.crit||!p.crit.g.visible)continue;if((x-p.x)**2+(z-p.z)**2<CHG&&(me.x-p.x)**2+(me.z-p.z)**2>=CHG)return true}return false}
 function blocked(x,z,self){
+ if(!self&&pHit(x,z))return true;
  if(!self&&INT[loc]){const I=INT[loc];if(x<-I.W/2+.3||x>I.W/2-.3||z<-I.D/2+.4||z>I.D/2-.1)return true;for(const b of I.obs)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return true;for(const c of I.circ)if((x-c.x)**2+(z-c.z)**2<c.r*c.r)return true;
-  if(!asleep())for(const nb of NB)if(nb.loc===loc&&(loc!=='shop'||shopFloor===1)&&(x-nb.x)**2+(z-nb.z)**2<.4&&(me.x-nb.x)**2+(me.z-nb.z)**2>=.4)return true;return false}
+  if(!asleep())for(const nb of NB)if(nb.loc===loc&&(loc!=='shop'||shopFloor===1)&&(x-nb.x)**2+(z-nb.z)**2<CHG&&(me.x-nb.x)**2+(me.z-nb.z)**2>=CHG)return true;return false}
  if(!self&&loc==='home'){const[W,D]=homeDims(),gz=DOORZ(D),inRoom=Math.abs(x)<W/2-.3&&z>-D/2+.4&&z<D/2-.1,inDoor=Math.abs(x)<W/2+.3&&Math.abs(z-gz)<.55&&(homeRoom==='living'||(homeRoom==='left'?x>0:x<0));
   if(!inRoom&&!inDoor)return true;for(const it of S.house){if((it.rm||'living')!==homeRoom)continue;const f=FURNBY[it.k];if(!f)continue;const[fw,fd]=fpOf(it.k,it.r),hx=fw*TS/2-.12,hz=fd*TS/2-.12;if(Math.abs(x-it.x)<hx&&Math.abs(z-it.z)<hz&&!(Math.abs(me.x-it.x)<hx&&Math.abs(me.z-it.z)<hz))return true}return false}
  if(x<-CLX+1.2||x>CLX-1.2||z<-CLX+1.2||z>SHORE-.5)return true;
  if(!onBridge(x,z))for(const[a,b]of[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]])if(waterType(x+a,z+b))return true;
  {const pr=self?0:.32;for(const b of boxes)if(x>b.x0-pr&&x<b.x1+pr&&z>b.z0-pr&&z<b.z1+pr)return true;
  for(const c of circles)if((x-c.x)**2+(z-c.z)**2<(c.r+pr*.6)**2)return true}
- if(!self&&mayorOut()&&(x-MT.x)**2+(z-MT.z)**2<.45&&(me.x-MT.x)**2+(me.z-MT.z)**2>=.45)return true;
- if(!asleep())for(const nb of NB){if(nb===self||(nb.loc&&nb.loc!=='town'))continue;const ox=self?self.x:me.x,oz=self?self.z:me.z;if((x-nb.x)**2+(z-nb.z)**2<.45&&(ox-nb.x)**2+(oz-nb.z)**2>=.45)return true}
- if(self&&loc==='town'&&(x-me.x)**2+(z-me.z)**2<.8)return true;
+ if(!self&&mayorOut()&&(x-MT.x)**2+(z-MT.z)**2<CHG&&(me.x-MT.x)**2+(me.z-MT.z)**2>=CHG)return true;
+ if(!asleep())for(const nb of NB){if(nb===self||(nb.loc&&nb.loc!=='town'))continue;const ox=self?self.x:me.x,oz=self?self.z:me.z;if((x-nb.x)**2+(z-nb.z)**2<CHG&&(ox-nb.x)**2+(oz-nb.z)**2>=CHG)return true}
+ if(self&&loc==='town'&&(x-me.x)**2+(z-me.z)**2<CHG*1.1)return true;
  return false}
 function update(dt,T){
  const creating=modalKind==='creator';
