@@ -302,7 +302,9 @@ function create(THREE,spec,opt){opt=opt||{};
  function setMouth(m){st.mouth=m;st.talking=false;drawMouth(m)}
  function setPose(p){st.pose=p;st.poseT=0;setExpr(POSE_EXPR[p]||'neutral');const on=POSEPROPS[p]||[];for(const k of ALLP)PR[k].visible=on.includes(k);bob.visible=line.visible=p==='fishing'&&!opt.noLine}
  function talk(on){st.talking=on;st.talkT=0;if(!on)drawMouth(st.mouth||EXPR[st.expr][2])}
- const tip=new THREE.Vector3();
+ const tip=new THREE.Vector3(),CASTD=1.15;
+ /* bobber flight progress during a cast: -1 = not thrown yet, 0..1 = in the air, 1 = landed */
+ function castU(){if(st.pose!=='fishing')return 1;const t=st.poseT;return t<.58?-1:Math.min(1,(t-.58)/.5)}
  function update(dt,T){st.poseT+=dt;const pose=st.pose,pt=st.poseT;
   let hy=.36,lean=0,lL=0,lR=0,aLx=0,aRx=0,aLz=-.32,aRz=.32,hx=0,hz=0,jump=0;
   const br=Math.sin(T*2.2)*.012;
@@ -315,7 +317,12 @@ function create(THREE,spec,opt){opt=opt||{};
   if(pose==='shake'){const w=Math.sin(T*28);aLx=-1.35+w*.25;aRx=-1.35-w*.25;aLz=-.3;aRz=.3;hx=.08+w*.04;hz=w*.05}
   if(pose==='pull'){aLx=-1.45;aLz=-.25;hx=-.05}
   if(pose==='siteat'||pose==='sitdrink'){hy=.13;lL=-1.45;lR=-1.45;aLx=-.55;aLz=-.15;hz=0;if(pose==='siteat'){const b=Math.max(0,Math.sin(T*2.4));aRx=-1.25-b*.6;aRz=-.05;hx=.1-b*.1}else{const sip=Math.max(0,Math.sin(T*1.3));aRx=-1.75-sip*.35;aRz=-.15;hx=-.08-sip*.12}}
-  if(pose==='fishing'){aRx=-1.15;aRz=.05;aLx=-1.0;aLz=-.25;hx=.12;lean=-.03}
+  if(pose==='fishing'){aRx=-1.15;aRz=.05;aLx=-1.0;aLz=-.25;hx=.12;lean=-.03;
+   /* cast: wind up behind the head (0-.5s), whip forward (.5-.66s), settle (.66-1.15s) */
+   if(pt<CASTD){const sm=u=>u*u*(3-2*u);
+    if(pt<.5){const u=sm(pt/.5);aRx=-1.15-u*1.95;aRz=.05+u*.1;lean=-.03-u*.13;hx=.12-u*.3;hz=u*.05;aLx=-1.0+u*.4}
+    else if(pt<.66){const u=(pt-.5)/.16,e=1-(1-u)*(1-u);aRx=-3.1+e*2.45;aRz=.15-e*.1;lean=-.16+e*.3;hx=-.18+e*.4;aLx=-.6-e*.5}
+    else{const u=sm((pt-.66)/(CASTD-.66));aRx=-.65-u*.5;lean=.14-u*.17;hx=.22-u*.1;aLx=-1.1+u*.1}}}
   if(pose==='netting'){const c=(pt%2.4)/2.4,sw=c<.35?c/.35:c<.55?1-(c-.35)/.2*1.7:-.7+(c-.55)/.45*.7;aRx=-2.6+sw*2.0;aRz=.15;aLz=-.4;hx=.1-sw*.15}
   if(pose==='bugcatch'){const j=Math.abs(Math.sin(T*4));aRz=2.75;aRx=-.15;aLz=-.6-j*.3;hx=-.15;jump=j*.05;hz=-.08}
   if(pose==='react'){const c=Math.min(1,pt/.35);jump=Math.sin(Math.min(Math.PI,pt*7))*.18*(pt<.45?1:0);aLz=-.32-c*.5;aRz=.32+c*.5;aLx=aRx=-.3*c;hx=-.18*c;if(pt>2.5)st.poseT=0}
@@ -329,15 +336,15 @@ function create(THREE,spec,opt){opt=opt||{};
   if(pose==='eating'){const b=Math.max(0,Math.sin(T*1.4));aRx=-1.8-b*.3;aRz=-.15;aLz=-.3;hx=.02-b*.08}
   if(pose==='watering'){aRx=-.95;aRz=.12;aLz=-.3;hx=.18;PR.can.rotation.z=0;for(let i=0;i<PR.drops.length;i++){const f=(T*1.6+i/PR.drops.length)%1;PR.drops[i].position.set(0,.09-f*.05,.27+f*.12);PR.drops[i].position.y=.06-f*.02;PR.drops[i].position.z=.27+f*.06;PR.drops[i].scale.setScalar(1-f*.4)}}
   if(pose==='reading'){aRx=aLx=-1.25;aRz=.1;aLz=-.1;hx=.22;hz=Math.sin(T*.6)*.04}
-  const k=Math.min(1,dt*10),snap=['react','cheer','walk','run','bugcatch'].includes(pose);
+  const casting=pose==='fishing'&&pt<CASTD,k=casting?1:Math.min(1,dt*10),snap=casting||['react','cheer','walk','run','bugcatch'].includes(pose);
   hips.position.y=L(hips.position.y,hy+jump+br,snap?1:k);hips.rotation.x=L(hips.rotation.x,lean,k);
-  const k2=Math.min(1,k*1.4);legs[0].rotation.x=L(legs[0].rotation.x,lL,k2);legs[1].rotation.x=L(legs[1].rotation.x,lR,k2);
+  const k2=casting?1:Math.min(1,k*1.4);legs[0].rotation.x=L(legs[0].rotation.x,lL,k2);legs[1].rotation.x=L(legs[1].rotation.x,lR,k2);
   arms[0].rotation.x=L(arms[0].rotation.x,aLx,k2);arms[1].rotation.x=L(arms[1].rotation.x,aRx,k2);
   arms[0].rotation.z=L(arms[0].rotation.z,aLz,k2);arms[1].rotation.z=L(arms[1].rotation.z,aRz,k2);
   head.rotation.x=L(head.rotation.x,hx,k);head.rotation.z=L(head.rotation.z,hz,k);
   tail.rotation.y=spec.tail==='wag'?Math.sin(T*9)*.4:Math.sin(T*3)*(spec.tail==='groundhog'?.25:spec.tail==='fluffy'||spec.tail==='stripe'?.2:.12);
   if(spec.arms==='flipper'||spec.arms==='wing'){for(const a of arms){const f=a.userData.fore;f.rotation.x=pose==='walk'||pose==='run'?0:Math.sin(T*2.2)*.04}}
-  if(pose==='fishing'){bob.position.set(.1,.03+Math.sin(T*3)*.015,1.05);root.updateMatrixWorld();tip.set(0,1.5,0);PR.rod.localToWorld(tip);root.worldToLocal(tip);const pa=lineG.attributes.position;pa.setXYZ(0,tip.x,tip.y,tip.z);pa.setXYZ(1,bob.position.x,bob.position.y+.04,bob.position.z);pa.needsUpdate=true}
+  if(pose==='fishing'){const cu=castU();bob.visible=line.visible=!opt.noLine&&cu>=0;bob.position.set(.1,.03+Math.sin(T*3)*.015,1.05);if(cu>=0&&cu<1){root.updateMatrixWorld();tip.set(0,1.5,0);PR.rod.localToWorld(tip);root.worldToLocal(tip);bob.position.lerp(tip,1-cu);bob.position.y+=Math.sin(cu*Math.PI)*.5}root.updateMatrixWorld();tip.set(0,1.5,0);PR.rod.localToWorld(tip);root.worldToLocal(tip);const pa=lineG.attributes.position;pa.setXYZ(0,tip.x,tip.y,tip.z);pa.setXYZ(1,bob.position.x,bob.position.y+.04,bob.position.z);pa.needsUpdate=true}
   if(pose==='bugcatch'){PR.fly.position.set(.42+Math.sin(T*3)*.08,1.95+Math.sin(T*5)*.06,.15);PR.fly.scale.set(.22*(.6+.4*Math.abs(Math.sin(T*14))),.22,1)}
   if(jaw){jaw.rotation.x=L(jaw.rotation.x,jawT,Math.min(1,dt*22));jaw.rotation.z=L(jaw.rotation.z,jawZ,Math.min(1,dt*12))}
   const[eye,brow]=EXPR[st.expr];
@@ -345,7 +352,7 @@ function create(THREE,spec,opt){opt=opt||{};
   if(st.talking){st.talkT+=dt;const seq=['talkA','talkB','closed','talkC','talkA','closed'],fr=Math.floor(st.talkT/.11);if(fr!==st.lastF){st.lastF=fr;drawMouth(seq[fr%seq.length])}}}
  if(spec.scale)root.scale.setScalar(spec.scale);
  setOutfit(0);setPose('idle');
- return{root,hips,head,arms,legs,chest,spec,props:PR,update,setExpr,setMouth,setPose,setOutfit,talk,setEmote,state:st,
+ return{root,hips,head,arms,legs,chest,spec,props:PR,update,castU,setExpr,setMouth,setPose,setOutfit,talk,setEmote,state:st,
   get outfit(){return outfit},EXPR,EXPRN,MOUTHS,POSES:BASE_POSES.concat((spec.poses||[]).map(k=>[k,EXTRA_POSES[k]])).concat([['react','React']])}}
 window.CritterKit={create,EXPR,EXPRN,MOUTHS,POSE_EXPR};
 })();

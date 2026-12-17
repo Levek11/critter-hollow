@@ -2140,7 +2140,8 @@ $('act2').addEventListener('pointerdown',e=>{e.preventDefault();doAct(2)});
 
 /* ---------------- fishing ---------------- */
 const F={on:false,state:'',t:0,biteAt:0,spot:null,x:0,z:0,nib:0};
-function cast(spot,x,z){if(S.needs.energy<8){toast("Too tired to fish. Get some sleep!");sfx('no');return}S.needs.energy=Math.max(0,S.needs.energy-1);Object.assign(F,{on:true,state:'wait',t:0,biteAt:rnd(2.5,7.5),spot,x,z,nib:rnd(.8,1.8)});bobber.position.set(x,WY+.05,z);bobber.visible=line.visible=rod.visible=true;splash(x,z);sfx('plop')}
+function cast(spot,x,z){if(S.needs.energy<8){toast("Too tired to fish. Get some sleep!");sfx('no');return}S.needs.energy=Math.max(0,S.needs.energy-1);Object.assign(F,{on:true,state:'cast',t:0,biteAt:rnd(2.5,7.5),spot,x,z,nib:rnd(.8,1.8)});bobber.position.set(x,WY+.05,z);bobber.visible=line.visible=false;rod.visible=true;sfx('pop')}
+const castTip=new THREE.Vector3();
 function endFish(){F.on=false;bobber.visible=line.visible=rod.visible=false}
 function pickFish(spot){const h=S.mins/60,pool=FISH.filter(f=>f.w.includes(spot)&&(!f.h||f.h.some(([a,b])=>h>=a&&h<b)));const L=lvl('fishing'),wt=f=>f.r*(f.r<=1.2?1+.5*(L-1):1);let t=pool.reduce((a,f)=>a+wt(f),0)*Math.random();for(const f of pool){t-=wt(f);if(t<=0)return f}return pool[0]}
 function reel(){if(F.state==='bite'){const f=pickFish(F.spot);endFish();splash(F.x,F.z);if(!addItem(f.k)){toast(`Your bag is full! You let the ${f.n} go.`);sfx('no');return}sfx('yay');buzz(30);xp('fishing',f.junk?1:f.r<=1.2?6:2);save();showCatch(f)}else{endFish();toast('Too soon! It swam off.');sfx('no')}}
@@ -2433,7 +2434,7 @@ function update(dt,T){
    else{const st=Math.min(dd,1.7*dt);let nx=nb.x+dx/dd*st,nz=nb.z+dz/dd*st;if(blocked(nx,nz,nb)){if(!blocked(nx,nb.z,nb))nz=nb.z;else if(!blocked(nb.x,nz,nb))nx=nb.x}if(blocked(nx,nz,nb)){nb.wait=rnd(.3,1.0);if(nb.path){nb.bt=(nb.bt||0)+1;if(nb.bt>4){nb.bt=0;const g=nb.path.length?nb.path[nb.path.length-1]:[nb.tx,nb.tz],pth=navPath(nb.x+rnd(-.6,.6),nb.z+rnd(-.6,.6),g[0],g[1]);if(pth){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}}}else if(nb.v){const D=visitDoor(nb.v.k),pth=navPath(nb.x,nb.z,D.x,D.z+.2);if(pth){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}else{nb.v=null;nb.tx=nb.x;nb.tz=nb.z}}else if(false){let ok=false;for(let k=0;k<10&&!ok;k++){const a=Math.atan2(dx,dz)+(Math.random()<.5?1:-1)*rnd(.9,1.8),r=rnd(1.5,3.5);nb.tx=nb.x+Math.sin(a)*r;nb.tz=nb.z+Math.cos(a)*r;ok=!blocked(nb.tx,nb.tz,nb)}if(!ok){nb.tx=nb.x;nb.tz=nb.z}}else{nb.tx=nb.x;nb.tz=nb.z}}else{nb.x=nx;nb.z=nz;mv=true;const want=Math.atan2(dx,dz);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}}}
   nb.phase=mv?nb.phase+dt*8:nb.phase*.85;const s2=Math.sin(nb.phase)*.6*(mv?1:0);
   if(nb.pose==='fishing'&&nb.fish&&!nb.talk)nb.rot=nb.fish.a;
-  {const fsh=nb.pose==='fishing'&&nb.loc==='town';if(fsh&&!nb.bob){nb.bob=bobber.clone();nb.bob.visible=false;scene.add(nb.bob)}if(nb.bob){nb.bob.visible=fsh&&g.visible;if(fsh)nb.bob.position.set(nb.x+Math.sin(nb.rot)*1.9,WY+.05+Math.sin(T*3+nb.hx)*.02,nb.z+Math.cos(nb.rot)*1.9)}}
+  {const fsh=nb.pose==='fishing'&&nb.loc==='town';if(fsh&&!nb.bob){nb.bob=bobber.clone();nb.bob.visible=false;scene.add(nb.bob)}if(nb.bob){nb.bob.visible=fsh&&g.visible&&nb.c.ch.castU()>=1;if(fsh)nb.bob.position.set(nb.x+Math.sin(nb.rot)*1.9,WY+.05+Math.sin(T*3+nb.hx)*.02,nb.z+Math.cos(nb.rot)*1.9)}}
   g.position.set(nb.x,nb.pose==='sit'?.43:nb.pose&&nb.pose!=='fishing'?SEATY:nb.loc==='town'?groundY(nb.x,nb.z):0,nb.z);g.rotation.y=nb.rot;nb.c.set(nb.pose&&!mv?nb.pose:mv?'walk':'idle');if(g.visible)nb.c.tick(dt,T+nb.hx)}
  netUpdate(dt,T);if(S.me&&S.frDay!==S.pd)frFade();
 
@@ -2464,7 +2465,11 @@ function update(dt,T){
  sun.position.set(me.x+9,18,me.z+7);sun.target.position.set(me.x,0,me.z);
  // fishing
  if(F.on){F.t+=dt;let y=WY+.05+Math.sin(T*3)*.02;
-  if(F.state==='wait'){if(F.t>F.nib&&F.t<F.nib+.12)y-=.05;if(F.t>F.nib+.12)F.nib+=rnd(.7,1.6);if(F.t>=F.biteAt){F.state='bite';sfx('bite');buzz([40,30,40]);splash(F.x,F.z)}}
+  if(F.state==='cast'){const cu=me.crit.ch.castU();bobber.visible=line.visible=cu>=0;
+   if(cu>=1){F.state='wait';F.t=0;bobber.position.set(F.x,WY+.05,F.z);splash(F.x,F.z);sfx('plop')}
+   else if(cu>=0){const rr=me.crit.ch.props.rod;rr.updateMatrixWorld(true);castTip.set(0,1.5,0);rr.localToWorld(castTip);const e=cu*(2-cu);
+    bobber.position.set(castTip.x+(F.x-castTip.x)*e,castTip.y+(WY+.05-castTip.y)*cu+Math.sin(cu*Math.PI)*1.1,castTip.z+(F.z-castTip.z)*e)}y=bobber.position.y}
+  else if(F.state==='wait'){if(F.t>F.nib&&F.t<F.nib+.12)y-=.05;if(F.t>F.nib+.12)F.nib+=rnd(.7,1.6);if(F.t>=F.biteAt){F.state='bite';sfx('bite');buzz([40,30,40]);splash(F.x,F.z)}}
   else if(F.state==='bite'){y=WY-.13;if(F.t-F.biteAt>.95+.15*(lvl('fishing')-1)){endFish();toast('It got away…');sfx('no')}}
   bobber.position.y=y;const rr=me.crit.ch.props.rod;rr.updateMatrixWorld(true);tip.set(0,1.5,0);rr.localToWorld(tip);const pa=lineGeo.attributes.position;pa.setXYZ(0,tip.x,tip.y,tip.z);pa.setXYZ(1,bobber.position.x,bobber.position.y+.05,bobber.position.z);pa.needsUpdate=true}
  for(const t of trees)if(t.shake>0){t.shake-=dt;t.g.rotation.z=Math.sin(t.shake*38)*.06*t.shake;t.g.rotation.x=Math.cos(t.shake*31)*.03*t.shake}
@@ -2546,7 +2551,7 @@ function netUpdate(dt,T){
   let d=p.trot-p.rot;d=Math.atan2(Math.sin(d),Math.cos(d));p.rot+=d*Math.min(1,dt*12);
   p.phase=p.moving?p.phase+dt*12:p.phase*.85;const sw=Math.sin(p.phase)*.7*(p.moving?1:0);
   g.position.set(p.x,p.st?SEATY:p.loc==='town'?groundY(p.x,p.z):0,p.z);g.rotation.y=p.rot;c.set(p.st?(p.st===2?'sitdrink':'siteat'):p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
-  p.bob.visible=!!p.f&&p.loc===loc&&loc==='town';if(p.f){p.bob.position.set(p.f[0],WY+.05+(p.f[2]?-.18:Math.sin(T*3)*.02),p.f[1])}}
+  p.bob.visible=!!p.f&&p.loc===loc&&loc==='town'&&c.ch.castU()>=1;if(p.f){p.bob.position.set(p.f[0],WY+.05+(p.f[2]?-.18:Math.sin(T*3)*.02),p.f[1])}}
  if(!Net.on)return;
  Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'?(meal.pose==='sitdrink'?2:1):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0,zz:SLP.on?1:0};
   const j=JSON.stringify(L);if(S.me&&j!==Net.lastLive){Net.lastLive=j;Net.base.child('live/'+Net.pid).set(L)}}
