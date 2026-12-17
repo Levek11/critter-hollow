@@ -699,7 +699,13 @@ uniform vec2 uRv[${RC.length}];uniform float uRs[${RC.length}];
 bool carved(vec2 p){if(p.x>${rvMinX.toFixed(2)}&&p.x<${rvMaxX.toFixed(2)}){float bd=1e9,bu=0.,bs=0.;for(int i=0;i<${RC.length-1};i++){vec2 a=uRv[i],ab=uRv[i+1]-a;float l=length(ab);vec2 t=ab/l;float h=clamp(dot(p-a,t),0.,l);vec2 q=a+t*h;float dd=length(p-q);if(dd<bd){bd=dd;bu=dot(p-q,vec2(t.y,-t.x));bs=uRs[i]+h;}}
  if(bu>-${RHW}+wv(bs)&&bu<${RHW}+wv(bs+50.))return true;}
  vec2 d=p-vec2(${POND0.x.toFixed(2)},${POND0.z.toFixed(2)});float a=atan(d.y,d.x);if(length(d)<${POND0.pr.toFixed(2)}+.12*sin(a*5.)+.07*sin(a*9.+1.))return true;return false;}`;
-function bend(m){if(!m||m.userData.bent)return;m.userData.bent=1;const cv=!!m.userData.carve;
+const ROOFSNOW_V='vec3 sw0=(modelMatrix*vec4(transformed,1.0)).xyz;vSW=sw0;vSN=normalize(mat3(modelMatrix)*objectNormal);transformed+=objectNormal*.035;\n';
+const ROOFSNOW_F=`varying vec3 vSW;varying vec3 vSN;float rsH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float rsN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rsH(i),rsH(i+vec2(1,0)),f.x),mix(rsH(i+vec2(0,1)),rsH(i+vec2(1,1)),f.x),f.y);}`;
+function bend(m){if(!m||m.userData.bent)return;m.userData.bent=1;const cv=!!m.userData.carve,rs=!!m.userData.roofSnow;
+ if(rs){m.onBeforeCompile=sh=>{sh.uniforms.uCurve=CURVE;sh.uniforms.uCZ=CZ;sh.vertexShader='uniform float uCurve;uniform float uCZ;varying vec3 vSW;varying vec3 vSN;\n'+sh.vertexShader.replace('#include <project_vertex>',ROOFSNOW_V+BEND);
+   sh.fragmentShader=ROOFSNOW_F+'\n'+sh.fragmentShader.replace('void main() {','void main() {\nfloat rsn=rsN(vSW.xz*.9+vSW.y*.6)*.8+rsN(vSW.xz*3.1)*.2;if(vSN.y<.38||vSW.y<1.75||rsn<.55+(1.-vSN.y)*.25)discard;')};
+  m.customProgramCacheKey=()=>'roofsnow';m.needsUpdate=true;return}
  m.onBeforeCompile=sh=>{sh.uniforms.uCurve=CURVE;sh.uniforms.uCZ=CZ;sh.vertexShader='uniform float uCurve;uniform float uCZ;'+(cv?'varying vec2 vCw;':'')+'\n'+sh.vertexShader.replace('#include <project_vertex>',(cv?'vCw=(modelMatrix*vec4(transformed,1.0)).xz;\n':'')+BEND);
   if(cv){sh.uniforms.uRv={value:RVU};sh.uniforms.uRs={value:RVS}}if(cv)sh.fragmentShader='varying vec2 vCw;\n'+CARVE+'\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(carved(vCw))discard;')};
  m.customProgramCacheKey=()=>cv?'carve':'bend';m.needsUpdate=true}
@@ -1021,7 +1027,7 @@ function uvBoxSwap(w,h,d,s){const g=uvBox(w,h,d,s),uv=g.attributes.uv;for(let j=
 const SHOPDOOR={x:-8.75,z:-24.85},HOUSEDOOR={x:19,z:-2.6},MYHOUSE={x:19,zf:-3.5};let myHouse=null;const myExtra=[],myBox={x0:0,x1:0,z0:0,z1:0};boxes.push(myBox);
 function buildMyHouseNav(){NAV=null}
 function buildMyHouse(){NAV=null;if(myHouse)town.remove(myHouse);const lv=Math.min(S.homeLv||0,HSIZE.length-1);let k=S.hstyle||'cottage';if(!HSTYLES[k]||HSTYLES[k].unlock>lv)k='cottage';
- myHouse=makeHouse(k,lv,MYHOUSE.x,MYHOUSE.zf,{mailbox:true});myHouse.userData.occ=1;town.add(myHouse);Object.assign(myBox,myHouse.userData.box);for(const e of myExtra){const i=boxes.indexOf(e);if(i>=0)boxes.splice(i,1)}myExtra.length=0;for(const e of myHouse.userData.extra){boxes.push(e);myExtra.push(e)}Object.assign(HOUSEDOOR,myHouse.userData.door);bendAll()}
+ myHouse=makeHouse(k,lv,MYHOUSE.x,MYHOUSE.zf,{mailbox:true});setTimeout(()=>{if(myHouse)addRoofSnow(myHouse)},0);myHouse.userData.occ=1;town.add(myHouse);Object.assign(myBox,myHouse.userData.box);for(const e of myExtra){const i=boxes.indexOf(e);if(i>=0)boxes.splice(i,1)}myExtra.length=0;for(const e of myHouse.userData.extra){boxes.push(e);myExtra.push(e)}Object.assign(HOUSEDOOR,myHouse.userData.door);bendAll()}
 buildMyHouse();
 /* café */
 /* ---- shared civic helpers ---- */
@@ -1243,7 +1249,7 @@ function cliffForest(){
 }
 cliffForest();
 // rocks & lamps
-for(const[x0,z0,s]of[[-16.5,-17,.7],[11.5,12.5,.5],[29,17,.8],[-24.5,3.5,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3});if(WINTER){const c=mesh(sph(s*.78,10,6),SNOWM,x,s*1.12,z);c.scale.set(1,.32,1);town.add(c)}}
+for(const[x0,z0,s]of[[-16.5,-17,.7],[11.5,12.5,.5],[29,17,.8],[-24.5,3.5,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3});if(WINTER){r.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(r);const c=mesh(sph(s*.62,10,6),SNOWM,x,bb.max.y-s*.1,z);c.scale.set(1,.34,1);town.add(c)}}
 /* street lamps (classic bronze, from the lamp sheet) — glass glows and a soft pool of light at night */
 const LAMPS=[[8,-13],[-17,17.5],[-16.5,-5],[-4.5,3],[8,17.5],[24.5,-4.5],[19.5,-24.5],[-14.5,-25.5],[-30.5,-25.5]],lampGlows=[];
 const lampGlowTex=canvasTex(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,214,130,1)');g.addColorStop(.3,'rgba(255,200,115,.7)');g.addColorStop(.65,'rgba(255,186,100,.25)');g.addColorStop(1,'rgba(255,180,90,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
@@ -2417,14 +2423,20 @@ function lineClear(x0,z0,x1,z1,self){const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil
 // gentle snowfall around you in winter
 const SNOWFALL=WINTER?(()=>{const N=900,P=new Float32Array(N*3);for(let i=0;i<N;i++){P[i*3]=(Math.random()-.5)*46;P[i*3+1]=Math.random()*14;P[i*3+2]=(Math.random()-.5)*40-6}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));
- const tex=canvasTex(32,32,(c,w,h)=>{const gr=c.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,w,h)});
- const pm=new THREE.PointsMaterial({size:.48,map:tex,transparent:true,depthWrite:false,fog:false,color:'#ffffff'});pm.userData.bent=1;const pts=new THREE.Points(g,pm);pts.frustumCulled=false;pts.renderOrder=5;scene.add(pts);return{pts,P,N}})():null;
+ const tex=canvasTex(32,32,(c,w,h)=>{c.fillStyle='#000';c.fillRect(0,0,w,h);const gr=c.createRadialGradient(16,16,0,16,16,15);gr.addColorStop(0,'#fff');gr.addColorStop(.5,'#ccc');gr.addColorStop(1,'#000');c.fillStyle=gr;c.fillRect(0,0,w,h)});
+ const pm=new THREE.PointsMaterial({size:.48,alphaMap:tex,transparent:true,depthWrite:false,fog:false,color:'#ffffff'});pm.userData.bent=1;const pts=new THREE.Points(g,pm);pts.frustumCulled=false;pts.renderOrder=5;scene.add(pts);return{pts,P,N}})():null;
 function snowTick(dt,T){if(!SNOWFALL)return;const on=loc==='town';SNOWFALL.pts.visible=on;if(!on)return;const{P,N,pts}=SNOWFALL;
  // flakes live in world space; ones that end up too far from you wrap to the opposite side of the box around you
  if(!SNOWFALL.init){SNOWFALL.init=1;for(let i=0;i<N;i++){P[i*3]+=me.x;P[i*3+2]+=me.z}}
  const HX=23,z0=me.z-26,z1=me.z+14,wrap=(v,lo,hi)=>v<lo?v+(hi-lo):v>hi?v-(hi-lo):v;
  for(let i=0;i<N;i++){let y=P[i*3+1]-dt*(.75+(i%7)*.07);if(y<0)y+=14;P[i*3+1]=y;P[i*3]=wrap(P[i*3]+Math.sin(T*.7+i)*dt*.25,me.x-HX,me.x+HX);P[i*3+2]=wrap(P[i*3+2],z0,z1)}
  pts.geometry.attributes.position.needsUpdate=true}
+// winter: a patchy layer of snow on roofs (and other high, upward-facing surfaces) of every building and house
+const ROOFSNOWM=new THREE.MeshLambertMaterial({color:'#eef3f8',polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});ROOFSNOWM.userData.roofSnow=1;
+function addRoofSnow(root){if(!WINTER)return;const add=[];root.traverse(o=>{if(!o.isMesh||o.userData.snowDup||o.userData.roofSnowed||o.isInstancedMesh)return;const g=o.geometry;if(!g||!g.attributes.normal)return;
+  if(!g.boundingBox)g.computeBoundingBox();o.updateMatrixWorld(true);const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.y<1.9)return;o.userData.roofSnowed=1;add.push(o)});
+ for(const o of add){const d=new THREE.Mesh(o.geometry,ROOFSNOWM);d.userData.snowDup=1;d.userData.noOcc=1;d.position.copy(o.position);d.quaternion.copy(o.quaternion);d.scale.copy(o.scale);d.castShadow=false;d.receiveShadow=true;o.parent.add(d)}}
+if(WINTER){for(const c of town.children)if(c.userData&&c.userData.occ)addRoofSnow(c);bend(ROOFSNOWM)}
 let posChecked=false;
 function loop(now){requestAnimationFrame(loop);if(!posChecked){posChecked=true;if(loc==='town'&&(blocked(me.x,me.z)||waterType(me.x,me.z))){me.x=HOUSEDOOR.x;me.z=HOUSEDOOR.z+1.2}}if(++bendT%30===0)bendAll();const dt=Math.min(.05,(now-last)/1000);last=now;update(dt,now/1000);renderer.render(scene,camera)}
 
