@@ -2140,7 +2140,7 @@ $('act2').addEventListener('pointerdown',e=>{e.preventDefault();doAct(2)});
 
 /* ---------------- fishing ---------------- */
 const F={on:false,state:'',t:0,biteAt:0,spot:null,x:0,z:0,nib:0};
-function cast(spot,x,z){if(S.needs.energy<8){toast("Too tired to fish. Get some sleep!");sfx('no');return}S.needs.energy=Math.max(0,S.needs.energy-1);Object.assign(F,{on:true,state:'cast',t:0,biteAt:rnd(2.5,7.5),spot,x,z,nib:rnd(.8,1.8)});bobber.position.set(x,WY+.05,z);bobber.visible=line.visible=false;rod.visible=true;sfx('pop')}
+function cast(spot,x,z){if(S.needs.energy<8){toast("Too tired to fish. Get some sleep!");sfx('no');return}S.needs.energy=Math.max(0,S.needs.energy-1);Object.assign(F,{on:true,state:'cast',t:0,biteAt:rnd(5,20),spot,x,z,nib:rnd(.8,1.8)});bobber.position.set(x,WY+.05,z);bobber.visible=line.visible=false;rod.visible=true;sfx('pop')}
 const castTip=new THREE.Vector3();
 function endFish(){F.on=false;bobber.visible=line.visible=rod.visible=false}
 function pickFish(spot){const h=S.mins/60,pool=FISH.filter(f=>f.w.includes(spot)&&(!f.h||f.h.some(([a,b])=>h>=a&&h<b)));const L=lvl('fishing'),wt=f=>f.r*(f.r<=1.2?1+.5*(L-1):1);let t=pool.reduce((a,f)=>a+wt(f),0)*Math.random();for(const f of pool){t-=wt(f);if(t<=0)return f}return pool[0]}
