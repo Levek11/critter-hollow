@@ -1550,7 +1550,7 @@ const bobber=new THREE.Group();bobber.add(mesh(sph(.13,10,8),M('#e5493d'),0,.04,
 const lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
 const line=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0xffffff}));line.visible=false;line.frustumCulled=false;scene.add(line);
 const fx=[];const ringG=new THREE.RingGeometry(.25,.33,24);
-function splash(x,z){const m=new THREE.Mesh(ringG,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.9}));m.rotation.x=-Math.PI/2;m.position.set(x,WY+.06,z);scene.add(m);fx.push({m,t:0})}
+function splash(x,z,s,o){const m=new THREE.Mesh(ringG,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:o||.9}));m.rotation.x=-Math.PI/2;m.position.set(x,WY+.06,z);m.scale.setScalar(s||1);scene.add(m);fx.push({m,t:0,s:s||1,o:o||.9})}
 
 /* ---------------- sound ---------------- */
 let actx=null;
@@ -2471,11 +2471,11 @@ function update(dt,T){
    if(cu>=1){F.state='wait';F.t=0;bobber.position.set(F.x,WY+.05,F.z);splash(F.x,F.z);sfx('plop')}
    else if(cu>=0){const rr=me.crit.ch.props.rod;rr.updateMatrixWorld(true);castTip.set(0,1.5,0);rr.localToWorld(castTip);const e=cu*(2-cu);
     bobber.position.set(castTip.x+(F.x-castTip.x)*e,castTip.y+(WY+.05-castTip.y)*cu+Math.sin(cu*Math.PI)*1.1,castTip.z+(F.z-castTip.z)*e)}y=bobber.position.y}
-  else if(F.state==='wait'){if(F.t>F.nib&&F.t<F.nib+.12)y-=.05;if(F.t>F.nib+.12)F.nib+=rnd(.7,1.6);if(F.t>=F.biteAt){F.state='bite';sfx('bite');buzz([40,30,40]);splash(F.x,F.z)}}
+  else if(F.state==='wait'){if(F.t>F.nib&&F.t<F.nib+.32){const u=(F.t-F.nib)/.32;y-=.14*Math.sin(Math.PI*u);if(F.nr!==F.nib){F.nr=F.nib;splash(F.x,F.z,.45,.6)}}if(F.t>F.nib+.32)F.nib+=rnd(1,2.6);/* nibble: visible dip + small ripple */if(F.t>=F.biteAt){F.state='bite';sfx('bite');buzz([40,30,40]);splash(F.x,F.z)}}
   else if(F.state==='bite'){y=WY-.13;if(F.t-F.biteAt>.95+.15*(lvl('fishing')-1)){endFish();toast('It got away…');sfx('no')}}
   bobber.position.y=y;const rr=me.crit.ch.props.rod;rr.updateMatrixWorld(true);tip.set(0,1.5,0);rr.localToWorld(tip);const pa=lineGeo.attributes.position;pa.setXYZ(0,tip.x,tip.y,tip.z);pa.setXYZ(1,bobber.position.x,bobber.position.y+.05,bobber.position.z);pa.needsUpdate=true}
  for(const t of trees)if(t.shake>0){t.shake-=dt;t.g.rotation.z=Math.sin(t.shake*38)*.06*t.shake;t.g.rotation.x=Math.cos(t.shake*31)*.03*t.shake}
- for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;f.m.scale.setScalar(1+f.t*4);f.m.material.opacity=Math.max(0,.9-f.t*1.3);if(f.t>.7){scene.remove(f.m);f.m.material.dispose();fx.splice(i,1)}}
+ for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;f.m.scale.setScalar(f.s*(1+f.t*4));f.m.material.opacity=Math.max(0,f.o-f.t*1.3);if(f.t>.7){scene.remove(f.m);f.m.material.dispose();fx.splice(i,1)}}
  // action button
  const a=busy()?null:getAct();const key=a?a.l+'|'+(a.l2||'')+'|'+!!a.hot:'';
  if(key!==cur){cur=key;$('actL').textContent=a?a.l:'·';$('act').className='act'+(a?'':' off')+(a&&a.hot?' hot':'');$('act2').textContent=a&&a.l2?a.l2:'';$('act2').classList.toggle('hide',!(a&&a.l2))}
