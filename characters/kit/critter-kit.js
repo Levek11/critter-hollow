@@ -40,7 +40,9 @@ function create(THREE,spec,opt){opt=opt||{};
  let tail=new THREE.Group();tail.position.set(0,.02,-.3);hips.add(tail);
  if(spec.tail==='groundhog'){const t=mk(S(.16),tailM,0,0,0,tail);t.scale.set(1,.82,.75)}
  else if(spec.tail==='tuft'){tail.position.set(0,.08,-.3);const st=new THREE.Group();st.rotation.x=-2.45;tail.add(st);const sm=STD(C.mark||C.fur);for(let i=0;i<5;i++)mk(new THREE.CylinderGeometry(.022,.022,.065,8),i%2&&spec.tailStripes?sm:tailM,0,.035+i*.064,0,st);const tf=mk(S(.06,14,10),STD(C.tuftCol||C.mark||'#4a3424'),0,.36,0,st);tf.scale.set(1,1.5,1)}
- else if(spec.tail==='curl'){tail.position.set(0,.04,-.3);const st=mk(new THREE.CylinderGeometry(.03,.035,.2,10),tailM,0,-.02,-.08,tail);st.rotation.x=1.1;const cg=new THREE.Group();cg.position.set(0,.1,-.27);cg.rotation.y=Math.PI/2;tail.add(cg);const c=mk(new THREE.TorusGeometry(.12,.032,10,28,Math.PI*1.65),tailM,0,0,0,cg);c.rotation.z=-1.2;const ea=Math.PI*1.65-1.2;mk(S(.034,10,8),tailM,Math.cos(ea)*.12,Math.sin(ea)*.12,0,cg)}
+ else if(spec.tail==='curl'){tail.position.set(0,.04,-.3);/* one continuous tube: out from the body, up and around into a spiral */
+  const P=[[-.02,.03],[0,-.1],[.035,-.2],[.05,-.29],[.1,-.38],[.18,-.41],[.26,-.36],[.29,-.28],[.25,-.2],[.18,-.18],[.13,-.22],[.13,-.28],[.17,-.3]].map(([y,z])=>new THREE.Vector3(0,y,z));
+  mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),64,.03,10,false),tailM,0,0,0,tail);const e=P[P.length-1];mk(S(.03,10,8),tailM,e.x,e.y,e.z,tail)}
  else if(spec.tail==='wag'||spec.tail==='stripe'){const pts=spec.tail==='wag'?[[0,0,0],[0,.03,-.1],[0,.12,-.18],[0,.25,-.19],[0,.33,-.14]]:[[0,0,0],[0,-.04,-.14],[0,.04,-.3],[0,.2,-.36],[0,.34,-.3],[0,.4,-.2]];
    const cv=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));let m=tailM;
    if(spec.tail==='stripe'){const tt=ctex(128,16);m=new THREE.MeshStandardMaterial({map:tt.t,roughness:.88});tail.userData.paint=(f,k)=>{tt.g.fillStyle=f;tt.g.fillRect(0,0,128,16);tt.g.fillStyle=k;for(let x=10;x<128;x+=22)tt.g.fillRect(x,0,10,16);tt.t.needsUpdate=true};tail.userData.paint(C.tail||C.fur,C.mark||'#555')}
