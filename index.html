@@ -1236,7 +1236,7 @@ function applySeason(se=SEASON){const P=SEASONLEAF[se];for(const m of treeLeafMa
 if(WINTER)setTimeout(()=>refreshTrees(),0);
 var FRUIT_RESET=1;  // bump to regrow every fruit tree once, for everyone
 if((S.frr|0)<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET}
-[[-15,4],[-23,9],[25.5,-14],[27,20.5],[-28,-16.5],[-2.5,-24],[13.5,-17],[-20,-27.5],[18,16.5],[-9.5,-14]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
+[[-15,4],[-23,9],[25.5,-14],[27,20.5],[-28,-16.5],[-2.5,-24],[19,-17.5],[-20,-27.5],[18,16.5],[-9.5,-14]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
 for(let x=-28;x<=28;x+=3.3){if(x>6&&x<13)continue;srnd();srnd();srnd()}
 for(const sx of[-1,1])for(let z=-25;z<=18;z+=3.3){srnd();srnd();srnd()}
 function cliffForest(){
@@ -1251,7 +1251,7 @@ cliffForest();
 // rocks & lamps
 for(const[x0,z0,s]of[[-16.5,-17,.7],[11.5,12.5,.5],[29,17,.8],[-24.5,3.5,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3});}
 /* street lamps (classic bronze, from the lamp sheet) — glass glows and a soft pool of light at night */
-const LAMPS=[[8,-13],[-17,17.5],[-16.5,-5],[-4.5,3],[8,17.5],[24.5,-4.5],[19.5,-24.5],[-14.5,-25.5],[-30.5,-25.5]],lampGlows=[];
+const LAMPS=[[9,-14.5],[-17,17.5],[-16.5,-5],[-4.5,3],[8,17.5],[24.5,-4.5],[19.5,-24.5],[-14.5,-25.5],[-30.5,-25.5]],lampGlows=[];
 const lampGlowTex=canvasTex(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,214,130,1)');g.addColorStop(.3,'rgba(255,200,115,.7)');g.addColorStop(.65,'rgba(255,186,100,.25)');g.addColorStop(1,'rgba(255,180,90,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
 function makeStreetLamp(x,z){const g=new THREE.Group(),bz=M('#4e3d2f'),bz2=M('#6b5039'),gold=M('#8a5f2e'),gl=new THREE.MeshLambertMaterial({color:'#f6ecd4',emissive:'#000000'});bulbMats.push(gl);
  const add=(geo,m,y,ry=0)=>{const o=mesh(geo,m,0,y,0);o.rotation.y=ry;g.add(o);return o},oc=Math.PI/8;
