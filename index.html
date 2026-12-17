@@ -619,6 +619,14 @@ const MAYOR='Mayor Barnaby',BARISTA='Waddle';
 const LOT={x:21,z:14.3};
 const WALLS=[['Cream','#fbefd9','#f3dfbd'],['Mint','#dff3e4','#c9e8d1'],['Sky','#dcebfa','#c5dcf3'],['Rose','#fbe1e4','#f3c9cf'],['Lavender','#ece3f7','#ddd0f0'],['Sunny','#fff3c4','#f7e39b']];
 const FLOORS=[['Oak','#c99a6b'],['Walnut','#8f6544'],['Birch','#e3c9a0'],['Tile','#e9e4da'],['Moss','#9cc28a']];
+/* wallpaper and flooring are bought from Hazel like furniture (2 of each in stock per day) */
+const DECOR={};WALLS.forEach((w,i)=>DECOR['wp'+i]={k:'wp'+i,n:w[0]+' Wallpaper',p:1200,wall:i,c:w[1]});FLOORS.forEach((f,i)=>DECOR['fl'+i]={k:'fl'+i,n:f[0]+' Flooring',p:1400,floor:i,c:f[1]});
+for(const k in DECOR){const d=DECOR[k];ITEMS[k]={n:d.n,p:Math.round(d.p/2),kind:d.wall!=null?'wall':'floor',c:d.c}}
+const shopDef=k=>FURNBY[k]||DECOR[k];
+function drawWallpaper(g,ww,h,wl){g.fillStyle=wl[1];g.fillRect(0,0,ww,h);g.fillStyle=wl[2];g.fillRect(0,0,12*ww/64,h)}
+function drawFlooring(g,ww,h,fl){const tile=fl[0]==='Tile',u=ww/4;g.fillStyle=fl[1];g.fillRect(0,0,ww,h);
+ if(tile){g.fillStyle=shade(fl[1],.88);for(let y=0;y<h;y+=u)for(let x=0;x<ww;x+=u)if(Math.round((x+y)/u)%2===0)g.fillRect(x,y,u,u);g.fillStyle=shade(fl[1],.75);for(let i=0;i<=ww;i+=u){g.fillRect(i,0,2,h);g.fillRect(0,i,ww,2)}}
+ else{const r=ww/8;for(let y=0;y<h;y+=r){g.fillStyle=Math.round(y/r)%2?shade(fl[1],.95):lighten(fl[1],.08);g.fillRect(0,y,ww,r-2);g.fillStyle=shade(fl[1],.78);g.fillRect(0,y+r-2,ww,2);g.fillRect((y*37/r*32)%ww,y,2,r-2)}}}
 const TS=1.25,SIZET=[[6,6,'Small'],[8,6,'Medium'],[10,8,'Large'],[12,10,'Grand']],SIZES=SIZET.map(([c,r,n])=>[c*TS,r*TS,n,c,r]),EXPAND=[0,6000,15000,32000];
 
 function icon(k){const it=ITEMS[k],c=it.c;
@@ -626,6 +634,8 @@ function icon(k){const it=ITEMS[k],c=it.c;
  if(it.kind==='fruit')return`<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="${c}" stroke="#4a3a2a" stroke-width="1.5"/><path d="M12 6q4-5 8-2-4 4-8 2z" fill="#5aa05a"/></svg>`;
  if(it.kind==='dish')return`<svg viewBox="0 0 24 24"><path d="M3 11h18a9 7 0 0 1-18 0z" fill="#fff6e0" stroke="#4a3a2a" stroke-width="1.5"/><ellipse cx="12" cy="11" rx="8" ry="2.3" fill="${c}"/><path d="M9 7q1.5-2 0-4M14 7q1.5-2 0-4" stroke="#b8a68a" stroke-width="1.3" fill="none"/></svg>`;
  if(it.kind==='drink')return`<svg viewBox="0 0 24 24"><path d="M5 8h12l-1.5 12h-9z" fill="#fff6e0" stroke="#4a3a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 11h2a2 2 0 0 1 0 4h-2.4" fill="none" stroke="#4a3a2a" stroke-width="1.5"/><ellipse cx="11" cy="8.6" rx="5.6" ry="1.5" fill="${c}"/><path d="M9 5q1.5-2 0-4M13 5q1.5-2 0-4" stroke="#b8a68a" stroke-width="1.3" fill="none"/></svg>`;
+ if(it.kind==='wall')return`<svg viewBox="0 0 24 24"><rect x="4" y="3" width="13" height="18" rx="1.5" fill="${c}" stroke="#4a3a2a" stroke-width="1.5"/><path d="M7.5 3v18" stroke="${shade(c,.85)}" stroke-width="2.2"/><ellipse cx="17" cy="12" rx="3" ry="9" fill="${shade(c,.9)}" stroke="#4a3a2a" stroke-width="1.4"/><ellipse cx="17" cy="12" rx="1.1" ry="3.4" fill="#fff6e0" stroke="#4a3a2a" stroke-width="1"/></svg>`;
+ if(it.kind==='floor')return`<svg viewBox="0 0 24 24"><path d="M12 4 22 10 12 16 2 10Z" fill="${c}" stroke="#4a3a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 10v3l10 6 10-6v-3" fill="${shade(c,.8)}" stroke="#4a3a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 7l10 6M9.5 5.5l10 6" stroke="${shade(c,.75)}" stroke-width="1"/></svg>`;
  if(it.kind==='junk')return`<svg viewBox="0 0 24 24"><path d="M7 3h6v10l7 3v4H4V3z" fill="${c}" stroke="#4a3a2a" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
  if(FURNBY[k]&&FURNBY[k].seat){const two=FURNBY[k].n2===2,w=two?20:12,x=(24-w)/2;return`<svg viewBox="0 0 24 24"><rect x="${x+1.5}" y="5" width="${w-3}" height="8" rx="2.5" fill="${c}" stroke="#4a3a2a" stroke-width="1.4"/><rect x="${x}" y="11" width="${w}" height="6" rx="2" fill="${c}" stroke="#4a3a2a" stroke-width="1.4"/><rect x="${x-.5}" y="9" width="3.4" height="8.5" rx="1.6" fill="${c}" stroke="#4a3a2a" stroke-width="1.3"/><rect x="${x+w-2.9}" y="9" width="3.4" height="8.5" rx="1.6" fill="${c}" stroke="#4a3a2a" stroke-width="1.3"/><path d="M${x+1.5} 17.5v3M${x+w-1.5} 17.5v3" stroke="#4a3a2a" stroke-width="1.5" stroke-linecap="round"/></svg>`}
  if(FURNBY[k]&&FURNBY[k].plant)return`<svg viewBox="0 0 24 24"><path d="M12 13C9 9 5 9 4 6c4 0 7 2 8 7zm0 0c3-4 7-4 8-7-4 0-7 2-8 7zm0 0c-1-4 0-8 0-10 1 3 1 7 0 10z" fill="#5a9a44" stroke="#2f5f34" stroke-width="1"/><path d="M7 13h10l-1.5 8h-7z" fill="${c}" stroke="#4a3a2a" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
@@ -1365,10 +1375,8 @@ const DOORZ=D=>-D*.08,BEDR={w:5*TS,d:5*TS};
 function buildRoom(){
  for(const o of roomG.children.slice()){roomG.remove(o);o.traverse(q=>{if(q.material&&q.material.map)q.material.map.dispose()})}
  const[W,D]=room(),wl=WALLS[S.wall]||WALLS[0],fl=FLOORS[S.floor]||FLOORS[0],tile=fl[0]==='Tile';
- const ftex=(w,d)=>canvasTex(256,256,(g,ww,h)=>{g.fillStyle=fl[1];g.fillRect(0,0,ww,h);
-  if(tile){g.fillStyle=shade(fl[1],.88);for(let y=0;y<h;y+=64)for(let x=0;x<ww;x+=64)if((x+y)%128===0)g.fillRect(x,y,64,64);g.fillStyle=shade(fl[1],.75);for(let i=0;i<=ww;i+=64){g.fillRect(i,0,2,h);g.fillRect(0,i,ww,2)}}
-  else for(let y=0;y<h;y+=32){g.fillStyle=y%64?shade(fl[1],.95):lighten(fl[1],.08);g.fillRect(0,y,ww,30);g.fillStyle=shade(fl[1],.78);g.fillRect(0,y+30,ww,2);g.fillRect((y*37)%ww,y,2,30)}},[w/3.3,d/2.7]);
- const wtex=w=>new THREE.MeshLambertMaterial({map:canvasTex(64,64,(g,ww,h)=>{g.fillStyle=wl[1];g.fillRect(0,0,ww,h);g.fillStyle=wl[2];g.fillRect(0,0,12,h)},[w,3])});
+ const ftex=(w,d)=>canvasTex(256,256,(g,ww,h)=>drawFlooring(g,ww,h,fl),[w/3.3,d/2.7]);
+ const wtex=w=>new THREE.MeshLambertMaterial({map:canvasTex(64,64,(g,ww,h)=>drawWallpaper(g,ww,h,wl),[w,3])});
  // living room
  const Lv=new THREE.Group();Lv.name='living';roomBox(Lv,W,D,wtex(W),ftex(W,D),[-1,1]);
  const xs=W>=14?[-W*.3,0,W*.3]:[-W*.26,W*.26];
@@ -1620,7 +1628,7 @@ function openBag(){const inv=S.inv;modalKind='bag';
  const slot=i=>{const s=inv[i];return s?`<button class="bgSlot${i===bagSel?' sel':''}" data-a="slot" data-v="${i}" data-i="${i}">${icon(s.k)}${s.n>1?`<span class="n">${s.n}</span>`:''}</button>`:`<div class="bgSlot empty" data-i="${i}"></div>`};
  const rows=[];for(let r=0;r*5<MAXSLOTS;r++){const c=[];for(let i=r*5;i<Math.min(MAXSLOTS,r*5+5);i++)c.push(slot(i));rows.push(`<div class="bgRow${r%2?' off':''}">${c.join('')}</div>`)}
  let pop='';if(bagSel>=0&&inv[bagSel]){const s=inv[bagSel],it=ITEMS[s.k],canPlace=it.kind==='furn'&&loc==='home';
-  pop=`<div class="bgPop" id="bgPop"><span class="tag">${esc(it.n)}${s.n>1?' ×'+s.n:''}</span>${it.fill||it.en?`<button data-a="eat">${it.kind==='drink'?'Drink':'Eat'}</button>`:''}${canPlace?'<button data-a="place">Place here</button>':''}<button data-a="toss">Drop on ground</button><button data-a="bagnever">Never mind</button>${it.kind==='furn'&&loc!=='home'?'<small>Place furniture inside your house.</small>':''}<small>Hazel pays ${it.p} bells</small></div>`}
+  pop=`<div class="bgPop" id="bgPop"><span class="tag">${esc(it.n)}${s.n>1?' ×'+s.n:''}</span>${it.fill||it.en?`<button data-a="eat">${it.kind==='drink'?'Drink':'Eat'}</button>`:''}${canPlace?'<button data-a="place">Place here</button>':''}${(it.kind==='wall'||it.kind==='floor')&&loc==='home'?'<button data-a="usedecor">Use it</button>':''}<button data-a="toss">Drop on ground</button><button data-a="bagnever">Never mind</button>${it.kind==='furn'&&loc!=='home'?'<small>Place furniture inside your house.</small>':''}${(it.kind==='wall'||it.kind==='floor')&&loc!=='home'?'<small>Use it inside your house.</small>':''}<small>Hazel pays ${it.p} bells</small></div>`}
  const url=bagPortrait();
  $('bagPanel').innerHTML=`<div class="bgTabs"><span class="bgTab bagT">👜</span><span class="bgTab close" data-a="bagclose">▼</span></div>
   <div class="bgTop"><div class="bgInfo"><div class="bgName">${esc(S.me?S.me.name:'')}</div><div class="bgBells"><i>💰</i>${S.bells.toLocaleString()}</div></div><div class="bgPort">${url?`<img src="${url}" alt="">`:''}</div></div>
@@ -1754,22 +1762,37 @@ setTimeout(()=>{if(loc==='shop'){INT.shop.g.visible=true;showShopFloor();stockSh
 const SHOPSLOTS=[[[-4.6,.2],[-1.2,-2.4],[1.9,-2.4],[-4.6,3.4],[2.3,1.1],[5.1,3.2]],[[-4.8,-2.6],[-1.5,-2.6],[1.7,-2.4],[-4.8,1.2],[-1.4,1.6],[1.9,1.6]]];
 function shopRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function todaysStock(){const r=shopRng(S.day*7919+101),keys=FURN.map(f=>f.k);for(let i=keys.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]]}
- const n1=4+Math.floor(r()*3),n2=4+Math.floor(r()*3);return[keys.slice(0,n1),keys.slice(n1,n1+n2)]}
+ const n1=4+Math.floor(r()*3),n2=4+Math.floor(r()*3);return[keys.slice(0,n1),keys.slice(n1,n1+n2),todaysDecor()]}
+function todaysDecor(){const r=shopRng(S.day*104729+7),pick=(n,pre)=>{const a=[...Array(n).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,2).map(i=>pre+i)};return pick(WALLS.length,'wp').concat(pick(FLOORS.length,'fl'))}
+/* decor corner on the 2nd floor: wallpaper stands on the right wall, flooring mats in front of them */
+const DECSLOTS=[[6.3,.4],[6.3,2.6],[4.3,.4],[4.3,2.6]];
+function decorDisplay(k,sold){const D=DECOR[k],g=new THREE.Group(),dk=M('#7a4b2e');
+ if(D.wall!=null){g.add(mesh(box(.5,.12,1.4),dk,0,.06,0,false));
+  if(!sold){g.add(mesh(box(.08,1.75,1.3),dk,.12,.95,0));const t=canvasTex(64,96,(c,w,h)=>drawWallpaper(c,w,h,WALLS[D.wall]),[2,1]);
+   const pn=new THREE.Mesh(new THREE.PlaneGeometry(1.14,1.58),new THREE.MeshLambertMaterial({map:t}));pn.rotation.y=-Math.PI/2;pn.position.set(.075,.97,0);g.add(pn);
+   const roll=mesh(cyl(.09,.09,1.2,10),M(WALLS[D.wall][2]),-.12,.24,0);roll.rotation.x=Math.PI/2;g.add(roll)}
+  return{g,w:.6,d:1.4}}
+ g.add(mesh(box(1.4,.08,1.4),dk,0,.04,0,false));
+ if(!sold){const t=canvasTex(128,128,(c,w,h)=>drawFlooring(c,w,h,FLOORS[D.floor]));const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.26,1.26),new THREE.MeshLambertMaterial({map:t}));pl.rotation.x=-Math.PI/2;pl.position.y=.085;g.add(pl)}
+ return{g,w:1.4,d:1.4}}
 function soldToday(){if(!S.shopSold||S.shopSold.d!==S.day)S.shopSold={d:S.day,k:[]};return S.shopSold.k}
 function tagTex(txt,sold){return canvasTex(160,64,(c,w,h)=>{c.fillStyle=sold?'#e9d8c4':'#fff6e0';c.fillRect(0,0,w,h);c.strokeStyle=sold?'#b0453a':'#7a4b2e';c.lineWidth=5;c.strokeRect(3,3,w-6,h-6);c.fillStyle=sold?'#b0453a':'#4a3a2a';c.font=`700 ${sold?26:28}px Fredoka, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,w/2,h/2+2)})}
 function stockShop(){const I=INT.shop,st=todaysStock(),sold=soldToday();
  for(const d of I.disp)d.g.parent&&d.g.parent.remove(d.g);I.disp=[];
- st.forEach((keys,fi)=>keys.forEach((k,i)=>{const F=FURNBY[k],[x,z]=SHOPSLOTS[fi][i],g=new THREE.Group(),pw=F.w+.5,pd=F.d+.5,isSold=sold.includes(k);
+ st.slice(0,2).forEach((keys,fi)=>keys.forEach((k,i)=>{const F=FURNBY[k],[x,z]=SHOPSLOTS[fi][i],g=new THREE.Group(),pw=F.w+.5,pd=F.d+.5,isSold=sold.includes(k);
   g.add(mesh(box(pw,.08,pd),M('#7a4b2e'),0,.04,0,false),mesh(box(pw-.14,.012,pd-.14),M(fi?'#6f8fb0':'#8aa05a'),0,.085,0,false));
   if(!isSold){const f=makeFurn(k);f.position.y=.09;g.add(f)}
   if(isSold){const tg=new THREE.Mesh(new THREE.PlaneGeometry(.62,.25),new THREE.MeshBasicMaterial({map:tagTex('SOLD OUT',true)}));tg.position.set(0,.2,pd/2+.03);tg.rotation.x=-.5;g.add(tg)}
   g.position.set(x,0,z);(fi?I.f2:I.f1).add(g);I.disp.push({g,k,fl:fi+1,x,z,w:pw,d:pd,sold:isSold})}));
+ st[2].forEach((k,i)=>{const[x,z]=DECSLOTS[i],isSold=sold.includes(k),dd=decorDisplay(k,isSold);
+  if(isSold){const tg=new THREE.Mesh(new THREE.PlaneGeometry(.62,.25),new THREE.MeshBasicMaterial({map:tagTex('SOLD OUT',true)}));tg.position.set(DECOR[k].wall!=null?-.3:0,.2,DECOR[k].wall!=null?0:.73);tg.rotation.x=-.5;if(DECOR[k].wall!=null){tg.rotation.set(0,-Math.PI/2,0);tg.rotateX(-.5)}dd.g.add(tg)}
+  dd.g.position.set(x,0,z);I.f2.add(dd.g);I.disp.push({g:dd.g,k,fl:2,x,z,w:dd.w,d:dd.d,sold:isSold})});
  setShopObs()}
 function setShopObs(){const I=INT.shop;I.obs=I.base[shopFloor-1].concat(I.disp.filter(d=>d.fl===shopFloor).map(d=>({x0:d.x-d.w/2,x1:d.x+d.w/2,z0:d.z-d.d/2,z1:d.z+d.d/2})))}
 function showShopFloor(){const I=INT.shop;I.f1.visible=shopFloor===1;I.f2.visible=shopFloor===2;setShopObs();camInit=false;camInit2=false}
 function shopStairs(){if(cine)return;cine={pts:[],wait:9,cb:null};quickFade(()=>{shopFloor=shopFloor===1?2:1;showShopFloor();me.x=5.5;me.z=-.5;me.rot=0;cine=null;save()},140)}
 function shopAct(){const I=INT.shop;if(HZ.st!=='idle')return null;
- if(shopFloor===1&&Math.hypot(me.x+4.6,me.z+4.3)<1.7)return{l:'Talk',f:()=>{shopTab='sell';say('Hazel',[S.inv.length?'Welcome back! What have you got for me today?':"Hello, dear! Today's furniture is out on the floor, and there's more upstairs."],openShop)}};
+ if(shopFloor===1&&Math.hypot(me.x+4.6,me.z+4.3)<1.7)return{l:'Talk',f:()=>{shopTab='sell';say('Hazel',[S.inv.length?'Welcome back! What have you got for me today?':"Hello, dear! Today's furniture is out on the floor. There's more upstairs, plus wallpaper and flooring."],openShop)}};
  let best=null,bd=.95;for(const d of I.disp){if(d.fl!==shopFloor)continue;const dx=Math.max(Math.abs(me.x-d.x)-d.w/2,0),dz=Math.max(Math.abs(me.z-d.z)-d.d/2,0),dd=Math.hypot(dx,dz);if(dd<bd){bd=dd;best=d}}
  if(best)return{l:'Look',f:()=>hazelComes(best)};
  return null}
@@ -1789,10 +1812,10 @@ function hzSpot(){const hz=hazel.g.position,base=Math.atan2(hz.x-me.x,hz.z-me.z)
  for(let i=0;i<16;i++){const a=base+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/8,x=me.x+Math.sin(a)*.9,z=me.z+Math.cos(a)*.9;if(!hzFree(x,z))continue;const p=hzPath(hz.x,hz.z,x,z);if(!p)continue;let L=0,c=hz;for(const q of p){L+=Math.hypot(q.x-c.x,q.z-c.z);c=q}if(L+i*.15<bd){bd=L+i*.15;best=p}}return best}
 function hazelComes(d){if(cine||HZ.st!=='idle')return;const I=INT.shop;
  if(shopFloor===2){HZ.fl=2;I.f1.remove(hazel.g);I.f2.add(hazel.g);hazel.g.position.set(HZSTAIR.x,0,HZSTAIR.z)}else HZ.fl=1;
- const p=hzSpot();if(!p){hzHome();d.sold?(sfx('no'),toast(`${FURNBY[d.k].n} is sold out today.`)):openShopItem(d.k);return}
+ const p=hzSpot();if(!p){hzHome();d.sold?(sfx('no'),toast(`${shopDef(d.k).n} is sold out today.`)):openShopItem(d.k);return}
  HZ.st='go';HZ.pts=p;HZ.d=d;cine={pts:[],wait:1e9,cb:null,face:me.rot}}
 function hzHome(){const I=INT.shop;if(hazel.g.parent!==I.f1){hazel.g.parent&&hazel.g.parent.remove(hazel.g);I.f1.add(hazel.g)}hazel.g.position.set(HZHOME.x,0,HZHOME.z);hazel.g.rotation.y=0;hazel.set('idle');HZ.st='idle';HZ.pts=[];HZ.d=null}
-function hzArrive(){const d=HZ.d,F=FURNBY[d.k];HZ.st='talk';hazel.set('idle');
+function hzArrive(){const d=HZ.d,F=shopDef(d.k);HZ.st='talk';hazel.set('idle');
  const lines=d.sold?[`Oh dear, the ${F.n} has already sold today. Do check back tomorrow!`]:[`Ah, the ${F.n}! A lovely piece, if I do say so myself.`,`That one's ${F.p.toLocaleString()} bells. Shall I ring it up for you?`];
  say('Hazel',lines,()=>{if(cine&&cine.wait>1e8)cine=null;HZ.st='wait';if(!d.sold)openShopItem(d.k)})}
 function hzTick(dt){const g=hazel.g,P=g.position;
@@ -1803,7 +1826,7 @@ function hzTick(dt){const g=hazel.g,P=g.position;
   if(HZ.st==='go'&&cine&&cine.wait>1e8)cine.face=Math.atan2(P.x-me.x,P.z-me.z);return}
  let r=Math.atan2(me.x-P.x,me.z-P.z)-g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));g.rotation.y+=r*Math.min(1,dt*8);hazel.set('idle');
  if(HZ.st==='wait'&&!modalKind&&$('dlg').classList.contains('hide')){const tgt=HZ.fl===2?HZSTAIR:HZHOME,p=hzPath(P.x,P.z,tgt.x,tgt.z);HZ.pts=p||[tgt];HZ.st='back'}}
-function openShopItem(k){const F=FURNBY[k],full=S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===k&&x.n<10);
+function openShopItem(k){const F=shopDef(k),full=S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===k&&x.n<10);
  openModal('shopitem',`<h2>${esc(F.n)}</h2><div class="row" style="border:0"><div class="ico" style="width:64px;height:64px">${icon(k)}</div><div class="nm"><b class="pr">${F.p.toLocaleString()} bells</b></div></div>
  ${full?'<p class="note">Your bag is full.</p>':S.bells<F.p?"<p class=\"note\">You don't have enough bells.</p>":''}<div class="obtn"><button class="b" data-a="sbuy" data-v="${k}" ${S.bells<F.p||full?'disabled':''}>Buy it</button><button class="b alt" data-a="close">Not now</button></div>`)}
 function openShop(){const sellable=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]}));
@@ -1862,7 +1885,6 @@ function openMap(){if(!mapTerrain)mapTerrain=buildMapTerrain();const L=mapItems(
 function setTimeOfDay(h){closeModal();S.mins=Math.round(h*60);netClock();save();hud()}
 function openMenu(armed){openModal('menu',`<h2>Menu</h2><p class="sub">${esc(S.me?S.me.name:'')}</p>
  <button class="b big" data-a="stats">My critter</button>
- <button class="b big alt" data-a="design">Walls &amp; floor</button>
  <button class="b big alt" data-a="look">Change my look</button>
  <h3>Play together</h3>${Net.on?`<p class="note">Your town code is <b style="font-size:20px;letter-spacing:2px">${esc(Net.code)}</b>. ${Object.keys(Net.partners).length?'Your partner is here!':'Send the link to your partner so they can join your town.'}</p><div class="tabs"><button class="b" data-a="share">Share link</button><button class="b alt" data-a="copylink">Copy link</button></div><label for="jc">Join a different town</label><div class="tabs"><input type="text" id="jc" maxlength="8" placeholder="Town code" style="text-transform:uppercase;margin:0"><button class="b alt" data-a="join">Join</button></div><p class="note">Joining switches this phone to that town. Your critter, bag and skills come with you.</p>`:`<p class="note">${Net.why||'Playing on two phones works once the game is on its own website.'}</p>`}
  <h3>Time (testing)</h3><div class="tabs"><button class="b alt" data-a="tmorning">Morning</button><button class="b alt" data-a="tevening">Evening</button><button class="b alt" data-a="tnight">Night</button></div>
@@ -1962,6 +1984,10 @@ const H={
  toss:()=>{const s=S.inv[bagSel];if(!s)return;removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;save();openBag()},
  place:()=>{const s=S.inv[bagSel];if(!s)return;const f=FURNBY[s.k],t=placeTarget(s.k);if(!t.ok){sfx('no');toast('No room there. Face an open spot.');return}
   const p=tileCenter(t.rm,t.c0,t.r0,t.fw,t.fd);S.house.push({k:s.k,x:p.x,z:p.z,r:t.r,rm:t.rm});removeItem(s.k,1);bagSel=-1;renderHouse();save();closeModal();sfx('pop');toast(f.n+' placed!')},
+ usedecor:()=>{const s=S.inv[bagSel];if(!s)return;const D=DECOR[s.k];if(!D)return;const isW=D.wall!=null,cur=isW?S.wall:S.floor,nv=isW?D.wall:D.floor;
+  if(cur===nv){sfx('no');toast(`You already have the ${D.n.toLowerCase()}.`);return}
+  const old=(isW?'wp':'fl')+cur;removeItem(s.k,1);if(!addItem(old)){addItem(s.k);sfx('no');toast('Make room in your bag for the old one first.');return}
+  if(isW)S.wall=nv;else S.floor=nv;buildRoom();bagSel=-1;save();closeModal();sfx('pop');toast(`${D.n} is up! The old one is in your bag.`)},
  tab:v=>{shopTab=v;openShop()},
  bcat:v=>{buyCat=v;openShop()},
  eat:()=>{const s=S.inv[bagSel];if(!s)return;const it=ITEMS[s.k];
@@ -1999,7 +2025,7 @@ const H={
  bdep:()=>{const a=Math.min(bankAmt,S.bells);if(a<1)return;S.bells-=a;hud();bankAdd(a).then(ok=>{if(!ok){S.bells+=a;toast("Couldn't reach the bank. Try again.")}else{sfx('coin');toast(`Deposited ${a.toLocaleString()} bells.`)}save();hud();modalKind==='bank'&&openBank()})},
  bdepall:()=>{const a=S.bells;if(a<1)return;S.bells=0;hud();bankAdd(a).then(ok=>{if(!ok){S.bells+=a;toast("Couldn't reach the bank. Try again.")}else{sfx('coin');toast(`Deposited ${a.toLocaleString()} bells.`)}save();hud();modalKind==='bank'&&openBank()})},
  bwd:()=>{const a=Math.min(bankAmt,bankVal());if(a<1)return;bankAdd(-a).then(ok=>{if(ok){S.bells+=a;sfx('coin');toast(`Withdrew ${a.toLocaleString()} bells.`)}else toast("There aren't enough bells in savings.");save();hud();modalKind==='bank'&&openBank()})},
- sbuy:v=>{const F=FURNBY[v];if(!F||S.bells<F.p||soldToday().includes(v)||shopBuying)return;
+ sbuy:v=>{const F=shopDef(v);if(!F||S.bells<F.p||soldToday().includes(v)||shopBuying)return;
   const done=()=>{shopBuying=false;if(!addItem(v)){toast('Your bag is full!');if(Net.on)Net.base.child('shopSold/'+S.day+'/'+v).remove();return}addBells(-F.p);if(!soldToday().includes(v))soldToday().push(v);sfx('coin');save();hud();closeModal();stockShop();toast(F.n+' is in your bag. Thank you, dear!')};
   if(!Net.on){done();return}shopBuying=true;
   Net.base.child('shopSold/'+S.day+'/'+v).transaction(x=>x?undefined:Net.pid).then(r=>{if(r.committed)done();else{shopBuying=false;if(!soldToday().includes(v))soldToday().push(v);closeModal();stockShop();sfx('no');toast(`Oh! ${F.n} was just sold.`)}}).catch(()=>{shopBuying=false;toast("Couldn't reach the town server. Try again.")})},
@@ -2519,7 +2545,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?curRoom()[1]/2-1.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
