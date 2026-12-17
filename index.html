@@ -1129,7 +1129,6 @@ const CAFEP={x:13,z:-28.25},CAFEDOOR={x:13,z:-25.05},DOORRIG={};let cafeRigSpec=
  // upper floor overhangs a little at the front
  const y2=H1+.35;add(box(W+.3,.22,D+.5),tim,0,y2+.11,.2);add(uvBox(W+.2,H2,D+.3,2.2),plaster,0,y2+.22+H2/2,.15);
  for(const x of[-W/2-.05,-W/4,0,W/4,W/2+.05])add(box(.2,H2,.16),tim,x,y2+.22+H2/2,FZ+.32);add(box(W+.3,.16,.18),tim,0,y2+H2+.2,FZ+.32);
- for(const s of[-1,1]){const b=add(box(.12,1.35,.08),tim,s*W*.375,y2+.95,FZ+.36);b.rotation.z=s*.62}
  for(const x of[-W/2,-1.15,1.15,W/2])add(box(.2,H1,.2),tim,x,H1/2+.35,FZ+.06);
  // side-gable roof + tall front gable with an arched attic window
  const top=y2+.22+H2,rh=1.9;{const oh=.4,th=.18,half=D/2+.15+oh,ang=Math.atan2(rh,D/2+.15),L=half/Math.cos(ang);
