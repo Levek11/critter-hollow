@@ -1113,9 +1113,9 @@ const CAFEP={x:13,z:-28.25},CAFEDOOR={x:13,z:-25.05},DOORRIG={};let cafeRigSpec=
  {const tx=CAFEP.x+3.3,tz=CAFEP.z+5.1;padd(cyl(.5,.5,.06,16),wd,tx,.74,tz);padd(cyl(.05,.07,.74,6),dk,tx,.37,tz);padd(cyl(.03,.03,2.2,6),M('#d9cbb0'),tx,1.1,tz);padd(new THREE.ConeGeometry(1.2,.5,10),M('#f3e7cc'),tx,2.15,tz);padd(cyl(.09,.11,.1,8),M('#ffffff'),tx+.15,.82,tz);
   for(const s of[-1,1]){const cx=tx+s*.85;padd(box(.42,.06,.42),wd,cx,.46,tz);for(const[a,b]of[[-1,-1],[-1,1],[1,-1],[1,1]])padd(box(.05,.46,.05),wd,cx+a*.17,.23,tz+b*.17);padd(box(.06,.5,.42),wd,cx+s*.2,.72,tz);}
   circles.push({x:tx,z:tz,r:1.2})}
- {const cx=CAFEP.x+2.15,cz=CAFEP.z+3.15;for(const s of[-1,1]){const b=padd(box(.62,.9,.05),wd,cx,.44,cz+s*.12,s*.22);padd(box(.5,.72,.06),M('#2f3a35'),cx,.47,cz+s*.135,s*.22)}
+ {const cx=CAFEP.x+2.15,cz=CAFEP.z+3.15;for(const s of[-1,1]){const b=padd(box(.62,.9,.05),wd,cx,.44,cz+s*.12,-s*.22);padd(box(.5,.72,.06),M('#2f3a35'),cx,.47,cz+s*.135,-s*.22)}
   const ct=canvasTex(64,64,(c,w,h)=>{c.strokeStyle='#f6f1e6';c.lineWidth=3;c.beginPath();c.moveTo(18,26);c.lineTo(44,26);c.lineTo(41,46);c.lineTo(21,46);c.closePath();c.stroke();c.beginPath();c.arc(47,34,6,-1.4,1.4);c.stroke();for(const x of[26,32,38]){c.beginPath();c.moveTo(x,20);c.quadraticCurveTo(x+4,14,x,8);c.stroke()}});
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.42,.42),new THREE.MeshBasicMaterial({map:ct,transparent:true}));pl.position.set(cx,.52,cz+.25);pl.rotation.x=-.22;pl.userData.keep=1;P.add(pl);circles.push({x:cx,z:cz,r:.45})}
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.42,.42),new THREE.MeshBasicMaterial({map:ct,transparent:true}));pl.position.set(cx,.52,cz+.17);pl.rotation.x=-.22;pl.userData.keep=1;P.add(pl);circles.push({x:cx,z:cz,r:.45})}
  {const px=CAFEP.x+3.45,pz=CAFEP.z+2.75;padd(cyl(.28,.22,.45,10),M('#b5654a'),px,.22,pz);const s=padd(new THREE.ConeGeometry(.32,.9,8),PH('#3f8f44'),px,.85,pz);circles.push({x:px,z:pz,r:.4})}
  town.add(mergeStatic(P))}
 
