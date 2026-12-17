@@ -1145,12 +1145,12 @@ const CAFEP={x:13,z:-28.25},CAFEDOOR={x:13,z:-25.05},DOORRIG={};let cafeRigSpec=
  for(const s of[-1,1]){const x=s*W*.27,y=y2+1.35,z=FZ+.33;add(box(1.05,1.0,.08),tim,x,y,z);add(box(.88,.84,.06),warm,x,y,z+.03);add(box(.05,.84,.08),tim,x,y,z+.06);add(box(.88,.05,.08),tim,x,y,z+.06);
   for(const k of[-1,1])add(box(.38,1.0,.06),M('#4f7a4a'),x+k*.72,y,z+.02);add(box(1.15,.2,.28),wood,x,y-.62,z+.12);for(let i=0;i<4;i++)add(sph(.09,8,6),M(['#ef6a6a','#fff6e0','#f48aa8','#f3c84b'][i]),x-.4+i*.27,y-.47,z+.18)}
  // shop sign between the floors
- const sT=canvasTex(564,128,(c,w,h)=>{c.fillStyle='#7a4b2e';c.beginPath();c.roundRect?c.roundRect(4,8,w-8,h-16,26):c.rect(4,8,w-8,h-16);c.fill();c.fillStyle='#f6e6c2';c.beginPath();c.roundRect?c.roundRect(16,18,w-32,h-36,18):c.rect(16,18,w-32,h-36);c.fill();
+ const sT=canvasTex(620,128,(c,w,h)=>{c.fillStyle='#7a4b2e';c.beginPath();c.roundRect?c.roundRect(4,8,w-8,h-16,26):c.rect(4,8,w-8,h-16);c.fill();c.fillStyle='#f6e6c2';c.beginPath();c.roundRect?c.roundRect(16,18,w-32,h-36,18):c.rect(16,18,w-32,h-36);c.fill();
   for(const[x,fx]of[[48,-1],[w-48,1]]){/* leaf like the reference: pointed tip up and out, round belly, curved stem */
    c.save();c.translate(x,h/2+2);c.scale(fx*.1,.1);c.translate(-372,-356);
    c.fillStyle='#72b545';c.beginPath();c.moveTo(150,562);c.bezierCurveTo(170,430,330,250,500,190);c.bezierCurveTo(560,168,600,160,628,130);c.bezierCurveTo(615,250,560,380,450,480);c.bezierCurveTo(360,560,240,590,150,562);c.fill();
    c.fillStyle='#548c30';c.beginPath();c.moveTo(112,574);c.bezierCurveTo(300,470,470,320,624,136);c.bezierCurveTo(480,335,310,490,120,590);c.closePath();c.fill();c.restore()}c.fillStyle='#5a3a24';c.font='700 58px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText("Hazel's Goods",w/2,h/2+3)});
- const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.74,.85),new THREE.MeshBasicMaterial({map:sT,transparent:true}));sg.position.set(0,y2+.22,FZ+.6);sg.userData.keep=1;g.add(sg);
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(4.11,.85),new THREE.MeshBasicMaterial({map:sT,transparent:true}));sg.position.set(0,y2+.22,FZ+.6);sg.userData.keep=1;g.add(sg);
  // red-and-cream awning
  const awT=canvasTex(128,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#f8ecd2':'#c8463a';c.fillRect(i*16,0,16,46)}for(let i=0;i<8;i++){c.fillStyle=i%2?'#f8ecd2':'#c8463a';c.beginPath();c.arc(i*16+8,46,8,0,Math.PI);c.fill()}});awT.wrapS=THREE.RepeatWrapping;awT.repeat.set(2.4,1);
  {const am=new THREE.MeshLambertMaterial({map:awT,alphaTest:.5,side:THREE.DoubleSide});am.userData.noSnow=1;add(new THREE.PlaneGeometry(W+.2,1.05),am,0,y2-.3,FZ+.5,-1.0)}
