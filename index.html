@@ -2419,8 +2419,12 @@ const SNOWFALL=WINTER?(()=>{const N=900,P=new Float32Array(N*3);for(let i=0;i<N;
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));
  const tex=canvasTex(32,32,(c,w,h)=>{const gr=c.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,w,h)});
  const pm=new THREE.PointsMaterial({size:.48,map:tex,transparent:true,depthWrite:false,fog:false,color:'#ffffff'});pm.userData.bent=1;const pts=new THREE.Points(g,pm);pts.frustumCulled=false;pts.renderOrder=5;scene.add(pts);return{pts,P,N}})():null;
-function snowTick(dt,T){if(!SNOWFALL)return;const on=loc==='town';SNOWFALL.pts.visible=on;if(!on)return;const{P,N,pts}=SNOWFALL;pts.position.set(me.x,0,me.z);
- for(let i=0;i<N;i++){let y=P[i*3+1]-dt*(.75+(i%7)*.07);if(y<0)y+=14;P[i*3+1]=y;P[i*3]+=Math.sin(T*.7+i)*dt*.25}pts.geometry.attributes.position.needsUpdate=true}
+function snowTick(dt,T){if(!SNOWFALL)return;const on=loc==='town';SNOWFALL.pts.visible=on;if(!on)return;const{P,N,pts}=SNOWFALL;
+ // flakes live in world space; ones that end up too far from you wrap to the opposite side of the box around you
+ if(!SNOWFALL.init){SNOWFALL.init=1;for(let i=0;i<N;i++){P[i*3]+=me.x;P[i*3+2]+=me.z}}
+ const HX=23,z0=me.z-26,z1=me.z+14,wrap=(v,lo,hi)=>v<lo?v+(hi-lo):v>hi?v-(hi-lo):v;
+ for(let i=0;i<N;i++){let y=P[i*3+1]-dt*(.75+(i%7)*.07);if(y<0)y+=14;P[i*3+1]=y;P[i*3]=wrap(P[i*3]+Math.sin(T*.7+i)*dt*.25,me.x-HX,me.x+HX);P[i*3+2]=wrap(P[i*3+2],z0,z1)}
+ pts.geometry.attributes.position.needsUpdate=true}
 let posChecked=false;
 function loop(now){requestAnimationFrame(loop);if(!posChecked){posChecked=true;if(loc==='town'&&(blocked(me.x,me.z)||waterType(me.x,me.z))){me.x=HOUSEDOOR.x;me.z=HOUSEDOOR.z+1.2}}if(++bendT%30===0)bendAll();const dt=Math.min(.05,(now-last)/1000);last=now;update(dt,now/1000);renderer.render(scene,camera)}
 
