@@ -1845,16 +1845,18 @@ function hzTick(dt){const g=hazel.g,P=g.position;
  if(HZ.st==='wait'&&!modalKind&&!tryD&&$('dlg').classList.contains('hide')){const tgt=HZ.fl===2?HZSTAIR:HZHOME,p=hzPath(P.x,P.z,tgt.x,tgt.z);HZ.pts=p||[tgt];HZ.st='back'}}
 /* "Try it": Hazel puts the wallpaper or flooring up on her 2nd floor for a moment */
 let tryD=null;
-function tryDecor(k){const D=DECOR[k],I=INT.shop,f2=I.f2;if(tryD)endTry(true);
+function tryDecor(k,who){const D=DECOR[k],I=INT.shop,f2=I.f2;if(tryD)endTry(true,true);
  const meshes=D.wall!=null?[1,2,3].map(i=>f2.children[i]):[f2.children[0]];
  const saved=meshes.map(o=>({o,m:o.material,g:o.geometry}));let mat;
  if(D.wall!=null){const wl=WALLS[D.wall];mat=new THREE.MeshLambertMaterial({map:wl[3]?wallImgTex(wl):canvasTex(64,64,(g,ww,h)=>drawWallpaper(g,ww,h,wl),[I.W,3])});
   for(const o of meshes){o.geometry=o.geometry.clone();o.material=mat}if(wl[3]){mat.userData.wimg=1;wallUVs(f2,mat)}}
  else{const fl=FLOORS[D.floor];mat=new THREE.MeshLambertMaterial({map:fl[2]?floorImgTex(fl,I.W/(fl[3]||1.7),I.D/(fl[3]||1.7)):canvasTex(256,256,(g,ww,h)=>drawFlooring(g,ww,h,fl),[I.W/3.3,I.D/2.7])});meshes[0].material=mat}
- tryD={k,saved,mat,t:setTimeout(()=>endTry(),4500)};sfx('pop');toast(`Here's the ${D.n.toLowerCase()}! Tap to put it back.`);
+ tryD={k,saved,mat,remote:!!who,t:setTimeout(()=>endTry(),who?6000:4500)};sfx('pop');
+ if(who){toast(`${who} is trying the ${D.n.toLowerCase()}.`);return}
+ toast(`Here's the ${D.n.toLowerCase()}! Tap to put it back.`);if(Net.on)Net.base.child('shopTry').set({k,by:Net.pid,n:S.me?S.me.name:'',at:Date.now()}).catch(()=>{});
  setTimeout(()=>{if(tryD)addEventListener('pointerdown',tryTap,{once:true,capture:true})},300)}
 function tryTap(e){if(!tryD)return;e.stopPropagation();e.preventDefault();endTry()}
-function endTry(silent){if(!tryD)return;const{k,saved,mat,t}=tryD;tryD=null;clearTimeout(t);removeEventListener('pointerdown',tryTap,{capture:true});
+function endTry(silent,keepNet){if(!tryD)return;const{k,saved,mat,t,remote}=tryD;tryD=null;if(!remote&&!keepNet&&Net.on)Net.base.child('shopTry').remove().catch(()=>{});if(remote)silent=true;clearTimeout(t);removeEventListener('pointerdown',tryTap,{capture:true});
  for(const x of saved){if(x.o.geometry!==x.g)x.o.geometry.dispose();x.o.geometry=x.g;x.o.material=x.m}if(mat.map)mat.map.dispose();mat.dispose();
  if(!silent&&loc==='shop'&&!soldToday().includes(k))openShopItem(k)}
 function openShopItem(k){const F=shopDef(k),full=S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===k&&x.n<10);
@@ -2565,6 +2567,7 @@ function netInit(){
   base.child('live').on('value',x=>onLive(x.val()));
   base.child('npcs').on('value',x=>{Net.npc=x.val()||{}});
   base.child('bank').on('value',x=>{Net.bank=x.val()|0;if(modalKind==='bank')openBank()});
+  base.child('shopTry').on('value',x=>{const v=x.val();if(v&&v.by!==Net.pid&&DECOR[v.k]&&Math.abs(Date.now()-(v.at||0))<8000){if(loc==='shop')tryDecor(v.k,v.n||'Your partner')}else if(!v&&tryD&&tryD.remote)endTry(true)});
   base.child('shopSold').on('value',x=>{const v=x.val()||{},t=v[S.day]||{},sold=soldToday();let ch=false;for(const k in t)if(!sold.includes(k)){sold.push(k);ch=true}
    for(const d in v)if(+d<S.day-1&&Net.host)base.child('shopSold/'+d).remove();if(ch){save();if(INT.shop&&INT.shop.disp.length)stockShop()}});
   base.child('claims').on('value',x=>{Net.claims=x.val()||{};if(S.me&&S.me.c)refreshCast();if(modalKind==='creator'&&cStep===0)drawCreator()});
@@ -2577,7 +2580,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?curRoom()[1]/2-1.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={get tryD(){return tryD},goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
