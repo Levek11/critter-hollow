@@ -1128,7 +1128,7 @@ const CAFEP={x:13,z:-28.25},CAFEDOOR={x:13,z:-25.05},DOORRIG={};let cafeRigSpec=
  add(uvBox(W,H1,D,2.2),plaster,0,H1/2+.35,0);add(uvBox(W+.24,.7,D+.24,1.4),stoneM,0,.35,0);
  // upper floor overhangs a little at the front
  const y2=H1+.35;add(box(W+.3,.22,D+.5),tim,0,y2+.11,.2);add(uvBox(W+.2,H2,D+.3,2.2),plaster,0,y2+.22+H2/2,.15);
- for(const x of[-W/2-.05,-W/4,0,W/4,W/2+.05])add(box(.2,H2,.16),tim,x,y2+.22+H2/2,FZ+.32);add(box(W+.3,.16,.18),tim,0,y2+H2+.2,FZ+.32);
+ for(const x of[-W/2-.05,0,W/2+.05])add(box(.2,H2,.16),tim,x,y2+.22+H2/2,FZ+.32);add(box(W+.3,.16,.18),tim,0,y2+H2+.2,FZ+.32);
  for(const x of[-W/2,-1.15,1.15,W/2])add(box(.2,H1,.2),tim,x,H1/2+.35,FZ+.06);
  // side-gable roof + tall front gable with an arched attic window
  const top=y2+.22+H2,rh=1.9;{const oh=.4,th=.18,half=D/2+.15+oh,ang=Math.atan2(rh,D/2+.15),L=half/Math.cos(ang);
@@ -1137,7 +1137,6 @@ const CAFEP={x:13,z:-28.25},CAFEDOOR={x:13,z:-25.05},DOORRIG={};let cafeRigSpec=
   add(box(W+.2+oh*2+.04,.22,.22),edge,0,top+rh+th*.8,.15)}
  const GW=3.4,GH=2.3,gd=1.0;gableRoof(add,roofM,edge,0,GW,D/2+gd,(D/2+gd)/2-.1,top,GH,.3);
  add(gableGeo(GW,GH,.1),plaster,0,top,FZ+gd+.12);add(box(GW,.12,gd+.3),plaster,0,top-.02,FZ+gd/2);
- for(const s of[-1,1]){const b=add(box(.12,GH*1.1,.1),tim,s*GW*.3,top+GH*.38,FZ+gd+.18);b.rotation.z=s*.95}
  {const fr=new THREE.ExtrudeGeometry(archShape(1.0,1.05),{depth:.08,bevelEnabled:false});add(fr,tim,0,top+.35,FZ+gd+.15);const gl=new THREE.ExtrudeGeometry(archShape(.84,.92),{depth:.06,bevelEnabled:false});add(gl,warm,0,top+.41,FZ+gd+.19);add(box(.05,.9,.04),tim,0,top+.82,FZ+gd+.27);add(box(.84,.05,.04),tim,0,top+.75,FZ+gd+.27)
   for(const s of[-1,1])add(box(.36,.95,.06),M('#6b4a33'),s*.72,top+.82,FZ+gd+.18);add(box(1.25,.2,.3),wood,0,top+.25,FZ+gd+.3);for(let i=0;i<5;i++)add(sph(.09,8,6),M(i%2?'#fff6e0':'#f3c84b'),-.45+i*.225,top+.4,FZ+gd+.38)}
  // stone chimney
