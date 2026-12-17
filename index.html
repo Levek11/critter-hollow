@@ -1268,12 +1268,12 @@ function makeStreetLamp(x,z){const g=new THREE.Group(),bz=M('#4e3d2f'),bz2=M('#6
  glow.rotation.x=-Math.PI/2;glow.position.set(x,.05,z);glow.renderOrder=2;glow.visible=false;bend(glow.material);town.add(glow);lampGlows.push(glow)}
 for(const[x,z]of LAMPS)makeStreetLamp(tc(x),tc(z));
 const lotSign=new THREE.Group();
-// flowers (10 kinds from the flower sheet, instanced per kind and part)
+// flowers (9 kinds from the flower sheet, instanced per kind and part)
 const FLOWERS=[
  {k:'rose',c:['#d8302e','#f4efe2','#f2c94a','#f29ab4'],n:3},{k:'tulip',c:['#e2452f','#f5c330','#ef8a28'],n:3},{k:'pansy',c:['#f4c632','#d33b37','#9b78c9'],n:3,mid:'#6a1f1c'},
  {k:'cosmos',c:['#fbf6ea','#f6cf45','#f2913a','#f39ab8'],n:3,mid:'#f2b52c'},{k:'lily',c:['#fbf4dc','#f6d24a','#f2913a','#d8402f'],n:2,mid:'#e0802a'},
  {k:'hyacinth',c:['#8a6ad8','#f09ac0','#f4eedc','#4a6fd4'],n:3},{k:'windflower',c:['#d8302e','#f6f1e6','#f39ab8','#8a62c8'],n:2,mid:'#2a2230'},
- {k:'viola',c:['#f4ecd0','#f6cf3a','#a7a24a'],n:3,mid:'#e0a52a'},{k:'mum',c:['#f6efd8','#f6cf45','#f2a0b8','#9a7ac4'],n:2},{k:'lotv',c:['#ffffff'],n:1}];
+ {k:'viola',c:['#f4ecd0','#f6cf3a','#a7a24a'],n:3,mid:'#e0a52a'},{k:'mum',c:['#f6efd8','#f6cf45','#f2a0b8','#9a7ac4'],n:2}];
 function mergeGeos(parts){const P=[],N=[];for(const[g0,m]of parts){let g=g0.clone().applyMatrix4(m);if(g.index)g=g.toNonIndexed();P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);g.dispose()}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return g}
 const fM=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(sx,sy,sz));
 function flowerProto(k){const B=[],C=[],G=[],S=new THREE.SphereGeometry(1,8,6),CY=new THREE.CylinderGeometry(1,1,1,5),H=.15;
@@ -1285,7 +1285,7 @@ function flowerProto(k){const B=[],C=[],G=[],S=new THREE.SphereGeometry(1,8,6),C
  else if(k==='lily'){stem(H+.04);leaf(0,.1,.18);leaf(2.2,.12,.18);leaf(4.2,.1,.18);const cone=new THREE.ConeGeometry(1,1,4);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;B.push([cone,fM(Math.sin(a)*.05,H+.08,Math.cos(a)*.05,Math.cos(a)*1.0,0,-Math.sin(a)*1.0,.03,.13,.015)])}C.push([S,fM(0,H+.1,0,0,0,0,.02,.04,.02)])}
  else if(k==='hyacinth'){stem(H-.04);leaf(0,.1,.16);leaf(3.1,.1,.16);for(let j=0;j<5;j++)for(let i=0;i<5;i++){const a=i*1.26+j*.6,rr=.05-j*.006;B.push([S,fM(Math.sin(a)*rr,H-.05+j*.045,Math.cos(a)*rr,0,0,0,.028,.028,.028)])}}
  else if(k==='mum'){stem(H);leaf(.8,.14,.12);leaf(3.4,.16,.12);B.push([new THREE.IcosahedronGeometry(1,1),fM(0,H+.04,0,0,0,0,.1,.08,.1)]);for(let i=0;i<10;i++){const a=i*.63,y=i%2?.03:.07;B.push([S,fM(Math.sin(a)*.085,H+y,Math.cos(a)*.085,0,a,0,.025,.02,.04)])}}
- else if(k==='lotv'){G.push([S,fM(-.05,.14,0,0,.3,.25,.05,.15,.025)],[S,fM(.06,.13,.02,0,-.3,-.25,.05,.13,.025)]);const arc=new THREE.TorusGeometry(.12,.01,4,10,Math.PI*.8);G.push([arc,fM(.02,.2,0,0,0,.2)]);for(let i=0;i<3;i++)B.push([S,fM(.12-i*.06+.02,.26-i*.035-(i===0?.03:0),0,0,0,0,.032,.036,.032)])}
+
  return{bloom:mergeGeos(B),center:C.length?mergeGeos(C):null,green:mergeGeos(G)}}
 {const N=90,m=new THREE.Matrix4(),c=new THREE.Color();let i=0,tries=0;const spots=[];
  const ftaken=new Set();while(i<N&&tries<2000){tries++;const x=tc(srnd()*62-31),z=tc(srnd()*54-31);if(ftaken.has(x+','+z))continue;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>BEACH-2||(x>MYHOUSE.x-5.5&&x<MYHOUSE.x+4.5&&z>MYHOUSE.zf-6&&z<MYHOUSE.zf+3.5)||(x>CAFEP.x-4.5&&x<CAFEP.x+6&&z>CAFEP.z+1.6&&z<CAFEP.z+6.8)||(x>HALLP.x-6&&x<HALLP.x+7&&z>HALLP.z+2.7&&z<HALLP.z+8.3)||SLOTS.some(q=>Math.abs(x-q.x)<3.4&&Math.abs(z-q.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
