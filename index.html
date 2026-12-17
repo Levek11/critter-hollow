@@ -803,8 +803,13 @@ const speckTex=(base,cols,n,rep)=>canvasTex(128,128,(g,w,h)=>{g.fillStyle=base;g
 const sandM=r=>carveM(new THREE.MeshLambertMaterial({map:speckTex('#f2cb7c',['#e2b45f','#f9dc9c','#d9a955'],420,r)}));
 const path=M('#d49a58');
 const waterMats=[];
-const waterM=r=>{const t=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#3a97d2';g.fillRect(0,0,w,h);for(let y=8;y<h;y+=16){for(const[col,dy,lw]of[['#2c80bd',4,3],['#7cc8ef',0,2.5]]){g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(let x=0;x<=w;x+=4)g.lineTo(x,y+dy+Math.sin((x/w)*Math.PI*4+y)*3);g.stroke()}}},r);const m=new THREE.MeshLambertMaterial({map:t});waterMats.push(m);return m};
-const seaW=waterM([60,18]),riverW=waterM([1,20]),pondWM=waterM([2,2]);
+/* water: a tall tile (32 wave rows) where every row has its own wiggle, height and gaps, so the repeat is hard to spot; x stays periodic so tiles join seamlessly */
+const waterM=r=>{let a=11;const rn=()=>{a=(a*16807)%2147483647;return a/2147483647};const t=canvasTex(256,512,(g,w,h)=>{g.fillStyle='#3a97d2';g.fillRect(0,0,w,h);
+  for(let y=8;y<h;y+=16){const y0=y+(rn()-.5)*5,c1=1+Math.floor(rn()*3),c2=2+Math.floor(rn()*3),a1=1.5+rn()*2.5,a2=rn()*1.6,p1=rn()*6.28,p2=rn()*6.28,gs=rn()*w,gl=rn()<.6?18+rn()*60:0;
+   for(const[col,dy,lw]of[['#2c80bd',4,3],['#7cc8ef',0,2.5]]){g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.beginPath();let pen=false;
+    for(let x=0;x<=w;x+=4){const inGap=gl&&(((x-gs)%w+w)%w)<gl;if(inGap){pen=false;continue}const yy=y0+dy+Math.sin((x/w)*Math.PI*2*c1+p1)*a1+Math.sin((x/w)*Math.PI*2*c2+p2)*a2;if(pen)g.lineTo(x,yy);else{g.moveTo(x,yy);pen=true}}g.stroke()}}},r);
+ const m=new THREE.MeshLambertMaterial({map:t});waterMats.push(m);return m};
+const seaW=waterM([60,4.5]),riverW=waterM([1,5]),pondWM=waterM([2,.5]);
 town.add(flat(240,72,seaW,0,SHORE+30,WY));
 {const pos=[],uv=[],idx=[],hw=2.3;let n=0;const s0=rivNear(RX0,-CLX+.4).s;for(let s=s0;;s+=.4){let i=0;while(i<RC.length-2&&RCS[i+1]<s)i++;const a=RC[i],b=RC[i+1],l=RCS[i+1]-RCS[i],t=Math.min(1,(s-RCS[i])/l),x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l;
   pos.push(x-tz*hw,0,z+tx*hw,x+tz*hw,0,z-tx*hw);uv.push(0,-s/76,1,-s/76);if(n)idx.push(2*n-2,2*n,2*n-1,2*n-1,2*n,2*n+1);n++;if(z>SHORE+.8)break}
@@ -2481,7 +2486,7 @@ function update(dt,T){
  // action button
  const a=busy()?null:getAct();const key=a?a.l+'|'+(a.l2||'')+'|'+!!a.hot:'';
  if(key!==cur){cur=key;$('actL').textContent=a?a.l:'·';$('act').className='act'+(a?'':' off')+(a&&a.hot?' hot':'');$('act2').textContent=a&&a.l2?a.l2:'';$('act2').classList.toggle('hide',!(a&&a.l2))}
- applySky(T);hud();snowTick(dt,T);if(loc==='town'){CZ.value=modalKind==='creator'?me.z:camera.position.z-(camP.z-me.z);seaW.map.offset.x+=dt*.02;riverW.map.offset.y+=dt*.05;pondWM.map.offset.y+=dt*.035;/* pond ripples drift at the same world speed as the river */__wf.offset.y+=dt*.9;foam.position.z=SHORE+.15+Math.sin(T*.8)*.22;foamM.opacity=.4+.2*Math.sin(T*.8+1);__spl.forEach((s,i)=>{const k=1+.15*Math.sin(T*6+i*1.7);s.scale.set(k,.35*k,.8*k)});pondWM.map.offset.x+=dt*.01}
+ applySky(T);hud();snowTick(dt,T);if(loc==='town'){CZ.value=modalKind==='creator'?me.z:camera.position.z-(camP.z-me.z);seaW.map.offset.x+=dt*.02;riverW.map.offset.y+=dt*.0125;pondWM.map.offset.y+=dt*.00875;/* pond ripples drift at the same world speed as the river */__wf.offset.y+=dt*.9;foam.position.z=SHORE+.15+Math.sin(T*.8)*.22;foamM.opacity=.4+.2*Math.sin(T*.8+1);__spl.forEach((s,i)=>{const k=1+.15*Math.sin(T*6+i*1.7);s.scale.set(k,.35*k,.8*k)});pondWM.map.offset.x+=dt*.01}
  saveT+=dt;if(saveT>6&&S.me){saveT=0;save()}
 }
 let bendT=0;
