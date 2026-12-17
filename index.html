@@ -758,10 +758,16 @@ const boxes=[],circles=[];
 const PATHS=[[-14,-11.25,22.5,-11.25],[-14,-22.5,-14,-3],[-24,-3,-14,-3],[-14,-18.75,-8.75,-18.75],[-26.25,-22.5,-14,-22.5],[10,-21.25,26,-21.25],[13,-25,13,-21.25],[10,-21.25,10,-11.25],[22.5,-21.25,22.5,-11.25],[6.25,-11.25,6.25,18.75],[-15,18.75,6.25,18.75],[-15,18.75,-15,21.75],[-21.75,21.75,-15,21.75],[6.25,2.5,19,2.5],[19,-2.5,19,2.5],[6.25,14.25,25.25,14.25],[25.25,11.75,25.25,14.25]],SHOPPLAZA={x:-8.75,z:-23.35};
 const onPath=(x,z)=>PATHS.some(([a,b,c,d])=>x>Math.min(a,c)-1.3&&x<Math.max(a,c)+1.3&&z>Math.min(b,d)-1.3&&z<Math.max(b,d)+1.3)||Math.hypot(x-SHOPPLAZA.x,z-SHOPPLAZA.z)<3.4;
 
+/* seasons: winter brings snow (ground, caps on lamps/rocks/benches, bare trees, snowfall) */
+const SEASON=(()=>{const q=new URLSearchParams(location.search).get('season');return['winter','spring','summer','autumn'].includes(q)?q:seasonNow()})(),WINTER=SEASON==='winter';
+const SNOWM=new THREE.MeshLambertMaterial({color:'#eef3f8'});
 const grass=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#57ab45';g.fillRect(0,0,w,h);const C=['#68c254','#4c9c3c','#74cd5f'];
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const x=c*32+(r%2?16:0)+(srnd()*6-3),y=r*32+(srnd()*6-3),col=C[(r*3+c)%3];
   for(const ox of[-256,0,256])for(const oy of[-256,0,256]){if(x+ox<-16||x+ox>272||y+oy<-16||y+oy>272)continue;g.fillStyle=col;for(const[a,b]of[[0,-6],[6,0],[0,6],[-6,0]]){g.beginPath();g.arc(x+ox+a,y+oy+b,7,0,7);g.fill()}g.fillStyle='rgba(30,80,25,.35)';g.beginPath();g.arc(x+ox,y+oy,2.3,0,7);g.fill()}}},[24,24]);
-const grassMat=carveM(new THREE.MeshLambertMaterial({map:grass}));town.add(flat(90,90,grassMat,0,BEACH-45,0));
+const snowTex=(()=>{let a=7;const r=()=>{a=(a*16807)%2147483647;return a/2147483647};return canvasTex(256,256,(g,w,h)=>{g.fillStyle='#dfe7f0';g.fillRect(0,0,w,h);
+  for(let i=0;i<90;i++){const x=r()*w,y=r()*h,rr=12+r()*30;const gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,r()<.5?'rgba(170,188,214,.75)':'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-rr,y-rr,rr*2,rr*2)}
+  for(let i=0;i<160;i++){g.fillStyle=r()<.5?'rgba(190,206,226,.5)':'rgba(255,255,255,.9)';g.beginPath();g.arc(r()*w,r()*h,.6+r()*1.3,0,7);g.fill()}},[24,24])})();
+const grassMat=carveM(new THREE.MeshLambertMaterial({map:WINTER?snowTex:grass,color:WINTER?'#b8c3d2':'#ffffff'}));town.add(flat(90,90,grassMat,0,BEACH-45,0));
 const speckTex=(base,cols,n,rep)=>canvasTex(128,128,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=cols[i%cols.length];g.beginPath();g.arc(srnd()*w,srnd()*h,.8+srnd()*1.8,0,7);g.fill()}},rep);
 const sandM=r=>carveM(new THREE.MeshLambertMaterial({map:speckTex('#f2cb7c',['#e2b45f','#f9dc9c','#d9a955'],420,r)}));
 const path=M('#d49a58');
@@ -776,14 +782,14 @@ town.add(flat(240,72,seaW,0,SHORE+30,WY));
 /* beach: sand that slopes gently down into the sea */
 {const g=new THREE.PlaneGeometry(96,21.2,64,44);g.rotateX(-Math.PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++){const z=P.getZ(i)+BEACH-.2+10.6;P.setY(i,z<BEACH+4.6?0:Math.max(-2.2,-(z-BEACH-4.6)*.32))}g.computeVertexNormals();
  const sm=new THREE.Mesh(g,sandM([24,5]));sm.position.set(0,-.004,BEACH-.2+10.6);sm.receiveShadow=true;town.add(sm)}
-{const t=canvasTex(256,32,(g,W,H)=>{g.fillStyle='#57ab45';g.fillRect(0,0,W,14);for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x+8,13,8,0,7);g.fill()}g.fillStyle='#4c9c3c';for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x,22,4,0,Math.PI);g.fill()}},[24,1]);
+{const t=canvasTex(256,32,(g,W,H)=>{g.fillStyle=WINTER?'#dfe7f0':'#57ab45';g.fillRect(0,0,W,14);for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x+8,13,8,0,7);g.fill()}g.fillStyle=WINTER?'#d6e0ec':'#4c9c3c';for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x,22,4,0,Math.PI);g.fill()}},[24,1]);
  town.add(flat(96,1.1,carveM(new THREE.MeshLambertMaterial({map:t,alphaTest:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})),0,BEACH+.5,.006))}
 const foamM=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.55,depthWrite:false,map:canvasTex(256,32,(g,W,H)=>{g.fillStyle='#fff';for(let x=0;x<=W;x+=12){g.beginPath();g.arc(x+6,10+Math.sin(x)*3,7,0,7);g.fill()}g.fillRect(0,0,W,9)},[30,1])});
 const foam=flat(120,.9,foamM,0,SHORE+.15,WY+.03);town.add(foam);
 const pondW=new THREE.Mesh(new THREE.CircleGeometry(POND0.pr+.3,48),pondWM);pondW.rotation.x=-Math.PI/2;pondW.position.set(POND.x,WY,POND.z);town.add(pondW);
 const bankT=(r,sd)=>canvasTex(128,64,(g,w,h)=>{g.fillStyle='#8f5f3c';g.fillRect(0,0,w,h);for(let i=0;i<200;i++){g.fillStyle=['#7a4e30','#a06d47','#6c432a'][i%3];g.fillRect(srnd()*w,14+srnd()*(h-14),2+srnd()*4,1.5)}
  for(let x=12;x<w;x+=32){g.fillStyle='#4a2e1c';g.fillRect(x-1,14,12,h);g.fillStyle='#c08a58';g.fillRect(x,14,10,h-20);g.fillStyle='#d9a56e';g.fillRect(x+1,14,3,h-20)}
- g.fillStyle=sd?'#e2b45f':'#4c9c3c';g.fillRect(0,0,w,14);for(let x=0;x<=w;x+=8){g.beginPath();g.arc(x,14,5,0,7);g.fill()}g.fillStyle=sd?'#f2cb7c':'#57ab45';g.fillRect(0,0,w,9);for(let x=4;x<=w;x+=8){g.beginPath();g.arc(x,10,4,0,7);g.fill()}},r);
+ g.fillStyle=sd?'#e2b45f':WINTER?'#d4deea':'#4c9c3c';g.fillRect(0,0,w,14);for(let x=0;x<=w;x+=8){g.beginPath();g.arc(x,14,5,0,7);g.fill()}g.fillStyle=sd?'#f2cb7c':WINTER?'#e9eff6':'#57ab45';g.fillRect(0,0,w,9);for(let x=4;x<=w;x+=8){g.beginPath();g.arc(x,10,4,0,7);g.fill()}},r);
 const PROF=[[0,0],[.07,-.025],[.15,-.08],[.23,-.18],[.3,-.34],[.36,-.58],[.42,-1.05]];
 function bankStrip(pts,sd){const P=PROF.length,pos=[],uv=[],idx=[];let acc=0;
  pts.forEach((q,i)=>{if(i)acc+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);const y0=q[4]||0,ys=q[5]??1;PROF.forEach(([o,y],j)=>{pos.push(q[0]+q[2]*o,y0+y*ys,q[1]+q[3]*o);uv.push(acc/2,1-j/(P-1))})});
@@ -818,7 +824,7 @@ const cliffTex=canvasTex(256,256,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0
   g.fillStyle='#4c9c3c';g.fillRect(0,0,W,24);for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x+8,24,9,0,7);g.fill()}
   g.fillStyle='#57ab45';g.fillRect(0,0,W,15);for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x,16,7,0,7);g.fill()}});
 cliffTex.wrapS=THREE.RepeatWrapping;
-const cliffTopTex=grass.clone();cliffTopTex.repeat.set(1,1);cliffTopTex.needsUpdate=true;
+const cliffTopTex=(WINTER?snowTex:grass).clone();cliffTopTex.repeat.set(1,1);cliffTopTex.needsUpdate=true;
 const cliffMat=new THREE.MeshLambertMaterial({map:cliffTex,side:THREE.DoubleSide}),cliffTopMat=carveM(new THREE.MeshLambertMaterial({map:cliffTopTex,color:"#dcead2"}));
 // rounded profile: soft fillet where the ground meets the wall, bulging face, rounded grassy shoulder on top
 const CPROF=[[-.95,-1.6],[-.8,-.02],[-.5,.07],[-.25,.26],[-.09,.58],[0,1.0],[.1,1.8],[.19,2.55],[.27,3.05],[.38,3.42],[.55,3.66],[.8,3.78],[1.12,CLH]];
@@ -1034,7 +1040,7 @@ function lanternPost(add,x,z,h=2.3){const dk=M('#2e3238'),bm=new THREE.MeshLambe
  add(cyl(.1,.14,.25,8),dk,x,.12,z);add(cyl(.055,.07,h,8),dk,x,h/2,z);add(box(.34,.06,.34),dk,x,h+.02,z);add(box(.28,.42,.28),bm,x,h+.26,z);for(const[a,b]of[[-1,-1],[-1,1],[1,-1],[1,1]])add(box(.04,.44,.04),dk,x+a*.14,h+.26,z+b*.14);add(new THREE.ConeGeometry(.26,.22,4),dk,x,h+.58,z).rotation.y=Math.PI/4}
 function planter(add,x,z,w=.9,cols=['#ffffff','#fbe58a','#ffffff']){add(uvBox(w,.38,.42,1),hMat('planks','#9a6a42'),x,.19,z);for(let i=0;i<5;i++){add(sph(.16,8,6),PH('#4f9a45'),x-w/2+.12+i*(w-.24)/4,.45,z+(i%2)*.08-.04);add(sph(.08,6,4),M(cols[i%3]),x-w/2+.12+i*(w-.24)/4,.58,z+.06)}}
 function bench(add,x,z,ry=0){const g=new THREE.Group(),wd=M('#b07a45'),ir=M('#3c5a3e');g.position.set(x,0,z);g.rotation.y=ry;
- for(let i=0;i<3;i++)g.add(mesh(box(1.5,.06,.13),wd,0,.45,-.14+i*.15));for(let i=0;i<2;i++)g.add(mesh(box(1.5,.12,.05),wd,0,.66+i*.16,-.26));for(const s of[-1,1]){g.add(mesh(box(.06,.45,.42),ir,s*.68,.22,0),mesh(box(.06,.5,.06),ir,s*.68,.7,-.28))}return g}
+ for(let i=0;i<3;i++)g.add(mesh(box(1.5,.06,.13),wd,0,.45,-.14+i*.15));for(let i=0;i<2;i++)g.add(mesh(box(1.5,.12,.05),wd,0,.66+i*.16,-.26));for(const s of[-1,1]){g.add(mesh(box(.06,.45,.42),ir,s*.68,.22,0),mesh(box(.06,.5,.06),ir,s*.68,.7,-.28))}if(WINTER){g.add(mesh(box(1.46,.05,.4),SNOWM,0,.5,-.01),mesh(box(1.46,.045,.07),SNOWM,0,.85,-.26))}return g}
 
 /* ---- Waddles Café ---- */
 const CAFEP={x:13,z:-28.25},CAFEDOOR={x:13,z:-25.05},DOORRIG={};let cafeRigSpec=null;
@@ -1196,13 +1202,22 @@ const FRUITC={apple:'#e0453a',orange:'#f08a24',lemon:'#f2d33a'};
 function fruitMesh(k){const g=new THREE.Group(),c=FRUITC[k];if(k==='lemon'){const b=mesh(sph(.17,12,10),M(c),0,0,0);b.scale.set(1,.82,.82);b.rotation.z=.5;g.add(b);const t=mesh(sph(.04,6,4),M('#d8b82a'),.16,.08,0);g.add(t)}
  else{g.add(mesh(sph(k==='orange'?.18:.19,12,10),M(c),0,0,0));g.add(mesh(cyl(.012,.012,.08,5),M('#6b4a2a'),0,.2,0))}
  const l=mesh(sph(.07,6,4),M('#5aa05a'),.07,.2,0);l.scale.set(1.4,.4,.8);l.rotation.z=-.4;g.add(l);return g}
+// winter: a bare, branching crown with a little snow resting on the branches
+function bareBranches(g,bark,seed){let a=Math.floor(seed*1000)+3;const r=()=>{a=(a*16807)%2147483647;return a/2147483647};const up=new THREE.Vector3(0,1,0);
+ const limb=(from,dir,len,rad)=>{const to=from.clone().addScaledVector(dir,len),m=mesh(cyl(rad*.6,rad,len,6),bark,0,0,0);m.position.copy(from).add(to).multiplyScalar(.5);m.quaternion.setFromUnitVectors(up,dir);g.add(m);
+  const sn=mesh(sph(rad*1.25,6,4),SNOWM,0,0,0);sn.scale.set(1,.45,1);sn.position.copy(from).lerp(to,.55);sn.position.y+=rad*.8;g.add(sn);return to};
+ const base=new THREE.Vector3(0,1.55,0);
+ for(let i=0;i<5;i++){const az=i/5*Math.PI*2+r()*.6,el=.55+r()*.35,d=new THREE.Vector3(Math.cos(el)*Math.sin(az),Math.sin(el),Math.cos(el)*Math.cos(az));const tip=limb(base,d,1.1+r()*.4,.14);
+  for(let k=0;k<2;k++){const az2=az+(k?.55:-.55),el2=el+.25,d2=new THREE.Vector3(Math.cos(el2)*Math.sin(az2),Math.sin(el2),Math.cos(el2)*Math.cos(az2));limb(tip,d2,.6+r()*.3,.07)}}
+ limb(base,new THREE.Vector3(0,1,0),1.3,.13)}
 function makeTree(x,z,kind,fk,nf=3){const rot=srnd()*6,g=new THREE.Group();g.position.set(x,0,z);const bark=M('#9a6a44');g.add(mesh(trunkG,bark,0,.85,0));
  for(let i=0;i<4;i++){const a=i*1.57+.4,r=mesh(rootG,bark,Math.sin(a)*.34,.14,Math.cos(a)*.34);r.rotation.set(Math.cos(a)*.9,0,-Math.sin(a)*.9);g.add(r)}
  const kn=mesh(sph(.11,8,6),M('#6b4026'),0,.85,.3,false);kn.scale.set(.8,1.5,.45);g.add(kn);
  const fruits=[];let face=null;
- if(kind==='pine'){for(const[r,h,y]of[[1.6,1.8,1.7],[1.25,1.6,2.6],[.85,1.3,3.4]])g.add(mesh(new THREE.ConeGeometry(r,h,8),PH(y>3?'#3d915b':'#2e7c4e'),0,y,0))}
+ if(kind==='pine'){for(const[r,h,y]of[[1.6,1.8,1.7],[1.25,1.6,2.6],[.85,1.3,3.4]]){g.add(mesh(new THREE.ConeGeometry(r,h,8),PH(y>3?'#3d915b':'#2e7c4e'),0,y,0));if(WINTER)g.add(mesh(new THREE.ConeGeometry(r*.66,h*.52,8),SNOWM,0,y+h*.25,0))}}
  else{const set=kind==='fruit'?0:1,cl=[[0,2.35,0,1.1],[.85,2.25,.3,.8],[-.85,2.3,-.1,.82],[.3,2.3,-.85,.78],[-.3,2.2,.85,.8],[.5,3.0,.2,.8],[-.5,2.95,-.3,.78],[0,3.45,0,.62],[.95,2.75,-.5,.58],[-.9,2.8,.5,.58],[.55,2.55,.85,.62],[-.6,2.6,-.85,.6]];
-  cl.forEach(([a,b,c2,r],i)=>{const key=set*3+i%3;if(!treeLeafMats[key]){const mm=new THREE.MeshPhongMaterial({color:'#4aa04c',flatShading:true,shininess:0});mm.userData={li:i%3,set};treeLeafMats[key]=mm}const m=mesh(leafG,treeLeafMats[key],a,b,c2);m.scale.setScalar(r);m.rotation.set(i,i*2,i*.5);g.add(m)});
+  if(WINTER)bareBranches(g,bark,rot);
+  cl.forEach(([a,b,c2,r],i)=>{if(WINTER)return;const key=set*3+i%3;if(!treeLeafMats[key]){const mm=new THREE.MeshPhongMaterial({color:'#4aa04c',flatShading:true,shininess:0});mm.userData={li:i%3,set};treeLeafMats[key]=mm}const m=mesh(leafG,treeLeafMats[key],a,b,c2);m.scale.setScalar(r);m.rotation.set(i,i*2,i*.5);g.add(m)});
   if(kind==='fruit'&&nf>3){const o=new THREE.Vector3(0,2.6,0),ga=Math.PI*(3-Math.sqrt(5));
    for(let i=0;i<nf;i++){const el=-.25+1.05*(i+.5)/nf,az=i*ga+.3,d=new THREE.Vector3(Math.cos(el)*Math.sin(az),Math.sin(el),Math.cos(el)*Math.cos(az));let tb=0;
     for(const[cx,cy,cz,r]of cl){const c=new THREE.Vector3(cx,cy,cz),oc=o.clone().sub(c),bq=oc.dot(d),q=bq*bq-(oc.lengthSq()-(r*.93)**2);if(q>0)tb=Math.max(tb,-bq+Math.sqrt(q))}
@@ -1210,8 +1225,9 @@ function makeTree(x,z,kind,fk,nf=3){const rot=srnd()*6,g=new THREE.Group();g.pos
   else if(kind==='fruit'){face=new THREE.Group();g.add(face);   // fruit always on the camera side of the canopy
    for(const[a,b]of[[-.75,2.45],[.75,2.45],[0,3.2]]){let zf=0;for(const[cx0,cy,cz0,r]of cl){const cx=cx0*Math.cos(rot)+cz0*Math.sin(rot),cz=-cx0*Math.sin(rot)+cz0*Math.cos(rot),q=(r*.93)**2-(a-cx)**2-(b-cy)**2;if(q>0)zf=Math.max(zf,cz+Math.sqrt(q))}zf+=.06;const f=fruitMesh(fk);f.scale.setScalar(1.3);f.position.set(a,b,zf);face.add(f);fruits.push(f)}}}
  g.rotation.y=rot;if(face)face.rotation.y=-rot;town.add(g);circles.push({x,z,r:.8});const t={x,z,kind,fk,g,fruits,i:trees.length,shake:0};trees.push(t);return t}
-function applySeason(se=seasonNow()){const P=SEASONLEAF[se];for(const m of treeLeafMats){if(!m)continue;const u=m.userData;m.color.set(P[u.set][u.li])}}
+function applySeason(se=SEASON){const P=SEASONLEAF[se];for(const m of treeLeafMats){if(!m)continue;const u=m.userData;m.color.set(P[u.set][u.li])}}
 [[-27.5,20.5],[-3.5,-18.5],[-16,11.5],[-4.5,-6.5],[27.5,0],[13,6],[8.5,-1.5]].forEach((p,i)=>makeTree(tc(p[0]),tc(p[1]),'fruit',['apple','orange','lemon'][i%3],7));applySeason();
+if(WINTER)setTimeout(()=>refreshTrees(),0);
 var FRUIT_RESET=1;  // bump to regrow every fruit tree once, for everyone
 if((S.frr|0)<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET}
 [[-15,4],[-23,9],[25.5,-14],[27,20.5],[-28,-16.5],[-2.5,-24],[13.5,-17],[-20,-27.5],[18,16.5],[-9.5,-14]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
@@ -1222,11 +1238,12 @@ function cliffForest(){
  const rr=(()=>{let a=91;return()=>{a=(a*16807)%2147483647;return a/2147483647}})(),spots=[];
  for(let x=-54;x<=54;x+=2.5)for(let z=-56;z<=46;z+=2.5){const px=x+rr()*1.6-.8,pz=z+rr()*1.6-.8;const inX=Math.abs(px)<CLX+1.6,inZ=pz>-CLX-1.6;if(inX&&inZ)continue;if(px>RX0-3.5&&px<RX0+3.5&&pz<-CLX+2)continue;if(rr()<.18)continue;spots.push([px,pz,.8+rr()*.45,rr()*6])}
  const parts=[[trunkG,M('#9a5a3c'),.8],[new THREE.ConeGeometry(1.6,1.8,8),PH('#2e7c4e'),1.7],[new THREE.ConeGeometry(1.25,1.6,8),PH('#2e7c4e'),2.6],[new THREE.ConeGeometry(.85,1.3,8),PH('#3d915b'),3.4]],m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),ps=new THREE.Vector3(),ax=new THREE.Vector3(0,1,0);
+ if(WINTER)parts.push([new THREE.ConeGeometry(1.25*.66,1.6*.52,8),SNOWM,2.6+.4],[new THREE.ConeGeometry(.85*.66,1.3*.52,8),SNOWM,3.4+.33],[new THREE.ConeGeometry(1.6*.66,1.8*.52,8),SNOWM,1.7+.45]);
  for(const[geo,mat,y]of parts){const im=new THREE.InstancedMesh(geo,mat,spots.length);spots.forEach(([x,z,s,r],i)=>{q.setFromAxisAngle(ax,r);sc.set(s,s,s);ps.set(x,CLH+y*s,z);m4.compose(ps,q,sc);im.setMatrixAt(i,m4)});town.add(im)}
 }
 cliffForest();
 // rocks & lamps
-for(const[x0,z0,s]of[[-16.5,-17,.7],[11.5,12.5,.5],[29,17,.8],[-24.5,3.5,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3})}
+for(const[x0,z0,s]of[[-16.5,-17,.7],[11.5,12.5,.5],[29,17,.8],[-24.5,3.5,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3});if(WINTER){const c=mesh(sph(s*.78,10,6),SNOWM,x,s*1.12,z);c.scale.set(1,.32,1);town.add(c)}}
 /* street lamps (classic bronze, from the lamp sheet) — glass glows and a soft pool of light at night */
 const LAMPS=[[8,-13],[-17,17.5],[-16.5,-5],[-4.5,3],[8,17.5],[24.5,-4.5],[19.5,-24.5],[-14.5,-25.5],[-30.5,-25.5]],lampGlows=[];
 const lampGlowTex=canvasTex(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,214,130,1)');g.addColorStop(.3,'rgba(255,200,115,.7)');g.addColorStop(.65,'rgba(255,186,100,.25)');g.addColorStop(1,'rgba(255,180,90,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
@@ -1239,6 +1256,7 @@ function makeStreetLamp(x,z){const g=new THREE.Group(),bz=M('#4e3d2f'),bz2=M('#6
  add(cyl(.22,.15,.46,4),gl,2.34,Math.PI/4);                                         // glass (tapered, 4 panes)
  for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4,f=mesh(box(.035,.48,.035),bz,Math.sin(a)*.18,2.34,Math.cos(a)*.18);f.rotation.set(Math.cos(a)*.15,0,-Math.sin(a)*.15);g.add(f)}
  add(cyl(.3,.27,.07,4),bz,2.6,Math.PI/4);add(cyl(.08,.29,.2,4),bz2,2.73,Math.PI/4);add(sph(.075,10,8),bz,2.9);add(cyl(.03,.05,.08,8),bz,2.83);
+ if(WINTER){add(cyl(.1,.32,.13,4),SNOWM,2.745,Math.PI/4);add(sph(.09,8,6),SNOWM,2.95);add(cyl(.2,.21,.03,12),SNOWM,.955);add(cyl(.33,.34,.03,8),SNOWM,.255,oc)}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});const out=mergeStatic(g);out.position.set(x,0,z);town.add(out);circles.push({x,z,r:.62});
  const glow=new THREE.Mesh(new THREE.CircleGeometry(3.2,28),new THREE.MeshBasicMaterial({map:lampGlowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
  glow.rotation.x=-Math.PI/2;glow.position.set(x,.05,z);glow.renderOrder=2;glow.visible=false;bend(glow.material);town.add(glow);lampGlows.push(glow)}
@@ -1472,7 +1490,7 @@ function renderHouse(){while(furnG.children.length)furnG.remove(furnG.children[0
 /* ---------------- ground items ---------------- */
 const groundG=new THREE.Group();town.add(groundG);
 function renderGround(){while(groundG.children.length)groundG.remove(groundG.children[0]);for(const it of S.ground){const g=new THREE.Group();const f=fruitMesh(FRUITC[it.k]?it.k:'apple');f.position.y=.2;f.scale.setScalar(1.15);g.add(f);g.position.set(it.x,0,it.z);groundG.add(g)}}
-function refreshTrees(){for(const t of trees)if(t.kind==='fruit'){const ok=(S.trees[t.i]||0)<=S.day;t.fruits.forEach((f,i)=>f.visible=ok||(i===6&&S.treeLeft&&S.treeLeft[t.i]===S.trees[t.i]))}}
+function refreshTrees(){for(const t of trees)if(t.kind==='fruit'){const ok=!WINTER&&(S.trees[t.i]||0)<=S.day;t.fruits.forEach((f,i)=>f.visible=ok||(!WINTER&&i===6&&S.trees[t.i]!=null&&S.treeLeft&&S.treeLeft[t.i]===S.trees[t.i]))}}
 
 /* ---------------- player ---------------- */
 const me={x:S.pos.x,z:S.pos.z,rot:0,phase:0,speed:0,crit:null};
@@ -2115,7 +2133,7 @@ function talk(nb){nb.talk=true;const nm=S.me.name,fill=t=>t.replace(/\{n\}/g,nm)
  if(S.talked[nb.n]!==S.day){S.talked[nb.n]=S.day;addFr(nb,lvl('charm')>=3?2:1);xp('charm',1);save()}
  S.seenFr[nb.n]=S.pd;
  const old=S.favor[nb.n];if(old&&S.pd-old.day>3){delete S.favor[nb.n];lines.push(`Oh, about that ${favName(old.k,old.q)} I asked for. Don't worry, I sorted it out!`)}
- else if(!S.favor[nb.n]&&frLv(nb.n)>=2&&S.favDay[nb.n]!==S.day){S.favDay[nb.n]=S.day;if(Math.random()<.4){const P=FAVOR[nb.likes]||FAVOR.fruit,[k,q]=P[Math.floor(Math.random()*P.length)];S.favor[nb.n]={k,q,day:S.pd};lines.push(`Say, ${nm}, could you do me a favor? I'd love ${favName(k,q)}. No rush!`);save()}}
+ else if(!S.favor[nb.n]&&frLv(nb.n)>=2&&S.favDay[nb.n]!==S.day){S.favDay[nb.n]=S.day;if(Math.random()<.4){const P=WINTER?FAVOR.fish:(FAVOR[nb.likes]||FAVOR.fruit),[k,q]=P[Math.floor(Math.random()*P.length)];S.favor[nb.n]={k,q,day:S.pd};lines.push(`Say, ${nm}, could you do me a favor? I'd love ${favName(k,q)}. No rush!`);save()}}
  sfx('pop');say(nb.n,lines.map(fill),()=>talkMenu(nb))}
 /* picking something up: crouch, lift it overhead for a beat, then it pops into the bag */
 let picking=0;const pickAnims=[];
@@ -2131,14 +2149,14 @@ function pickTick(dt){if(picking>0)picking-=dt;for(let i=pickAnims.length-1;i>=0
 const falls=[];let shaking=0;
 function shake(t){if(cine||shaking>0)return;if(S.needs.energy<5){toast("You're too tired. Get some rest!");return}
  me.rot=Math.atan2(t.x-me.x,t.z-me.z);shaking=.8;holdCine(.8,null,me.rot);t.shake=.9;sfx('rustle');S.needs.energy=Math.max(0,S.needs.energy-2);leafBurst(t);
- if(t.kind==='fruit'&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;S.treeLeft=S.treeLeft||{};xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=false;const n=7;delete S.treeLeft[t.i];
+ if(t.kind==='fruit'&&!WINTER&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;S.treeLeft=S.treeLeft||{};xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=false;const n=7;delete S.treeLeft[t.i];
   // pick the n tree fruit nearest to the player's side so they visibly fall toward you
   const cam=new THREE.Vector3(me.x,1.5,me.z),order=t.fruits.map((f,i)=>{const w=new THREE.Vector3();f.getWorldPosition(w);return{f,i,w,d:w.distanceTo(cam)}}).sort((a,b)=>a.d-b.d).slice(0,n);
   const items=[];order.forEach((o,k)=>{const a=a0+(k-(n-1)/2)*(Math.PI*1.6/n),r=k%2?1.15:1.45,it={k:t.fk||'apple',x:t.x+Math.sin(a)*r,z:t.z+Math.cos(a)*r};items.push(it);
    const m=fruitMesh(it.k);m.scale.setScalar(1.3);m.position.copy(o.w);m.visible=false;town.add(m);falls.push({m,src:o.f,from:o.w.clone(),to:new THREE.Vector3(it.x,.2,it.z),t:-.3-k*.09,it,spin:(Math.random()-.5)*8})});
   if(extra)t.fruits.forEach(f=>{if(!order.some(o=>o.f===f))f.visible=false});
   t.pending=items;save()}
- else if(t.kind==='fruit'&&S.treeLeft&&S.treeLeft[t.i]===S.trees[t.i]){const f=t.fruits.find(f=>f.visible);delete S.treeLeft[t.i];
+ else if(t.kind==='fruit'&&!WINTER&&S.treeLeft&&S.treeLeft[t.i]===S.trees[t.i]){const f=t.fruits.find(f=>f.visible);delete S.treeLeft[t.i];
   if(f){const w=new THREE.Vector3();f.getWorldPosition(w);const a0=Math.atan2(me.x-t.x,me.z-t.z),it={k:t.fk||'apple',x:t.x+Math.sin(a0+.5)*1.3,z:t.z+Math.cos(a0+.5)*1.3},m=fruitMesh(it.k);m.scale.setScalar(1.3);m.position.copy(w);m.visible=false;town.add(m);falls.push({m,src:f,from:w.clone(),to:new THREE.Vector3(it.x,.2,it.z),t:-.3,it,spin:(Math.random()-.5)*8})}save()}
 }
 function fallTick(dt){if(shaking>0)shaking-=dt;for(let i=falls.length-1;i>=0;i--){const F=falls[i];F.t+=dt;if(F.t<0)continue;
@@ -2381,7 +2399,7 @@ function update(dt,T){
  // action button
  const a=busy()?null:getAct();const key=a?a.l+'|'+(a.l2||'')+'|'+!!a.hot:'';
  if(key!==cur){cur=key;$('actL').textContent=a?a.l:'·';$('act').className='act'+(a?'':' off')+(a&&a.hot?' hot':'');$('act2').textContent=a&&a.l2?a.l2:'';$('act2').classList.toggle('hide',!(a&&a.l2))}
- applySky(T);hud();if(loc==='town'){CZ.value=modalKind==='creator'?me.z:camera.position.z-(camP.z-me.z);seaW.map.offset.x+=dt*.02;riverW.map.offset.y+=dt*.05;__wf.offset.y+=dt*.9;foam.position.z=SHORE+.15+Math.sin(T*.8)*.22;foamM.opacity=.4+.2*Math.sin(T*.8+1);__spl.forEach((s,i)=>{const k=1+.15*Math.sin(T*6+i*1.7);s.scale.set(k,.35*k,.8*k)});pondWM.map.offset.x+=dt*.01}
+ applySky(T);hud();snowTick(dt,T);if(loc==='town'){CZ.value=modalKind==='creator'?me.z:camera.position.z-(camP.z-me.z);seaW.map.offset.x+=dt*.02;riverW.map.offset.y+=dt*.05;__wf.offset.y+=dt*.9;foam.position.z=SHORE+.15+Math.sin(T*.8)*.22;foamM.opacity=.4+.2*Math.sin(T*.8+1);__spl.forEach((s,i)=>{const k=1+.15*Math.sin(T*6+i*1.7);s.scale.set(k,.35*k,.8*k)});pondWM.map.offset.x+=dt*.01}
  saveT+=dt;if(saveT>6&&S.me){saveT=0;save()}
 }
 let bendT=0;
@@ -2396,6 +2414,13 @@ function startFish(nb){const S2=fishSpots().filter(p=>Math.hypot(p.x-nb.x,p.z-nb
  const p=S2[Math.floor(Math.random()*S2.length)],pth=navPath(nb.x,nb.z,p.x,p.z);if(!pth||!pth.length)return false;nb.fish={x:p.x,z:p.z,a:p.a,stage:'go'};nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1];return true}
 // a neighbor only wanders somewhere it can walk to in a straight line (no pushing into fences or walls)
 function lineClear(x0,z0,x1,z1,self){const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/.25);for(let k=1;k<=n;k++){const t=k/n;if(blocked(x0+(x1-x0)*t,z0+(z1-z0)*t,self))return false}return true}
+// gentle snowfall around you in winter
+const SNOWFALL=WINTER?(()=>{const N=900,P=new Float32Array(N*3);for(let i=0;i<N;i++){P[i*3]=(Math.random()-.5)*46;P[i*3+1]=Math.random()*14;P[i*3+2]=(Math.random()-.5)*40-6}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));
+ const tex=canvasTex(32,32,(c,w,h)=>{const gr=c.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,w,h)});
+ const pm=new THREE.PointsMaterial({size:.48,map:tex,transparent:true,depthWrite:false,fog:false,color:'#ffffff'});pm.userData.bent=1;const pts=new THREE.Points(g,pm);pts.frustumCulled=false;pts.renderOrder=5;scene.add(pts);return{pts,P,N}})():null;
+function snowTick(dt,T){if(!SNOWFALL)return;const on=loc==='town';SNOWFALL.pts.visible=on;if(!on)return;const{P,N,pts}=SNOWFALL;pts.position.set(me.x,0,me.z);
+ for(let i=0;i<N;i++){let y=P[i*3+1]-dt*(.75+(i%7)*.07);if(y<0)y+=14;P[i*3+1]=y;P[i*3]+=Math.sin(T*.7+i)*dt*.25}pts.geometry.attributes.position.needsUpdate=true}
 let posChecked=false;
 function loop(now){requestAnimationFrame(loop);if(!posChecked){posChecked=true;if(loc==='town'&&(blocked(me.x,me.z)||waterType(me.x,me.z))){me.x=HOUSEDOOR.x;me.z=HOUSEDOOR.z+1.2}}if(++bendT%30===0)bendAll();const dt=Math.min(.05,(now-last)/1000);last=now;update(dt,now/1000);renderer.render(scene,camera)}
 
