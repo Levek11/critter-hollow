@@ -2381,7 +2381,7 @@ function update(dt,T){
  // action button
  const a=busy()?null:getAct();const key=a?a.l+'|'+(a.l2||'')+'|'+!!a.hot:'';
  if(key!==cur){cur=key;$('actL').textContent=a?a.l:'·';$('act').className='act'+(a?'':' off')+(a&&a.hot?' hot':'');$('act2').textContent=a&&a.l2?a.l2:'';$('act2').classList.toggle('hide',!(a&&a.l2))}
- applySky(T);hud();if(loc==='town'){CZ.value=modalKind==='creator'?me.z:camera.position.z-(camP.z-me.z);seaW.map.offset.x+=dt*.02;riverW.map.offset.y-=dt*.05;__wf.offset.y+=dt*.9;foam.position.z=SHORE+.15+Math.sin(T*.8)*.22;foamM.opacity=.4+.2*Math.sin(T*.8+1);__spl.forEach((s,i)=>{const k=1+.15*Math.sin(T*6+i*1.7);s.scale.set(k,.35*k,.8*k)});pondWM.map.offset.x+=dt*.01}
+ applySky(T);hud();if(loc==='town'){CZ.value=modalKind==='creator'?me.z:camera.position.z-(camP.z-me.z);seaW.map.offset.x+=dt*.02;riverW.map.offset.y+=dt*.05;__wf.offset.y+=dt*.9;foam.position.z=SHORE+.15+Math.sin(T*.8)*.22;foamM.opacity=.4+.2*Math.sin(T*.8+1);__spl.forEach((s,i)=>{const k=1+.15*Math.sin(T*6+i*1.7);s.scale.set(k,.35*k,.8*k)});pondWM.map.offset.x+=dt*.01}
  saveT+=dt;if(saveT>6&&S.me){saveT=0;save()}
 }
 let bendT=0;
