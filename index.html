@@ -2306,7 +2306,7 @@ function drawSky(T){const W=Math.round(clamp(innerWidth*Math.min(devicePixelRati
 function applySky(T){lerpSeg(S.mins/60);const I=skyI,night=I<.4;
  if(loc==='town'){if(Math.abs(camera.position.x-skyCX)>.02||--skyT<=0){skyT=15;skyCX=camera.position.x;drawSky(T)}scene.background=skyTex;scene.fog.color.copy(skyHor);scene.fog.near=20;scene.fog.far=50;
   sun.intensity=.2+.5*I;hemi.intensity=.33+.3*I;/* midday capped so bright grass, paths and snow keep their texture */hemi.color.copy(tint);hemi.groundColor.set('#6b8f4e');sun.color.copy(tint).lerp(cA.set('#ffffff'),.35);CURVE.value=.011}
- else{scene.background=homeBg;scene.fog.near=60;scene.fog.far=120;sun.intensity=0;hemi.intensity=loc==='cafe'?.72:loc==='bank'?.8:loc==='shop'?.84:loc==='hall'?.9:1.05;hemi.color.set(loc==='cafe'?'#ffe6c4':'#ffffff');hemi.groundColor.set(loc==='cafe'?'#9a7450':'#d8c3a0');CURVE.value=0}
+ else{scene.background=homeBg;scene.fog.near=60;scene.fog.far=120;sun.intensity=0;hemi.intensity=loc==='cafe'?.72:loc==='bank'?.8:loc==='shop'?.84:loc==='hall'?.8:.92;hemi.color.set(loc==='cafe'?'#ffe6c4':'#ffffff');hemi.groundColor.set(loc==='cafe'?'#9a7450':'#d8c3a0');CURVE.value=0}
  skyWin.color.copy(skyHor);bulbMats.forEach(m=>m.emissive.set(night?'#ffd27a':'#000000'));porchGlow.forEach(q=>q.visible=night);{const k=clamp((.5-I)/.25,0,1);lampGlows.forEach(g=>{g.visible=k>0&&loc==='town';g.material.opacity=k})}winMats.forEach(m=>m.emissive.set(night?'#d89a3c':'#000000'));
  waterMats.forEach(m=>m.color.set(night?'#7d92c4':I<.8?'#ffd9c8':'#ffffff'))}
 
