@@ -2379,7 +2379,7 @@ function nbInside(nb,dt){const v=nb.v;if(!v){leaveBuilding(nb);return false}
   if(v.stay<=0&&!nb.talk){nb.pose=null;v.stage='walkout';v.pts=v.out.slice();v.seat=null;v.bench=null;v.teller=false}}
  return false}
 /* characters keep a comfortable gap so heads and bodies don't clip */
-const CHG=1.05;
+const CHG=1.05;const LANE=.64;
 function pHit(x,z){for(const id in Net.partners){const p=Net.partners[id];if(!p.crit||!p.crit.g.visible)continue;if((x-p.x)**2+(z-p.z)**2<CHG&&(me.x-p.x)**2+(me.z-p.z)**2>=CHG)return true}return false}
 function blocked(x,z,self){
  if(!self&&pHit(x,z))return true;
@@ -2431,7 +2431,9 @@ function update(dt,T){
   else if(nb.v&&(nb.v.t+=dt)>90){nb.v=null;nb.path=null}
   else if(nb.wait>0)nb.wait-=dt;
   else{const dx=nb.tx-nb.x,dz=nb.tz-nb.z,dd=Math.hypot(dx,dz);
-   if(dd<.2&&nb.path&&nb.path.length){const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}
+   if(dd<.2&&nb.path&&nb.path.length){const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1];
+    /* keep right: mid-route waypoints shift to the walker's right, so people heading opposite ways pass in separate lanes */
+    if(nb.path.length){const n2=nb.path[0],ux=n2[0]-nb.x,uz=n2[1]-nb.z,ul=Math.hypot(ux,uz);if(ul>.05){const lx=q[0]+uz/ul*LANE,lz=q[1]-ux/ul*LANE;if(!blocked(lx,lz,nb)){nb.tx=lx;nb.tz=lz}}}}
    else if(dd<.2&&nb.fish){nb.path=null;const f=nb.fish;if(f.stage==='go'&&Math.hypot(nb.x-f.x,nb.z-f.z)<.7){f.stage='cast';nb.x=f.x;nb.z=f.z;nb.rot=f.a;nb.pose='fishing';nb.wait=rnd(25,55)}else{nb.fish=null;nb.pose=null;nb.wait=rnd(1,3)}}
    else if(dd<.2){nb.path=null;const v=nb.v;
     if(v){const D=visitDoor(v.k);if(Math.hypot(D.x-nb.x,D.z-nb.z)<1.0){startDoorIn(nb)}else{const pth=navPath(nb.x,nb.z,D.x,D.z+.2);if(pth&&pth.length){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}else nb.v=null}}
