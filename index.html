@@ -2949,7 +2949,7 @@ function bowlRoom(lv){const[W,D]=bizRoomWH('bowl',lv),N=BIZ_CFG.lanes[lv-1],cosm
   lanes.push({i,x,pins,ball,zF,zHead})}
  for(let i=0;i<=N;i++){const x=laneX(0)-BWL.pitch/2+i*BWL.pitch;g.add(mesh(box(.12,.2,zF-(-D/2+.4)),divM,x,.1,(zF+(-D/2+.4))/2));if(i>0&&i<N&&i%2===1){g.add(mesh(box(.42,.55,.9),divM,x,.28,zF+1.2));for(let k=0;k<3;k++)g.add(mesh(sph(.12,10,8),M(['#2e3446','#c8463a','#3f8a8a'][k]),x,.62,zF+.85+k*.27));obs.push({x0:x-.25,x1:x+.25,z0:zF+.7,z1:zF+1.7})}}
  // pit masking panel across the back
- g.add(mesh(box(W,1.0,.3),cosmic?M('#2a1f4a'):M('#c8463a'),0,2.55,-D/2+1.35),mesh(box(W,.6,1.0),M('#1e1a22'),0,.3,-D/2+.7));
+ g.add(mesh(box(W,1.0,.3),cosmic?M('#2a1f4a'):M('#c8463a'),0,2.55,-D/2+1.35),mesh(box(W,.6,Math.max(.2,zHead-1.0+D/2)),M('#1e1a22'),0,.3,(zHead-1.0-D/2)/2));
  obs.push({x0:-W/2,x1:W/2,z0:-D/2,z1:zF-.05});
  // front: counter with the attendant, benches, snack bar, arcade, lounge
  const cx=W/2-2.5,cz=D/2-3.2,wood=M(cosmic?'#3a2a6a':'#a8734a');g.add(mesh(box(2.8,.62,.8),wood,cx,.31,cz),mesh(box(2.95,.08,.95),M('#f4ead8'),cx,.66,cz));obs.push({x0:cx-1.5-.35,x1:cx+1.5+.35,z0:cz-.45-.35,z1:cz+.45+.35});
