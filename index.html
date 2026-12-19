@@ -2227,13 +2227,13 @@ $('act2').addEventListener('pointerdown',e=>{e.preventDefault();doAct(2)});
 
 /* ---------------- fishing ---------------- */
 const F={on:false,state:'',t:0,biteAt:0,spot:null,x:0,z:0,nib:0};
-/* 10%: nothing ever bites; 5%: a slow one (~60s); otherwise 7-25s */
-function biteTime(){const r=Math.random();return r<.1?Infinity:r<.15?rnd(55,65):rnd(7,25)}
+/* 5%: nothing ever bites; 5%: a slow one (~30s); otherwise 6-15s */
+function biteTime(){const r=Math.random();return r<.05?Infinity:r<.1?rnd(28,32):rnd(6,15)}
 function cast(spot,x,z){if(S.needs.energy<8){toast("Too tired to fish. Get some sleep!");sfx('no');return}S.needs.energy=Math.max(0,S.needs.energy-1);Object.assign(F,{on:true,state:'cast',t:0,biteAt:biteTime(),spot,x,z,nib:rnd(.8,1.8)});bobber.position.set(x,WY+.05,z);bobber.visible=line.visible=false;rod.visible=true;sfx('pop')}
 const castTip=new THREE.Vector3();
 function endFish(){F.on=false;bobber.visible=line.visible=rod.visible=false}
-function pickFish(spot){const h=S.mins/60,pool=FISH.filter(f=>!f.junk&&f.w.includes(spot)&&(!f.h||f.h.some(([a,b])=>h>=a&&h<b)));const L=lvl('fishing'),wt=f=>f.r*(f.r<=1.2?1+.5*(L-1):1);let t=pool.reduce((a,f)=>a+wt(f),0)*Math.random();for(const f of pool){t-=wt(f);if(t<=0)return f}return pool[0]}
-function reel(){if(F.state==='bite'){const f=pickFish(F.spot);endFish();splash(F.x,F.z);if(!addItem(f.k)){toast(`Your bag is full! You let the ${f.n} go.`);sfx('no');return}sfx('yay');buzz(30);xp('fishing',f.junk?1:f.r<=1.2?6:2);save();showCatch(f)}else{endFish();toast('Too soon! It swam off.');sfx('no')}}
+function pickFish(spot){const h=S.mins/60,pool=FISH.filter(f=>!f.junk&&f.w.includes(spot)&&(!f.h||f.h.some(([a,b])=>h>=a&&h<b)));const L=lvl('fishing'),wt=f=>f.k==='minnow'?(L>=3?0:L>=2?f.r*.5:f.r):f.r*(f.r<=1.2?1+.5*(L-1):1);let t=pool.reduce((a,f)=>a+wt(f),0)*Math.random();for(const f of pool){t-=wt(f);if(t<=0)return f}return pool.find(f=>wt(f)>0)||pool[0]}
+function reel(){if(F.state==='bite'){const f=pickFish(F.spot);endFish();splash(F.x,F.z);if(!addItem(f.k)){toast(`Your bag is full! You let the ${f.n} go.`);sfx('no');return}sfx('yay');buzz(30);xp('fishing',f.junk?1:f.r<=1.2?6:2);save();showCatch(f)}else endFish()}
 
 /* ---------------- actions ---------------- */
 function fwd(d){return{x:me.x+Math.sin(me.rot)*d,z:me.z+Math.cos(me.rot)*d}}
