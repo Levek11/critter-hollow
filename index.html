@@ -2034,7 +2034,13 @@ function talkMenu(nb){const f=favorLive(nb),L=frLv(nb.n),have=f?favHave(f):0;
 function giftPick(nb){openModal('talk',`<h2>Give ${esc(nb.n)} a gift</h2><p class="sub">${S.knowLike[nb.n]?esc(nb.n)+' loves '+LIKEW[nb.likes]+'.':'You haven\'t learned what '+esc(nb.n)+' likes yet.'}</p>${S.inv.length?S.inv.map((s,i)=>`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(ITEMS[s.k].n)}</b>${s.n>1?' ×'+s.n:''}</div><button class="b" data-a="give" data-v="${esc(nb.n)}|${i}">Give</button></div>`).join(''):'<p class="note">Your bag is empty.</p>'}<button class="b big alt" data-a="chat" data-v="${esc(nb.n)}">Never mind</button>`);nb.talk=true}
 let SHOW=null;
 function fishLook(f){return f?{k:f.junk?null:f.k,c:f.c,b:f.b,sh:f.sh,s:f.s,st:f.st,sp:f.sp,m:f.m,wh:f.wh}:null}
-function showOff(f){SHOW={f};document.body.classList.add('showoff');me.crit.ch.setFish(fishLook(f));cine={pts:[],wait:1e9,cb:null,face:0};const big=f.p>1500,an=/^[AEIOU]/.test(f.n)?'an':'a';
+/* the catch leaps out of the water in an arc and lands in the critter's hands, then the show-off begins */
+function showOff(f,from){if(from&&window.FishKit&&!f.junk){const m=FishKit.build(THREE,f.k);m.position.set(from.x,WY,from.z);scene.add(m);SHOW={f,phase:'fly',t:0,m,from};cine={pts:[],wait:1e9,cb:null,face:me.rot};sfx('pop');return}showOffLand(f)}
+const FLYD=.8,_fv=new THREE.Vector3();
+function flyTick(dt){if(!SHOW||SHOW.phase!=='fly')return;SHOW.t+=dt;const e=Math.min(1,SHOW.t/FLYD),q=e*e*(3-2*e),m=SHOW.m,a=SHOW.from;me.crit.ch.props.fish.getWorldPosition(_fv);
+ m.position.set(a.x+(_fv.x-a.x)*q,WY+(_fv.y-WY)*q+Math.sin(Math.PI*e)*1.5,a.z+(_fv.z-a.z)*q);m.rotation.set(0,SHOW.t*6,Math.sin(SHOW.t*24)*.5*(1-e*.6));m.scale.setScalar(.55+.4*e);
+ if(e>=1){scene.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose()});showOffLand(SHOW.f)}}
+function showOffLand(f){SHOW={f};document.body.classList.add('showoff');me.crit.ch.setFish(fishLook(f));cine={pts:[],wait:1e9,cb:null,face:0};const big=f.p>1500,an=/^[AEIOU]/.test(f.n)?'an':'a';
  setTimeout(()=>{if(!SHOW)return;sfx('yay');say(S.me.name,[`${big?'Whoa! ':''}I caught ${an} *${f.n}*!\n${f.q||''}`],()=>{SHOW=null;document.body.classList.remove('showoff');if(cine&&cine.wait>1e8)cine=null;me.crit.ch.talk(false)});me.crit.ch.talk(true);setTimeout(()=>me.crit.ch.talk(false),1600)},450)}
 function showCatch(f){const rare=f.r<=1.2;openModal('catch',`<div class="catch"><div class="big">${icon(f.k)}</div><h2>${f.junk?'Oh… an '+esc(f.n):'You caught a '+esc(f.n)+'!'}</h2><p class="sub">${rare?'A rare one! ':''}Hazel will pay ${f.p.toLocaleString()} bells for it.</p><button class="b big" data-a="close">Nice!</button></div>`)}
 
@@ -2265,7 +2271,7 @@ function cast(spot,x,z){if(S.needs.energy<8){toast("Too tired to fish. Get some 
 const castTip=new THREE.Vector3();
 function endFish(){F.on=false;bobber.visible=line.visible=rod.visible=false}
 function pickFish(spot){const h=S.mins/60,pool=FISH.filter(f=>!f.junk&&f.w.includes(spot)&&(!f.h||f.h.some(([a,b])=>h>=a&&h<b)));const L=lvl('fishing'),wt=f=>f.k==='minnow'?(L>=3?0:L>=2?f.r*.5:f.r):f.r*(f.r<=1.2?1+.5*(L-1):1);let t=pool.reduce((a,f)=>a+wt(f),0)*Math.random();for(const f of pool){t-=wt(f);if(t<=0)return f}return pool.find(f=>wt(f)>0)||pool[0]}
-function reel(){if(F.state==='bite'){const f=pickFish(F.spot);endFish();splash(F.x,F.z);if(!addItem(f.k)){toast(`Your bag is full! You let the ${f.n} go.`);sfx('no');return}buzz(30);xp('fishing',f.junk?1:f.r<=1.2?6:2);save();showOff(f)}else endFish()}
+function reel(){if(F.state==='bite'){const f=pickFish(F.spot),from={x:F.x,z:F.z};endFish();splash(F.x,F.z);if(!addItem(f.k)){toast(`Your bag is full! You let the ${f.n} go.`);sfx('no');return}buzz(30);xp('fishing',f.junk?1:f.r<=1.2?6:2);save();showOff(f,from)}else endFish()}
 
 /* ---------------- actions ---------------- */
 function fwd(d){return{x:me.x+Math.sin(me.rot)*d,z:me.z+Math.cos(me.rot)*d}}
@@ -2516,7 +2522,7 @@ function blocked(x,z,self){
  return false}
 function update(dt,T){
  const creating=modalKind==='creator';
- clockTick();sleepTick(dt);if(S.me&&!busy()){const N=S.needs;N.hunger=Math.max(0,N.hunger-dt*.042);N.energy=Math.max(0,N.energy-dt*.034);
+ clockTick();sleepTick(dt);flyTick(dt);if(S.me&&!busy()){const N=S.needs;N.hunger=Math.max(0,N.hunger-dt*.042);N.energy=Math.max(0,N.energy-dt*.034);
   if(N.hunger<25&&!warnH){warnH=1;toast("Your tummy's rumbling. Eat something!")}if(N.hunger>40)warnH=0;
   if(N.energy<25&&!warnE){warnE=1;toast("You're getting sleepy. Head home to bed soon.")}if(N.energy>40)warnE=0}
  // movement
@@ -2536,7 +2542,7 @@ function update(dt,T){
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
  doorFxTick(dt);rigTick(dt);if(BG){bowlKeys(dt);bowlAnimTick(dt);if(BG&&BG.msgT>0){BG.msgT-=dt;if(BG.msgT<=0)bowlUI()}}mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
- c.set(SHOW?'showoff':creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?(meal.hop?'idle':meal.pose):F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?(meal.hopY!=null?meal.hopY:SEATY):groundY(me.x,me.z);
+ c.set(SHOW&&SHOW.phase!=='fly'?'showoff':creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?(meal.hop?'idle':meal.pose):F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?(meal.hopY!=null?meal.hopY:SEATY):groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
  for(const nb of NB){const g=nb.c.g;nb.loc=nb.loc||'town';g.visible=!sl&&nb.loc===loc&&(loc!=='shop'||shopFloor===1);if(sl){if(nb.loc!=='town'){setNbLoc(nb,'town')}nb.v=null;nb.fish=null;nb.path=null;nb.pose=null;nb.dr=null;nb.x=nb.door.x;nb.z=nb.door.z+.6;if(nb.bob)nb.bob.visible=false;continue}
@@ -2579,7 +2585,7 @@ function update(dt,T){
  talkOcclude(dt,!!(talkCam&&talkCam.g&&talkCam.g.parent&&camInit));
  if(BG&&loc==='bowl'&&INT.bowl){const Ln=INT.bowl.lanes[BG.lane],P=innerWidth<innerHeight,bv=BG.anim?BG.anim.res.st[Math.min(BG.anim.res.st.length-1,Math.floor(BG.anim.t*60))].b[1]:0,f=clamp((bv-2)/7,0,1);camT.set(Ln.x,0,Ln.zF-(P?7.5:8)-f*2.5);camP.set(Ln.x,(P?4.4:3.7)-f*1.5,Ln.zF+(P?6.4:4.3)-f*6.5)}
  else if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L,L?.5:-.9,me.z);camP.set(me.x+L,L?1.6:2.6,me.z+(L?5.2:6.8))}
- else if(SHOW){const P=innerWidth<innerHeight,gy=loc==='town'?groundY(me.x,me.z):0;camT.set(me.x,gy+(P?.35:.25),me.z);camP.set(me.x,gy+(P?1.9:1.25),me.z+(P?7.4:4.6))}
+ else if(SHOW&&SHOW.phase!=='fly'){const P=innerWidth<innerHeight,gy=loc==='town'?groundY(me.x,me.z):0;camT.set(me.x,gy+(P?.35:.25),me.z);camP.set(me.x,gy+(P?1.9:1.25),me.z+(P?7.4:4.6))}
  else if(talkCam&&talkCam.g&&talkCam.g.parent&&(!$('dlg').classList.contains('hide')||['talk','bag','shopitem'].includes(modalKind))&&!meal&&!doorFx){
   // conversation camera: ease in and swing to the side so both faces are framed
   talkCam.g.getWorldPosition(_tv);const sx=_tv.x,sz=_tv.z,dx=sx-me.x,dz=sz-me.z,d=Math.max(.6,Math.hypot(dx,dz)),ax=dx/d,az=dz/d;
@@ -2691,7 +2697,7 @@ function netUpdate(dt,T){
   g.position.set(p.x,hy!=null?hy:p.st?SEATY:p.loc==='town'?groundY(p.x,p.z):0,p.z)}if(p.sf!==(p.sfk||'')){p.sfk=p.sf;c.ch.setFish(p.sf?fishLook(FISH.find(x=>x.k===p.sf)):null)}g.rotation.y=p.rot;c.set(p.sf?'showoff':p.st?(p.st===2?'sitdrink':'siteat'):p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
   p.bob.visible=!!p.f&&p.loc===loc&&loc==='town'&&c.ch.castU()>=1;if(p.f){p.bob.position.set(p.f[0],WY+.05+(p.f[2]?-.18:Math.sin(T*3)*.02),p.f[1])}}
  if(!Net.on)return;
- Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,cl:S.me&&S.me.cl||'',bw:BG?BG.lane+1:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank','clothes','bowl'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'&&!meal.hop?(meal.pose==='sitdrink'?2:1):0,hp:meal&&meal.hop?(meal.hop.up?1:2):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0,sf:SHOW?SHOW.f.k:'',zz:SLP.on?1:0};
+ Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,cl:S.me&&S.me.cl||'',bw:BG?BG.lane+1:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank','clothes','bowl'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'&&!meal.hop?(meal.pose==='sitdrink'?2:1):0,hp:meal&&meal.hop?(meal.hop.up?1:2):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0,sf:SHOW&&SHOW.phase!=='fly'?SHOW.f.k:'',zz:SLP.on?1:0};
   const j=JSON.stringify(L);if(S.me&&j!==Net.lastLive){Net.lastLive=j;Net.base.child('live/'+Net.pid).set(L)}}
  if(Net.host){Net.clockT+=dt;if(Net.clockT>3){Net.clockT=0;netClock()}
   Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100,Math.max(0,NBLOCS.indexOf(nb.loc||'town')),nb.pose==='siteat'?1:nb.pose==='sitdrink'?2:nb.pose==='sit'?3:nb.pose==='fishing'?4:0,nb.dr?VISITS.indexOf(nb.dr.k)+1:0];if(mayorOut())o.Mayor=[Math.round(MT.x*100)/100,Math.round(MT.z*100)/100,Math.round(MT.rot*100)/100];Net.base.child('npcs').set(o)}}}
