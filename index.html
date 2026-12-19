@@ -644,7 +644,7 @@ const NBD={
  fern:{likes:'fish',wall:'#eef3e2',roof:'#c27a3c',lines:["The meadow's so pretty in the morning. Want to go for a walk?","I like fishing by the river. It's so peaceful.","My antlers catch leaves sometimes. I call it fashion.","Have you seen the stars from the beach? Lovely.","I read that deer can run really fast. I prefer strolling."],am:"Good morning, {n}. The dew is sparkly today.",pm:"Evening already? The sunset was beautiful."}};
 /* town tile grid: 1 tile = TT units (same as indoor tiles) */
 const TT=1.25,tc=v=>(Math.floor(v/TT)+.5)*TT,tl=v=>Math.round(v/TT)*TT;
-const SLOTS=[{x:25.25,z:8.75},{x:-21.75,z:17.75},{x:2.5,z:15.25},{x:-26.25,z:-27.25}];
+const SLOTS=[{x:23.25,z:9.25},{x:-21.75,z:17.75},{x:2.5,z:15.25},{x:-35.75,z:-27.75}];
 const NB=[];
 const ITEMS={};
 FISH.forEach(f=>ITEMS[f.k]={n:f.n,p:f.p,kind:f.junk?'junk':'fish',c:f.c});
@@ -836,7 +836,7 @@ const groundY=(x,z)=>{if(loc!=="town")return 0;if(GROUNDS){let y=-1;for(const g 
 function inRiver(x,z,sh=0){if(x<rvMinX||x>rvMaxX)return false;const r=rivNear(x,z);return r.u>-RHW+wv(r.s)+sh&&r.u<RHW+wv(r.s+50)-sh}
 function waterType(x,z){if(z>SHORE)return'sea';if(z<SHORE+.5&&inRiver(x,z,.4))return onBridge(x,z)?null:'river';if(Math.hypot(x-POND.x,z-POND.z)<POND.r)return'pond';return null}
 const boxes=[],circles=[];
-const PATHS=[[-14,-11.25,22.5,-11.25],[-14,-22.5,-14,-3],[-24,-3,-14,-3],[-14,-18.75,-8.75,-18.75],[-26.25,-22.5,-14,-22.5],[10,-21.25,26,-21.25],[13,-25,13,-21.25],[10,-21.25,10,-11.25],[22.5,-21.25,22.5,-11.25],[6.25,-11.25,6.25,18.75],[-15,18.75,6.25,18.75],[-15,18.75,-15,21.75],[-21.75,21.75,-15,21.75],[6.25,2.5,19,2.5],[19,-2.5,19,2.5],[6.25,14.25,25.25,14.25],[25.25,11.75,25.25,14.25]],SHOPPLAZA={x:-8.75,z:-23.35};
+const PATHS=[[-14,-11.25,22.5,-11.25],[-14,-22.5,-14,-3],[-24,-3,-14,-3],[-14,-18.75,-7.75,-18.75],[-35.75,-22.5,-14,-22.5],[10,-21.25,26,-21.25],[13,-25,13,-21.25],[10,-21.25,10,-11.25],[22.5,-21.25,22.5,-11.25],[6.25,-11.25,6.25,18.75],[-15,18.75,6.25,18.75],[-15,18.75,-15,21.75],[-21.75,21.75,-15,21.75],[6.25,2.5,19,2.5],[19,-2.5,19,5.5],[19,5.5,35.5,5.5],[35.5,3.25,35.5,5.5],[6.25,14.25,23.25,14.25],[23.25,12.25,23.25,14.25]],SHOPPLAZA={x:-7.75,z:-23.35};
 const onPath=(x,z)=>PATHS.some(([a,b,c,d])=>x>Math.min(a,c)-1.3&&x<Math.max(a,c)+1.3&&z>Math.min(b,d)-1.3&&z<Math.max(b,d)+1.3)||Math.hypot(x-SHOPPLAZA.x,z-SHOPPLAZA.z)<3.4;
 
 /* seasons: winter brings snow (ground, caps on lamps/rocks/benches, bare trees, snowfall) */
@@ -1106,7 +1106,7 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
  return out}
 function uvBoxSwap(w,h,d,s){const g=uvBox(w,h,d,s),uv=g.attributes.uv;for(let j=8;j<16;j++){const a=uv.getX(j),b=uv.getY(j);uv.setXY(j,b,a)}return g}
 
-const SHOPDOOR={x:-8.75,z:-24.85},HOUSEDOOR={x:19,z:-2.6},MYHOUSE={x:19,zf:-3.5};let myHouse=null;const myExtra=[],myBox={x0:0,x1:0,z0:0,z1:0};boxes.push(myBox);
+const SHOPDOOR={x:-7.75,z:-24.85},HOUSEDOOR={x:19,z:-2.6},MYHOUSE={x:19,zf:-3.5};let myHouse=null;const myExtra=[],myBox={x0:0,x1:0,z0:0,z1:0};boxes.push(myBox);
 function buildMyHouseNav(){NAV=null}
 function buildMyHouse(){NAV=null;if(myHouse)town.remove(myHouse);const lv=Math.min(S.homeLv||0,HSIZE.length-1);let k=S.hstyle||'cottage';if(!HSTYLES[k]||HSTYLES[k].unlock>lv)k='cottage';
  myHouse=makeHouse(k,lv,MYHOUSE.x,MYHOUSE.zf,{mailbox:true});setTimeout(()=>{if(myHouse)addRoofSnow(myHouse)},0);myHouse.userData.occ=1;town.add(myHouse);Object.assign(myBox,myHouse.userData.box);for(const e of myExtra){const i=boxes.indexOf(e);if(i>=0)boxes.splice(i,1)}myExtra.length=0;for(const e of myHouse.userData.extra){boxes.push(e);myExtra.push(e)}Object.assign(HOUSEDOOR,myHouse.userData.door);bendAll()}
@@ -1316,11 +1316,12 @@ function makeTree(x,z,kind,fk,nf=3){const rot=srnd()*6,g=new THREE.Group();g.pos
    for(const[a,b]of[[-.75,2.45],[.75,2.45],[0,3.2]]){let zf=0;for(const[cx0,cy,cz0,r]of cl){const cx=cx0*Math.cos(rot)+cz0*Math.sin(rot),cz=-cx0*Math.sin(rot)+cz0*Math.cos(rot),q=(r*.93)**2-(a-cx)**2-(b-cy)**2;if(q>0)zf=Math.max(zf,cz+Math.sqrt(q))}zf+=.06;const f=fruitMesh(fk);f.scale.setScalar(1.3);f.position.set(a,b,zf);face.add(f);fruits.push(f)}}}
  g.rotation.y=rot;if(face)face.rotation.y=-rot;town.add(g);circles.push({x,z,r:.8});const t={x,z,kind,fk,g,fruits,i:trees.length,shake:0};trees.push(t);return t}
 function applySeason(se=SEASON){const P=SEASONLEAF[se];for(const m of treeLeafMats){if(!m)continue;const u=m.userData;m.color.set(P[u.set][u.li])}}
-[[-27.5,20.5],[-3.5,-18.5],[-16,11.5],[-4.5,-6.5],[27.5,0],[13,6],[8.5,-1.5]].forEach((p,i)=>makeTree(tc(p[0]),tc(p[1]),'fruit',['apple','orange','lemon'][i%3],7));applySeason();
+[[-27.5,20.5],[-3.5,-18.5],[-16,11.5],[-4.5,-6.5],[15.5,0],[13,6],[8.5,-1.5],[35,-26.5],[-31,2],[37.5,13]].forEach((p,i)=>makeTree(tc(p[0]),tc(p[1]),'fruit',['apple','orange','lemon'][i%3],7));applySeason();
 if(WINTER)setTimeout(()=>refreshTrees(),0);
 var FRUIT_RESET=1;  // bump to regrow every fruit tree once, for everyone
 if((S.frr|0)<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET}
-[[-15,4],[-23,9],[29,-14.5],[27,20.5],[-28,-16.5],[-2.5,-24],[19,-13.5],[-20,-27.5],[18,16.5],[-11,-13.5]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
+[[-15,4],[-23,9],[31,-17],[27,20.5],[-28,-16.5],[-2.5,-24],[19,-13.5],[-13.5,-28.5],[18,16.5],[-11,-13.5],[38,-11],[-38.5,8]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
+[[-38,-10.5],[38,-19]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'pine'));
 for(let x=-28;x<=28;x+=3.3){if(x>6&&x<13)continue;srnd();srnd();srnd()}
 for(const sx of[-1,1])for(let z=-25;z<=18;z+=3.3){srnd();srnd();srnd()}
 function cliffForest(){
@@ -1333,9 +1334,9 @@ function cliffForest(){
 }
 cliffForest();
 // rocks & lamps
-for(const[x0,z0,s]of[[-16.5,-17,.7],[11.5,12.5,.5],[29,17,.8],[-24.5,3.5,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.userData.deco=1;r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3});}
+for(const[x0,z0,s]of[[-16.5,-17,.7],[11.5,12.5,.5],[29,17,.8],[-24.5,3.5,.6],[-37,16,.7]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.userData.deco=1;r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3});}
 /* street lamps (classic bronze, from the lamp sheet) — glass glows and a soft pool of light at night */
-const LAMPS=[[9,-14.5],[-17,17.5],[-16.5,-5],[-4.5,3],[8,17.5],[24.5,-4.5],[19.5,-24.5],[-14.5,-25.5],[-30.5,-25.5]],lampGlows=[];
+const LAMPS=[[9,-14.5],[-17,17.5],[-16.5,-5],[-4.5,3],[8,17.5],[24.5,-4.5],[19.5,-24.5],[-14.5,-25.5],[-40,-24.5],[40.5,6.5]],lampGlows=[];
 const lampGlowTex=canvasTex(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,214,130,1)');g.addColorStop(.3,'rgba(255,200,115,.7)');g.addColorStop(.65,'rgba(255,186,100,.25)');g.addColorStop(1,'rgba(255,180,90,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
 function makeStreetLamp(x,z){const g=new THREE.Group(),bz=M('#4e3d2f'),bz2=M('#6b5039'),gold=M('#8a5f2e'),gl=new THREE.MeshLambertMaterial({color:'#f6ecd4',emissive:'#000000'});bulbMats.push(gl);
  const add=(geo,m,y,ry=0)=>{const o=mesh(geo,m,0,y,0);o.rotation.y=ry;g.add(o);return o},oc=Math.PI/8;
@@ -2720,7 +2721,7 @@ var BIZ_TYPES={
   feat:['1 lane','2 lanes and more seating','4 lanes and a snack bar','6 lanes and arcade machines','10 lanes, a deluxe lounge and cosmic bowling']}};
 var BIZ_KEYS=['clothes','bowl'];
 /* each business has its own plot (its Level 5 size); set from the town planner */
-var BIZPLOT={clothes:{x:25,z:19,w:10,d:7.5},bowl:{x:-6,z:-13,w:13,d:9}};
+var BIZPLOT={clothes:{x:35.5,z:-.5,w:10,d:7.5},bowl:{x:-24,z:-27,w:13,d:9}};
 /* workers: two critters nobody in town is using */
 var BIZ_WORKER_PREF={clothes:['fern','daisy','pearl','biscuit','truffle','chestnut','ziggy','juniper'],bowl:['chestnut','truffle','biscuit','ziggy','pearl','daisy','fern','juniper']};
 
