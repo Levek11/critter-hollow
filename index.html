@@ -836,7 +836,7 @@ const groundY=(x,z)=>{if(loc!=="town")return 0;if(GROUNDS){let y=-1;for(const g 
 function inRiver(x,z,sh=0){if(x<rvMinX||x>rvMaxX)return false;const r=rivNear(x,z);return r.u>-RHW+wv(r.s)+sh&&r.u<RHW+wv(r.s+50)-sh}
 function waterType(x,z){if(z>SHORE)return'sea';if(z<SHORE+.5&&inRiver(x,z,.4))return onBridge(x,z)?null:'river';if(Math.hypot(x-POND.x,z-POND.z)<POND.r)return'pond';return null}
 const boxes=[],circles=[];
-const PATHS=[[-14,-11.25,22.5,-11.25],[-14,-22.5,-14,-3],[-24,-3,-14,-3],[-14,-18.75,-7.75,-18.75],[-35.75,-22.5,-14,-22.5],[10,-21.25,26,-21.25],[13,-25,13,-21.25],[10,-21.25,10,-11.25],[22.5,-21.25,22.5,-11.25],[6.25,-11.25,6.25,18.75],[-15,18.75,6.25,18.75],[-15,18.75,-15,21.75],[-21.75,21.75,-15,21.75],[6.25,2.5,19,2.5],[19,-2.5,19,5.5],[19,5.5,35.5,5.5],[35.5,3.25,35.5,5.5],[6.25,14.25,23.25,14.25],[23.25,12.25,23.25,14.25]],SHOPPLAZA={x:-7.75,z:-23.35};
+const PATHS=[[-14,-11.25,22.5,-11.25],[-14,-20,-14,-3],[-24,-3,-14,-3],[-14,-18.75,-7.75,-18.75],[-35.75,-22.5,-35.75,-20],[-35.75,-20,-14,-20],[10,-21.25,26,-21.25],[13,-25,13,-21.25],[10,-21.25,10,-11.25],[22.5,-21.25,22.5,-11.25],[6.25,-11.25,6.25,18.75],[-15,18.75,6.25,18.75],[-15,18.75,-15,21.75],[-21.75,21.75,-15,21.75],[6.25,2.5,19,2.5],[19,-2.5,19,2.5],[6.25,14.25,23.25,14.25],[23.25,12.25,23.25,14.25]],SHOPPLAZA={x:-7.75,z:-23.35};
 const onPath=(x,z)=>PATHS.some(([a,b,c,d])=>x>Math.min(a,c)-1.3&&x<Math.max(a,c)+1.3&&z>Math.min(b,d)-1.3&&z<Math.max(b,d)+1.3)||Math.hypot(x-SHOPPLAZA.x,z-SHOPPLAZA.z)<3.4;
 
 /* seasons: winter brings snow (ground, caps on lamps/rocks/benches, bare trees, snowfall) */
@@ -1320,7 +1320,7 @@ function applySeason(se=SEASON){const P=SEASONLEAF[se];for(const m of treeLeafMa
 if(WINTER)setTimeout(()=>refreshTrees(),0);
 var FRUIT_RESET=1;  // bump to regrow every fruit tree once, for everyone
 if((S.frr|0)<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET}
-[[-15,4],[-23,9],[31,-17],[27,20.5],[-28,-16.5],[-2.5,-24],[19,-13.5],[-13.5,-28.5],[18,16.5],[-11,-13.5],[38,-11],[-38.5,8]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
+[[-15,4],[-23,9],[31,-17],[27,20.5],[-28,-16.5],[-2.5,-24],[19,-13.5],[-13.5,-28.5],[18,16.5],[-11,-13.5],[38,-11],[-38.5,8],[35.5,-.5],[-24,-27]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
 [[-38,-10.5],[38,-19]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'pine'));
 for(let x=-28;x<=28;x+=3.3){if(x>6&&x<13)continue;srnd();srnd();srnd()}
 for(const sx of[-1,1])for(let z=-25;z<=18;z+=3.3){srnd();srnd();srnd()}
@@ -2767,7 +2767,7 @@ function bizWrite(t,fn){/* fn(cur) -> new value or undefined (abort). Resolves t
  const r=fn(S.biz[t]?JSON.parse(JSON.stringify(S.biz[t])):null);if(r===undefined)return Promise.resolve(false);S.biz[t]=r;save();bizChanged();return Promise.resolve(true)}
 var bizSeen='';
 function bizChanged(){const k=JSON.stringify(BIZ_KEYS.map(t=>bizOf(t)&&[bizOf(t).lv,bizOf(t).name,bizOf(t).w]));if(k===bizSeen)return;bizSeen=k;
- for(const t of BIZ_KEYS){if(bizOf(t)){clearPlot(t);buildBizExterior(t);buildBizInterior(t)}}if(typeof NAV!=='undefined')NAV=null;bendAll()}
+ for(const t of BIZ_KEYS){if(bizOf(t)){clearPlot(t);buildBizExterior(t);buildBizInterior(t)}}bizPaths();if(typeof NAV!=='undefined')NAV=null;bendAll()}
 function bizNetInit(base){
  base.child('biz').on('value',x=>{const v=x.val()||{};for(const t of BIZ_KEYS){if(v[t])S.biz[t]=v[t]}bizChanged();bizCredit();if(modalKind==='bizlist'||modalKind==='bizup')mayorBizRefresh()});
  base.child('bizSold').on('value',x=>{const v=x.val()||{},t=v[S.day]||{};if(S.bizSold.d!==S.day)S.bizSold={d:S.day,l:[]};let ch=false;for(const k in t)if(!S.bizSold.l.includes(k)){S.bizSold.l.push(k);ch=true}if(ch)stockClothes()});
@@ -2785,12 +2785,16 @@ function bizCollect(t){if(!isOwner(t))return;if(!bizOpenNow(t)){say(workerName(t
 var plotRect=t=>{const p=BIZPLOT[t];return{x0:p.x-p.w/2,x1:p.x+p.w/2,z0:p.z-p.d/2,z1:p.z+p.d/2}};
 var inRect=(r,x,z,m=0)=>x>r.x0-m&&x<r.x1+m&&z>r.z0-m&&z<r.z1+m;
 var plotCleared={};
-function clearPlot(t){if(plotCleared[t])return;plotCleared[t]=1;const r=plotRect(t),m4=new THREE.Matrix4(),v=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
+function clearPlot(t){if(plotCleared[t])return;plotCleared[t]=1;clearRect(plotRect(t))}
+function clearRect(r){const m4=new THREE.Matrix4(),v=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
  for(let i=trees.length-1;i>=0;i--){const tr=trees[i];if(inRect(r,tr.x,tr.z,.6)){tr.g.visible=false;tr.gone=1;trees.splice(i,1)}}
  for(let i=circles.length-1;i>=0;i--){const c=circles[i];if(!c.biz&&inRect(r,c.x,c.z,.3))circles.splice(i,1)}
  town.traverse(o=>{if(o.userData.deco&&inRect(r,o.position.x,o.position.z,.4)){o.visible=false;o.userData.gone=1}
   if(o.isInstancedMesh&&o.userData.flowers){let ch=false;for(let j=0;j<o.count;j++){o.getMatrixAt(j,m4);m4.decompose(v,q,sc);if(sc.x>0&&inRect(r,v.x,v.z,.5)){sc.set(0,0,0);m4.compose(v,q,sc);o.setMatrixAt(j,m4);ch=true}}if(ch)o.instanceMatrix.needsUpdate=true}});
  if(typeof NAV!=='undefined')NAV=null}
+/* paths to a business appear only once it has opened */
+var BIZPATHS={clothes:[[19,2.5,19,5.5],[19,5.5,35.5,5.5],[35.5,3.25,35.5,5.5]],bowl:[[-24,-22.5,-24,-20]]},bizPathOn={};
+function bizPaths(){for(const t of BIZ_KEYS){if(!bizOf(t)||bizPathOn[t])continue;bizPathOn[t]=1;BIZPATHS[t].forEach((P,i)=>{PATHS.push(P);const[a,b,c,d]=P,h=a===c;strip((a+c)/2,(b+d)/2,Math.hypot(c-a,d-b)+2.5,2.5,h?Math.PI/2:0,.02+i*.0007);clearRect({x0:Math.min(a,c)-1.3,x1:Math.max(a,c)+1.3,z0:Math.min(b,d)-1.3,z1:Math.max(b,d)+1.3})});mapTerrain=null}}
 
 /* ---------- bowling physics: deterministic, skill-based (position, aim, power decide the result) ---------- */
 var BPH={half:.8,ballR:.12,pinR:.06,lieR:.1,L:11,mb:4,mp:1.5,dt:1/240};
