@@ -287,7 +287,8 @@ function create(THREE,spec,opt){opt=opt||{};
  arms[1].userData.hand.add(PR.can);PR.can.position.set(0,-.08,.06);PR.can.rotation.x=Math.PI/2;
  /* held-up catch: built on demand by setFish({c,b,sh,s,st,m,wh}) — head up, side facing out */
  PR.fish=front(new THREE.Group(),.2,.26,.36);PR.fish.scale.setScalar(1.9);
- function setFish(o){const G=PR.fish;while(G.children.length)G.remove(G.children[0]);if(!o)return;
+ function setFish(o){const G=PR.fish,tk=G.userData.tok=(G.userData.tok||0)+1;while(G.children.length)G.remove(G.children[0]);if(!o)return;
+  if(o.img){const k=o.s||1;new THREE.TextureLoader().load(o.img,t=>{if(G.userData.tok!==tk)return;const h=.66*k,w=h*t.image.width/t.image.height,m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.35,side:THREE.DoubleSide,roughness:.85,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.35}));m.position.set(0,o.sh&&o.sh!=='fish'&&o.sh!=='puffer'?0:-.06*k,.12);G.add(m)});G.rotation.z=-.08;return}
   const met=o.m?new THREE.MeshStandardMaterial({color:o.c,roughness:.3,metalness:.25,emissive:o.c,emissiveIntensity:.12}):STD(o.c,.55),bel=STD(o.b||'#f4efe4',.6),wh=STD('#ffffff',.4),bk=STD('#1d1a1a',.3),sh=o.sh||'fish',k=o.s||1,g=new THREE.Group();g.scale.setScalar(k);G.add(g);
   const eye=(x,y,r=.028)=>{for(const z of[-1,1]){mk(S(r,12,10),wh,x,y,z*.055,g);mk(S(r*.55,10,8),bk,x+.004,y,z*(.055+r*.6),g)}};
   if(sh==='fish'){const b=mk(S(.1,20,16),met,0,0,0,g);b.scale.set(1.25,3,.65);const be=mk(S(.1,18,14),bel,.03,-.02,0,g);be.scale.set(1,2.6,.6);

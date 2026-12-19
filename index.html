@@ -127,6 +127,7 @@ body.bowling #joyzone,body.bowling #joy,body.bowling #acts{visibility:hidden}
 #bowlUI .bwrow{display:flex;align-items:center;gap:8px}#bowlUI .bwrow span{font-weight:600;font-size:14px;width:44px;text-align:right;color:#6a5a48}
 @media (orientation:landscape){#bowlUI .bwrow{width:100%;justify-content:center}}
 body.showoff #joyzone,body.showoff #joy,body.showoff #acts{visibility:hidden}
+.fishimg{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;pointer-events:none;box-sizing:border-box}.bgSlot .fishimg{width:80%;height:80%;margin:auto}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
@@ -295,28 +296,28 @@ const FISH=[
  {k:'minnow',n:'Minnow',p:60,w:['river','pond'],r:10,c:'#9fb3a8',s:.6,b:'#e4ebe6',q:'Mini-mum effort, mini-mum reward!'},
  {k:'perch',n:'River Perch',p:90,w:['river'],r:8,c:'#c9b14a',s:.8,b:'#f1e6b8',st:'#8a7a2a',q:'Perched right on my hook!'},
  {k:'dace',n:'Dace',p:120,w:['river'],r:7,c:'#b7c2c9',s:.8,b:'#eef2f4',q:'Time to do the Dace dance!'},
- {k:'crawfish',n:'Crawfish',p:150,w:['river','pond'],r:6,c:'#c8523a',s:1.05,sh:'craw',q:'It\'s crawling with attitude!'},
+ {k:'crawfish',n:'Crawfish',p:150,w:['river','pond'],r:6,c:'#c8523a',s:0.72,sh:'craw',q:'It\'s crawling with attitude!'},
  {k:'trout',n:'Rainbow Trout',p:180,w:['river'],h:[[4,9],[16,21]],r:5,c:'#d98ab0',s:1,b:'#f6e2ea',q:'Every color of awesome!'},
  {k:'catfish',n:'Whisker Catfish',p:260,w:['river','pond'],h:[[19,24],[0,5]],r:4,c:'#6b6255',s:1.15,b:'#a59b8c',wh:1,q:'Purr-fectly whiskery!'},
  {k:'sweetfish',n:'Sweetfish',p:400,w:['river'],h:[[6,18]],r:3,c:'#a8c48a',s:.85,b:'#f0f4e2',q:'Sweet! No, really. It\'s a Sweetfish!'},
  {k:'goldfish',n:'Goldfish',p:460,w:['pond','river'],r:1.2,c:'#f08a24',s:.7,b:'#f7c06a',q:'Not quite gold… but close enough!'},
  {k:'koi',n:'Moon Koi',p:740,w:['pond','river'],h:[[19,24],[0,4]],r:1,c:'#f4f1ea',s:1.1,b:'#ffffff',st:'#e2573a',q:'Don\'t be koi, say hi!'},
- {k:'kingsalmon',n:'King Salmon',p:1500,w:['river'],h:[[5,11],[16,20]],r:1,c:'#d9785a',s:1.35,b:'#f2c7b4',q:'All hail the king of the river!'},
+ {k:'kingsalmon',n:'King Salmon',p:1500,w:['river'],h:[[5,11],[16,20]],r:1,c:'#d9785a',s:1.2,b:'#f2c7b4',q:'All hail the king of the river!'},
  {k:'goldtrout',n:'Golden Trout',p:2500,w:['river'],h:[[4,9],[16,21]],r:.5,c:'#f7cc3a',s:1.05,b:'#fbe38a',m:1,q:'It\'s shining like buried treasure!'},
- {k:'arowana',n:'Silver Arowana',p:3500,w:['river'],h:[[16,24],[0,9]],r:.35,c:'#cfd8dc',s:1.4,b:'#eef2f4',m:1,q:'Sleek, silver, and seriously rare!'},
+ {k:'arowana',n:'Silver Arowana',p:3500,w:['river'],h:[[16,24],[0,9]],r:.35,c:'#cfd8dc',s:1.25,b:'#eef2f4',m:1,q:'Sleek, silver, and seriously rare!'},
  {k:'bluegill',n:'Bluegill',p:100,w:['pond'],r:8,c:'#5f86b0',s:.75,b:'#f0c86a',q:'Blue in the gills, but feeling great!'},
  {k:'carp',n:'Pond Carp',p:140,w:['pond'],r:8,c:'#a9895a',s:1.1,b:'#e2cfa2',q:'Seize the carp!'},
  {k:'popeye',n:'Popeyed Goldfish',p:1100,w:['pond'],h:[[9,16]],r:1,c:'#3a2f3a',s:.7,b:'#6a5a6a',q:'Quit giving me the eye!'},
  {k:'anchovy',n:'Anchovy',p:100,w:['sea'],r:10,c:'#8fa9c4',s:.6,b:'#e8eef4',q:'Pizza topping, anyone?'},
  {k:'mackerel',n:'Horse Mackerel',p:130,w:['sea'],r:9,c:'#7f9bb0',s:.85,b:'#e6edf2',st:'#4a6a80',q:'Holy mackerel!'},
  {k:'bass',n:'Sea Bass',p:170,w:['sea'],r:9,c:'#5d7184',s:1.1,b:'#d6dde2',q:'The sea\'s most frequent visitor!'},
- {k:'squid',n:'Squid',p:200,w:['sea'],h:[[18,24],[0,6]],r:5,c:'#f2d4cf',s:1,sh:'squid',q:'Ink-credible!'},
+ {k:'squid',n:'Squid',p:200,w:['sea'],h:[[18,24],[0,6]],r:5,c:'#f2d4cf',s:0.85,sh:'squid',q:'Ink-credible!'},
  {k:'puffer',n:'Puffer Fish',p:350,w:['sea'],r:4,c:'#e8d27a',s:.85,sh:'puffer',b:'#f7f0d8',q:'Don\'t you puff up at me!'},
- {k:'octopus',n:'Octopus',p:500,w:['sea'],h:[[16,24],[0,9]],r:3,c:'#d9645a',s:1,sh:'octo',q:'Eight arms, and they\'re all waving hi!'},
+ {k:'octopus',n:'Octopus',p:500,w:['sea'],h:[[16,24],[0,9]],r:3,c:'#d9645a',s:0.6,sh:'octo',q:'Eight arms, and they\'re all waving hi!'},
  {k:'clownfish',n:'Clownfish',p:650,w:['sea'],h:[[6,18]],r:2,c:'#f08a3c',s:.65,b:'#f08a3c',st:'#ffffff',q:'Stop clowning around!'},
- {k:'seahorse',n:'Seahorse',p:900,w:['sea'],r:1.2,c:'#f2b8a0',s:1.05,sh:'horse',b:'#f8d6c4',q:'Giddy-up, little buddy!'},
+ {k:'seahorse',n:'Seahorse',p:900,w:['sea'],r:1.2,c:'#f2b8a0',s:0.9,sh:'horse',b:'#f8d6c4',q:'Giddy-up, little buddy!'},
  {k:'snapper',n:'Red Snapper',p:1000,w:['sea'],r:1.2,c:'#e04b3c',s:1.15,b:'#f4b0a6',q:'Oh snap!'},
- {k:'coelacanth',n:'Coelacanth',p:5000,w:['sea'],h:[[19,24],[0,4]],r:.25,c:'#3f5a78',s:1.55,b:'#7f93a8',sp:'#c9d6e2',q:'It\'s older than the dinosaurs… and twice as grumpy!'},
+ {k:'coelacanth',n:'Coelacanth',p:5000,w:['sea'],h:[[19,24],[0,4]],r:.25,c:'#3f5a78',s:1.3,b:'#7f93a8',sp:'#c9d6e2',q:'It\'s older than the dinosaurs… and twice as grumpy!'},
  {k:'boot',n:'Old Boot',p:10,w:['river','pond','sea'],r:2.5,c:'#6d4c3a',junk:1}
 ];
 /* ---------------- beds (10 styles × single/double) ---------------- */
@@ -711,6 +712,7 @@ function drawFlooring(g,ww,h,fl){const tile=fl[0]==='Tile',u=ww/4;g.fillStyle=fl
 const TS=1.25,SIZET=[[6,6,'Small'],[8,6,'Medium'],[10,8,'Large'],[12,10,'Grand']],SIZES=SIZET.map(([c,r,n])=>[c*TS,r*TS,n,c,r]),EXPAND=[0,6000,15000,32000];
 
 function icon(k){const it=ITEMS[k],c=it.c;
+ if(it.kind==='fish'&&!it.junk)return`<img class="fishimg" src="img/fish/${k}.webp" alt="" draggable="false">`;
  if(it.kind==='fish')return`<svg viewBox="0 0 40 24"><path d="M3 12Q14 1 26 8L37 3 35 12 37 21 26 16Q14 23 3 12Z" fill="${c}" stroke="#4a3a2a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="11" r="1.8" fill="#2b2320"/></svg>`;
  if(it.kind==='fruit')return`<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="${c}" stroke="#4a3a2a" stroke-width="1.5"/><path d="M12 6q4-5 8-2-4 4-8 2z" fill="#5aa05a"/></svg>`;
  if(it.kind==='dish')return`<svg viewBox="0 0 24 24"><path d="M3 11h18a9 7 0 0 1-18 0z" fill="#fff6e0" stroke="#4a3a2a" stroke-width="1.5"/><ellipse cx="12" cy="11" rx="8" ry="2.3" fill="${c}"/><path d="M9 7q1.5-2 0-4M14 7q1.5-2 0-4" stroke="#b8a68a" stroke-width="1.3" fill="none"/></svg>`;
@@ -2024,7 +2026,7 @@ function talkMenu(nb){const f=favorLive(nb),L=frLv(nb.n),have=f?favHave(f):0;
  openModal('talk',`<h2>${esc(nb.n)}</h2><p class="sub">${hearts(L)} ${FRL[L][1]} · loves ${likeTxt(nb)}</p>${f?`<p class="note">${esc(nb.n)} asked for ${favName(f.k,f.q)}.</p>`:''}${f&&have>=f.q?`<button class="b big" data-a="favdo" data-v="${esc(nb.n)}">Give ${favName(f.k,f.q)}</button>`:''}<button class="b big${f&&have>=f.q?' alt':''}" data-a="chat" data-v="${esc(nb.n)}">Keep chatting</button><button class="b big alt" data-a="giftpick" data-v="${esc(nb.n)}">Give a gift</button><button class="b big alt" data-a="bye" data-v="${esc(nb.n)}">Bye!</button>`);nb.talk=true}
 function giftPick(nb){openModal('talk',`<h2>Give ${esc(nb.n)} a gift</h2><p class="sub">${S.knowLike[nb.n]?esc(nb.n)+' loves '+LIKEW[nb.likes]+'.':'You haven\'t learned what '+esc(nb.n)+' likes yet.'}</p>${S.inv.length?S.inv.map((s,i)=>`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(ITEMS[s.k].n)}</b>${s.n>1?' ×'+s.n:''}</div><button class="b" data-a="give" data-v="${esc(nb.n)}|${i}">Give</button></div>`).join(''):'<p class="note">Your bag is empty.</p>'}<button class="b big alt" data-a="chat" data-v="${esc(nb.n)}">Never mind</button>`);nb.talk=true}
 let SHOW=null;
-function fishLook(f){return f?{c:f.c,b:f.b,sh:f.sh,s:f.s,st:f.st,sp:f.sp,m:f.m,wh:f.wh}:null}
+function fishLook(f){return f?{img:f.junk?null:`img/fish/${f.k}_up.webp`,c:f.c,b:f.b,sh:f.sh,s:f.s,st:f.st,sp:f.sp,m:f.m,wh:f.wh}:null}
 function showOff(f){SHOW={f};document.body.classList.add('showoff');me.crit.ch.setFish(fishLook(f));cine={pts:[],wait:1e9,cb:null,face:0};const big=f.p>1500,an=/^[AEIOU]/.test(f.n)?'an':'a';
  setTimeout(()=>{if(!SHOW)return;sfx('yay');say(S.me.name,[`${big?'Whoa! ':''}I caught ${an} *${f.n}*!\n${f.q||''}`],()=>{SHOW=null;document.body.classList.remove('showoff');if(cine&&cine.wait>1e8)cine=null;me.crit.ch.talk(false)});me.crit.ch.talk(true);setTimeout(()=>me.crit.ch.talk(false),1600)},450)}
 function showCatch(f){const rare=f.r<=1.2;openModal('catch',`<div class="catch"><div class="big">${icon(f.k)}</div><h2>${f.junk?'Oh… an '+esc(f.n):'You caught a '+esc(f.n)+'!'}</h2><p class="sub">${rare?'A rare one! ':''}Hazel will pay ${f.p.toLocaleString()} bells for it.</p><button class="b big" data-a="close">Nice!</button></div>`)}
