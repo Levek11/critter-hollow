@@ -105,6 +105,38 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 
 <style>
 #bag{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif}
+/* café order ticket */
+#cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
+#ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
+#cafeT.open #ctDots{opacity:1}
+#ctPanel{position:absolute;inset:0;overflow:auto;display:flex;gap:18px;padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));box-sizing:border-box;max-width:960px;margin:0 auto;transform:translateY(30px);opacity:0;transition:transform .32s cubic-bezier(.25,1.1,.35,1),opacity .25s}
+#cafeT.open #ctPanel{transform:none;opacity:1}
+.ctL{flex:1.9;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ctHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctHead h2{margin:0;font-size:26px;color:#fff;text-shadow:0 2px 0 #c45f1c}
+.ctChip{background:#fff6e0;border-radius:14px;padding:3px 10px;font-size:13px;font-weight:600}
+.ctX{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff6e0;color:#4a3a2a;font:700 20px Fredoka,sans-serif;box-shadow:0 4px 0 #c45f1c;cursor:pointer}
+.ctGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ctTile{border:0;background:#fff6e0;border-radius:22px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 5px 0 #c45f1c;color:#4a3a2a;font-family:inherit;cursor:pointer;position:relative}
+.ctTile:active{transform:translateY(3px);box-shadow:0 2px 0 #c45f1c}
+.ctTile.sel{background:#fff1c9;outline:4px solid #fff;outline-offset:-4px}
+.ctTile:disabled{opacity:.55;cursor:default}
+.ctTile .ci{width:60px;height:60px;border-radius:50%;background:#fbe3c2;display:grid;place-items:center}.ctTile .ci svg{width:44px;height:40px}
+.ctTile b{font-size:14px;font-weight:600}.ctTile small{font-size:13px;font-weight:500}
+.ctTile .q{position:absolute;top:-6px;right:-4px;background:#e0574a;color:#fff;font-size:13px;font-weight:700;border-radius:12px;padding:1px 8px}
+.ctInfo{background:rgba(255,246,224,.95);border-radius:16px;padding:8px 14px;font-size:14px;display:flex;gap:10px;align-items:center;min-height:30px}.ctInfo svg{width:28px;height:26px}
+.ctT{flex:1;min-width:230px;background:#fffdf6;box-shadow:0 6px 0 rgba(120,50,10,.35);display:flex;flex-direction:column;padding:16px 18px 12px;box-sizing:border-box;transform:rotate(1.2deg);align-self:stretch}
+.ctT h3{margin:0;text-align:center;font-size:18px;letter-spacing:1px}
+.ctSub{text-align:center;font-size:12px;color:#7a6a58;margin-bottom:8px}
+.ctLines{border-top:2px dashed #d8c3a0;padding-top:8px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.ctLine{display:flex;align-items:center;gap:6px}.ctLine span:first-child{flex:1}
+.ctLine button{width:30px;height:30px;border-radius:50%;border:0;background:#f3e4c8;color:#8a4a2a;font:700 15px Fredoka,sans-serif;cursor:pointer}
+.ctSum{margin-top:auto;border-top:2px dashed #d8c3a0;padding-top:8px;font-size:13px;color:#6b5a48}
+.ctTot{display:flex;justify-content:space-between;font-weight:700;font-size:18px;margin:4px 0 10px}
+.ctBtns{display:flex;gap:8px}.ctBtns button{flex:1;min-height:44px;border-radius:22px;border:0;font:600 15px Fredoka,sans-serif;cursor:pointer}
+.ctBtns .eat{background:#5a9e5e;color:#fff}.ctBtns .go{background:#4a3a2a;color:#fff6e0}.ctBtns button:disabled{opacity:.45;cursor:default}
+@media (orientation:portrait){#ctPanel{flex-direction:column;padding-top:calc(60px + env(safe-area-inset-top))}.ctL{flex:none}.ctT{flex:none;transform:none}}
+@media (max-height:440px){.ctTile{padding:7px 6px 6px}.ctTile .ci{width:48px;height:48px}.ctTile .ci svg{width:36px;height:32px}.ctGrid{gap:10px}.ctHead h2{font-size:22px}#ctPanel{padding-right:calc(70px + env(safe-area-inset-right))}}
 #bagDots{position:absolute;inset:0;background:radial-gradient(circle,#fff2d2 15px,transparent 16px) 0 0/58px 58px,radial-gradient(circle,#fff2d2 15px,transparent 16px) 29px 29px/58px 58px,#e9b34c;clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}
 #bagPanel{--s:min(56px,calc((94vw - 44px - 50px)/5.5));position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));width:min(700px,94vw);max-height:calc(100vh - 90px);transform:translate(-50%,115%);transition:transform .34s cubic-bezier(.25,1.1,.35,1);background:#f29a2e;border:6px solid #fff0c2;border-radius:30px;box-shadow:0 6px 0 rgba(120,60,10,.25);padding:16px 16px 14px;box-sizing:border-box}
 #bag.open #bagPanel{transform:translate(-50%,0)}
@@ -197,6 +229,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 }
 </style>
 <div id="modal" class="hide"><div class="sheet" id="sheet"></div></div>
+<div id="cafeT" class="hide"><div id="ctDots"></div><div id="ctPanel"></div></div>
 <div id="bag" class="hide"><div id="bagDots"></div><div id="bagPanel"></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -1612,7 +1645,7 @@ function say(name,lines,done){dlgQ=lines.slice();dlgDone=done||null;$('dlgN').te
 $('dlg').addEventListener('pointerdown',e=>{e.preventDefault();if(!typeDone()){typeFinish();return}if(dlgQ.length){const t=dlgQ.shift();typeLine(t);lip($('dlgN').textContent,t);sfx('pop')}else{$('dlg').classList.add('hide');unlip();const d=dlgDone;dlgDone=null;d&&d()}});
 let modalKind=null;
 function openModal(kind,html,clear){modalKind=kind;$('sheet').className='sheet'+(kind==='map'?' mapsheet':'');$('sheet').innerHTML=html;$('modal').classList.toggle('clear',!!clear);$('modal').classList.remove('hide')}
-function closeModal(){NB.forEach(n=>n.talk=false);MT.talk=false;if(modalKind==='bag')bagClose();modalKind=null;$('modal').classList.add('hide');$('sheet').innerHTML=''}
+function closeModal(){if(modalKind==='cafe'){closeCafeT();return}NB.forEach(n=>n.talk=false);MT.talk=false;if(modalKind==='bag')bagClose();modalKind=null;$('modal').classList.add('hide');$('sheet').innerHTML=''}
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal')&&modalKind&&modalKind!=='creator')closeModal()});
 const busy=()=>!!cine||!!meal||!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
 function fade(text,mid){$('fadeT').textContent=text;$('fade').classList.remove('hide');requestAnimationFrame(()=>$('fade').classList.add('on'));setTimeout(()=>{mid&&mid();hud()},900);setTimeout(()=>{$('fade').classList.remove('on')},1700)}
@@ -1956,13 +1989,26 @@ function showCatch(f){const rare=f.r<=1.2;openModal('catch',`<div class="catch">
 const coffeeLeft=()=>S.cafe.d===S.day?Math.max(0,2-S.cafe.c):2;
 function cafeHello(){const h=S.mins/60,n=S.me.name;if(h<10)return`Good morning, ${n}! The coffee's fresh.`;if(h>=19)return`Evening, ${n}! We close at 10, so order up.`;return[`Welcome to the café, ${n}! What can I get you?`,`Back again? The pancakes are extra fluffy today.`,`Hi ${n}! Take a seat anywhere. Well, after you order.`][Math.floor(Math.random()*3)]}
 let cart=[];const CARTMAX=4,cartCost=()=>cart.reduce((a,k)=>a+CAFE.find(d=>d.k===k).cost,0);
-function openCafe(){const tot=cartCost(),left=S.bells-tot,cof=cart.filter(k=>k==='coffee').length;
- const rows=CAFE.map(d=>{const n=cart.filter(k=>k===d.k).length,cant=left<d.cost||cart.length>=CARTMAX||(d.k==='coffee'&&cof>=coffeeLeft());
-  return`<div class="row"><div class="ico">${icon(d.k)}</div><div class="nm"><b>${esc(d.n)}</b> <span class="pr">${d.cost}</span>${n?` <span class="qty">×${n}</span>`:''}<br><small>${[d.fill?'+'+d.fill+' food':'',d.en?'+'+d.en+' energy':''].filter(Boolean).join(' · ')}${d.k==='coffee'?` · ${coffeeLeft()} left today`:''}</small></div><button class="b" data-a="cadd" data-v="${d.k}" ${cant?'disabled':''}>Add</button></div>`}).join('');
- const tray=cart.length?`<div class="tray">${cart.map((k,i)=>`<button class="tchip" data-a="crem" data-v="${i}">${icon(k)}<span>×</span></button>`).join('')}</div>`:'<p class="note" style="margin:4px 0 6px">Add up to 4 things, then eat at a table or take it to go.</p>';
- openModal('cafe',`<h2>Waddles Café</h2><p class="sub">You have ${S.bells.toLocaleString()} bells · Food ${Math.round(S.needs.hunger)}% · Energy ${Math.round(S.needs.energy)}%</p>${rows}
- <div class="ofoot"><div><b>Your order</b>${cart.length?` · <span class="pr">${tot.toLocaleString()} bells</span>`:''}</div>${tray}
- <div class="obtn"><button class="b" data-a="ceat" ${cart.length?'':'disabled'}>Eat here</button><button class="b alt" data-a="cgo" ${cart.length?'':'disabled'}>To go</button><button class="b alt" data-a="cclose">${cart.length?'Cancel':'Bye!'}</button></div></div>`)}
+let ctSel=null;
+function openCafe(){modalKind='cafe';const tot=cartCost(),left=S.bells-tot,cof=cart.filter(k=>k==='coffee').length,el=$('cafeT');
+ const tiles=CAFE.map(d=>{const n=cart.filter(k=>k===d.k).length,cant=left<d.cost||cart.length>=CARTMAX||(d.k==='coffee'&&cof>=coffeeLeft());
+  return`<button class="ctTile${ctSel===d.k?' sel':''}" data-a="cadd" data-v="${d.k}" ${cant?'disabled':''} aria-label="${esc(d.n)}, ${d.cost} bells">${n?`<span class="q">×${n}</span>`:''}<span class="ci">${icon(d.k)}</span><b>${esc(d.n)}</b><small>${d.cost} bells</small></button>`}).join('');
+ const fx=d=>[d.fill?'+'+d.fill+' food':'',d.en?'+'+d.en+' energy':''].filter(Boolean).join(' · ');
+ const sd=ctSel&&CAFE.find(d=>d.k===ctSel);
+ const info=sd?`${icon(sd.k)}<b>${esc(sd.n)}</b><span>${fx(sd)}</span>`:`<span>Tap a treat to add it to your order. Up to ${CARTMAX}.</span>`;
+ const lines=cart.map((k,i)=>`<div class="ctLine"><span>${esc(CAFE.find(d=>d.k===k).n)}</span><span>${CAFE.find(d=>d.k===k).cost}</span><button data-a="crem" data-v="${i}" aria-label="Remove">×</button></div>`).join('')+(cart.length<CARTMAX?`<div class="ctLine" style="color:#9a8a78"><span>${CARTMAX-cart.length} more spot${CARTMAX-cart.length>1?'s':''}</span></div>`:'');
+ const g=cart.reduce((a,k)=>{const d=CAFE.find(x=>x.k===k);a[0]+=d.fill||0;a[1]+=d.en||0;return a},[0,0]);
+ const t=S.mins/60,hh=Math.floor(t)%12||12,mm=String(Math.floor(S.mins%60/10)*10).padStart(2,'0');
+ $('ctPanel').innerHTML=`<div class="ctL"><div class="ctHead"><h2>Waddles Cafe</h2><span class="ctChip">Coffee: ${coffeeLeft()} left today</span><span class="ctChip">You have ${S.bells.toLocaleString()} bells</span><button class="ctX" data-a="cclose" aria-label="Close">×</button></div>
+  <div class="ctGrid">${tiles}</div><div class="ctInfo">${info}</div></div>
+  <div class="ctT"><h3>ORDER</h3><div class="ctSub">Order for ${esc(S.me.name)} · ${hh}:${mm} ${t<12?'a.m.':'p.m.'}</div><div class="ctLines">${lines}</div>
+  <div class="ctSum">${[g[0]?'+'+g[0]+' food':'',g[1]?'+'+g[1]+' energy':''].filter(Boolean).join(' · ')||'Your food and energy now: '+Math.round(S.needs.hunger)+'% · '+Math.round(S.needs.energy)+'%'}</div>
+  <div class="ctTot"><span>Total</span><span>${tot.toLocaleString()} bells</span></div>
+  <div class="ctBtns"><button class="eat" data-a="ceat" ${cart.length?'':'disabled'}>Eat here</button><button class="go" data-a="cgo" ${cart.length?'':'disabled'}>To go</button></div></div>`;
+ if(el.classList.contains('hide')){el.classList.remove('hide');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('open')))}}
+function closeCafeT(){const el=$('cafeT');el.classList.remove('open');setTimeout(()=>{if(!el.classList.contains('open'))el.classList.add('hide')},280);if(modalKind==='cafe')modalKind=null}
+/* "a Hot Cocoa, 2 Berry Muffins and an Acorn Coffee" */
+function orderWords(items){const c={};items.forEach(k=>c[k]=(c[k]||0)+1);const w=Object.keys(c).map(k=>{const n=ITEMS[k].n;return c[k]>1?`${c[k]} ${n}s`:`${/^[AEIOU]/i.test(n)?'an':'a'} ${n}`});return w.length>1?w.slice(0,-1).join(', ')+' and '+w[w.length-1]:w[0]}
 /* sit at a free table and eat the order */
 const SEATY=.31;let meal=null;const camLook=new THREE.Vector3(),camV=new THREE.Vector3();let camInit2=false;
 function cafeSeats(){const o=[];for(const[x,z]of CAFE_TABLES)for(const s of[-1,1])o.push({tx:x,tz:z,s,x,z:z+s*.98});return o}
@@ -2008,15 +2054,19 @@ function openNews(){const rows=[[`Hazel's Goods`,`Hazel buys fish & fruit, sells
  const res=NB.map(n=>`${esc(n.n)} the ${n.sp}`).join(', ');const lot=movedIn<0?'<p class="note">Someone is moving into the empty lot soon!</p>':'';
  openModal('news',`<h2>Notice board</h2><p class="sub">Critter Hollow</p>${rows.map(([a,b])=>`<div class="stat"><b>${a}</b><br><small>${b}</small></div>`).join('')}<h3>Neighbors</h3><p>${res}.</p>${lot}<button class="b big alt" data-a="close">Close</button>`)}
 const H={
- cadd:v=>{const d=CAFE.find(x=>x.k===v);if(!d||cart.length>=CARTMAX||S.bells-cartCost()<d.cost)return;cart.push(v);sfx('pop');openCafe()},
+ cadd:v=>{const d=CAFE.find(x=>x.k===v);if(!d||cart.length>=CARTMAX||S.bells-cartCost()<d.cost)return;cart.push(v);ctSel=v;sfx('pop');openCafe()},
  crem:v=>{cart.splice(+v,1);sfx('pop');openCafe()},
- cclose:()=>{cart=[];closeModal()},
- cgo:()=>{if(!cart.length)return;const tot=cartCost();if(S.bells<tot)return;const got=[];for(const k of cart){if(!addItem(k))break;got.push(k)}
+ cclose:()=>{cart=[];ctSel=null;closeCafeT();say(BARISTA,[['No problem! Come back anytime.','Maybe next time! Have a cozy day.','Alright! I\'ll be right here.'][Math.floor(Math.random()*3)]])},
+ cgo:()=>{if(!cart.length)return;const tot0=cartCost();if(S.bells<tot0)return;const items=cart.slice();closeCafeT();ctSel=null;
+  say(BARISTA,[`${orderWords(items)}, to go!`.replace(/^./,c=>c.toUpperCase()),`That comes to ${tot0.toLocaleString()} bells. Here you go, enjoy!`],()=>H.cgo2())},
+ cgo2:()=>{const tot=cartCost();if(S.bells<tot)return;const got=[];for(const k of cart){if(!addItem(k))break;got.push(k)}
   if(!got.length){toast('Your bag is full!');return}addBells(-got.reduce((a,k)=>a+CAFE.find(d=>d.k===k).cost,0));sfx('coin');save();hud();
-  const missed=cart.length-got.length;cart=[];closeModal();toast(missed?`Your bag filled up. ${got.length} went in your bag, the rest was refunded.`:got.length>1?'Your order is in your bag.':`${ITEMS[got[0]].n} is in your bag.`)},
+  const missed=cart.length-got.length;cart=[];toast(missed?`Your bag filled up. ${got.length} went in your bag, the rest was refunded.`:got.length>1?'Your order is in your bag.':`${ITEMS[got[0]].n} is in your bag.`)},
  ceat:()=>{if(!cart.length||meal)return;const tot=cartCost();if(S.bells<tot)return;
   if(S.needs.hunger>=97&&!cart.some(k=>ITEMS[k].en&&S.needs.energy<97&&(k!=='coffee'||coffeeLeft()))){toast("You're too full to eat here. Try “To go”!");return}
-  const items=cart.slice();closeModal();if(!startMeal(items)){toast('Every table is taken right now.');openCafe();return}cart=[];addBells(-tot);sfx('coin');save();hud()},
+  const items=cart.slice();closeCafeT();ctSel=null;
+  say(BARISTA,[`Alright! That's ${orderWords(items)}.`,`That comes to ${tot.toLocaleString()} bells. Find a seat and I'll bring it right over!`],()=>{
+   if(!startMeal(items)){toast('Every table is taken right now.');openCafe();return}cart=[];addBells(-tot);sfx('coin');save();hud()})},
  mchat:()=>{closeModal();say(MAYOR,[MAYOR_L[Math.floor(Math.random()*MAYOR_L.length)].replace(/\{n\}/g,S.me.name)],mayorMenu)},
  mnews:()=>openNews(),
  close:()=>{closeModal();bagSel=-1},
@@ -2090,6 +2140,7 @@ const H={
 };
 $('bagPanel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(bagSel>=0&&!e.target.closest('.bgPop')){bagSel=-1;openBag()}return}H[b.dataset.a]&&H[b.dataset.a](b.dataset.v)});
 $('bagDots').addEventListener('click',()=>{if(bagOpen)closeModal()});
+$('ctPanel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;H[b.dataset.a]&&H[b.dataset.a](b.dataset.v)});
 $('sheet').addEventListener('click',e=>{const mi=e.target.closest('.mi');if(mi&&modalKind==='map'){H.mapsel(mi.dataset.k);return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;H[b.dataset.a]&&H[b.dataset.a](b.dataset.v)});
 $('mapBtn').onclick=()=>{if(!S.me||busy())return;mapSel=null;openMap()};
 $('bagBtn').onclick=()=>{if(!S.me||busy())return;bagSel=-1;openBag()};
