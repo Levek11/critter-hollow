@@ -105,6 +105,25 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 
 <style>
 #bag{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif}
+/* businesses */
+.bizcard{display:flex;gap:12px;align-items:flex-start;background:var(--paper2);border-radius:18px;padding:10px;margin:8px 0}.bizcard.off{opacity:.7}
+.bizcard img{width:150px;height:94px;object-fit:cover;border-radius:12px;background:#cfe6d8;flex:none}
+.bizcard h3{margin:0 0 2px}.bizcard p{margin:4px 0;font-size:14px}.bizcard .b{margin-top:4px}
+.bizfacts{display:flex;flex-wrap:wrap;gap:6px}.bizfacts span{background:#fff;border-radius:10px;padding:2px 8px;font-size:13px}
+@media (max-width:520px){.bizcard{flex-direction:column}.bizcard img{width:100%;height:auto;aspect-ratio:16/10}}
+.bizup{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}.bizup div{background:var(--paper2);border-radius:14px;padding:8px 14px;text-align:center;display:flex;flex-direction:column}.bizup .arr{background:none;font-size:24px}.bizup b{font-size:20px}
+#bowlUI{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}#bowlUI.hide{display:none}
+#bowlUI .bwsc{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff6e0;border-radius:14px;border-collapse:separate;border-spacing:0;box-shadow:0 4px 0 rgba(74,58,42,.25);font-size:14px;overflow:hidden}
+#bowlUI .bwsc th,#bowlUI .bwsc td{padding:3px 9px;text-align:center;border-left:1px solid #ead9b8}#bowlUI .bwsc th:first-child{text-align:left;border-left:0;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bowlUI .bwsc td{min-width:30px;font-weight:700}#bowlUI .bwsc td small{display:block;font-weight:500;font-size:11px;color:#8a7a68}#bowlUI .bwsc tr.on th{color:#c8463a}#bowlUI .bwsc .tot{background:#f3e4c8}
+#bowlUI .bwmsg{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-size:44px;font-weight:700;color:#fff;text-shadow:0 3px 0 #c8463a,0 0 12px rgba(0,0,0,.25)}
+#bowlUI .bwbar{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(255,246,224,.95);border-radius:24px;padding:8px 10px;pointer-events:auto;box-shadow:0 4px 0 rgba(74,58,42,.25);max-width:96vw;flex-wrap:wrap;justify-content:center}
+#bowlUI .bwstep{display:flex;flex-direction:column;font-weight:600;font-size:15px;padding:0 6px;min-width:150px}#bowlUI .bwstep small{font-weight:500;font-size:12px;color:#8a7a68}
+#bowlUI button{min-width:48px;height:48px;border-radius:24px;border:0;background:#f3e4c8;color:#4a3a2a;font:700 18px Fredoka,sans-serif;touch-action:none;cursor:pointer}#bowlUI button.go{background:#5a9e5e;color:#fff;padding:0 22px}#bowlUI button.q{background:transparent;font-size:14px;color:#8a7a68;min-width:0;padding:0 8px}
+#bowlUI .bwpow{width:160px;height:18px;border-radius:9px;background:linear-gradient(90deg,#9cd08a,#f2c94a,#e0574a);overflow:hidden;position:relative}#bowlUI .bwpow i{position:absolute;right:0;top:0;bottom:0;background:#e9dcc2}
+.bwfs{display:flex;gap:6px;justify-content:center;margin:8px 0}.bwf{background:var(--paper2);border-radius:12px;padding:4px 10px;display:flex;flex-direction:column;align-items:center;font-size:13px}.bwf b{font-size:16px}
+body.bowling #joyzone,body.bowling #joy,body.bowling #acts{visibility:hidden}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -1314,7 +1333,7 @@ function cliffForest(){
 }
 cliffForest();
 // rocks & lamps
-for(const[x0,z0,s]of[[-16.5,-17,.7],[11.5,12.5,.5],[29,17,.8],[-24.5,3.5,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3});}
+for(const[x0,z0,s]of[[-16.5,-17,.7],[11.5,12.5,.5],[29,17,.8],[-24.5,3.5,.6]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.userData.deco=1;r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3});}
 /* street lamps (classic bronze, from the lamp sheet) — glass glows and a soft pool of light at night */
 const LAMPS=[[9,-14.5],[-17,17.5],[-16.5,-5],[-4.5,3],[8,17.5],[24.5,-4.5],[19.5,-24.5],[-14.5,-25.5],[-30.5,-25.5]],lampGlows=[];
 const lampGlowTex=canvasTex(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,214,130,1)');g.addColorStop(.3,'rgba(255,200,115,.7)');g.addColorStop(.65,'rgba(255,186,100,.25)');g.addColorStop(1,'rgba(255,180,90,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
@@ -1328,9 +1347,9 @@ function makeStreetLamp(x,z){const g=new THREE.Group(),bz=M('#4e3d2f'),bz2=M('#6
  for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4,f=mesh(box(.035,.48,.035),bz,Math.sin(a)*.18,2.34,Math.cos(a)*.18);f.rotation.set(Math.cos(a)*.15,0,-Math.sin(a)*.15);g.add(f)}
  add(cyl(.3,.27,.07,4),bz,2.6,Math.PI/4);add(cyl(.08,.29,.2,4),bz2,2.73,Math.PI/4);add(sph(.075,10,8),bz,2.9);add(cyl(.03,.05,.08,8),bz,2.83);
  if(WINTER){add(cyl(.1,.32,.13,4),SNOWM,2.745,Math.PI/4);add(sph(.09,8,6),SNOWM,2.95);add(cyl(.2,.21,.03,12),SNOWM,.955);add(cyl(.33,.34,.03,8),SNOWM,.255,oc)}
- g.traverse(o=>{if(o.isMesh)o.castShadow=true});const out=mergeStatic(g);out.position.set(x,0,z);town.add(out);circles.push({x,z,r:.62});
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});const out=mergeStatic(g);out.userData.deco=1;out.position.set(x,0,z);town.add(out);circles.push({x,z,r:.62});
  const glow=new THREE.Mesh(new THREE.CircleGeometry(3.2,28),new THREE.MeshBasicMaterial({map:lampGlowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
- glow.rotation.x=-Math.PI/2;glow.position.set(x,.05,z);glow.renderOrder=2;glow.visible=false;bend(glow.material);town.add(glow);lampGlows.push(glow)}
+ glow.rotation.x=-Math.PI/2;glow.position.set(x,.05,z);glow.userData.deco=1;glow.renderOrder=2;glow.visible=false;bend(glow.material);town.add(glow);lampGlows.push(glow)}
 for(const[x,z]of LAMPS)makeStreetLamp(tc(x),tc(z));
 const lotSign=new THREE.Group();
 // flowers (9 kinds from the flower sheet, instanced per kind and part)
@@ -1364,7 +1383,7 @@ function flowerProto(k){const B=[],C=[],G=[],S=new THREE.SphereGeometry(1,8,6),C
  FLOWERS.forEach((F,fi)=>{const L=per[fi];if(!L.length)return;const P=flowerProto(F.k),bm=new THREE.MeshLambertMaterial({color:'#ffffff'}),bI=new THREE.InstancedMesh(P.bloom,bm,L.length),gI=new THREE.InstancedMesh(P.green,greenM,L.length),cI=P.center?new THREE.InstancedMesh(P.center,M(F.mid||'#f2b52c'),L.length):null;
   const q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
   L.forEach((f,j)=>{q.setFromAxisAngle(up,f.ry);v.set(f.x,0,f.z);sc.setScalar(f.s);m.compose(v,q,sc);bI.setMatrixAt(j,m);gI.setMatrixAt(j,m);if(cI)cI.setMatrixAt(j,m);bI.setColorAt(j,c.set(f.col))});
-  for(const o of[bI,gI,cI])if(o){o.castShadow=false;o.receiveShadow=true;town.add(o)}})}
+  for(const o of[bI,gI,cI])if(o){o.castShadow=false;o.receiveShadow=true;o.userData.flowers=1;town.add(o)}})}
 
 /* ---------------- Hazel ---------------- */
 const KS=.88;
@@ -1372,7 +1391,7 @@ const KS=.88;
 let blobIn=false;const blobs=[],blobTex=canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(40,25,15,.55)');r.addColorStop(.55,'rgba(40,25,15,.32)');r.addColorStop(1,'rgba(40,25,15,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
 const blobMat=new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});
 function addBlob(parent,w,d,y=.015,always){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),blobMat);m.rotation.x=-Math.PI/2;m.position.y=y;m.renderOrder=1;m.userData.always=!!always;m.visible=!!always||blobIn;parent.add(m);if(!always)blobs.push(m);return m}
-function makeKit(id,outfit,opt){if(!ROSTER[id])id='gus';const sp=ROSTER[id],ch=CritterKit.create(THREE,sp,Object.assign({noLine:true},opt||{}));ch.setOutfit(clamp(outfit|0,0,sp.outfits.length-1));ch.root.scale.multiplyScalar(KS);ch.state.emotes=false;
+function makeKit(id,outfit,opt){if(!ROSTER[id])id='gus';const sp=ROSTER[id],ch=CritterKit.create(THREE,sp,Object.assign({noLine:true},opt||{}));if(outfit&&typeof outfit==='object')ch.setOutfitObj(outfit);else ch.setOutfit(clamp(outfit|0,0,sp.outfits.length-1));ch.root.scale.multiplyScalar(KS);ch.state.emotes=false;
  ch.root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const sc=o.scale,r=g.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z);o.castShadow=r>.13&&!(o.material&&o.material.transparent);o.receiveShadow=false});
  addBlob(ch.root,.95/KS,.8/KS,.032/KS);
  const w={id,g:ch.root,ch,head:ch.head,pose:'idle',set(p){if(this.pose!==p){this.pose=p;ch.setPose(p)}},tick(dt,T){ch.update(dt,T)}};return w}
@@ -1401,7 +1420,7 @@ const GMS=.6,realDate=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getM
 let CLK=null;
 function clockAt(c){const t=c.mins+Math.max(0,(Date.now()-c.at)/1000*GMS);return{day:c.day+Math.floor(t/1440),mins:t%1440}}
 function clockLogin(c){if(c&&c.at&&c.date===realDate()){CLK=c;return false}const d=(c&&c.day)||S.day||1;CLK={day:d+(c?1:0),mins:420,at:Date.now(),date:realDate()};return true}
-function clockTick(){if(!CLK)return;if(S.me&&S.pdLast!==S.day){S.pdLast=S.day;S.pd=(S.pd||S.day)+1}const c=clockAt(CLK),up=c.day>S.day;S.mins=c.mins;if(c.day!==S.day){S.day=c.day;if(up){refreshTrees();if(S.me&&S.mins<600)toast('Good morning!')}}}
+function clockTick(){if(!CLK)return;if(typeof bizCredit==='function'&&S.me)setTimeout(bizCredit,0);if(S.me&&S.pdLast!==S.day){S.pdLast=S.day;S.pd=(S.pd||S.day)+1}const c=clockAt(CLK),up=c.day>S.day;S.mins=c.mins;if(c.day!==S.day){S.day=c.day;if(up){refreshTrees();if(S.me&&S.mins<600)toast('Good morning!')}}}
 clockLogin(S.clk||null);if(TPARAM!=null){CLK.mins=TPARAM;CLK.at=Date.now()}S.clk=CLK;{const c=clockAt(CLK);S.day=c.day;S.mins=c.mins}
 const asleep=()=>{const h=S.mins/60;return h>=22||h<6};
 
@@ -1582,7 +1601,7 @@ function addSil(c,col){const hm=col?silHull(col):silHullMe;const list=[];c.g.tra
 const silRay=new THREE.Raycaster(),silV=new THREE.Vector3();let silT=0;
 function hiddenBehind(x,y,z){silV.set(x,y,z);const d=camera.position.distanceTo(silV);silRay.set(camera.position,silV.clone().sub(camera.position).normalize());silRay.far=d-.45;const live=occMeshes.filter(o=>{let p=o,top=o;while(p){if(!p.visible)return false;top=p;p=p.parent}return top===scene});return silRay.intersectObjects(live,false).length>0}
 function setSil(c,on){if(!c||!c.sil||c.silOn===on)return;c.silOn=on;for(const m of c.sil)m.visible=on}
-function rebuildMe(o){o=o||DEF;if(me.crit){me.crit.g.parent&&me.crit.g.parent.remove(me.crit.g)}me.crit=addSil(makeKit(o.c||LEG[o.sp]||'gus',o.o|0));scene.add(me.crit.g);bendAll()}
+function rebuildMe(o){o=o||DEF;if(me.crit){me.crit.g.parent&&me.crit.g.parent.remove(me.crit.g)}me.crit=addSil(makeKit(o.c||LEG[o.sp]||'gus',outfitArg(o.c||LEG[o.sp]||'gus',o.o,o.cl)));scene.add(me.crit.g);bendAll()}
 rebuildMe(S.me&&S.me.c?S.me:DEF);
 
 /* fishing gear */
@@ -1619,7 +1638,7 @@ function talkOcclude(dt,on){if(!on){if(talkHidden.size){for(const o of talkHidde
   for(const t of tg){if(segDist(b,cam,t)<b.r*.85){keep.add(o);break}}});
  for(const o of talkHidden)if(!keep.has(o)){o.visible=true;talkHidden.delete(o)}
  for(const o of keep)if(o.visible||talkHidden.has(o)){o.visible=false;talkHidden.add(o)}}
-function speakerFor(name){if(name==='Hazel')return hazel;if(name==='Rocco')return INT.bank&&INT.bank.npc;if(name===MAYOR)return mayorOut()&&loc==='town'?MT.c:INT.hall&&INT.hall.npc;if(name===BARISTA)return INT.cafe&&INT.cafe.npc;const nb=NB.find(n=>n.n===name);return nb?nb.c:null}
+function speakerFor(name){if(typeof BIZ_KEYS!=='undefined'&&BIZ_KEYS)for(const t of BIZ_KEYS)if(bizOf(t)&&INT[t]&&workerName(t)===name)return INT[t].npc;if(name==='Hazel')return hazel;if(name==='Rocco')return INT.bank&&INT.bank.npc;if(name===MAYOR)return mayorOut()&&loc==='town'?MT.c:INT.hall&&INT.hall.npc;if(name===BARISTA)return INT.cafe&&INT.cafe.npc;const nb=NB.find(n=>n.n===name);return nb?nb.c:null}
 function lip(name,text){if(talker){talker.ch.talk(false)}clearTimeout(talkTO);talker=speakerFor(name);if(!talker)return;talkCam=talker;talker.ch.setExpr('happy');talker.ch.talk(true);const w=talker;talkTO=setTimeout(()=>{w.ch.talk(false)},Math.min(3200,400+String(text).length*38))}
 function unlip(){clearTimeout(talkTO);if(talker){talker.ch.talk(false);talker.ch.setExpr('neutral')}talker=null}
 /* dialogue: Animal Crossing-style typed text */
@@ -1647,7 +1666,7 @@ let modalKind=null;
 function openModal(kind,html,clear){modalKind=kind;$('sheet').className='sheet'+(kind==='map'?' mapsheet':'');$('sheet').innerHTML=html;$('modal').classList.toggle('clear',!!clear);$('modal').classList.remove('hide')}
 function closeModal(){if(modalKind==='cafe'){closeCafeT();return}NB.forEach(n=>n.talk=false);MT.talk=false;if(modalKind==='bag')bagClose();modalKind=null;$('modal').classList.add('hide');$('sheet').innerHTML=''}
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal')&&modalKind&&modalKind!=='creator')closeModal()});
-const busy=()=>!!cine||!!meal||!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
+const busy=()=>!!BG||!!cine||!!meal||!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
 function fade(text,mid){$('fadeT').textContent=text;$('fade').classList.remove('hide');requestAnimationFrame(()=>$('fade').classList.add('on'));setTimeout(()=>{mid&&mid();hud()},900);setTimeout(()=>{$('fade').classList.remove('on')},1700)}
 function hud(){$('bells').textContent=S.bells.toLocaleString();const nh=$('nh'),ne=$('ne');nh.style.width=S.needs.hunger+'%';ne.style.width=S.needs.energy+'%';nh.classList.toggle('low',S.needs.hunger<25);ne.classList.toggle('low',S.needs.energy<25);const h=Math.floor(S.mins/60),m=Math.floor(S.mins%60/10)*10;$('clock').textContent=`${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'a.m.':'p.m.'}`;const nt=h>=19||h<6;$('wk').textContent=nt?'☾':'☀';$('wk').classList.toggle('night',nt)}
 
@@ -1671,9 +1690,9 @@ function drawCreator(){const first=!S.me||!S.me.c,legacy=S.me&&!S.me.c,[k,q,sub]
 let bagSel=-1;
 /* Bag: Animal Crossing-style pocket screen (polka-dot wipe, orange panel, round item slots) */
 let bagOpen=false,bagAnim=0,portCache={k:'',url:''};
-function bagPortrait(){const k=(S.me&&S.me.c)+'|'+(S.me&&S.me.o|0);if(portCache.k===k)return portCache.url;
+function bagPortrait(){const k=(S.me&&S.me.c)+'|'+(S.me&&S.me.o|0)+'|'+(S.me&&S.me.cl||'');if(portCache.k===k)return portCache.url;
  try{const R=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.setSize(240,240);const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8fae7a,.9));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(2,4,5);sc.add(dl);
-  const kit=makeKit(S.me.c||'gus',S.me.o|0);kit.set&&kit.set('idle');kit.tick&&kit.tick(0,0);sc.add(kit.g);const cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,1.05,4.6);cam.lookAt(0,.8,0);
+  const kit=makeKit(S.me.c||'gus',outfitArg(S.me.c||'gus',S.me.o,S.me.cl));kit.set&&kit.set('idle');kit.tick&&kit.tick(0,0);sc.add(kit.g);const cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,1.05,4.6);cam.lookAt(0,.8,0);
   const cv=CURVE.value;CURVE.value=0;R.render(sc,cam);CURVE.value=cv;portCache={k,url:R.domElement.toDataURL()};R.dispose();R.forceContextLoss&&R.forceContextLoss()}catch(e){portCache={k,url:''}}return portCache.url}
 function dotsWipe(show,dur,cb){const el=$('bagDots'),t0=performance.now(),T=12,amp=4;cancelAnimationFrame(bagAnim);
  const step=now=>{let u=Math.min(1,(now-t0)/dur);u=u*u*(3-2*u);const X=show?100-u*112:-12+u*112;   // leading edge position (%)
@@ -1948,6 +1967,7 @@ function mapItems(){const L=[];const inPos=(d)=>({x:d.x,z:d.z-1.2});
  for(const id in Net.partners){const p=Net.partners[id];if(p)L.push({k:'p'+id,n:p.n||'Partner',ic:'pal',...(({home:HOUSEDOOR,cafe:CAFEDOOR,hall:HALLDOOR})[p.loc]||{x:p.x||0,z:p.z||0}),pin:1})}
  L.push({k:'home',n:'Your house',ic:'house',col:'#3fae5a',...inPos(HOUSEDOOR)});
  NB.forEach(nb=>L.push({k:'nb_'+nb.id,n:nb.n,ic:'house',col:'#2f7fe0',...inPos(nb.door||{x:nb.hx,z:nb.hz+2.7})}));
+ for(const t of BIZ_KEYS)if(bizOf(t))L.push({k:t,n:bizName(t),ic:t==='clothes'?'boutique':'bowl',x:BIZPLOT[t].x,z:BIZPLOT[t].z});
  L.push({k:'hall',n:'Town Hall',ic:'hall',x:HALLP.x,z:HALLP.z},{k:'shop',n:"Hazel's Goods",ic:'shop',x:SHOPDOOR.x,z:SHOPDOOR.z-3},{k:'cafe',n:'Waddles Café',ic:'cafe',x:CAFEP.x,z:CAFEP.z},{k:'bank',n:'Bank',ic:'bank',x:BANKP.x,z:BANKP.z});
  return L}
 function mapPct(x,z){return[(x-MAPB.x0)/(MAPB.x1-MAPB.x0)*100,(z-MAPB.z0)/(MAPB.z1-MAPB.z0)*100]}
@@ -1960,6 +1980,7 @@ function setTimeOfDay(h){closeModal();S.mins=Math.round(h*60);netClock();save();
 function openMenu(armed){openModal('menu',`<h2>Menu</h2><p class="sub">${esc(S.me?S.me.name:'')}</p>
  <button class="b big" data-a="stats">My critter</button>
  <button class="b big alt" data-a="look">Change my look</button>
+ <button class="b big alt" data-a="clothes">My clothes</button>
  <h3>Play together</h3>${Net.on?`<p class="note">Your town code is <b style="font-size:20px;letter-spacing:2px">${esc(Net.code)}</b>. ${Object.keys(Net.partners).length?'Your partner is here!':'Send the link to your partner so they can join your town.'}</p><div class="tabs"><button class="b" data-a="share">Share link</button><button class="b alt" data-a="copylink">Copy link</button></div><label for="jc">Join a different town</label><div class="tabs"><input type="text" id="jc" maxlength="8" placeholder="Town code" style="text-transform:uppercase;margin:0"><button class="b alt" data-a="join">Join</button></div><p class="note">Joining switches this phone to that town. Your critter, bag and skills come with you.</p>`:`<p class="note">${Net.why||'Playing on two phones works once the game is on its own website.'}</p>`}
  <h3>Time (testing)</h3><div class="tabs"><button class="b alt" data-a="tmorning">Morning</button><button class="b alt" data-a="tevening">Evening</button><button class="b alt" data-a="tnight">Night</button></div>
  <button class="b big alt" data-a="${armed?'reset2':'reset'}">${armed?'Tap again to erase everything':'Start over'}</button>
@@ -2049,7 +2070,7 @@ const MAYOR_L=["Running a town is hard work. Mostly I sign things. Very importan
 function talkMayor(){const n=S.me.name,h=S.mins/60,f=t=>t.replace(/\{n\}/g,n);sfx('pop');
  if(!S.metMayor){S.metMayor=1;save();say(MAYOR,[`Well, hello there! You must be ${n}. I'm ${MAYOR}, mayor of *Critter Hollow*!`,"Town Hall is where I keep things running. Ribbon cuttings, rules about napping in the plaza, that sort of thing.","If you ever want to know what's going on in town, check the notice board by the door.","And my door is always open. Literally. The hinge is broken."],mayorMenu);return}
  const line=f(MAYOR_L[Math.floor(Math.random()*MAYOR_L.length)]);say(MAYOR,[h<10?`Good morning, ${n}! The town looks lovely today.`:h>=19?`Working late again, ${n}. The paperwork never sleeps.`:line].concat(h<10||h>=19?[line]:[]),mayorMenu)}
-function mayorMenu(){openModal('talk',`<h2>${esc(MAYOR)}</h2><p class="sub">Mayor of Critter Hollow</p><button class="b big" data-a="mchat">Keep chatting</button><button class="b big alt" data-a="mnews">Town news</button><button class="b big alt" data-a="close">Bye!</button>`)}
+function mayorMenu(){openModal('talk',`<h2>${esc(MAYOR)}</h2><p class="sub">Mayor of Critter Hollow</p><button class="b big" data-a="mchat">Keep chatting</button><button class="b big alt" data-a="mnews">Town news</button>${myBizType()?'<button class="b big alt" data-a="mbizup">Upgrade my business</button>':'<button class="b big alt" data-a="mbizopen">Open a business</button>'}<button class="b big alt" data-a="close">Bye!</button>`)}
 function openNews(){const rows=[[`Hazel's Goods`,`Hazel buys fish & fruit, sells furniture, and hires helpers 8 AM–5 PM.`],[`Waddles Café`,`Open 6 AM–10 PM. Coffee, cocoa, muffins and more.`],[`Town Hall`,`${MAYOR} is at his desk every other couple of hours, and out strolling around town the rest of the day.`]];
  const res=NB.map(n=>`${esc(n.n)} the ${n.sp}`).join(', ');const lot=movedIn<0?'<p class="note">Someone is moving into the empty lot soon!</p>':'';
  openModal('news',`<h2>Notice board</h2><p class="sub">Critter Hollow</p>${rows.map(([a,b])=>`<div class="stat"><b>${a}</b><br><small>${b}</small></div>`).join('')}<h3>Neighbors</h3><p>${res}.</p>${lot}<button class="b big alt" data-a="close">Close</button>`)}
@@ -2218,7 +2239,7 @@ function reel(){if(F.state==='bite'){const f=pickFish(F.spot);endFish();splash(F
 function fwd(d){return{x:me.x+Math.sin(me.rot)*d,z:me.z+Math.cos(me.rot)*d}}
 function nearFurn(){const p=fwd(.9);let best=-1,bd=1e9;S.house.forEach((it,i)=>{if((it.rm||'living')!==homeRoom)return;const f=FURNBY[it.k];if(!f)return;const[fw,fd]=fpOf(it.k,it.r),d=Math.max(0,Math.abs(it.x-p.x)-fw*TS/2)+Math.max(0,Math.abs(it.z-p.z)-fd*TS/2),reach=.45;if(d<reach&&d<bd&&!(f.flat&&best>=0)){bd=d;best=i}});return best}
 function getAct(){
- if(!S.me)return null;
+ if(!S.me||BG)return null;
  if(F.on)return{l:F.state==='bite'?'Reel in!':'Reel in',f:reel,hot:F.state==='bite'};
  if(loc==='home'){
   if(homeRoom==='living'&&me.z>room()[1]/2-.9&&Math.abs(me.x)<1.4)return{l:'Go outside',f:doorExit};
@@ -2230,6 +2251,7 @@ function getAct(){
  if(INT[loc]){const I=INT[loc];
   if(me.z>I.D/2-.9&&Math.abs(me.x)<1.4&&!(loc==='shop'&&shopFloor===2))return{l:'Go outside',f:doorExit};
   {const tn=nearNb();if(tn)return{l:'Talk',f:()=>talk(tn)}}
+  if(BIZ_KEYS.includes(loc))return bizAct();
   if(loc==='cafe'&&me.z<-I.D/2+3.4&&Math.abs(me.x)<3.6)return{l:'Order',f:()=>{say(BARISTA,[cafeHello()],openCafe)}};
   if(loc==='hall'&&me.z<-I.D/2+3.6&&Math.abs(me.x)<2.6)return mayorOutHours()?{l:'Read',f:()=>{sfx('pop');say('Note on the desk',[`Out for a stroll around town. Come find me! — ${MAYOR}`])}}:{l:'Talk',f:talkMayor};
   if(loc==='hall'&&Math.hypot(me.x-I.board.x,me.z-I.board.z)<1.5)return{l:'Read',f:openNews};
@@ -2240,6 +2262,7 @@ function getAct(){
  if(Math.hypot(me.x-HALLDOOR.x,me.z-HALLDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('hall')};
  if(Math.hypot(me.x-SHOPDOOR.x,me.z-SHOPDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('shop')};
  if(Math.hypot(me.x-BANKDOOR.x,me.z-BANKDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('bank')};
+ for(const t of BIZ_KEYS)if(bizOf(t)&&BIZDOOR[t]&&Math.hypot(me.x-BIZDOOR[t].x,me.z-BIZDOOR[t].z)<1.5)return{l:'Go inside',f:()=>doorEnter(t)};
  if(Math.hypot(me.x-HOUSEDOOR.x,me.z-HOUSEDOOR.z)<1.5)return{l:'Go inside',f:goIn};
  if(mayorOut()&&loc==='town'&&Math.hypot(MT.x-me.x,MT.z-me.z)<1.7)return{l:'Talk',f:()=>{MT.talk=true;talkMayor()}};
  const tn=nearNb();if(tn)return{l:'Talk',f:()=>talk(tn)};
@@ -2312,7 +2335,7 @@ function quickFade(mid,hold=120){const f=$('fade');$('fadeT').textContent='';f.s
 function holdCine(sec,cb,face){cine={pts:[],wait:sec,cb,face}}
 /* Animal Crossing–style doors: the door swings open onto warm light, you walk into it, the camera
    leans in and a circle closes on the doorway; inside, the circle opens on you walking in. */
-function doorFace(k){if(k==='home')return myHouse.userData.dface;
+function doorFace(k){if(k==='home')return myHouse.userData.dface;if(BIZ_KEYS.includes(k))return bizDoorFace(k);
  if(k==='cafe')return{x:CAFEP.x,z:CAFEP.z+2.5+.17,w:1.06,h:2.2};
  if(k==='bank')return{x:BANKP.x,z:BANKP.z+2.6+.1,w:1.4,h:2.05};
  if(k==='shop')return{x:SHOPDOOR.x,z:SHOPDOOR.z-3.4+2.5+.24,w:1.02,h:2.2};
@@ -2330,7 +2353,7 @@ function iris(close,pt,cb,dur=520){const el=$('iris'),R=Math.hypot(innerWidth,in
   el.style.background=`radial-gradient(circle at ${p[0]}px ${p[1]}px, transparent ${rad}px, #000 ${rad+1.5}px)`;
   if(now-t0<dur)requestAnimationFrame(st);else{if(!close)el.style.display='none';cb&&cb()}})()}
 const charPt=()=>irisAt(me.x,.7,me.z);
-function doorEnter(k){if(cine)return;if(k==='cafe'&&asleep()){sfx('no');toast(`The café is closed. ${BARISTA} opens at 6 AM.`);return}
+function doorEnter(k){if(cine)return;if(BIZ_KEYS.includes(k)&&!bizOpenNow(k)){sfx('no');toast(`${bizName(k)} is closed. It opens at ${fmtH(BIZ_CFG.hours[bizOf(k).lv-1][0])}.`);return}if(k==='cafe'&&asleep()){sfx('no');toast(`The café is closed. ${BARISTA} opens at 6 AM.`);return}
  const f=doorFace(k),hx=f.x-f.w/2,sx=f.x+f.w*.62,sz=f.z+.72;   // stand on the knob side, clear of the door's swing
  walkTo([[sx,sz]],()=>{holdCine(.12,()=>{pulling=true;sfx('pop');openDoorFx(k,.75);doorCam=f;
   holdCine(.42,()=>{pulling=false;holdCine(.3,()=>{walkTo([[f.x+.05,f.z+.3]],()=>{walkTo([[f.x,f.z-.6]],null,1.4);
@@ -2345,9 +2368,9 @@ function doorExit(){if(cine)return;const zD=curRoom()[1]/2;const k=loc;
 let pulling=false;
 function goInto(k,quiet){if(k==='home'){homeRoom='living';showHomeRoom()}if(k==='shop'){shopFloor=1;showShopFloor();stockShop()}loc=k;me.x=0;me.z=curRoom()[1]/2-1.2;me.rot=Math.PI;if(!quiet)sfx('pop');applyLoc();save()}
 function goOut(quiet){const d=INT[loc]?INT[loc].door:HOUSEDOOR;loc='town';me.x=d.x;me.z=d.z+.6;me.rot=0;if(!quiet)sfx('pop');applyLoc();save()}
-function applyLoc(){if(loc!=='shop'&&typeof endTry==='function')endTry(true);blobIn=loc!=='town';sun.castShadow=loc==='town';for(const b of blobs)b.visible=blobIn;town.visible=loc==='town';home.visible=loc==='home';for(const k in INT)INT[k].g.visible=loc===k;if(loc==='shop'&&INT.shop&&!INT.shop.disp.length){showShopFloor();stockShop()}endFish();camInit=false}
+function applyLoc(){if(loc!=='bowl'&&typeof BG!=='undefined'&&BG)bowlClose();if(loc!=='shop'&&typeof endTry==='function')endTry(true);blobIn=loc!=='town';sun.castShadow=loc==='town';for(const b of blobs)b.visible=blobIn;town.visible=loc==='town';home.visible=loc==='home';for(const k in INT)INT[k].g.visible=loc===k;if(loc==='shop'&&INT.shop&&!INT.shop.disp.length){showShopFloor();stockShop()}endFish();camInit=false}
 let cur=null;
-function doAct(n){if(busy())return;const a=getAct();if(!a)return;if(n===2){a.f2&&a.f2()}else a.f()}
+function doAct(n){if(BG&&!cine&&!modalKind){if(n===1)bowlConfirm();return}if(busy())return;const a=getAct();if(!a)return;if(n===2){a.f2&&a.f2()}else a.f()}
 
 /* ---------------- sky ---------------- */
 const SKY=[[0,'#0d1640','#2a3a78',.2,'#7f8fe0'],[4.6,'#101a48','#34407e',.22,'#8090e0'],[6,'#d0709a','#ffbf96',.55,'#ffc8b4'],[7.8,'#2a78dc','#9cd3ff',1,'#ffffff'],[16.6,'#2a78dc','#a6d8ff',1,'#ffffff'],[18.3,'#a83f7c','#ff9a6a',.62,'#ffb894'],[19.8,'#262566','#574c8c',.3,'#9a90e0'],[24,'#0d1640','#2a3a78',.2,'#7f8fe0']];
@@ -2366,7 +2389,7 @@ function applySky(T){lerpSeg(S.mins/60);const I=skyI,night=I<.4;
  if(loc==='town'){if(Math.abs(camera.position.x-skyCX)>.02||--skyT<=0){skyT=15;skyCX=camera.position.x;drawSky(T)}scene.background=skyTex;scene.fog.color.copy(skyHor);scene.fog.near=20;scene.fog.far=50;
   sun.intensity=.2+.5*I;hemi.intensity=.33+.3*I;/* midday capped so bright grass, paths and snow keep their texture */hemi.color.copy(tint);hemi.groundColor.set('#6b8f4e');sun.color.copy(tint).lerp(cA.set('#ffffff'),.35);CURVE.value=.011}
  else{scene.background=homeBg;scene.fog.near=60;scene.fog.far=120;sun.intensity=0;hemi.intensity=loc==='cafe'?.72:loc==='bank'?.8:loc==='shop'?.84:loc==='hall'?.8:.92;hemi.color.set(loc==='cafe'?'#ffe6c4':'#ffffff');hemi.groundColor.set(loc==='cafe'?'#9a7450':'#d8c3a0');CURVE.value=0}
- skyWin.color.copy(skyHor);bulbMats.forEach(m=>m.emissive.set(night?'#ffd27a':'#000000'));porchGlow.forEach(q=>q.visible=night);{const k=clamp((.5-I)/.25,0,1);lampGlows.forEach(g=>{g.visible=k>0&&loc==='town';g.material.opacity=k})}winMats.forEach(m=>m.emissive.set(night?'#d89a3c':'#000000'));
+ skyWin.color.copy(skyHor);bulbMats.forEach(m=>m.emissive.set(night?'#ffd27a':'#000000'));porchGlow.forEach(q=>q.visible=night);{const k=clamp((.5-I)/.25,0,1);lampGlows.forEach(g=>{g.visible=k>0&&loc==='town'&&!g.userData.gone;g.material.opacity=k})}winMats.forEach(m=>m.emissive.set(night?'#d89a3c':'#000000'));
  waterMats.forEach(m=>m.color.set(night?'#7d92c4':I<.8?'#ffd9c8':'#ffffff'))}
 
 /* ---------------- loop ---------------- */
@@ -2480,7 +2503,7 @@ function update(dt,T){
  if(loc==='home'&&!homeGo){const[W,D]=homeDims();if(Math.abs(me.x)>W/2-.05&&Math.abs(me.z-DOORZ(D))<.6){homeGo=1;setTimeout(()=>homeGo=0,1800);goHomeRoom(homeRoom!=='living'?'living':me.x<0?'left':'right')}}
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
- doorFxTick(dt);rigTick(dt);mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
+ doorFxTick(dt);rigTick(dt);if(BG){bowlKeys(dt);bowlAnimTick(dt);if(BG&&BG.msgT>0){BG.msgT-=dt;if(BG.msgT<=0)bowlUI()}}mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
  c.set(creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?(meal.hop?'idle':meal.pose):F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?(meal.hopY!=null?meal.hopY:SEATY):groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
@@ -2522,7 +2545,8 @@ function update(dt,T){
  // camera
  typeTick(dt);if(talkCam&&$('dlg').classList.contains('hide')&&!['talk','bag','shopitem'].includes(modalKind))talkCam=null;
  talkOcclude(dt,!!(talkCam&&talkCam.g&&talkCam.g.parent&&camInit));
- if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L,L?.5:-.9,me.z);camP.set(me.x+L,L?1.6:2.6,me.z+(L?5.2:6.8))}
+ if(BG&&loc==='bowl'&&INT.bowl){const Ln=INT.bowl.lanes[BG.lane],P=innerWidth<innerHeight,bv=BG.anim?BG.anim.res.st[Math.min(BG.anim.res.st.length-1,Math.floor(BG.anim.t*60))].b[1]:0,f=clamp((bv-2)/7,0,1);camT.set(Ln.x,0,Ln.zF-(P?7.5:8)-f*2.5);camP.set(Ln.x,(P?4.4:3.7)-f*1.5,Ln.zF+(P?6.4:4.3)-f*6.5)}
+ else if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L,L?.5:-.9,me.z);camP.set(me.x+L,L?1.6:2.6,me.z+(L?5.2:6.8))}
  else if(talkCam&&talkCam.g&&talkCam.g.parent&&(!$('dlg').classList.contains('hide')||['talk','bag','shopitem'].includes(modalKind))&&!meal&&!doorFx){
   // conversation camera: ease in and swing to the side so both faces are framed
   talkCam.g.getWorldPosition(_tv);const sx=_tv.x,sz=_tv.z,dx=sx-me.x,dz=sz-me.z,d=Math.max(.6,Math.hypot(dx,dz)),ax=dx/d,az=dz/d;
@@ -2535,6 +2559,7 @@ function update(dt,T){
  else if(loc==='home'){const f=fitRoomCam(...homeDims());camT.copy(f.t);camP.copy(f.p)}
  else if(doorCam&&loc==='town'){const P=innerWidth>innerHeight;const q=doorCam.h/1.75;camT.set(doorCam.x,1.0*q,doorCam.z+.4);camP.set(doorCam.x,(P?4.2:5.0)*q,doorCam.z+(P?6.0:8.0)*q*q)}
  else if(meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine){const f=meal.st.s<0,P=innerWidth>innerHeight;camT.set(me.x*.85,.65,me.z+(f?.4:-.3));camP.set(me.x*.85,P?4.1:4.6,me.z+(f?(P?5.6:7.0):4.6))}
+ else if(INT[loc]&&INT[loc].follow){const L=innerWidth>innerHeight;camT.set(me.x,.6,me.z-(L?1:2.6));camP.set(me.x,L?7.4:8.4,me.z+(L?8.6:11))}
  else if(loc!=='town'){const k=Math.max(1,curRoom()[1]/8);camT.set(me.x*.5,.6,me.z*.3);camP.set(me.x*.5,9.5*k,me.z*.3+10*k)}
  else{const L=innerWidth>innerHeight;camT.set(me.x,1.1,me.z-(L?1.2:3.4));camP.set(me.x,L?7.2:7.8,me.z+(L?9.4:11.8))}
  if(!camInit){camera.position.copy(camP);camInit=true}else camera.position.lerp(camP,Math.min(1,dt*6));
@@ -2598,7 +2623,7 @@ const netLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'
 function addBells(n){S.bells=Math.max(0,S.bells+n);if(Net.on)setTimeout(netPush,0)}  // each player has their own wallet
 function netClock(){CLK={day:S.day,mins:Math.round(S.mins*10)/10,at:Date.now(),date:(CLK&&CLK.date)||realDate()};S.clk=CLK;if(Net.on)Net.base.child('clock').set(CLK)}
 const shObj=()=>({frr:S.frr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null});
-const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,seenFr:S.seenFr,favor:S.favor,favDay:S.favDay,knowLike:S.knowLike,frDay:S.frDay||0,pd:S.pd,pdLast:S.pdLast,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells});
+const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,seenFr:S.seenFr,favor:S.favor,favDay:S.favDay,knowLike:S.knowLike,frDay:S.frDay||0,pd:S.pd,pdLast:S.pdLast,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells,wardrobe:S.wardrobe||[],bowlPaid:S.bowlPaid||{}});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
  if(S.me){const b=JSON.stringify(plObj());if(b!==Net.lastPl){Net.lastPl=b;Net.base.child('players/'+Net.pid).set(JSON.parse(b))}}}
 function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle};
@@ -2607,7 +2632,7 @@ function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor,h
  const sb=ensureStarterBeds(); if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse();
  renderHouse();renderGround();refreshTrees();if(sb)save();const chg=ensureCast();if(chg||oc!==JSON.stringify([S.cast,S.newcomer]))buildNeighbors();if(chg)setTimeout(netPush,50);
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function applyPlayer(v){S.me=v.me;S.inv=Object.values(v.inv||[]);S.needs=v.needs||{hunger:100,energy:100};S.sk=v.sk||{};S.fr=v.fr&&typeof v.fr==='object'?v.fr:{};S.seenFr=v.seenFr||{};S.favor=v.favor||{};S.favDay=v.favDay||{};S.knowLike=v.knowLike||{};S.frDay=v.frDay||S.frDay;if(v.pd!=null){S.pd=v.pd;S.pdLast=v.pdLast}S.talked=v.talked||{};S.gave=v.gave||{};S.gift=v.gift||{};S.shiftDay=v.shiftDay||0;S.shiftN=v.shiftN||0;S.intro=v.intro||1;S.cafe=v.cafe||{d:0,c:0};S.metMayor=v.metMayor||0;if(v.bells!=null)S.bells=v.bells;
+function applyPlayer(v){S.me=v.me;S.inv=Object.values(v.inv||[]);S.needs=v.needs||{hunger:100,energy:100};S.sk=v.sk||{};S.fr=v.fr&&typeof v.fr==='object'?v.fr:{};S.seenFr=v.seenFr||{};S.favor=v.favor||{};S.favDay=v.favDay||{};S.knowLike=v.knowLike||{};S.frDay=v.frDay||S.frDay;if(v.pd!=null){S.pd=v.pd;S.pdLast=v.pdLast}S.talked=v.talked||{};S.gave=v.gave||{};S.gift=v.gift||{};S.shiftDay=v.shiftDay||0;S.shiftN=v.shiftN||0;S.intro=v.intro||1;S.cafe=v.cafe||{d:0,c:0};S.metMayor=v.metMayor||0;if(v.bells!=null)S.bells=v.bells;S.wardrobe=Object.values(v.wardrobe||S.wardrobe||[]);S.bowlPaid=v.bowlPaid||S.bowlPaid||{};
  Net.lastPl=JSON.stringify(plObj());if(S.me&&S.me.c){rebuildMe(S.me);if(modalKind==='creator')closeModal()}else if(S.me&&modalKind!=='creator')openCreator()}
 function makeTag(name){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='700 34px Fredoka, sans-serif';const w=Math.min(240,g.measureText(name).width+36);g.fillStyle='rgba(255,246,224,.92)';g.beginPath();g.roundRect?g.roundRect((256-w)/2,8,w,48,24):g.rect((256-w)/2,8,w,48);g.fill();g.fillStyle='#4a3a2a';g.textAlign='center';g.textBaseline='middle';g.fillText(name,128,33);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(1.6,.4,1);sp.position.y=1.95;sp.renderOrder=5;return sp}
@@ -2615,11 +2640,11 @@ function setStatus(){const n=$('net'),ps=Object.values(Net.partners);
  n.innerHTML=Net.on?(ps.length?`<i class="on"></i> With ${esc(ps.map(p=>p.name).join(' & '))}`:`<i></i> Town ${esc(Net.code)} · just you`):'<i></i> Solo';}
 $('net').onclick=()=>{if(S.me&&!busy())openMenu(false)};
 function onLive(all){all=all||{};const ids=Object.keys(all).filter(k=>all[k]&&all[k].n).sort();Net.host=ids.filter(k=>k!==Net.pid).every(k=>k>Net.pid);
- const seen={};for(const id of ids){if(id===Net.pid)continue;const d=all[id];seen[id]=1;let p=Net.partners[id];const dc=d.c||LEG[d.sp]||'gus',look=[dc,d.o|0,d.n].join('|');
-  if(!p||p.look!==look){if(p){scene.remove(p.crit.g)}if(!p)toast(`${d.n} is here!`);const crit=addSil(makeKit(dc,d.o|0),'#a9bcd6');const tg=makeTag(d.n);tg.position.y=2.25;tg.scale.set(1.6/crit.g.scale.x,.4/crit.g.scale.x,1);crit.g.add(tg);bendAll();scene.add(crit.g);
+ const seen={};for(const id of ids){if(id===Net.pid)continue;const d=all[id];seen[id]=1;let p=Net.partners[id];const dc=d.c||LEG[d.sp]||'gus',look=[dc,d.o|0,d.n,d.cl||''].join('|');
+  if(!p||p.look!==look){if(p){scene.remove(p.crit.g)}if(!p)toast(`${d.n} is here!`);const crit=addSil(makeKit(dc,outfitArg(dc,d.o,d.cl)),'#a9bcd6');const tg=makeTag(d.n);tg.position.y=2.25;tg.scale.set(1.6/crit.g.scale.x,.4/crit.g.scale.x,1);crit.g.add(tg);bendAll();scene.add(crit.g);
    const bob=bobber.clone();bob.visible=false;scene.add(bob);
    p=Net.partners[id]={crit,look,c:dc,name:d.n,x:d.x,z:d.z,rot:d.r,phase:0,bob:p?p.bob:bob};if(p.bob!==bob)scene.remove(bob)}
-  if(d.zz&&!p.zz&&p.tx!=null)toast(`${d.n} is in bed. Head to bed when you're ready!`);Object.assign(p,{zz:d.zz|0,c:dc,tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall','shop','bank'][d.l|0]||'town',hr:['living','left','right'][d.hr|0]||'living',fl:(d.hr|0)+1,moving:!!d.m,f:d.f||0,st:d.st|0,name:d.n})}
+  if(d.zz&&!p.zz&&p.tx!=null)toast(`${d.n} is in bed. Head to bed when you're ready!`);Object.assign(p,{zz:d.zz|0,c:dc,tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall','shop','bank','clothes','bowl'][d.l|0]||'town',bw:d.bw|0,hr:['living','left','right'][d.hr|0]||'living',fl:(d.hr|0)+1,moving:!!d.m,f:d.f||0,st:d.st|0,name:d.n})}
  if(modalKind==='creator'&&cStep===0)drawCreator();
  for(const id in Net.partners)if(!seen[id]){const p=Net.partners[id];scene.remove(p.crit.g);scene.remove(p.bob);toast(`${p.name} left town.`);delete Net.partners[id]}
  setStatus()}
@@ -2633,7 +2658,7 @@ function netUpdate(dt,T){
   g.position.set(p.x,hy!=null?hy:p.st?SEATY:p.loc==='town'?groundY(p.x,p.z):0,p.z)}g.rotation.y=p.rot;c.set(p.st?(p.st===2?'sitdrink':'siteat'):p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
   p.bob.visible=!!p.f&&p.loc===loc&&loc==='town'&&c.ch.castU()>=1;if(p.f){p.bob.position.set(p.f[0],WY+.05+(p.f[2]?-.18:Math.sin(T*3)*.02),p.f[1])}}
  if(!Net.on)return;
- Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'&&!meal.hop?(meal.pose==='sitdrink'?2:1):0,hp:meal&&meal.hop?(meal.hop.up?1:2):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0,zz:SLP.on?1:0};
+ Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,cl:S.me&&S.me.cl||'',bw:BG?BG.lane+1:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank','clothes','bowl'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'&&!meal.hop?(meal.pose==='sitdrink'?2:1):0,hp:meal&&meal.hop?(meal.hop.up?1:2):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0,zz:SLP.on?1:0};
   const j=JSON.stringify(L);if(S.me&&j!==Net.lastLive){Net.lastLive=j;Net.base.child('live/'+Net.pid).set(L)}}
  if(Net.host){Net.clockT+=dt;if(Net.clockT>3){Net.clockT=0;netClock()}
   Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100,Math.max(0,NBLOCS.indexOf(nb.loc||'town')),nb.pose==='siteat'?1:nb.pose==='sitdrink'?2:nb.pose==='sit'?3:nb.pose==='fishing'?4:0,nb.dr?VISITS.indexOf(nb.dr.k)+1:0];if(mayorOut())o.Mayor=[Math.round(MT.x*100)/100,Math.round(MT.z*100)/100,Math.round(MT.rot*100)/100];Net.base.child('npcs').set(o)}}}
@@ -2662,6 +2687,7 @@ function netInit(){
   base.child('shopTry').on('value',x=>{const v=x.val();if(v&&v.by!==Net.pid&&DECOR[v.k]&&Math.abs(Date.now()-(v.at||0))<8000){if(loc==='shop')tryDecor(v.k,v.n||'Your partner')}else if(!v&&tryD&&tryD.remote)endTry(true)});
   base.child('shopSold').on('value',x=>{const v=x.val()||{},t=v[S.day]||{},sold=soldToday();let ch=false;for(const k in t)if(!sold.includes(k)){sold.push(k);ch=true}
    for(const d in v)if(+d<S.day-1&&Net.host)base.child('shopSold/'+d).remove();if(ch){save();if(INT.shop&&INT.shop.disp.length)stockShop()}});
+  bizNetInit(base);
   base.child('claims').on('value',x=>{Net.claims=x.val()||{};if(S.me&&S.me.c)refreshCast();if(modalKind==='creator'&&cStep===0)drawCreator()});
   setStatus();save()}).catch(e=>{Net.on=false;Net.why="Couldn't reach the town server. Check your connection and reopen the game.";setStatus()})}
 /* ---------------- start ---------------- */
@@ -2672,7 +2698,470 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?curRoom()[1]/2-1.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+/* ======================= BUSINESSES (clothing store + bowling alley) ======================= */
+/* every number here can be changed for playtesting without touching the logic below */
+var BIZ_CFG={
+ cost:[5000,10000,20000,40000,80000],        // bells to open (Level 1), then the cost of each next level
+ profit:[1500,2100,2900,4000,6000],           // bells per in-game day the owner plays, by level
+ hours:[[8,22],[8,22],[8,22],[8,22],null],    // open hours by level (null = open 24 hours)
+ ownerDiscount:.5,                             // owners pay half at their own business
+ clothesStock:[4,6,8,10,15],                   // clothing on display each day, by level
+ lanes:[1,2,4,6,10],                           // bowling lanes, by level
+ bowlFee:{owner:250,guest:500},                // admission per player, per game
+ bowlFrames:4,bowlPts:{strike:20,spare:15},
+ soloReward:[[80,500],[70,250],[60,150],[50,100],[40,50]],   // [min score, bells]
+ duelReward:250};
+var BIZ_TYPES={
+ clothes:{n:'Clothing Store',sh:'clothing store',
+  blurb:'A cozy boutique with a fresh rack of clothes every day. Both of you can shop there, and the owner gets 50% off.',
+  feat:['4 clothing displays','6 displays and a fitting mirror','8 displays and a second floor','10 displays and window mannequins','15 displays, a balcony and a chandelier']},
+ bowl:{n:'Bowling Alley',sh:'bowling alley',
+  blurb:'A cheerful bowling alley with a playable bowling game, solo or against each other. The owner bowls for half price.',
+  feat:['1 lane','2 lanes and more seating','4 lanes and a snack bar','6 lanes and arcade machines','10 lanes, a deluxe lounge and cosmic bowling']}};
+var BIZ_KEYS=['clothes','bowl'];
+/* each business has its own plot (its Level 5 size); set from the town planner */
+var BIZPLOT={clothes:{x:25,z:19,w:10,d:7.5},bowl:{x:-6,z:-13,w:13,d:9}};
+/* workers: two critters nobody in town is using */
+var BIZ_WORKER_PREF={clothes:['fern','daisy','pearl','biscuit','truffle','chestnut','ziggy','juniper'],bowl:['chestnut','truffle','biscuit','ziggy','pearl','daisy','fern','juniper']};
+
+/* ---------- shared clothing catalog: fits every critter, keeps their own fur ---------- */
+var CLOTHES=[];
+{const add=(k,n,p,o)=>CLOTHES.push(Object.assign({k:'cl_'+k,n,p},o));
+ const cable=[['oat','Oatmeal','#e6d6b8','#cdb995'],['sage','Sage','#9db58a','#83a06f'],['rose','Rose','#d98f95','#c0767c'],['denim','Denim','#5a7fa8','#466a93'],['mustard','Mustard','#d6a23a','#b98a2a'],['plum','Plum','#7d5a8f','#664878']];
+ for(const[k,n,a,b]of cable)add('cable_'+k,n+' cable sweater',900,{type:'knit',k:'cable',a,b,sleeve:a,len:'long',collar:b,cuff:b});
+ for(const[k,n,a,b]of[['char','Charcoal','#4f4f58','#3c3c44'],['cream','Cream','#efe6d4','#d8ccb4'],['rust','Rust','#b5532f','#953f22'],['forest','Forest','#3f6a48','#2f5438']])add('turtle_'+k,n+' turtleneck',950,{type:'knit',k:'plain',a,b,sleeve:a,len:'long',collar:b,cuff:b,turtle:1});
+ for(const[k,n,a,b]of[['red','Cherry','#d6453a','#b5362c'],['sky','Sky','#8fb8e0','#749fcb'],['moss','Moss','#6e8a4e','#58733c']])add('hood_'+k,n+' hoodie',1000,{type:'knit',k:'plain',a,b,sleeve:a,len:'long',collar:b,cuff:b,hood:1});
+ for(const[k,n,a,b,c]of[['navy','Navy argyle','#4a6596','#33497a','#d9c9a0'],['green','Green argyle','#5f8a4e','#47703a','#efe1c0'],['berry','Berry argyle','#9a3f55','#7a2e42','#f0c9cf']])add('argyle_'+k,n+' sweater',1200,{type:'knit',k:'argyle',a,b,c,sleeve:a,len:'long',collar:b,cuff:b});
+ for(const[k,n,a,b,c]of[['tan','Tan argyle','#b08a5a','#8a6a40','#efe1c0'],['gray','Gray argyle','#8a8a92','#6e6e76','#e8c66a']])add('vest_'+k,n+' vest',850,{type:'knit',k:'argyle',a,b,c,sleeveless:1,collar:b});
+ for(const[k,n,a,b,c,rib]of[['teal','Teal','#3f8a8a','#f1dcb4','#8cc6c0','#2f6e6e'],['berry','Berry','#9a3f55','#f1dcb4','#e08aa0','#7a2e42'],['char','Charcoal','#4f4f58','#f1dcb4','#d98c5a','#3c3c44']])add('fair_'+k,n+' fair-isle sweater',1300,{type:'fairisle',a,b,c,rib});
+ for(const[k,n,a,b]of[['butter','Butter','#e9c96a','#d2b250'],['sky','Sky','#8fb4d8','#769cc2'],['mauve','Mauve','#b48aa0','#9a7088'],['moss','Moss','#6e8a4e','#58733c']])add('cardi_'+k,n+' cardigan',1100,{type:'cardigan',a,b,shirt:'#efe3c8'});
+ for(const[k,n,a]of[['denim','Denim','#466796'],['tan','Tan','#b08a5a'],['olive','Olive','#5b6e3a'],['red','Red','#a8392e'],['black','Black','#3a3a40']])add('jacket_'+k,n+' jacket',1400,{type:'jacket',a,shirt:'#f1e1b8'});
+ for(const[k,n,a,b]of[['blue','Blue plaid','#4f78a8','#26406a'],['green','Green plaid','#4f7f4a','#2a4a28'],['mustard','Mustard plaid','#d1a43a','#7a4a1e']])add('plaid_'+k,n+' shirt',800,{type:'shirt',k:'plaid',a,b,collar:a});
+ for(const[k,n,b]of[['red','Red striped','#c8463a'],['navy','Navy striped','#34466e'],['green','Green striped','#4f7f4a']])add('stripe_'+k,n+' tee',650,{type:'shirt',k:'stripe',a:'#f1efe8',b,tee:1,len:'short',collar:b,cuff:b});
+ for(const[k,n,a,b]of[['peach','Peach','#f2b38f','#dd9a74'],['mint','Mint','#a8d8bc','#8cc2a4'],['lilac','Lilac','#b9a3d6','#9d86bd']])add('tee_'+k,n+' tee',550,{type:'knit',k:'plain',a,b,sleeve:a,len:'short',collar:b,cuff:b});
+ for(const[k,n,a,tie]of[['char','Charcoal suit','#46464e','#a8262a'],['brown','Brown tweed suit','#7a5a3e','#3f6a48'],['navy','Navy suit','#2e3446','#3f8a8a']])add('suit_'+k,n,2200,{type:'suit',a,tie,shirt:'#f4efe2'});
+ for(const[k,n,a,b]of[['sun','Sunflower apron','#e9b83a','#c9962a'],['sky','Sky apron','#7fa6d0','#5f86b4']])add('apron_'+k,n,600,{type:'apron',a,b,shirt:'#f1e3c6'})}
+var CLOTHBY=Object.fromEntries(CLOTHES.map(c=>[c.k,c]));
+/* what a critter wears: their own outfit, or store clothing over their own fur */
+function outfitArg(c,o,cl){const sp=ROSTER[c]||ROSTER.gus,base=sp.outfits[clamp(o|0,0,sp.outfits.length-1)],it=cl&&CLOTHBY[cl];if(!it)return o|0;
+ const keep={};for(const f of['fur','mark','wool','wool2','ear','pants'])if(base[f]!=null)keep[f]=base[f];return Object.assign({},it,keep,{pants:base.pants||it.pants||'#4a3428'})}
+
+/* ---------- state ---------- */
+S.biz=S.biz||{};S.wardrobe=S.wardrobe||[];S.bizSold=S.bizSold||{d:0,l:[]};S.bowlPaid=S.bowlPaid||{};
+var MYID=()=>Net.pid||(()=>{try{return localStorage.getItem('ch_pid')||'solo'}catch(e){return'solo'}})();
+var bizOf=t=>S.biz[t]&&S.biz[t].own?S.biz[t]:null;
+var myBizType=()=>BIZ_KEYS.find(t=>bizOf(t)&&bizOf(t).own===MYID())||null;
+var isOwner=t=>!!bizOf(t)&&bizOf(t).own===MYID();
+var bizName=t=>bizOf(t)?bizOf(t).name:BIZ_TYPES[t].n;
+function bizOpenNow(t){const b=bizOf(t);if(!b)return false;const hr=BIZ_CFG.hours[b.lv-1];if(!hr)return true;const h=S.mins/60;return h>=hr[0]&&h<hr[1]}
+var fmtH=h=>{const a=h%24;return`${a%12||12} ${a<12?'AM':'PM'}`};
+function bizHoursText(t,lv){const hr=BIZ_CFG.hours[(lv||bizOf(t).lv)-1];return hr?`${fmtH(hr[0])} to ${fmtH(hr[1])}`:'Open 24 hours'}
+function workerName(t){const b=bizOf(t);return b&&ROSTER[b.w]?ROSTER[b.w].name:'Clerk'}
+function pickWorker(t){const used=new Set([...(S.cast&&S.cast.nb||[]),S.newcomer||'',S.me&&S.me.c,...Object.values(Net.partners||{}).map(p=>p.c),...Object.keys(Net.claims||{}),...BIZ_KEYS.filter(k=>k!==t&&bizOf(k)).map(k=>bizOf(k).w)]);
+ return BIZ_WORKER_PREF[t].find(c=>ROSTER[c]&&!used.has(c))||PLAYABLE.find(c=>!used.has(c))||'fern'}
+
+/* ---------- shared data: Firebase node "biz" (transactions keep two phones from clashing) ---------- */
+function bizWrite(t,fn){/* fn(cur) -> new value or undefined (abort). Resolves true when committed */
+ if(Net.on)return Net.base.child('biz/'+t).transaction(cur=>{const r=fn(cur?JSON.parse(JSON.stringify(cur)):null);return r===undefined?undefined:r}).then(r=>{if(r.committed){const v=r.snapshot&&r.snapshot.val?r.snapshot.val():null;if(v)S.biz[t]=v;save();return true}return false}).catch(()=>{toast("Couldn't reach the town server. Try again.");return false});
+ const r=fn(S.biz[t]?JSON.parse(JSON.stringify(S.biz[t])):null);if(r===undefined)return Promise.resolve(false);S.biz[t]=r;save();bizChanged();return Promise.resolve(true)}
+var bizSeen='';
+function bizChanged(){const k=JSON.stringify(BIZ_KEYS.map(t=>bizOf(t)&&[bizOf(t).lv,bizOf(t).name,bizOf(t).w]));if(k===bizSeen)return;bizSeen=k;
+ for(const t of BIZ_KEYS){if(bizOf(t)){clearPlot(t);buildBizExterior(t);buildBizInterior(t)}}if(typeof NAV!=='undefined')NAV=null;bendAll()}
+function bizNetInit(base){
+ base.child('biz').on('value',x=>{const v=x.val()||{};for(const t of BIZ_KEYS){if(v[t])S.biz[t]=v[t]}bizChanged();bizCredit();if(modalKind==='bizlist'||modalKind==='bizup')mayorBizRefresh()});
+ base.child('bizSold').on('value',x=>{const v=x.val()||{},t=v[S.day]||{};if(S.bizSold.d!==S.day)S.bizSold={d:S.day,l:[]};let ch=false;for(const k in t)if(!S.bizSold.l.includes(k)){S.bizSold.l.push(k);ch=true}if(ch)stockClothes()});
+ base.child('bowl').on('value',x=>bowlNet(x.val()))}
+
+/* ---------- earnings: once per in-game day the owner plays; upgrades pay more from the next day ---------- */
+var bizCrediting=false;
+function bizCredit(){const t=myBizType();if(!t||bizCrediting)return;const b=bizOf(t);if((b.last|0)>=S.day)return;bizCrediting=true;
+ bizWrite(t,c=>{if(!c||c.own!==MYID()||(c.last|0)>=S.day)return;c.plv=c.lv;c.earn=(c.earn|0)+BIZ_CFG.profit[c.plv-1];c.last=S.day;return c}).then(()=>{bizCrediting=false})}
+function bizCollect(t){if(!isOwner(t))return;if(!bizOpenNow(t)){say(workerName(t),[`We're closed for the night, boss. Come back at ${fmtH(BIZ_CFG.hours[bizOf(t).lv-1][0])}!`]);return}
+ let amt=0;bizWrite(t,c=>{if(!c||c.own!==MYID()||!(c.earn>0))return;amt=c.earn;c.earn=0;return c}).then(ok=>{closeModal();if(!ok||!amt){say(workerName(t),["There's nothing new to collect yet, boss. Check back tomorrow!"]);return}
+  addBells(amt);sfx('coin');buzz(20);save();hud();say(workerName(t),[`Here you go, boss: ${amt.toLocaleString()} bells!`,`That's in your wallet now. See you tomorrow!`]);toast(`+${amt.toLocaleString()} bells collected`)})}
+
+/* ---------- plots: an open business clears the trees, rocks, flowers and lamps on its plot ---------- */
+var plotRect=t=>{const p=BIZPLOT[t];return{x0:p.x-p.w/2,x1:p.x+p.w/2,z0:p.z-p.d/2,z1:p.z+p.d/2}};
+var inRect=(r,x,z,m=0)=>x>r.x0-m&&x<r.x1+m&&z>r.z0-m&&z<r.z1+m;
+var plotCleared={};
+function clearPlot(t){if(plotCleared[t])return;plotCleared[t]=1;const r=plotRect(t),m4=new THREE.Matrix4(),v=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
+ for(let i=trees.length-1;i>=0;i--){const tr=trees[i];if(inRect(r,tr.x,tr.z,.6)){tr.g.visible=false;tr.gone=1;trees.splice(i,1)}}
+ for(let i=circles.length-1;i>=0;i--){const c=circles[i];if(!c.biz&&inRect(r,c.x,c.z,.3))circles.splice(i,1)}
+ town.traverse(o=>{if(o.userData.deco&&inRect(r,o.position.x,o.position.z,.4)){o.visible=false;o.userData.gone=1}
+  if(o.isInstancedMesh&&o.userData.flowers){let ch=false;for(let j=0;j<o.count;j++){o.getMatrixAt(j,m4);m4.decompose(v,q,sc);if(sc.x>0&&inRect(r,v.x,v.z,.5)){sc.set(0,0,0);m4.compose(v,q,sc);o.setMatrixAt(j,m4);ch=true}}if(ch)o.instanceMatrix.needsUpdate=true}});
+ if(typeof NAV!=='undefined')NAV=null}
+
+/* ---------- bowling physics: deterministic, skill-based (position, aim, power decide the result) ---------- */
+var BPH={half:.8,ballR:.12,pinR:.06,lieR:.1,L:11,mb:4,mp:1.5,dt:1/240};
+function bowlSim(stand,u0,ang,pow,pins){const P=pins||BOWL_PINS,H=BPH,s=2.5+8*pow,st=[];
+ const b={u:u0,v:0,vu:Math.sin(ang)*s,vv:Math.cos(ang)*s,gut:0,gone:0};
+ const ps=P.map(([pu,pv],i)=>({u:pu,v:H.L+pv,vu:0,vv:0,up:!!stand[i],down:false,fall:0,da:0,on:!!stand[i]}));
+ let t=0,rec=0;const snap=()=>st.push({b:[b.u,b.v,b.gut,b.gone],p:ps.map(p=>[p.u,p.v,p.down?1:0,p.da,p.on?1:0])});snap();
+ const knock=(p,du,dv)=>{if(!p.down){p.down=true;p.da=Math.atan2(du,dv)}};
+ while(t<3.6){t+=H.dt;
+  if(!b.gone){b.u+=b.vu*H.dt;b.v+=b.vv*H.dt;
+   if(!b.gut&&Math.abs(b.u)>H.half-H.ballR*.6&&b.v<H.L-.2){b.gut=Math.sign(b.u);b.u=b.gut*(H.half+.13);b.vu=0}
+   if(b.v>H.L+1.25)b.gone=1;
+   if(!b.gut)for(const p of ps){if(!p.on)continue;const du=p.u-b.u,dv=p.v-b.v,rr=H.ballR+(p.down?H.lieR:H.pinR),d2=du*du+dv*dv;if(d2>=rr*rr||d2<1e-9)continue;const d=Math.sqrt(d2),nu=du/d,nv=dv/d,rel=(b.vu-p.vu)*nu+(b.vv-p.vv)*nv;
+    // separate
+    const ov=rr-d;p.u+=nu*ov;p.v+=nv*ov;if(rel<=0)continue;const j=(1+.55)*rel/(1/H.mb+1/H.mp);b.vu-=j/H.mb*nu;b.vv-=j/H.mb*nv;p.vu+=j/H.mp*nu;p.vv+=j/H.mp*nv;if(Math.hypot(p.vu,p.vv)>.25)knock(p,nu,nv)}}
+  for(let i=0;i<ps.length;i++){const a=ps[i];if(!a.on)continue;for(let k=i+1;k<ps.length;k++){const c=ps[k];if(!c.on)continue;const ma=Math.hypot(a.vu,a.vv),mc=Math.hypot(c.vu,c.vv);if(ma<.01&&mc<.01)continue;
+    const ra=a.down?H.lieR:H.pinR,rc=c.down?H.lieR:H.pinR,du=c.u-a.u,dv=c.v-a.v,rr=ra+rc,d2=du*du+dv*dv;if(d2>=rr*rr||d2<1e-9)continue;const d=Math.sqrt(d2),nu=du/d,nv=dv/d,rel=(a.vu-c.vu)*nu+(a.vv-c.vv)*nv;
+    const ov=(rr-d)/2;a.u-=nu*ov;a.v-=nv*ov;c.u+=nu*ov;c.v+=nv*ov;if(rel<=0)continue;const j=(1+.45)*rel/2;a.vu-=j*nu;a.vv-=j*nv;c.vu+=j*nu;c.vv+=j*nv;
+    if(Math.hypot(c.vu,c.vv)>.55)knock(c,nu,nv);if(Math.hypot(a.vu,a.vv)>.55)knock(a,-nu,-nv)}}
+  for(const p of ps){if(!p.on)continue;const sp=Math.hypot(p.vu,p.vv);if(sp>0){const f=(p.down?1.6:3.5)*H.dt,k=Math.max(0,sp-f)/sp;p.vu*=k;p.vv*=k}p.u+=p.vu*H.dt;p.v+=p.vv*H.dt;
+   if(Math.abs(p.u)>H.half+.25){p.u=Math.sign(p.u)*(H.half+.25);p.vu*=-.5;knock(p,-Math.sign(p.u),0)}
+   if(p.v>H.L+1.15){knock(p,0,1);p.on=false}}
+  if(++rec%4===0)snap();
+  if(b.gone&&ps.every(p=>!p.on||Math.hypot(p.vu,p.vv)<.02))break}
+ snap();const down=ps.map((p,i)=>stand[i]&&p.down?1:0);return{st,down,n:down.reduce((a,x)=>a+x,0)}}
+
+/* ---------- exteriors: grow with each level, front edge stays put so the door never moves ---------- */
+var BZX={},BIZDOOR={};
+var signTex=(txt,o={})=>canvasTex(512,128,(c,w,h)=>{c.fillStyle=o.bg||'#fff6e0';c.fillRect(0,0,w,h);c.strokeStyle=o.edge||'#7a4b2e';c.lineWidth=10;c.strokeRect(5,5,w-10,h-10);
+ if(o.inner){c.strokeStyle=o.inner;c.lineWidth=3;c.strokeRect(16,16,w-32,h-32)}c.fillStyle=o.fg||'#5a3a24';let fs=64;c.font=`700 ${fs}px Fredoka, sans-serif`;while(c.measureText(txt).width>w-60&&fs>26){fs-=2;c.font=`700 ${fs}px Fredoka, sans-serif`}
+ c.textAlign='center';c.textBaseline='middle';c.fillText(txt,w/2,h/2+3)});
+function bizFrontZ(t){const p=BIZPLOT[t];return p.z+p.d/2-1.1}
+function buildBizExterior(t){const b=bizOf(t);if(!b)return;const old=BZX[t];
+ if(old){town.remove(old.out);for(const x of old.boxes){const i=boxes.indexOf(x);if(i>=0)boxes.splice(i,1)}for(const x of old.circ){const i=circles.indexOf(x);if(i>=0)circles.splice(i,1)}}
+ const p=BIZPLOT[t],lv=b.lv,FZf=bizFrontZ(t),R=t==='clothes'?clothesShell(lv,b.name):bowlShell(lv,b.name);
+ const{g,w,d,rig,extraBoxes}=R;g.position.set(p.x,0,FZf-d/2);
+ const out=mergeStatic(g);DOORRIG[t]=doorRig(out,rig);out.userData.occ=1;town.add(out);out.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ if(WINTER&&typeof addRoofSnow==='function')addRoofSnow(out);
+ const bx=[{x0:p.x-w/2-.1,x1:p.x+w/2+.1,z0:FZf-d-.1,z1:FZf+.12}];for(const e of extraBoxes||[])bx.push({x0:p.x+e[0],x1:p.x+e[1],z0:FZf-d/2+e[2],z1:FZf-d/2+e[3]});for(const x of bx)boxes.push(x);
+ BZX[t]={out,boxes:bx,circ:[]};BIZDOOR[t]={x:p.x,z:FZf+.62};if(INT[t])INT[t].door=BIZDOOR[t]}
+function bizDoorFace(t){const p=BIZPLOT[t],r=DOORRIG[t];return{x:p.x,z:bizFrontZ(t)+.1,w:r?r.w:1.2,h:r?r.h:2.2}}
+
+/* clothing boutique: pastel plaster, display windows full of clothes, striped awning, name sign */
+function clothesShell(lv,name){const W=[6,7,8,9,10][lv-1],D=[4.6,5,5.5,6,6.4][lv-1],two=lv>=3,H1=two?3.0:3.7,H=two?5.3:H1,B=.3,g=new THREE.Group(),FZ=D/2;
+ const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o};
+ const wall=hMat('plaster',lv>=5?'#f6dde6':'#f2dfe6'),trim=M('#fbf4ea'),roofM=hMat('slate',lv>=5?'#3f7f7a':'#5a8f8a'),stoneD=hMat('stone','#c9b691'),wood=M('#7a4b2e'),gold=M('#d9a441'),teal=M('#3f7f7a');
+ add(uvBox(W+.3,B,D+.3,1.4),stoneD,0,B/2,0);add(uvBox(W,H,D,1.6),wall,0,B+H/2,0);
+ for(const sx of[-1,1])add(box(.28,H+.02,.28),trim,sx*(W/2-.08),B+H/2,FZ-.08);
+ add(box(W+.25,.22,D+.25),trim,0,B+H+.11,0);if(two)add(box(W+.12,.16,.16),trim,0,B+H1+.05,FZ+.02);
+ g.add(hipRoof(W/2+.45,D/2+.45,B+H+.22,lv>=4?1.7:1.4,roofM));
+ // display windows with clothes inside (glow warm at night)
+ const winT=canvasTex(256,192,(c,w,h)=>{c.fillStyle='#ffe9c9';c.fillRect(0,0,w,h);c.fillStyle='#c9a26b';c.fillRect(0,40,w,6);const cols=['#d98f95','#5a7fa8','#9db58a','#d6a23a','#7d5a8f','#e6d6b8','#c8463a','#3f8a8a'];
+  for(let i=0;i<7;i++){const x=16+i*34,col=cols[(i*3)%cols.length];c.fillStyle='#8a6a40';c.fillRect(x+12,40,2,12);c.fillStyle=col;c.beginPath();c.moveTo(x,58);c.lineTo(x+26,58);c.lineTo(x+30,70);c.lineTo(x+24,72);c.lineTo(x+24,120);c.lineTo(x+2,120);c.lineTo(x+2,72);c.lineTo(x-4,70);c.closePath();c.fill()}
+  c.fillStyle='#e8d2b0';c.fillRect(0,150,w,42);for(let i=0;i<5;i++){c.fillStyle=cols[(i*5+2)%cols.length];c.fillRect(20+i*46,136,34,16)}});
+ const winM=new THREE.MeshLambertMaterial({map:winT,emissive:'#000000'});winMats.push(winM);
+ const ww=Math.min(1.9,(W-1.6)/2-.4);
+ for(const sx of[-1,1]){const cx=sx*(.8+ww/2+.25);add(box(ww+.24,1.9,.12),wood,cx,B+1.3,FZ+.02);add(new THREE.PlaneGeometry(ww,1.66),winM,cx,B+1.3,FZ+.09);add(box(ww+.4,.12,.3),trim,cx,B+.32,FZ+.12);
+  if(lv>=2){add(box(ww+.2,.28,.34),M('#9a6a3e'),cx,B+.12,FZ+.32);for(let i=0;i<6;i++)add(sph(.12,8,6),M(i%2?'#f29ab4':'#5f9a48'),cx-ww/2+.2+i*(ww-.4)/5,B+.34,FZ+.34)}}
+ // striped awning + name sign
+ const awT=canvasTex(128,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf3e0':'#d98f95';c.fillRect(i*16,0,16,46)}for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf3e0':'#d98f95';c.beginPath();c.arc(i*16+8,46,8,0,Math.PI);c.fill()}});awT.wrapS=THREE.RepeatWrapping;awT.repeat.set(W/2.2,1);
+ const am=new THREE.MeshLambertMaterial({map:awT,alphaTest:.5,side:THREE.DoubleSide});am.userData.noSnow=1;add(new THREE.PlaneGeometry(W-.2,.95),am,0,B+2.55,FZ+.42,-1.0);
+ const sg=new THREE.Mesh(new THREE.BoxGeometry(Math.min(W-1,4.6),.78,.08),[trim,trim,trim,trim,new THREE.MeshLambertMaterial({map:signTex(name,{bg:'#fff6ec',edge:'#3f7f7a',inner:lv>=5?'#d9a441':null,fg:'#3f5f5a'})}),trim]);sg.position.set(0,B+3.25-(two?0:.08),FZ+.1);g.add(sg);
+ if(!two){sg.position.y=B+3.22;sg.scale.set(.92,.85,1)}
+ // door (glass-paneled, teal) under the awning
+ const rig={x:0,y:B,z:FZ,w:1.16,h:2.15,arch:0,depth:.1,mat:M('#3f7f7a'),glowZ:FZ+.055,extras:(hg,w,h,dd)=>{hg.add(mesh(box(w-.34,h*.52,.02),new THREE.MeshLambertMaterial({color:'#cfe6ea',emissive:'#000000'}),w/2,h*.62,dd+.012))}};
+ add(box(1.5,2.4,.1),trim,0,B+1.2,FZ-.02);
+ // upper floor
+ if(two){for(const x of lv>=4?[-W/2+1.3,0,W/2-1.3]:[-1.5,1.5]){add(box(1.05,1.25,.1),wood,x,B+H1+1.15,FZ+.03);const gm=new THREE.MeshLambertMaterial({color:'#9fc7d6',emissive:'#000000'});winMats.push(gm);add(new THREE.PlaneGeometry(.85,1.05),gm,x,B+H1+1.15,FZ+.09);
+   for(const s of[-1,1])add(box(.3,1.25,.06),teal,x+s*.7,B+H1+1.15,FZ+.06)}}
+ if(lv>=4){for(const sx of[-1,1]){add(cyl(.04,.04,2.4,6),gold,sx*(W/2+.15),B+3.0,FZ+.15);const fl=new THREE.Mesh(new THREE.PlaneGeometry(.55,1.3),new THREE.MeshLambertMaterial({color:'#d98f95',side:THREE.DoubleSide}));fl.position.set(sx*(W/2+.15)+sx*.3,B+3.4,FZ+.15);g.add(fl)}}
+ if(lv>=5){add(box(W*.6,.12,.9),trim,0,B+H1+.2,FZ+.45);for(let i=0;i<=8;i++)add(cyl(.03,.03,.5,6),gold,-W*.3+i*W*.6/8,B+H1+.5,FZ+.86);add(box(W*.6,.05,.05),gold,0,B+H1+.75,FZ+.86);
+  for(const sx of[-1,1]){const tp=makePlant('olive');tp.position.set(sx*1.15,B,FZ+.55);g.add(tp)}
+  for(let i=0;i<10;i++){const lm=new THREE.MeshLambertMaterial({color:'#fff2c4',emissive:'#000000'});bulbMats.push(lm);add(sph(.06,6,5),lm,-W/2+.5+i*(W-1)/9,B+2.95,FZ+.85)}}
+ else if(lv>=2)for(const sx of[-1,1]){add(cyl(.22,.18,.45,10),M('#c98a5a'),sx*1.05,B+.22,FZ+.55);add(sph(.32,10,8),M('#5f9a48'),sx*1.05,B+.72,FZ+.55)}
+ // steps
+ add(box(1.8,.15,.5),stoneD,0,.08,FZ+.42);
+ return{g,w:W,d:D,rig,extraBoxes:[]}}
+
+/* bowling alley: retro cream block with a red band, big pin on the roof, marquee over glass doors */
+function bowlShell(lv,name){const W=[8,9.5,11,12,13][lv-1],D=[5.5,6,7,7.5,8][lv-1],H=3.4,B=.25,g=new THREE.Group(),FZ=D/2,cosmic=lv>=5;
+ const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o};
+ const wall=hMat('plaster',cosmic?'#e9e0f2':'#f3e6c8'),band=M(cosmic?'#6a3fb0':'#c8463a'),teal=M(cosmic?'#2a2a5a':'#3f8a8a'),trim=M('#fbf4ea'),stoneD=hMat('stone','#bfae8e'),white=M('#fbfaf6'),red=M('#c8463a'),gold=M('#d9a441');
+ add(uvBox(W+.3,B,D+.3,1.4),stoneD,0,B/2,0);add(uvBox(W,H,D,1.6),wall,0,B+H/2,0);
+ add(box(W+.04,.32,D+.04),band,0,B+2.55,0);add(box(W+.04,.5,D+.04),teal,0,B+.25,0);
+ add(box(W+.3,.25,D+.3),trim,0,B+H+.12,0);add(box(W+.1,.5,.18),cosmic?M('#3a2a6a'):trim,0,B+H+.5,FZ-.05);
+ // round porthole windows
+ const pw=new THREE.MeshLambertMaterial({color:'#9fd0e0',emissive:'#000000'});winMats.push(pw);
+ const nW=Math.max(1,Math.floor((W/2-1.6)/1.4));for(const sx of[-1,1])for(let i=0;i<nW;i++){const x=sx*(1.7+i*1.4);add(cyl(.5,.5,.1,20),trim,x,B+1.55,FZ+.02,Math.PI/2);add(new THREE.CircleGeometry(.4,20),pw,x,B+1.55,FZ+.08)}
+ // marquee canopy over the doors
+ add(box(3.0,.18,1.1),cosmic?M('#3a2a6a'):red,0,B+2.6,FZ+.55);add(box(3.0,.06,.06),gold,0,B+2.5,FZ+1.08);
+ for(let i=0;i<9;i++){const lm=new THREE.MeshLambertMaterial({color:'#fff2c4',emissive:'#000000'});bulbMats.push(lm);add(sph(.06,6,5),lm,-1.4+i*.35,B+2.48,FZ+1.1)}
+ // name sign on the front, big pin and ball on the roof
+ const sg=new THREE.Mesh(new THREE.BoxGeometry(Math.min(W-1.2,5.2),.9,.1),[trim,trim,trim,trim,new THREE.MeshLambertMaterial({map:signTex(name,cosmic?{bg:'#2a1f4a',edge:'#b48aff',inner:'#5fd0ff',fg:'#ffe08a'}:{bg:'#fff6e0',edge:'#c8463a',fg:'#a8392e'})}),trim]);sg.position.set(0,B+3.15,FZ+.08);g.add(sg);
+ const pinPts=[[0,0],[.28,.05],[.4,.45],[.42,.8],[.3,1.25],[.18,1.5],[.2,1.75],[.26,2.0],[.24,2.2],[.12,2.36],[0,2.4]].map(([r,y])=>new THREE.Vector2(r,y));
+ const pin=add(new THREE.LatheGeometry(pinPts,14),white,-W/2+1.2,B+H+.25,-D/2+1.2);pin.scale.setScalar(lv>=3?1.2:1);
+ add(cyl(.215,.215,.12,14),red,-W/2+1.2,B+H+.25+1.62*(lv>=3?1.2:1),-D/2+1.2);
+ add(sph(.55,16,12),M(cosmic?'#3a6ad8':'#2e3446'),-W/2+2.05,B+H+.8,-D/2+1.3);
+ if(lv>=4){const p2=add(new THREE.LatheGeometry(pinPts,14),white,W/2-1.2,B+H+.25,-D/2+1.2);p2.scale.setScalar(1.1);add(cyl(.2,.2,.12,14),red,W/2-1.2,B+H+.25+1.62*1.1,-D/2+1.2)}
+ // snack window (L3+) and arcade sign (L4+) on the sides
+ if(lv>=3){add(box(.1,1.0,1.6),M('#7a4b2e'),W/2+.03,B+1.5,0);const sm=new THREE.MeshLambertMaterial({color:'#ffd98a',emissive:'#000000'});winMats.push(sm);add(new THREE.PlaneGeometry(1.4,.8),sm,W/2+.09,B+1.5,0,0,Math.PI/2);
+  add(new THREE.PlaneGeometry(1.6,.4),new THREE.MeshLambertMaterial({map:signTex('SNACKS',{bg:'#fff6e0',edge:'#c8463a',fg:'#c8463a'})}),W/2+.1,B+2.25,0,0,Math.PI/2)}
+ if(lv>=4){const ar=new THREE.MeshLambertMaterial({map:signTex('ARCADE',{bg:'#1f2a4a',edge:'#5fd0ff',fg:'#ff7ad9'}),emissive:'#000000'});winMats.push(ar);add(new THREE.PlaneGeometry(1.8,.45),ar,-W/2-.09,B+2.0,0,0,-Math.PI/2)}
+ if(cosmic){const st=new THREE.MeshBasicMaterial({color:'#ffe08a'});for(let i=0;i<14;i++){const x=-W/2+.6+((i*37)%100)/100*(W-1.2),y=B+.9+((i*53)%100)/100*1.4;if(Math.abs(x)<1.9)continue;add(new THREE.CircleGeometry(.07+((i*13)%5)*.015,5),st,x,y,FZ+.03)}
+  const neon=new THREE.MeshBasicMaterial({color:'#5fd0ff'});add(box(W+.06,.06,.06),neon,0,B+H-.05,FZ+.04);add(box(W+.06,.06,.06),M('#ff7ad9'),0,B+.55,FZ+.04)}
+ if(lv>=2)for(const sx of[-1,1]){const bx=sx*(W/2-1.0);add(box(1.4,.1,.45),M('#8a5a3b'),bx,.45,FZ+.75);for(const s of[-.55,.55])add(box(.12,.42,.4),M('#5a3a24'),bx+s,.21,FZ+.75)}
+ const rig={x:0,y:B,z:FZ,w:1.5,h:2.2,arch:0,depth:.1,mat:M(cosmic?'#3a2a6a':'#c8463a'),glowZ:FZ+.055,extras:(hg,w,h,dd)=>{hg.add(mesh(box(w-.3,h*.62,.02),new THREE.MeshLambertMaterial({color:'#cfe6ea'}),w/2,h*.58,dd+.012),mesh(box(.04,h*.2,.05),gold,w*.8,h*.5,dd+.05))}};
+ add(box(1.9,2.45,.1),trim,0,B+1.22,FZ-.02);add(box(2.2,.15,.6),stoneD,0,.08,FZ+.35);
+ const eb=lv>=2?[[-W/2+.25,-W/2+1.75,D/2+.5,D/2+1.0],[W/2-1.75,W/2-.25,D/2+.5,D/2+1.0]]:[];
+ return{g,w:W,d:D,rig,extraBoxes:eb}}
+
+/* ---------- interiors ---------- */
+var BWL={laneW:1.6,pitch:2.25,len:11,ballR:.12,pinR:.06};   // bowling lane geometry (world units)
+function bizRoomWH(t,lv){if(t==='clothes')return[[10,11,12,13,15][lv-1],[8,8.5,9,9.5,10][lv-1]];const n=BIZ_CFG.lanes[lv-1];return[Math.max(12,n*BWL.pitch+6),19]}
+function buildBizInterior(t){const b=bizOf(t);if(!b)return;const old=INT[t];if(old&&old.lv===b.lv&&old.w===b.w){if(t==='clothes')stockClothes();return}
+ if(old){scene.remove(old.g)}
+ const R=t==='clothes'?clothesRoom(b.lv):bowlRoom(b.lv);
+ const wk=makeKit(b.w||'fern',0);wk.g.position.set(R.wx,R.wy||0,R.wz);wk.baseY=R.wy||0;R.g.add(wk.g);
+ INT[t]=Object.assign({lv:b.lv,w:b.w,door:BIZDOOR[t]||{x:0,z:0},npc:wk,follow:R.W>14||R.D>11},R);R.g.visible=loc===t;
+ if(t==='clothes')stockClothes();
+ if(loc===t){const I=INT[t];me.x=clamp(me.x,-I.W/2+.6,I.W/2-.6);me.z=clamp(me.z,-I.D/2+.6,I.D/2-.3)}
+ bendAll()}
+var woodFloor=(a,b2,ln)=>(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=(y/32)%2?a:b2;c.fillRect(0,y,w,30);c.fillStyle=ln;c.fillRect(0,y+30,w,2);c.fillRect((y*37)%w,y,2,30);c.fillRect((y*91+128)%w,y,2,30)}};
+
+function clothesRoom(lv){const[W,D]=bizRoomWH('clothes',lv),g=makeRoom(W,D,woodFloor('#d8b48a','#ceaa80','#a8825a'),'#f7e8ee','#d9b4c0','#a86a80',0xffe0c8);
+ const obs=[],circ=[],trim=M('#fbf4ea'),wood=M('#a8734a');
+ // counter + register (back right) with the clerk behind it
+ const cx=W/2-2.3,cz=-D/2+1.25;g.add(mesh(box(2.6,1.0,.8),wood,cx,.5,cz),mesh(box(2.75,.08,.95),M('#f4ead8'),cx,1.04,cz),mesh(box(.5,.3,.35),M('#3f7f7a'),cx+.6,1.23,cz));obs.push({x0:cx-1.4,x1:cx+1.4,z0:-D/2,z1:cz+.5});
+ for(const x of[-W/2+.8,W/2-.8]){const f=makePlant(x<0?'fiddle':'monstera');f.position.set(x,0,D/2-1.2);g.add(f);circ.push({x,z:D/2-1.2,r:.45})}
+ backWin(g,-W/4,D);
+ if(lv>=2){const fr=new THREE.Group();fr.add(mesh(box(1.0,2.0,.08),M('#d9a441'),0,1.2,0),mesh(box(.86,1.86,.02),new THREE.MeshLambertMaterial({color:'#cfe2ea',emissive:'#203038'}),0,1.2,.05));fr.position.set(-W/2+.06,0,-D/2+2.0);fr.rotation.y=Math.PI/2;g.add(fr)}
+ if(lv>=3){for(const x of[-W/2+1.6,-W/2+3.0]){g.add(mesh(box(1.2,1.6,.4),wood,x,.8,-D/2+.25));for(let r=0;r<3;r++)for(let i=0;i<3;i++)g.add(mesh(box(.3,.1,.28),M(['#d98f95','#5a7fa8','#9db58a','#d6a23a'][(r+i+x|0)%4]),x-.35+i*.35,.45+r*.45,-D/2+.3));obs.push({x0:x-.65,x1:x+.65,z0:-D/2,z1:-D/2+.5})}}
+ if(lv>=5){const ch=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:'#fff2c4'});ch.add(mesh(cyl(.02,.02,.6,6),M('#d9a441'),0,.3,0));for(let i=0;i<8;i++){const a=i/8*Math.PI*2;ch.add(mesh(sph(.08,8,6),gm,Math.cos(a)*.45,0,Math.sin(a)*.45))}ch.add(mesh(cyl(.5,.45,.06,16),M('#d9a441'),0,.02,0));ch.position.set(0,3.4,0);g.add(ch);
+  g.add(flat(4.2,3.2,M('#c9a2ae'),0,.4,.012))}
+ // display spots: back wall, then side walls, then the floor
+ const spots=[];for(let x=-W/2+1.4;x<=W/2-4.2;x+=1.6)spots.push([x,-D/2+1.2]);
+ for(let z=-D/2+2.7;z<=D/2-2.3;z+=1.7){spots.push([-W/2+1.0,z]);spots.push([W/2-1.0,z])}
+ for(const z of[.3,2.1])for(let x=-2.4;x<=2.41;x+=1.6)spots.push([x,z]);
+ const want=BIZ_CFG.clothesStock[lv-1],pick=[];const order=[...spots.keys()].sort((a,b)=>((a*7)%spots.length)-((b*7)%spots.length));for(const i of order){if(pick.length>=want)break;pick.push(spots[i])}
+ for(const[x,z]of pick)circ.push({x,z,r:.42});
+ return{g,W,D,obs,circ,wx:cx,wz:cz-.75,wy:0,spots:pick,disp:[]}}
+
+function bowlRoom(lv){const[W,D]=bizRoomWH('bowl',lv),N=BIZ_CFG.lanes[lv-1],cosmic=lv>=5;
+ const g=makeRoom(W,D,woodFloor(cosmic?'#4a3a6a':'#b08458',cosmic?'#433461':'#a67c52',cosmic?'#2a1f40':'#7d5333'),cosmic?'#3a2d5e':'#f3e6c8',cosmic?'#2a1f4a':'#c8463a',cosmic?'#5fd0ff':'#3f8a8a',cosmic?0xb48aff:0xffd9a0);
+ const obs=[],circ=[],zF=3.0,zHead=zF-BWL.len,laneX=i=>-(N-1)/2*BWL.pitch+i*BWL.pitch-(N===1?0:0),lanes=[];
+ const laneT=canvasTex(128,512,(c,w,h)=>{for(let x=0;x<w;x+=8){c.fillStyle=((x/8)%2)?'#e6c08a':'#ddb67e';c.fillRect(x,0,8,h)}c.fillStyle='rgba(120,70,30,.5)';for(let i=0;i<7;i++){const x=12+i*17;c.beginPath();c.moveTo(x,h*.78);c.lineTo(x-5,h*.83);c.lineTo(x+5,h*.83);c.fill()}});
+ const laneM=new THREE.MeshLambertMaterial({map:laneT}),gut=M(cosmic?'#1a1430':'#3a3a42'),divM=M(cosmic?'#5a3fa0':'#8a5a3b'),pinM=M('#fbfaf6'),redM=M('#c8463a');
+ const pinGeo=new THREE.LatheGeometry([[0,0],[.045,.01],[.065,.09],[.068,.15],[.05,.24],[.03,.3],[.034,.35],[.04,.39],[.034,.42],[.016,.445],[0,.45]].map(([r,y])=>new THREE.Vector2(r,y)),10);
+ for(let i=0;i<N;i++){const x=laneX(i),Lz=(zF+(-D/2+.4))/2,Ll=zF-(-D/2+.4);
+  g.add(mesh(box(BWL.laneW,.05,Ll),laneM,x,.025,Lz,false));for(const s of[-1,1])g.add(mesh(box(.26,.02,Ll),gut,x+s*(BWL.laneW/2+.13),.01,Lz,false));
+  g.add(mesh(box(BWL.laneW+.5,.012,.06),redM,x,.055,zF,false));
+  for(let k=0;k<5;k++)g.add(mesh(cyl(.03,.03,.01,6),M('#7a4b2e'),x-.5+k*.25,.056,zF+.9,false));
+  // pin deck + pins (game pins are separate meshes so they can fall)
+  const pins=[];for(const[u,v]of BOWL_PINS){const p=mesh(pinGeo,pinM,x+u,.05,zHead-v);p.add(mesh(cyl(.044,.044,.03,10),redM,0,.325,0,false));g.add(p);pins.push(p)}
+  // overhead lane number
+  const nT=signTex(String(i+1),cosmic?{bg:'#2a1f4a',edge:'#5fd0ff',fg:'#ffe08a'}:{bg:'#fff6e0',edge:'#c8463a',fg:'#a8392e'});g.add(mesh(new THREE.PlaneGeometry(.9,.24),new THREE.MeshBasicMaterial({map:nT}),x,2.55,-D/2+1.55,false));
+  const ball=mesh(sph(BWL.ballR,14,10),M(['#2e3446','#c8463a','#3f8a8a','#7d5a8f','#d6a23a'][i%5]),x,BWL.ballR+.05,zF+.5);ball.visible=false;g.add(ball);
+  lanes.push({i,x,pins,ball,zF,zHead})}
+ for(let i=0;i<=N;i++){const x=laneX(0)-BWL.pitch/2+i*BWL.pitch;g.add(mesh(box(.12,.2,zF-(-D/2+.4)),divM,x,.1,(zF+(-D/2+.4))/2));if(i>0&&i<N&&i%2===1){g.add(mesh(box(.42,.55,.9),divM,x,.28,zF+1.2));for(let k=0;k<3;k++)g.add(mesh(sph(.12,10,8),M(['#2e3446','#c8463a','#3f8a8a'][k]),x,.62,zF+.85+k*.27));obs.push({x0:x-.25,x1:x+.25,z0:zF+.7,z1:zF+1.7})}}
+ // pit masking panel across the back
+ g.add(mesh(box(W,1.0,.3),cosmic?M('#2a1f4a'):M('#c8463a'),0,2.55,-D/2+1.35),mesh(box(W,.6,1.0),M('#1e1a22'),0,.3,-D/2+.7));
+ obs.push({x0:-W/2,x1:W/2,z0:-D/2,z1:zF-.05});
+ // front: counter with the attendant, benches, snack bar, arcade, lounge
+ const cx=W/2-2.5,cz=D/2-3.2,wood=M(cosmic?'#3a2a6a':'#a8734a');g.add(mesh(box(2.8,1.0,.8),wood,cx,.5,cz),mesh(box(2.95,.08,.95),M('#f4ead8'),cx,1.04,cz));obs.push({x0:cx-1.5,x1:cx+1.5,z0:cz-.45,z1:cz+.45});
+ for(let k=0;k<4;k++)g.add(mesh(box(.35,.12,.5),M(['#c8463a','#3f8a8a','#d6a23a','#7d5a8f'][k]),cx-1.0+k*.45,.6,cz-1.25));
+ if(lv>=2)for(let i=0;i<N;i++){const x=laneX(i),bz=zF+3.0;if(Math.abs(x-cx)<2.2&&N>2)continue;g.add(mesh(box(1.3,.42,.5),M(cosmic?'#5a3fa0':'#3f8a8a'),x,.21,bz),mesh(box(1.3,.5,.12),M(cosmic?'#5a3fa0':'#3f8a8a'),x,.55,bz+.25));obs.push({x0:x-.7,x1:x+.7,z0:bz-.3,z1:bz+.35})}
+ if(lv>=3){const sx=-W/2+1.6,sz=D/2-3.0;g.add(mesh(box(2.4,1.0,.7),M('#d6a23a'),sx,.5,sz),mesh(box(2.5,.08,.85),M('#f4ead8'),sx,1.04,sz));g.add(mesh(new THREE.PlaneGeometry(1.6,.45),new THREE.MeshBasicMaterial({map:signTex('SNACKS',{bg:'#fff6e0',edge:'#c8463a',fg:'#c8463a'})}),sx,2.2,-D/2+0,false));
+  const sb=mesh(new THREE.PlaneGeometry(1.8,.5),new THREE.MeshBasicMaterial({map:signTex('SNACK BAR',{bg:'#fff6e0',edge:'#c8463a',fg:'#c8463a'})}),-W/2+.08,2.1,sz,false);sb.rotation.y=Math.PI/2;g.add(sb);obs.push({x0:sx-1.3,x1:sx+1.3,z0:sz-.4,z1:sz+.45})}
+ if(lv>=4)for(let k=0;k<2;k++){const ax=-W/2+.55,az=zF+1.0+k*1.1,am=new THREE.Group();am.add(mesh(box(.7,1.6,.7),M(['#3f5fd0','#d03f8a'][k]),0,.8,0),mesh(box(.55,.4,.05),new THREE.MeshBasicMaterial({color:['#7ad9ff','#ffd27a'][k]}),0,1.25,.36),mesh(box(.7,.1,.4),M('#222'),0,.95,.3));am.position.set(ax,0,az);am.rotation.y=Math.PI/2;g.add(am);obs.push({x0:-W/2,x1:ax+.4,z0:az-.4,z1:az+.4})}
+ if(cosmic){const st=new THREE.MeshBasicMaterial({color:'#ffe08a'}),st2=new THREE.MeshBasicMaterial({color:'#7ad9ff'});for(let i=0;i<40;i++){const x=-W/2+.3+((i*37)%100)/100*(W-.6),y=1.4+((i*53)%100)/100*2.2;g.add(mesh(new THREE.CircleGeometry(.05+((i*13)%5)*.012,5),i%3?st:st2,x,y,-D/2+.02,false))}
+  const lz=D/2-1.6;for(const s of[-1,1]){const so=makeFurn('sofa');so.position.set(s*2.2,0,lz);so.rotation.y=Math.PI;g.add(so);obs.push({x0:s*2.2-1.1,x1:s*2.2+1.1,z0:lz-.55,z1:lz+.55})}
+  g.add(flat(6,2.2,M('#5a3fa0'),0,lz-.2,.012))}
+ return{g,W,D,obs,circ,wx:cx,wz:cz-.75,wy:0,lanes,zF}}
+/* pin rack offsets [across, back] from the head pin */
+var BOWL_PINS=(()=>{const P=[];for(let r=0;r<4;r++)for(let k=0;k<=r;k++)P.push([(k-r/2)*.3,r*.26]);return P})();
+
+/* ---------- clothing displays (today's stock) ---------- */
+function clothesStockToday(){const b=bizOf('clothes');if(!b)return[];const r=shopRng(S.day*7919+31),keys=CLOTHES.map(c=>c.k);for(let i=keys.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]]}return keys.slice(0,BIZ_CFG.clothesStock[b.lv-1])}
+var clothesSold=()=>{if(S.bizSold.d!==S.day)S.bizSold={d:S.day,l:[]};return S.bizSold.l};
+function mannequin(it,sold){const g=new THREE.Group(),wood=M('#8a5a3b');g.add(mesh(cyl(.32,.36,.08,16),wood,0,.04,0),mesh(cyl(.03,.03,.7,6),M('#d9a441'),0,.42,0));
+ if(!sold){const a=M(it.a),b2=M(it.b||it.collar||it.a),tor=mesh(cyl(.2,.17,.5,12),a,0,1.0,0);g.add(tor);g.add(mesh(cyl(.1,.12,.08,10),b2,0,1.28,0));
+  if(!it.sleeveless){for(const s of[-1,1]){const sl=mesh(cyl(.06,.05,it.len==='short'?.18:.38,8),a,s*.24,it.len==='short'?1.12:1.0,0);sl.rotation.z=s*.25;g.add(sl)}}
+  if(it.type==='cardigan'||it.type==='jacket'||it.type==='suit')g.add(mesh(box(.1,.44,.02),M(it.shirt||'#f4efe2'),0,1.0,.19));if(it.tie)g.add(mesh(box(.05,.3,.02),M(it.tie),0,1.02,.2));
+  if(it.k==='stripe'||it.k==='plaid'||it.type==='fairisle'||it.k==='argyle')g.add(mesh(cyl(.205,.19,.06,12),b2,0,.95,0),mesh(cyl(.205,.19,.06,12),M(it.c||it.b),0,1.1,0));
+  g.add(mesh(sph(.08,8,6),M('#efe4d0'),0,1.38,0))}
+ return g}
+function stockClothes(){const I=INT.clothes;if(!I)return;for(const d of I.disp)I.g.remove(d.g);I.disp=[];const st=clothesStockToday(),sold=clothesSold();
+ st.forEach((k,i)=>{const sp=I.spots[i];if(!sp)return;const it=CLOTHBY[k],isS=sold.includes(k),g=mannequin(it,isS);g.position.set(sp[0],0,sp[1]);g.rotation.y=sp[1]<-I.D/2+1.5?0:sp[0]<-I.W/2+1.5?Math.PI/2:sp[0]>I.W/2-1.5?-Math.PI/2:0;
+  const tg=new THREE.Mesh(new THREE.PlaneGeometry(.62,.25),new THREE.MeshBasicMaterial({map:tagTex(isS?'SOLD OUT':clothPrice(k).toLocaleString(),isS)}));tg.position.set(0,.32,.38);tg.rotation.x=-.5;g.add(tg);
+  I.g.add(g);I.disp.push({g,k,x:sp[0],z:sp[1],sold:isS})});bendAll()}
+var clothPrice=k=>Math.round(CLOTHBY[k].p*(isOwner('clothes')?BIZ_CFG.ownerDiscount:1));
+
+/* ---------- inside a business: what the action button does ---------- */
+function bizAct(){const t=loc,I=INT[t],w=I.npc.g.position;
+ if(Math.hypot(me.x-w.x,me.z-w.z)<2.0)return{l:'Talk',f:()=>workerTalk(t)};
+ if(t==='clothes'){let best=null,bd=1.15;const p=fwd(.5);for(const d of I.disp){const dd=Math.hypot(d.x-p.x,d.z-p.z);if(dd<bd){bd=dd;best=d}}if(best)return{l:'Look',f:()=>openClothItem(best.k)}}
+ if(t==='bowl'&&!BG){const ln=I.lanes.find(L=>Math.abs(me.x-L.x)<1.0&&me.z>L.zF-.2&&me.z<L.zF+2.6);if(ln)return{l:'Bowl',f:()=>bowlMenu(ln.i)}}
+ return null}
+function workerTalk(t){const n=workerName(t),b=bizOf(t),nm=S.me.name;sfx('pop');
+ if(isOwner(t)){const e=b.earn|0;say(n,[e>0?`Welcome back, boss! ${b.name} has earned ${e.toLocaleString()} bells since your last collection.`:`Welcome back, boss! Nothing new to collect yet. ${b.name} earns more every day you play.`],()=>openModal('talk',`<h2>${esc(n)}</h2><p class="sub">${esc(b.name)} · Level ${b.lv}</p>
+  <button class="b big" data-a="bizcollect" ${e>0?'':'disabled'}>Collect earnings${e>0?` (${e.toLocaleString()} bells)`:''}</button>${t==='bowl'?'<button class="b big alt" data-a="bowlstart">Bowl a game</button>':''}<button class="b big alt" data-a="close">Bye!</button>`));return}
+ if(t==='clothes'){say(n,[[`Welcome to ${b.name}, ${nm}! Everything on display is new today.`,`Hi ${nm}! Take a look around. Each piece is one of a kind, so grab what you love!`,`Welcome in! New clothes come out every morning.`][Math.floor(Math.random()*3)]]);return}
+ say(n,[[`Welcome to ${b.name}, ${nm}! Ready to roll?`,`Hi ${nm}! Lanes are open. Want to bowl a game?`][Math.floor(Math.random()*2)]],()=>bowlMenu(null))}
+function openClothItem(k){const it=CLOTHBY[k],sold=clothesSold().includes(k),pr=clothPrice(k),own=isOwner('clothes'),open=bizOpenNow('clothes'),have=S.wardrobe.includes(k);
+ openModal('shopitem',`<h2>${esc(it.n)}</h2><div class="row" style="justify-content:center;gap:16px"><span style="width:64px;height:64px;border-radius:50%;background:${it.a};border:5px solid ${it.b||it.collar||it.shirt||'#fff'};display:inline-block"></span>
+  <div><b style="font-size:22px">${pr.toLocaleString()} bells</b>${own?`<br><small><s>${it.p.toLocaleString()}</s> · owner's 50% off</small>`:''}</div></div>
+  <p class="sub">${sold?'Sold out today.':!open?"The store is closed. You can't buy anything until it opens.":have?'You already have this one. You can buy it again if you like.':'Fits any critter. It goes in your clothes, and you can wear it from the menu.'}</p>
+  <div class="tabs"><button class="b" data-a="buycloth" data-v="${k}" ${sold||!open||S.bells<pr?'disabled':''}>${S.bells<pr&&!sold?'Not enough bells':'Buy it'}</button><button class="b alt" data-a="close">Not now</button></div>`)}
+var clothBuying=false;
+function buyCloth(k){if(clothBuying)return;const pr=clothPrice(k);if(S.bells<pr||!bizOpenNow('clothes')||clothesSold().includes(k))return;clothBuying=true;
+ const done=()=>{clothBuying=false;if(S.bells<pr){toast('Not enough bells.');return}addBells(-pr);S.wardrobe.push(k);if(!clothesSold().includes(k))clothesSold().push(k);save();hud();stockClothes();sfx('coin');
+  openModal('talk',`<h2>${esc(CLOTHBY[k].n)}</h2><p class="sub">It's yours! Want to wear it now?</p><button class="b big" data-a="wearcl" data-v="${k}">Wear it now</button><button class="b big alt" data-a="close">Maybe later</button>`)};
+ if(Net.on)Net.base.child('bizSold/'+S.day+'/'+k).transaction(x=>x?undefined:Net.pid).then(r=>{if(r.committed)done();else{clothBuying=false;if(!clothesSold().includes(k))clothesSold().push(k);closeModal();stockClothes();sfx('no');toast(`Oh! The ${CLOTHBY[k].n} was just sold.`)}}).catch(()=>{clothBuying=false;toast("Couldn't reach the town server. Try again.")});
+ else done()}
+/* wardrobe: the critter's own outfits plus everything bought */
+function openWardrobe(){const sp=ROSTER[S.me.c]||ROSTER.gus,cur=S.me.cl||null;
+ const own=sp.outfits.map((o,i)=>`<button class="chip${!cur&&(S.me.o|0)===i?' on':''}" data-a="wearo" data-v="${i}"><span class="dot" style="background:${o.a}"></span>${esc(o.n)}</button>`).join('');
+ const uniq=[...new Set(S.wardrobe)].filter(k=>CLOTHBY[k]);const bought=uniq.length?uniq.map(k=>`<button class="chip${cur===k?' on':''}" data-a="wearcl" data-v="${k}"><span class="dot" style="background:${CLOTHBY[k].a}"></span>${esc(CLOTHBY[k].n)}</button>`).join(''):`<p class="note">Clothes you buy${bizOf('clothes')?` at ${esc(bizName('clothes'))}`:' at the clothing store'} show up here.</p>`;
+ openModal('wardrobe',`<h2>My clothes</h2><h3>Your outfits</h3><div class="chips">${own}</div><h3>From the store</h3><div class="chips">${bought}</div><button class="b big alt" data-a="close">Done</button>`)}
+function wearOutfit(o,cl){S.me.o=o==null?S.me.o:o;S.me.cl=cl||null;rebuildMe(S.me);portCache={k:''};save();sfx('pop')}
+
+/* ---------- Town Hall: open or upgrade a business ---------- */
+var bizDraft=null,bizPrev={};
+function bizPreview(t){if(bizPrev[t])return bizPrev[t];
+ try{const R=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.setSize(320,200);const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8fae7a,.95));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(3,6,8);sc.add(dl);
+  const sh=t==='clothes'?clothesShell(1,BIZ_TYPES[t].n):bowlShell(1,BIZ_TYPES[t].n);sc.add(sh.g);const ground=new THREE.Mesh(new THREE.CircleGeometry(7,32),new THREE.MeshLambertMaterial({color:'#8cc06a'}));ground.rotation.x=-Math.PI/2;sc.add(ground);
+  const cam=new THREE.PerspectiveCamera(30,1.6,.1,80);cam.position.set(5.5,5,12.5);cam.lookAt(0,1.6,0);const cv=CURVE.value;CURVE.value=0;R.render(sc,cam);CURVE.value=cv;bizPrev[t]=R.domElement.toDataURL();R.dispose();R.forceContextLoss&&R.forceContextLoss()}catch(e){bizPrev[t]=''}
+ return bizPrev[t]}
+function mayorBizRefresh(){if(modalKind==='bizlist')openBizList();else if(modalKind==='bizup')openBizUpgrade()}
+function openBizList(){const mine=myBizType();
+ const cards=BIZ_KEYS.map(t=>{const T=BIZ_TYPES[t],b=bizOf(t),img=bizPreview(t),c0=BIZ_CFG.cost[0];
+  const av=b?(b.own===MYID()?`<b>You own this one: ${esc(b.name)}</b>`:`<b>Not available.</b> ${esc(b.on||'Your partner')} owns it: ${esc(b.name)}`):mine?'Available, but you already own a business.':S.bells<c0?`Available. You need ${(c0-S.bells).toLocaleString()} more bells.`:'Available';
+  const can=!b&&!mine&&S.bells>=c0;
+  return`<div class="bizcard${b&&b.own!==MYID()?' off':''}">${img?`<img src="${img}" alt="${esc(T.n)} preview">`:''}<div><h3>${esc(T.n)}</h3><p>${esc(T.blurb)}</p>
+   <p class="bizfacts"><span>Cost <b>${c0.toLocaleString()}</b> bells</span><span>Earns <b>${BIZ_CFG.profit[0].toLocaleString()}</b> a day</span><span>Starts with ${esc(T.feat[0])}</span><span>${bizHoursText(t,1)}</span></p>
+   <p class="note">${av}</p><button class="b" data-a="bizpick" data-v="${t}" ${can?'':'disabled'}>Choose</button></div></div>`}).join('');
+ openModal('bizlist',`<h2>Open a Business</h2><p class="sub">You have ${S.bells.toLocaleString()} bells. Each of you can own one business.</p>${cards}<button class="b big alt" data-a="bizback">Back</button>`)}
+function openBizName(t){bizDraft={t,name:bizDraft&&bizDraft.t===t?bizDraft.name:''};
+ openModal('bizname',`<h2>Name your ${esc(BIZ_TYPES[t].sh)}</h2><p class="sub">This name goes on the sign, the town map and everywhere else.</p>
+  <input type="text" id="bizNameIn" maxlength="22" placeholder="${t==='clothes'?'Like: Cozy Threads':'Like: Strike Hollow'}" value="${esc(bizDraft.name)}" autocomplete="off">
+  <div class="tabs"><button class="b" data-a="biznamego">Next</button><button class="b alt" data-a="bizlistgo">Back</button></div>`);setTimeout(()=>{const i=$('bizNameIn');i&&i.focus()},60)}
+function openBizConfirm(){const{t,name}=bizDraft,c=BIZ_CFG.cost[0];
+ openModal('bizconfirm',`<h2>Open ${esc(name)}?</h2><p class="sub">${esc(BIZ_TYPES[t].n)} · ${c.toLocaleString()} bells</p>
+  <p class="note"><b>This is permanent.</b> Once it's open, you can't change which business you own or its name, and you can't sell it.</p>
+  <div class="tabs"><button class="b" data-a="bizbuy" ${S.bells<c?'disabled':''}>Open it!</button><button class="b alt" data-a="bizrename">Go back</button></div>`)}
+var bizBusy=false;
+function bizBuy(){if(bizBusy||!bizDraft)return;const{t,name}=bizDraft,c=BIZ_CFG.cost[0];if(S.bells<c||myBizType()||bizOf(t))return;bizBusy=true;const w=pickWorker(t),me0=MYID();
+ bizWrite(t,cur=>{if(cur&&cur.own)return;return{own:me0,on:S.me.name,name,lv:1,plv:1,earn:BIZ_CFG.profit[0],last:S.day,w,at:S.day}}).then(ok=>{bizBusy=false;
+  if(!ok){toast('Someone just opened that business.');openBizList();return}if(S.bells<c){toast('Not enough bells.');return}
+  addBells(-c);sfx('yay');save();hud();bizChanged();closeModal();bizDraft=null;
+  say(MAYOR,[`Congratulations! ${name} is open for business!`,`It's built and ready on its own plot. ${ROSTER[w].name} will run it for you.`,`It earns ${BIZ_CFG.profit[0].toLocaleString()} bells every day you play, starting today. Visit ${ROSTER[w].name} there to collect your earnings.`])})}
+function openBizUpgrade(){const t=myBizType();if(!t)return;const b=bizOf(t),T=BIZ_TYPES[t];
+ if(b.lv>=5){openModal('bizup',`<h2>${esc(b.name)}</h2><p class="sub">${esc(T.n)} · Level 5</p><p class="note"><b>Fully Upgraded.</b> It earns ${BIZ_CFG.profit[4].toLocaleString()} bells a day and is open 24 hours.</p><button class="b big alt" data-a="bizback">Back</button>`);return}
+ const c=BIZ_CFG.cost[b.lv],nx=b.lv+1;
+ openModal('bizup',`<h2>Upgrade ${esc(b.name)}</h2><p class="sub">${esc(T.n)}</p>
+  <div class="bizup"><div><small>Now</small><b>Level ${b.lv}</b><span>${BIZ_CFG.profit[b.lv-1].toLocaleString()} a day</span></div><div class="arr">→</div><div><small>Next</small><b>Level ${nx}</b><span>${BIZ_CFG.profit[nx-1].toLocaleString()} a day</span></div></div>
+  <p class="note">New: ${esc(T.feat[nx-1])}${nx===5?' · open 24 hours':''}. The new building opens right away. The higher daily profit starts tomorrow.</p>
+  <p class="bizfacts"><span>Cost <b>${c.toLocaleString()}</b> bells</span><span>You have <b>${S.bells.toLocaleString()}</b></span></p>
+  <div class="tabs"><button class="b" data-a="bizupgo" ${S.bells<c?'disabled':''}>${S.bells<c?'Not enough bells':'Upgrade'}</button><button class="b alt" data-a="bizback">Cancel</button></div>`)}
+function bizUpgrade(){const t=myBizType();if(!t||bizBusy)return;const b=bizOf(t),lv=b.lv,c=BIZ_CFG.cost[lv];if(lv>=5||S.bells<c)return;bizBusy=true;
+ bizWrite(t,cur=>{if(!cur||cur.own!==MYID()||cur.lv!==lv)return;cur.lv=lv+1;return cur}).then(ok=>{bizBusy=false;if(!ok){toast("Couldn't upgrade right now. Try again.");return}
+  addBells(-c);sfx('yay');save();hud();bizChanged();closeModal();say(MAYOR,[`All done! ${b.name} is now Level ${lv+1}.`,lv+1===5?'It never closes now, and it earns its new profit starting tomorrow.':'Go take a look! The higher daily profit starts tomorrow.'])})}
+
+/* ---------- bowling game ---------- */
+var BG=null;
+const bowlFee=()=>isOwner('bowl')?BIZ_CFG.bowlFee.owner:BIZ_CFG.bowlFee.guest;
+function laneBusy(i){for(const id in Net.partners){const p=Net.partners[id];if(p&&p.loc==='bowl'&&(p.bw|0)===i+1)return true}return false}
+function freeLane(pref){const I=INT.bowl;if(pref!=null&&!laneBusy(pref))return pref;const f=I.lanes.find(L=>!laneBusy(L.i));return f?f.i:null}
+function partnerInAlley(){return Object.entries(Net.partners).find(([id,p])=>p&&p.loc==='bowl')}
+function bowlMenu(pref){if(BG)return;if(!bizOpenNow('bowl')){say(workerName('bowl'),[`Sorry, we're closed! We open at ${fmtH(BIZ_CFG.hours[bizOf('bowl').lv-1][0])}.`]);return}
+ const lane=freeLane(pref),fee=bowlFee(),pa=partnerInAlley();
+ openModal('talk',`<h2>Bowl a game</h2><p class="sub">${BIZ_CFG.bowlFrames} frames · ${fee} bells each${isOwner('bowl')?" (owner's price)":''} · You have ${S.bells.toLocaleString()}</p>
+  ${lane==null?'<p class="note">All lanes are in use right now.</p>':''}
+  <button class="b big" data-a="bowlsolo" data-v="${lane}" ${lane==null||S.bells<fee?'disabled':''}>Solo bowling</button>
+  <button class="b big alt" data-a="bowlduo" data-v="${lane}" ${lane==null||!pa||S.bells<fee?'disabled':''}>Two-player bowling</button>
+  ${!pa?`<p class="note">For two-player bowling, your partner needs to be here at ${esc(bizName('bowl'))} too.</p>`:''}<button class="b big alt" data-a="close">Not now</button>`)}
+function bowlGo(lane,mode,players,id){const I=INT.bowl,L=I.lanes[lane];closeModal();
+ BG={lane,mode,id,players,meI:players.findIndex(p=>p.pid===MYID()),rolls:players.map(()=>[]),turn:0,thr:0,stand:Array(10).fill(1),step:'wait',u:0,ang:0,pw:0,pt:0,anim:null,seq:0,msg:'',msgT:0};
+ bowlResetPins();walkTo([[L.x+(BG.meI===0||mode==='solo'?0:1.25),L.zF+(BG.meI===0||mode==='solo'?.6:1.7)]],()=>{me.rot=Math.PI;bowlTurn()},2.4);bowlUI()}
+function bowlResetPins(){const L=INT.bowl.lanes[BG.lane];L.pins.forEach((p,i)=>{p.visible=!!BG.stand[i];p.position.set(L.x+BOWL_PINS[i][0],.05,L.zHead-BOWL_PINS[i][1]);p.rotation.set(0,0,0)});L.ball.visible=false}
+const bowlMyTurn=()=>BG&&(BG.mode==='solo'||BG.turn===BG.meI);
+function bowlTurn(){if(!BG)return;const L=INT.bowl.lanes[BG.lane];if(BG.thr===0)BG.stand=Array(10).fill(1);bowlResetPins();
+ if(bowlMyTurn()){BG.step='pos';BG.u=0;BG.ang=0;me.x=L.x;me.z=L.zF+.6;me.rot=Math.PI;L.ball.position.set(L.x+.25,.75,L.zF+.55);L.ball.visible=true}
+ else{BG.step='watch';me.x=L.x+1.25;me.z=L.zF+1.7;me.rot=Math.PI}bowlUI()}
+function bowlKeys(dt){if(!BG||!bowlMyTurn())return;const L=INT.bowl.lanes[BG.lane],l=(keys.ArrowLeft||keys.KeyA||BG.hold<0)?1:0,r=(keys.ArrowRight||keys.KeyD||BG.hold>0)?1:0,d=r-l;
+ if(BG.step==='pos'){BG.u=clamp(BG.u+d*dt*.8,-.6,.6);me.x=L.x+BG.u;L.ball.position.set(me.x+.25,.75,L.zF+.55);if(d)me.phase+=dt*8}
+ else if(BG.step==='aim'){BG.ang=clamp(BG.ang+d*dt*.035,-.07,.07);bowlArrow()}
+ else if(BG.step==='pow'){BG.pt+=dt;BG.pw=(1-Math.cos(BG.pt*2.7))/2;const m=$('bwPow');if(m)m.style.width=((1-BG.pw)*100).toFixed(1)+'%'}}
+var bwArrow=null;
+function bowlArrow(){const L=INT.bowl.lanes[BG.lane];if(!bwArrow){bwArrow=new THREE.Group();const m=new THREE.MeshBasicMaterial({color:'#e0473a',transparent:true,opacity:.92,depthWrite:false});for(let k=0;k<5;k++){const sh=mesh(new THREE.PlaneGeometry(.1,.5),m,0,0,-1.4-k*.8,false);sh.rotation.x=-Math.PI/2;bwArrow.add(sh)}const hd=new THREE.Mesh(new THREE.CircleGeometry(.26,3),m);hd.rotation.x=-Math.PI/2;hd.rotation.z=Math.PI/2;hd.position.z=-5.5;bwArrow.add(hd);bend(m)}
+ if(bwArrow.parent!==INT.bowl.g)INT.bowl.g.add(bwArrow);bwArrow.visible=BG.step==='aim'||BG.step==='pow';bwArrow.position.set(L.x+BG.u,.08,L.zF-.15);bwArrow.rotation.y=-BG.ang}
+function bowlConfirm(){if(!BG||!bowlMyTurn())return;sfx('pop');
+ if(BG.step==='pos'){BG.step='aim';bowlArrow()}else if(BG.step==='aim'){BG.step='pow';BG.pt=0}else if(BG.step==='pow'){bowlThrow(BG.u,BG.ang,BG.pw,true)}bowlUI()}
+function bowlThrow(u,ang,pow,mine,forced){const res=bowlSim(BG.stand,u,ang,pow);if(forced)res.down=forced;BG.step='roll';BG.anim={res,i:0,t:0,u,ang};if(bwArrow)bwArrow.visible=false;
+ if(mine&&BG.mode==='duo'&&Net.on){BG.seq++;Net.base.child('bowl/th/'+BG.seq).set({by:MYID(),u,a:ang,p:pow,d:res.down})}bowlUI()}
+function bowlAnimTick(dt){if(!BG||!BG.anim)return;const A=BG.anim,L=INT.bowl.lanes[BG.lane],st=A.res.st;A.t+=dt;const i=Math.min(st.length-1,Math.floor(A.t*60)),s=st[i];
+ const[bu,bv,gut,gone]=s.b;L.ball.visible=!gone;L.ball.position.set(L.x+bu,gut?.04:BWL.ballR+.05,L.zF-bv);L.ball.rotation.x-=dt*12;
+ s.p.forEach(([pu,pv,dn,da,on],k)=>{const p=L.pins[k];if(!BG.stand[k])return;p.visible=!!on;p.position.set(L.x+pu,.05,L.zF-pv);if(dn){p.userData.ft=(p.userData.ft||0)+dt;p.rotation.order='YXZ';p.rotation.y=-da;p.rotation.x=-Math.min(1,p.userData.ft/.22)*Math.PI/2}else{p.userData.ft=0}});
+ if(i>=st.length-1&&A.t>st.length/60+.6){BG.anim=null;bowlScore(A.res.down)}}
+function frameScore(f){if(!f.length)return null;if(f[0]===10)return BIZ_CFG.bowlPts.strike;if(f.length<2)return null;return f[0]+f[1]===10?BIZ_CFG.bowlPts.spare:f[0]+f[1]}
+const totalScore=R=>R.reduce((a,f)=>a+(frameScore(f)||0),0);
+function bowlScore(down){const P=BG.mode==='solo'?0:BG.turn,R=BG.rolls[P],n=down.reduce((a,x)=>a+x,0);
+ if(BG.thr===0)R.push([n]);else R[R.length-1].push(n);const f=R[R.length-1],strike=f[0]===10,spare=f.length===2&&f[0]+f[1]===10;
+ BG.msg=strike?'Strike!':spare?'Spare!':n===0?'Gutter ball':`${n} pin${n===1?'':'s'}`;BG.msgT=1.6;sfx(strike||spare?'yay':n?'pop':'no');if(strike)buzz(40);
+ for(let k=0;k<10;k++)if(down[k])BG.stand[k]=0;
+ const frameDone=strike||f.length===2;
+ if(!frameDone){BG.thr=1;setTimeout(()=>{if(BG)bowlTurn()},1300);bowlUI();return}
+ BG.thr=0;const nP=BG.players.length;
+ if(BG.mode==='solo'){if(R.length>=BIZ_CFG.bowlFrames){bowlEnd();return}}
+ else{const other=1-BG.turn;if(BG.rolls[other].length<BIZ_CFG.bowlFrames||BG.rolls[other].length<R.length)BG.turn=other;if(BG.rolls.every(r=>r.length>=BIZ_CFG.bowlFrames&&r[r.length-1]&&(r[r.length-1][0]===10||r[r.length-1].length===2))){bowlEnd();return}}
+ setTimeout(()=>{if(BG)bowlTurn()},1300);bowlUI()}
+function bowlEnd(){const g=BG;g.step='done';bowlUI();const sc=g.rolls.map(totalScore);let reward=0,line='';
+ if(g.mode==='solo'){const s=sc[0];for(const[min,b]of BIZ_CFG.soloReward)if(s>=min){reward=b;break}line=`Final score: ${s}`}
+ else{const me0=g.meI,op=1-me0;line=`${esc(g.players[me0].n)} ${sc[me0]} · ${esc(g.players[op].n)} ${sc[op]}`;if(sc[me0]>sc[op])reward=BIZ_CFG.duelReward}
+ const key='bw'+(g.id||'')+'_'+S.day+'_'+g.lane+'_'+sc.join('-');if(reward&&!S.bowlPaid[key]){S.bowlPaid[key]=1;addBells(reward);save();hud()}
+ if(g.mode==='duo'&&Net.on)Net.base.child('bowl/st').set('done');
+ const fr=g.rolls[g.mode==='solo'?0:g.meI].map((f,i)=>`<span class="bwf">${i+1}<b>${f[0]===10?'X':f.length===2&&f[0]+f[1]===10?f[0]+' /':f.join(' ')}</b>${frameScore(f)}</span>`).join('');
+ setTimeout(()=>{openModal('talk',`<h2>${g.mode==='solo'?'Game over!':sc[g.meI]>sc[1-g.meI]?'You win!':sc[g.meI]===sc[1-g.meI]?"It's a tie!":'Good game!'}</h2><p class="sub">${line}</p><div class="bwfs">${fr}</div>
+  <p class="note">${reward?`You earned <b>${reward} bells</b>!`:g.mode==='solo'?'Score 40 or more to win bells.':sc[g.meI]===sc[1-g.meI]?'Nobody wins bells on a tie.':'The winner gets 250 bells.'}</p><button class="b big" data-a="bowlclose">Done</button>`);sfx(reward?'yay':'pop')},900)}
+function bowlQuit(){if(!BG)return;if(BG.mode==='duo'&&Net.on)Net.base.child('bowl/st').set('quit');bowlClose()}
+function bowlClose(){if(!BG)return;const L=INT.bowl.lanes[BG.lane];BG=null;if(bwArrow)bwArrow.visible=false;L.ball.visible=false;L.pins.forEach((p,i)=>{p.visible=true;p.position.set(L.x+BOWL_PINS[i][0],.05,L.zHead-BOWL_PINS[i][1]);p.rotation.set(0,0,0)});closeModal();bowlUI();camInit=false}
+function bowlUI(){let el=$('bowlUI');document.body.classList.toggle('bowling',!!BG);if(!BG){if(el)el.classList.add('hide');return}if(!el){el=document.createElement('div');el.id='bowlUI';document.body.appendChild(el);
+  el.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-bw]');if(!b)return;e.preventDefault();const k=b.dataset.bw;if(k==='l')BG.hold=-1;else if(k==='r')BG.hold=1;else if(k==='ok')bowlConfirm();else if(k==='quit')bowlQuit()});
+  const up=()=>{if(BG)BG.hold=0};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
+ el.classList.remove('hide');const g=BG,cols=g.players.map((p,pi)=>{const R=g.rolls[pi];let cells='';for(let i=0;i<BIZ_CFG.bowlFrames;i++){const f=R[i];cells+=`<td>${f?`<small>${f[0]===10?'X':f.length===2&&f[0]+f[1]===10?f[0]+' /':f.join(' ')}</small>${frameScore(f)!=null?frameScore(f):''}`:''}</td>`}return`<tr class="${(g.mode==='solo'||g.turn===pi)&&g.step!=='done'?'on':''}"><th>${esc(p.n)}</th>${cells}<td class="tot">${totalScore(R)}</td></tr>`}).join('');
+ const my=bowlMyTurn(),stepTxt={pos:'Move left or right to pick your spot',aim:'Turn the arrow to aim',pow:'Tap Throw when the power is right',roll:'',watch:`${esc(g.players[g.turn]?g.players[g.turn].n:'')}'s turn`,wait:'Walk to the lane…',done:''}[g.step]||'';
+ const fr=g.rolls[g.mode==='solo'?0:g.turn].length+(g.thr?0:1);
+ el.innerHTML=`<table class="bwsc"><tr><th></th>${[...Array(BIZ_CFG.bowlFrames)].map((_,i)=>`<th>${i+1}</th>`).join('')}<th>Total</th></tr>${cols}</table>
+  ${g.msgT>0?`<div class="bwmsg">${esc(g.msg)}</div>`:''}
+  <div class="bwbar">${g.step!=='done'?`<div class="bwstep"><small>Frame ${Math.min(fr,BIZ_CFG.bowlFrames)} of ${BIZ_CFG.bowlFrames}${g.thr?' · second throw':''}</small>${stepTxt}</div>`:''}
+  ${g.step==='pow'?'<div class="bwpow"><i id="bwPow"></i></div>':''}
+  ${my&&['pos','aim'].includes(g.step)?'<button data-bw="l" aria-label="Left">◀</button><button data-bw="r" aria-label="Right">▶</button>':''}
+  ${my&&['pos','aim','pow'].includes(g.step)?`<button class="go" data-bw="ok">${g.step==='pow'?'Throw!':'Set'}</button>`:''}
+  ${g.step!=='done'?'<button class="q" data-bw="quit">Quit</button>':''}</div>`}
+/* two-player: invite, accept, then both phones replay each throw */
+var bowlSeen=0,bowlInvT=null;
+function bowlInvite(lane){const pa=partnerInAlley();if(!pa||!Net.on)return;const[pid,p]=pa,id=Math.random().toString(36).slice(2,8);
+ Net.base.child('bowl').transaction(cur=>{if(cur&&cur.st&&!['done','quit','no'].includes(cur.st)&&Date.now()-(cur.at||0)<10*60e3)return;return{id,lane,st:'inv',at:Date.now(),p:[MYID(),pid],n:[S.me.name,p.n||'Partner']}}).then(r=>{
+  if(!r.committed){toast('A two-player game is already going.');return}openModal('talk',`<h2>Two-player bowling</h2><p class="sub">Waiting for ${esc(p.n||'your partner')} to join…</p><button class="b big alt" data-a="bowlcancel">Cancel</button>`)})}
+function bowlNet(v){if(!v)return;
+ if(v.st==='inv'&&v.p&&v.p[1]===MYID()&&!BG&&loc==='bowl'&&modalKind!=='bowlinv'){const fee=bowlFee();openModal('bowlinv',`<h2>${esc(v.n[0])} wants to bowl!</h2><p class="sub">Two-player game · ${BIZ_CFG.bowlFrames} frames · ${fee} bells to join</p><div class="tabs"><button class="b" data-a="bowljoin" ${S.bells<fee?'disabled':''}>${S.bells<fee?'Not enough bells':'Join'}</button><button class="b alt" data-a="bowlno">No thanks</button></div>`)}
+ if(v.st==='no'&&v.p&&v.p[0]===MYID()&&modalKind==='talk'&&!BG){Net.base.child('bowl/st').set('done');closeModal();toast(`${v.n[1]} said no thanks.`)}
+ if(v.st==='play'&&v.p&&v.p.includes(MYID())&&(!BG||BG.id!==v.id)){const fee=bowlFee(),k='fee'+v.id;if(!S.bowlPaid[k]){if(S.bells<fee){Net.base.child('bowl/st').set('quit');toast('Not enough bells to bowl.');return}S.bowlPaid[k]=1;addBells(-fee);save();hud()}
+  bowlSeen=0;bowlGo(v.lane,'duo',v.p.map((pid,i)=>({pid,n:v.n[i]})),v.id)}
+ if(BG&&BG.mode==='duo'&&v.id===BG.id){if(v.st==='quit'&&BG.step!=='done'){toast('The game ended early.');bowlClose();return}
+  const th=v.th||{};const ks=Object.keys(th).map(Number).sort((a,b)=>a-b);for(const k of ks){if(k<=bowlSeen)continue;bowlSeen=k;if(th[k].by===MYID())continue;BG.seq=k;const go=()=>{if(BG.step==='roll'||BG.anim){setTimeout(go,200);return}bowlThrow(th[k].u,th[k].a,th[k].p,false,th[k].d)};go()}}}
+
+/* ---------- map icons ---------- */
+MAPICON.boutique=()=>`<svg viewBox="0 0 24 24"><path d="M12 5a2 2 0 1 1 2 2c-1 .4-2 1-2 2v1L3 16h18l-9-6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/><path d="M12 5a2 2 0 1 1 2 2c-1 .4-2 1-2 2v1L3 16h18l-9-6" fill="none" stroke="#c46a8a" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+MAPICON.bowl=()=>`<svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="6.5" fill="#2e3446" stroke="#fff" stroke-width="1.6"/><circle cx="7.5" cy="12" r="1" fill="#fff"/><circle cx="10" cy="11.3" r="1" fill="#fff"/><path d="M17 3c1.4 0 1.8 1.6 1.3 3 1.6 2 1.8 5 1.2 8.5-.4 2.3-1 4.5-2.5 4.5s-2.1-2.2-2.5-4.5c-.6-3.5-.4-6.5 1.2-8.5-.5-1.4-.1-3 1.3-3z" fill="#fff" stroke="#c8463a" stroke-width="1.2"/></svg>`;
+
+/* ---------- handlers ---------- */
+Object.assign(H,{
+ mbizopen:()=>openBizList(),mbizup:()=>openBizUpgrade(),bizback:()=>mayorMenu(),bizlistgo:()=>openBizList(),
+ bizpick:v=>openBizName(v),
+ biznamego:()=>{const i=$('bizNameIn'),n=(i?i.value:'').replace(/\s+/g,' ').trim().slice(0,22);if(n.length<2){toast('Give it a name first.');return}bizDraft.name=n;openBizConfirm()},
+ bizrename:()=>openBizName(bizDraft.t),bizbuy:()=>bizBuy(),bizupgo:()=>bizUpgrade(),
+ bizcollect:()=>bizCollect(loc),
+ buycloth:v=>buyCloth(v),wearcl:v=>{wearOutfit(null,v);closeModal();toast(`You're wearing the ${CLOTHBY[v].n}.`)},wearo:v=>{wearOutfit(+v,null);openWardrobe()},clothes:()=>openWardrobe(),
+ bowlstart:()=>{closeModal();bowlMenu(null)},
+ bowlsolo:v=>{const lane=v==='null'?null:+v;const fee=bowlFee();if(lane==null||S.bells<fee||!bizOpenNow('bowl'))return;addBells(-fee);save();hud();bowlGo(lane,'solo',[{pid:MYID(),n:S.me.name}],'s'+Date.now().toString(36))},
+ bowlduo:v=>{if(v==='null')return;bowlInvite(+v)},
+ bowljoin:()=>{const fee=bowlFee();if(S.bells<fee)return;Net.base.child('bowl').transaction(c=>{if(!c||c.st!=='inv'||c.p[1]!==MYID())return;c.st='play';c.th=null;return c});closeModal()},
+ bowlno:()=>{Net.base.child('bowl/st').set('no');closeModal()},
+ bowlcancel:()=>{Net.base.child('bowl/st').set('done');closeModal()},
+ bowlclose:()=>bowlClose()});
+
+/* ---------- start-up ---------- */
+if(S.me&&S.me.cl)rebuildMe(S.me);
+bizChanged();
+setInterval(()=>{if(S.me)bizCredit()},4000);
+
+window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>

@@ -206,7 +206,10 @@ function create(THREE,spec,opt){opt=opt||{};
    sg.strokeStyle=o.b;sg.setLineDash([6,5]);sg.lineWidth=3;sg.strokeRect(6,8,244,112);sg.setLineDash([]);skirtT.t.needsUpdate=true}}
 
  let outfit=0;
- function setOutfit(i){outfit=i;const o=spec.outfits[i];drawCloth(o);
+ /* wear any outfit object (store clothing); fur and markings come from the critter's own outfit */
+ function setOutfitObj(o){outfit=-1;applyOutfit(o)}
+ function setOutfit(i){outfit=i;applyOutfit(spec.outfits[i])}
+ function applyOutfit(o){drawCloth(o);
   furM.color.set(o.fur||C.fur);tailM.color.set(C.tail&&!o.fur?C.tail:o.fur||C.tail||C.fur);if(spec.coat)paintCoat(o.fur,o.mark);woolM.color.set(o.wool||C.wool||C.fur);woolM2.color.set(o.wool2||o.wool||C.wool2||C.wool||C.fur);earOut.color.set(o.ear||C.ear||o.fur||C.fur);paintLegs(o.fur,o.mark);if(tail.userData.paint)tail.userData.paint(o.fur||C.tail||C.fur,o.mark||C.mark);
   if(muzM&&F.followFur)muzM.color.set(o.fur||F.color);skirtF.visible=!!o.skirt;if(o.skirt){const sg=skirtFT.g;sg.fillStyle=o.skirt;sg.fillRect(0,0,512,64);for(let x=0;x<512;x+=16){sg.fillStyle='rgba(0,0,0,.16)';sg.fillRect(x,0,4,64);sg.fillStyle='rgba(255,255,255,.08)';sg.fillRect(x+4,0,4,64)}sg.fillStyle='rgba(0,0,0,.2)';sg.fillRect(0,0,512,6);skirtFT.t.needsUpdate=true}
   const ap=o.type==='apron',su=o.type==='suit';
@@ -352,7 +355,7 @@ function create(THREE,spec,opt){opt=opt||{};
   if(st.talking){st.talkT+=dt;const seq=['talkA','talkB','closed','talkC','talkA','closed'],fr=Math.floor(st.talkT/.11);if(fr!==st.lastF){st.lastF=fr;drawMouth(seq[fr%seq.length])}}}
  if(spec.scale)root.scale.setScalar(spec.scale);
  setOutfit(0);setPose('idle');
- return{root,hips,head,arms,legs,chest,spec,props:PR,update,castU,setExpr,setMouth,setPose,setOutfit,talk,setEmote,state:st,
+ return{root,hips,head,arms,legs,chest,spec,props:PR,update,castU,setExpr,setMouth,setPose,setOutfit,setOutfitObj,talk,setEmote,state:st,
   get outfit(){return outfit},EXPR,EXPRN,MOUTHS,POSES:BASE_POSES.concat((spec.poses||[]).map(k=>[k,EXTRA_POSES[k]])).concat([['react','React']])}}
 window.CritterKit={create,EXPR,EXPRN,MOUTHS,POSE_EXPR};
 })();
