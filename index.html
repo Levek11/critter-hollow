@@ -2353,7 +2353,7 @@ function setNbLoc(nb,k){if(nb.loc===k)return;nb.loc=k;const par=k==='town'?town:
 function cafeSeatFree(st){if(meal&&meal.st&&meal.st.x===st.x&&meal.st.z===st.z)return false;if(Object.values(Net.partners).some(p=>p.loc==='cafe'&&Math.hypot(p.x-st.x,p.z-st.z)<.7))return false;return!NB.some(o=>o.v&&o.v.seat&&o.v.seat.x===st.x&&o.v.seat.z===st.z)}
 function planInside(nb,k){const I=INT[k],ez=I.D/2-.35,v=nb.v;v.stage='in';v.pts=[];v.stay=rnd(18,40);v.face=null;v.sitPose=null;v.seat=null;
  if(k==='cafe'){const fr=cafeSeats().filter(cafeSeatFree);if(!fr.length){v.pts=[[0,2.6]];v.face=Math.PI;v.out=[[0,ez]];}else{const back=fr.filter(x=>x.s<0),pool=back.length?back:fr,st=pool[Math.floor(Math.random()*pool.length)];v.seat=st;
-  v.pts=st.s<0?[[0,2.9],[0,-1.0],[st.x,-1.0],[st.x,st.z]]:[[st.x,2.9],[st.x,st.z]];v.face=st.s<0?0:Math.PI;v.sitPose=Math.random()<.6?'sitdrink':'siteat';v.out=v.pts.slice(0,-1).reverse().concat([[0,ez]])}}
+  const sx=st.x+(st.x>=0?-1:1)*.8;v.pts=st.s<0?[[0,2.9],[0,-1.0],[sx,-1.0],[sx,st.z]]:[[sx,2.9],[sx,st.z]];v.hop={x0:sx,x1:st.x,z:st.z};v.face=st.s<0?0:Math.PI;v.sitPose=Math.random()<.6?'sitdrink':'siteat';v.out=v.pts.slice(0,-1).reverse().concat([[0,ez]])}}
  else if(k==='shop'){const spots=[[0,1.5],[0,-.3],[-2.8,1.9]].filter(p=>!NB.some(o=>o!==nb&&o.loc==='shop'&&Math.hypot(o.x-p[0],o.z-p[1])<.8));const p=spots.length?spots[Math.floor(Math.random()*spots.length)]:[.6,2.4];
   v.pts=[[0,2.8],p];let best=null,bd=1e9;for(const d of INT.shop.disp)if(d.fl===1){const dd=Math.hypot(d.x-p[0],d.z-p[1]);if(dd<bd){bd=dd;best=d}}v.face=best?Math.atan2(best.x-p[0],best.z-p[1]):Math.PI;v.out=[[0,2.8],[0,ez]]}
  else if((k==='hall'||k==='bank')&&Math.random()<.5&&pickBench(nb,k)){}
@@ -2380,11 +2380,14 @@ function npcDoorTick(nb,dt){const d=nb.dr;d.t+=dt;const f=doorFace(d.k),r=doorRi
 function startDoorIn(nb){const k=nb.v.k;nb.dr={phase:'in',k,t:0};rigSet(doorRigOf(k),true)}
 function leaveBuilding(nb){const k=nb.loc,D=visitDoor(k),f=doorFace(k);setNbLoc(nb,'town');nb.x=f.x;nb.z=f.z-.5;nb.rot=0;nb.dr={phase:'out',k,t:0};rigSet(doorRigOf(k),true);nb.v=null;nb.path=null;nb.tx=D.x+rnd(-1,1);nb.tz=D.z+rnd(1.2,2);nb.wait=0}
 function nbInside(nb,dt){const v=nb.v;if(!v){leaveBuilding(nb);return false}
- if(v.stage==='walkin'||v.stage==='walkout'){if(!v.pts.length){if(v.stage==='walkout'){leaveBuilding(nb);return false}v.stage='stay';if(v.sitPose){nb.pose=v.sitPose}if(v.face!=null)nb.rot=v.face;return false}
+ if(v.stage==='hopin'||v.stage==='hopout'){const H=v.hop,up=v.stage==='hopin';v.ht+=dt;const u=Math.min(1,v.ht/HOPD),e=u*u*(3-2*u),a=up?H.x0:H.x1,b=up?H.x1:H.x0;nb.x=a+(b-a)*e;nb.z=H.z;
+  nb.hy=(up?e*SEATY:(1-e)*SEATY)+Math.sin(Math.PI*u)*.38;if(v.face!=null){let d=v.face-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10)}
+  if(u>=1){nb.hy=null;if(up){v.stage='stay';nb.pose=v.sitPose}else{v.stage='walkout';v.pts=v.out.slice()}}return false}
+ if(v.stage==='walkin'||v.stage==='walkout'){if(!v.pts.length){if(v.stage==='walkout'){leaveBuilding(nb);return false}if(v.hop){v.stage='hopin';v.ht=0;return false}v.stage='stay';if(v.sitPose){nb.pose=v.sitPose}if(v.face!=null)nb.rot=v.face;return false}
   const[tx,tz]=v.pts[0],dx=tx-nb.x,dz=tz-nb.z,dd=Math.hypot(dx,dz);if(dd<.06){v.pts.shift();return true}const st=Math.min(dd,1.5*dt);nb.x+=dx/dd*st;nb.z+=dz/dd*st;
   const want=Math.atan2(dx,dz);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10);return true}
  if(v.stage==='stay'){v.stay-=dt;if(v.face!=null&&!nb.talk){let d=v.face-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*6)}
-  if(v.stay<=0&&!nb.talk){nb.pose=null;v.stage='walkout';v.pts=v.out.slice();v.seat=null;v.bench=null;v.teller=false}}
+  if(v.stay<=0&&!nb.talk){nb.pose=null;if(v.hop){v.stage='hopout';v.ht=0}else{v.stage='walkout';v.pts=v.out.slice()}v.seat=null;v.bench=null;v.teller=false}}
  return false}
 /* characters keep a comfortable gap so heads and bodies don't clip */
 const CHG=1.05;const LANE=.64;
@@ -2459,7 +2462,7 @@ function update(dt,T){
   nb.phase=mv?nb.phase+dt*8:nb.phase*.85;const s2=Math.sin(nb.phase)*.6*(mv?1:0);
   if(nb.pose==='fishing'&&nb.fish&&!nb.talk)nb.rot=nb.fish.a;
   {const fsh=nb.pose==='fishing'&&nb.loc==='town';if(fsh&&!nb.bob){nb.bob=bobber.clone();nb.bob.visible=false;scene.add(nb.bob)}if(nb.bob){nb.bob.visible=fsh&&g.visible&&nb.c.ch.castU()>=1;if(fsh)nb.bob.position.set(nb.x+Math.sin(nb.rot)*1.9,WY+.05+Math.sin(T*3+nb.hx)*.02,nb.z+Math.cos(nb.rot)*1.9)}}
-  g.position.set(nb.x,nb.pose==='sit'?.43:nb.pose&&nb.pose!=='fishing'?SEATY:nb.loc==='town'?groundY(nb.x,nb.z):0,nb.z);g.rotation.y=nb.rot;nb.c.set(nb.pose&&!mv?nb.pose:mv?'walk':'idle');if(g.visible)nb.c.tick(dt,T+nb.hx)}
+  g.position.set(nb.x,nb.hy!=null?nb.hy:nb.pose==='sit'?.43:nb.pose&&nb.pose!=='fishing'?SEATY:nb.loc==='town'?groundY(nb.x,nb.z):0,nb.z);g.rotation.y=nb.rot;nb.c.set(nb.pose&&!mv?nb.pose:mv?'walk':'idle');if(g.visible)nb.c.tick(dt,T+nb.hx)}
  netUpdate(dt,T);if(S.me&&S.frDay!==S.pd)frFade();
 
  if(HZ.st!=='idle')hzTick(dt);
@@ -2574,10 +2577,12 @@ function netUpdate(dt,T){
   const dx=p.tx-p.x,dz=p.tz-p.z,dd=Math.hypot(dx,dz);if(dd>4){p.x=p.tx;p.z=p.tz}else{p.x+=dx*Math.min(1,dt*10);p.z+=dz*Math.min(1,dt*10)}
   let d=p.trot-p.rot;d=Math.atan2(Math.sin(d),Math.cos(d));p.rot+=d*Math.min(1,dt*12);
   p.phase=p.moving?p.phase+dt*12:p.phase*.85;const sw=Math.sin(p.phase)*.7*(p.moving?1:0);
-  g.position.set(p.x,p.st?SEATY:p.loc==='town'?groundY(p.x,p.z):0,p.z);g.rotation.y=p.rot;c.set(p.st?(p.st===2?'sitdrink':'siteat'):p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
+  if(p.hp){if(p.hpk!==p.hp){p.hpk=p.hp;p.hpT=0}p.hpT+=dt}else p.hpk=0;
+  {const u=Math.min(1,(p.hpT||0)/HOPD),e=u*u*(3-2*u),hy=p.hp?(p.hp===1?e:1-e)*SEATY+Math.sin(Math.PI*u)*.38:null;
+  g.position.set(p.x,hy!=null?hy:p.st?SEATY:p.loc==='town'?groundY(p.x,p.z):0,p.z)}g.rotation.y=p.rot;c.set(p.st?(p.st===2?'sitdrink':'siteat'):p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
   p.bob.visible=!!p.f&&p.loc===loc&&loc==='town'&&c.ch.castU()>=1;if(p.f){p.bob.position.set(p.f[0],WY+.05+(p.f[2]?-.18:Math.sin(T*3)*.02),p.f[1])}}
  if(!Net.on)return;
- Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'?(meal.pose==='sitdrink'?2:1):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0,zz:SLP.on?1:0};
+ Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'&&!meal.hop?(meal.pose==='sitdrink'?2:1):0,hp:meal&&meal.hop?(meal.hop.up?1:2):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0,zz:SLP.on?1:0};
   const j=JSON.stringify(L);if(S.me&&j!==Net.lastLive){Net.lastLive=j;Net.base.child('live/'+Net.pid).set(L)}}
  if(Net.host){Net.clockT+=dt;if(Net.clockT>3){Net.clockT=0;netClock()}
   Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100,Math.max(0,NBLOCS.indexOf(nb.loc||'town')),nb.pose==='siteat'?1:nb.pose==='sitdrink'?2:nb.pose==='sit'?3:nb.pose==='fishing'?4:0,nb.dr?VISITS.indexOf(nb.dr.k)+1:0];if(mayorOut())o.Mayor=[Math.round(MT.x*100)/100,Math.round(MT.z*100)/100,Math.round(MT.rot*100)/100];Net.base.child('npcs').set(o)}}}
@@ -2616,7 +2621,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?curRoom()[1]/2-1.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={get tryD(){return tryD},startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
