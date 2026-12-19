@@ -1978,9 +1978,17 @@ function startMeal(items){const I=INT.cafe,seats=cafeSeats(),taken=s=>Object.val
  const free=seats.filter(s=>!taken(s)&&!NB.some(o=>o.loc==='cafe'&&Math.hypot(o.x-s.x,o.z-s.z)<.7));if(!free.length)return false;free.sort((a,b)=>(a.s-b.s)*50+Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z));const st=free[0];
  const food=items.map((k,i)=>{const m=foodMesh(k);m.position.set(st.tx+(i-(items.length-1)/2)*.25,.665,st.tz+st.s*.3);I.g.add(m);return m});
  const per=clamp(6.5/items.length,1.6,3.5),az=st.s<0?-1.0:2.9,cx=clamp(me.x,-.9,.9);st.az=az;meal={st,items,food,i:-1,t:0,per,pose:'walk',gain:[0,0]};
- const path=(st.s<0&&me.z<-.5)?[[st.x,az]]:[[cx,me.z],[cx,az],[st.x,az]];
- walkTo(path.concat([[st.x,st.z]]),()=>{meal.pose='sit';meal.t=-.7;me.rot=st.s<0?0:Math.PI},2.6);return true}
+ /* walk up beside the chair, then hop onto it from the side (not through the chair back) */
+ const sd=me.x>=st.x?1:-1,sx=st.x+sd*.8;st.sx=sx;
+ const path=(st.s<0&&me.z<-.5)?[[sx,az]]:[[cx,me.z],[cx,az],[sx,az]];
+ walkTo(path.concat([[sx,st.z]]),()=>{meal.pose='hop';meal.hop={t:0,x0:sx,x1:st.x,z:st.z,up:1};me.rot=st.s<0?0:Math.PI},2.6);return true}
+const HOPD=.5;
+function hopTick(m,dt){const h=m.hop;h.t+=dt;const u=Math.min(1,h.t/HOPD),e=u*u*(3-2*u);me.x=h.x0+(h.x1-h.x0)*e;me.z=h.z;
+ const g=groundY(me.x,me.z),a=h.up?g:SEATY,b=h.up?SEATY:g;m.hopY=a+(b-a)*e+Math.sin(Math.PI*u)*.38;
+ let d=(m.st.s<0?0:Math.PI)-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*10);
+ if(u>=1){m.hop=null;m.hopY=null;if(h.up){m.pose='sit';m.t=-.5}else h.done()}}
 function mealTick(dt){if(!meal||meal.pose==='walk')return;const m=meal;
+ if(m.hop){hopTick(m,dt);return}
  if(m.pose==='up'||m.done)return;
  let d=(m.st.s<0?0:Math.PI)-me.rot;d=Math.atan2(Math.sin(d),Math.cos(d));me.rot+=d*Math.min(1,dt*10);
  m.t+=dt;if(m.t<0)return;
@@ -1988,7 +1996,7 @@ function mealTick(dt){if(!meal||meal.pose==='walk')return;const m=meal;
   m.i++;m.t=0;if(m.i>=m.items.length){endMeal();return}m.pose=ITEMS[m.items[m.i]].kind==='drink'?'sitdrink':'siteat';m.food[m.i].userData.drink=m.pose==='sitdrink';if(m.pose==='sitdrink')m.food[m.i].visible=false}
  const f=m.food[m.i];if(f.visible)f.scale.setScalar(Math.max(.15,1-m.t/m.per*.85))}
 function endMeal(){const m=meal;m.done=1;m.pose='sit';const[f,e]=m.gain;save();sfx('yay');
- setTimeout(()=>{m.pose='up';walkTo([[m.st.x,m.st.az]],()=>{m.food.forEach(o=>INT.cafe.g.remove(o));meal=null;toast(`Yum! ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`)},1.6)},500)}
+ setTimeout(()=>{const sx=m.st.sx!=null?m.st.sx:m.st.x;m.pose='hop';m.hop={t:0,x0:m.st.x,x1:sx,z:m.st.z,up:0,done:()=>{m.pose='up';walkTo([[sx,m.st.az]],()=>{m.food.forEach(o=>INT.cafe.g.remove(o));meal=null;toast(`Yum! ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`)},1.6)}}},500)}
 function consume(k){const it=ITEMS[k],N=S.needs;let en=it.en||0;if(k==='coffee'){if(!coffeeLeft())en=0;else{if(S.cafe.d!==S.day)S.cafe={d:S.day,c:0};S.cafe.c++}}
  const f=Math.min(100-N.hunger,it.fill||0),e=Math.min(100-N.energy,en);N.hunger+=f;N.energy+=e;return[Math.round(f),Math.round(e)]}
 const MAYOR_L=["Running a town is hard work. Mostly I sign things. Very important things!","Have you tried Waddle's pancakes? Strictly for official taste-testing, of course.","Hazel tells me business is booming. That's thanks to you, {n}!","Someday I'd like a museum in town. Or a bandstand. Or both!","Every new neighbor makes Critter Hollow a little cozier.","My hat? It's the official mayor hat. I wear it to bed. Officially."];
@@ -2419,7 +2427,7 @@ function update(dt,T){
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
  doorFxTick(dt);rigTick(dt);mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
- c.set(creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?meal.pose:F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?SEATY:groundY(me.x,me.z);
+ c.set(creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?(meal.hop?'idle':meal.pose):F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?(meal.hopY!=null?meal.hopY:SEATY):groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
  for(const nb of NB){const g=nb.c.g;nb.loc=nb.loc||'town';g.visible=!sl&&nb.loc===loc&&(loc!=='shop'||shopFloor===1);if(sl){if(nb.loc!=='town'){setNbLoc(nb,'town')}nb.v=null;nb.fish=null;nb.path=null;nb.pose=null;nb.dr=null;nb.x=nb.door.x;nb.z=nb.door.z+.6;if(nb.bob)nb.bob.visible=false;continue}
@@ -2608,7 +2616,7 @@ if(blocked(me.x,me.z)){me.x=loc==='home'?0:2;me.z=loc==='home'?curRoom()[1]/2-1.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me)save()});
 if(!S.me||!S.me.c)openCreator();
 bendAll();setStatus();netInit();requestAnimationFrame(loop);
-window.__CH={get tryD(){return tryD},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={get tryD(){return tryD},startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
