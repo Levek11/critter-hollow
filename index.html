@@ -123,6 +123,7 @@ button{font:600 16px Fredoka,Nunito,sans-serif;color:var(--ink);cursor:pointer}
 #bowlUI .bwpow{width:160px;height:18px;border-radius:9px;background:linear-gradient(90deg,#9cd08a,#f2c94a,#e0574a);overflow:hidden;position:relative}#bowlUI .bwpow i{position:absolute;right:0;top:0;bottom:0;background:#e9dcc2}
 .bwfs{display:flex;gap:6px;justify-content:center;margin:8px 0}.bwf{background:var(--paper2);border-radius:12px;padding:4px 10px;display:flex;flex-direction:column;align-items:center;font-size:13px}.bwf b{font-size:16px}
 body.bowling #joyzone,body.bowling #joy,body.bowling #acts{visibility:hidden}
+@media (orientation:landscape){#bowlUI .bwbar{left:auto;right:calc(12px + env(safe-area-inset-right));top:50%;bottom:auto;transform:translateY(-50%);width:210px;max-width:none;padding:12px 10px;gap:10px;border-radius:22px}#bowlUI .bwstep{min-width:0;width:100%;text-align:center;padding:0 4px}#bowlUI .bwpow{width:180px}}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
