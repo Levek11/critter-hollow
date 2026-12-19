@@ -259,7 +259,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="characters/kit/critter-kit.js"></script>
+<script src="characters/kit/fish-kit.js"></script><script src="characters/kit/critter-kit.js"></script>
 <script>window.ROSTER={};</script>
 <script src="characters/gus/spec.js"></script><script>ROSTER.gus=CHARACTER</script>
 <script src="characters/waddle/spec.js"></script><script>ROSTER.waddle=CHARACTER</script>
@@ -711,8 +711,15 @@ function drawFlooring(g,ww,h,fl){const tile=fl[0]==='Tile',u=ww/4;g.fillStyle=fl
  else{const r=ww/8;for(let y=0;y<h;y+=r){g.fillStyle=Math.round(y/r)%2?shade(fl[1],.95):lighten(fl[1],.08);g.fillRect(0,y,ww,r-2);g.fillStyle=shade(fl[1],.78);g.fillRect(0,y+r-2,ww,2);g.fillRect((y*37/r*32)%ww,y,2,r-2)}}}
 const TS=1.25,SIZET=[[6,6,'Small'],[8,6,'Medium'],[10,8,'Large'],[12,10,'Grand']],SIZES=SIZET.map(([c,r,n])=>[c*TS,r*TS,n,c,r]),EXPAND=[0,6000,15000,32000];
 
+/* bag icons for fish: a side-on snapshot of the same 3D model the critter holds up */
+var FISHICON={},FIR=null;
+function fishIcon(k){if(FISHICON[k])return FISHICON[k];try{
+ if(!FIR){const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(192,192);r.setClearColor(0x000000,0);const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8a8070,.9));const d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(1,3,5);sc.add(d);FIR={r,sc,cam:new THREE.OrthographicCamera(-1,1,1,-1,.1,20)};FIR.cam.position.z=5}
+ const m=FishKit.build(THREE,k);m.rotation.z=Math.PI/2;FIR.sc.add(m);m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()),h=Math.max(z.x,z.y)*.54;
+ Object.assign(FIR.cam,{left:c.x-h,right:c.x+h,top:c.y+h,bottom:c.y-h});FIR.cam.updateProjectionMatrix();FIR.r.render(FIR.sc,FIR.cam);FISHICON[k]=FIR.r.domElement.toDataURL();FIR.sc.remove(m);
+ m.traverse(q=>{if(q.geometry)q.geometry.dispose();if(q.material){if(q.material.map)q.material.map.dispose();q.material.dispose()}});return FISHICON[k]}catch(e){return null}}
 function icon(k){const it=ITEMS[k],c=it.c;
- if(it.kind==='fish'&&!it.junk)return`<img class="fishimg" src="img/fish/${k}.webp" alt="" draggable="false">`;
+ if(it.kind==='fish'&&!it.junk&&window.FishKit){const u=fishIcon(k);if(u)return`<img class="fishimg" src="${u}" alt="" draggable="false">`}
  if(it.kind==='fish')return`<svg viewBox="0 0 40 24"><path d="M3 12Q14 1 26 8L37 3 35 12 37 21 26 16Q14 23 3 12Z" fill="${c}" stroke="#4a3a2a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="11" r="1.8" fill="#2b2320"/></svg>`;
  if(it.kind==='fruit')return`<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="${c}" stroke="#4a3a2a" stroke-width="1.5"/><path d="M12 6q4-5 8-2-4 4-8 2z" fill="#5aa05a"/></svg>`;
  if(it.kind==='dish')return`<svg viewBox="0 0 24 24"><path d="M3 11h18a9 7 0 0 1-18 0z" fill="#fff6e0" stroke="#4a3a2a" stroke-width="1.5"/><ellipse cx="12" cy="11" rx="8" ry="2.3" fill="${c}"/><path d="M9 7q1.5-2 0-4M14 7q1.5-2 0-4" stroke="#b8a68a" stroke-width="1.3" fill="none"/></svg>`;
@@ -2026,7 +2033,7 @@ function talkMenu(nb){const f=favorLive(nb),L=frLv(nb.n),have=f?favHave(f):0;
  openModal('talk',`<h2>${esc(nb.n)}</h2><p class="sub">${hearts(L)} ${FRL[L][1]} · loves ${likeTxt(nb)}</p>${f?`<p class="note">${esc(nb.n)} asked for ${favName(f.k,f.q)}.</p>`:''}${f&&have>=f.q?`<button class="b big" data-a="favdo" data-v="${esc(nb.n)}">Give ${favName(f.k,f.q)}</button>`:''}<button class="b big${f&&have>=f.q?' alt':''}" data-a="chat" data-v="${esc(nb.n)}">Keep chatting</button><button class="b big alt" data-a="giftpick" data-v="${esc(nb.n)}">Give a gift</button><button class="b big alt" data-a="bye" data-v="${esc(nb.n)}">Bye!</button>`);nb.talk=true}
 function giftPick(nb){openModal('talk',`<h2>Give ${esc(nb.n)} a gift</h2><p class="sub">${S.knowLike[nb.n]?esc(nb.n)+' loves '+LIKEW[nb.likes]+'.':'You haven\'t learned what '+esc(nb.n)+' likes yet.'}</p>${S.inv.length?S.inv.map((s,i)=>`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(ITEMS[s.k].n)}</b>${s.n>1?' ×'+s.n:''}</div><button class="b" data-a="give" data-v="${esc(nb.n)}|${i}">Give</button></div>`).join(''):'<p class="note">Your bag is empty.</p>'}<button class="b big alt" data-a="chat" data-v="${esc(nb.n)}">Never mind</button>`);nb.talk=true}
 let SHOW=null;
-function fishLook(f){return f?{img:f.junk?null:`img/fish/${f.k}_up.webp`,c:f.c,b:f.b,sh:f.sh,s:f.s,st:f.st,sp:f.sp,m:f.m,wh:f.wh}:null}
+function fishLook(f){return f?{k:f.junk?null:f.k,c:f.c,b:f.b,sh:f.sh,s:f.s,st:f.st,sp:f.sp,m:f.m,wh:f.wh}:null}
 function showOff(f){SHOW={f};document.body.classList.add('showoff');me.crit.ch.setFish(fishLook(f));cine={pts:[],wait:1e9,cb:null,face:0};const big=f.p>1500,an=/^[AEIOU]/.test(f.n)?'an':'a';
  setTimeout(()=>{if(!SHOW)return;sfx('yay');say(S.me.name,[`${big?'Whoa! ':''}I caught ${an} *${f.n}*!\n${f.q||''}`],()=>{SHOW=null;document.body.classList.remove('showoff');if(cine&&cine.wait>1e8)cine=null;me.crit.ch.talk(false)});me.crit.ch.talk(true);setTimeout(()=>me.crit.ch.talk(false),1600)},450)}
 function showCatch(f){const rare=f.r<=1.2;openModal('catch',`<div class="catch"><div class="big">${icon(f.k)}</div><h2>${f.junk?'Oh… an '+esc(f.n):'You caught a '+esc(f.n)+'!'}</h2><p class="sub">${rare?'A rare one! ':''}Hazel will pay ${f.p.toLocaleString()} bells for it.</p><button class="b big" data-a="close">Nice!</button></div>`)}
