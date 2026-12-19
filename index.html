@@ -224,7 +224,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 .catch .big{width:160px;height:96px;margin:6px auto}
 .note{font-size:14px;opacity:.75;margin:8px 0 0}
 .mapwrap{display:flex;flex-direction:column;gap:10px;margin:4px 0 10px}
-.mapbox{position:relative;width:min(100%,62vh);aspect-ratio:60/61.5;margin:0 auto;border:5px solid #4fae45;border-radius:14px;overflow:hidden;background:#3fb2ea;box-shadow:0 3px 0 rgba(74,58,42,.2)}
+.mapbox{position:relative;width:min(100%,62vh);aspect-ratio:89.7/71.5;margin:0 auto;border:5px solid #4fae45;border-radius:14px;overflow:hidden;background:#3fb2ea;box-shadow:0 3px 0 rgba(74,58,42,.2)}
 .mapbox img{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .mi{position:absolute;width:7.5%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
 .mi svg{width:100%;height:100%;display:block}
@@ -829,7 +829,7 @@ function makeCritter(o){
 }
 
 /* ---------------- world ---------------- */
-const POND={x:POND0.x,z:POND0.z,r:POND0.pr-.4};const SHORE=33.1,BEACH=26,CLH=3.8,CLX=32.8;  // town is 40% bigger than the original 27.8 map
+const POND={x:POND0.x,z:POND0.z,r:POND0.pr-.4};const SHORE=33.1,BEACH=26,CLH=3.8,CLX=32.8,CLW=CLX*1.3;  // town is 40% bigger than the original 27.8 map
 const BRS=BRIDGES.map(([x,z])=>{const r=rivNear(x,z);return{x:r.qx,z:r.qz,tx:r.tx,tz:r.tz}});
 const onBridge=(x,z)=>BRS.some(b=>{const dx=x-b.x,dz=z-b.z;return Math.abs(dx*b.tz-dz*b.tx)<2.1&&Math.abs(dx*b.tx+dz*b.tz)<1.24});
 const groundY=(x,z)=>{if(loc!=="town")return 0;if(GROUNDS){let y=-1;for(const g of GROUNDS)if(x>g.x0&&x<g.x1&&z>g.z0&&z<g.z1&&g.y>y)y=g.y;if(y>=0)return y}{const dx=x-26,lz=z+25.2;if(Math.abs(dx)<2.25&&lz>-.3&&lz<2.6)return lz<1.42?.4:.4*Math.max(0,Math.min(1,(2.6-lz)/1.18))}for(const b of BRS){const dx=x-b.x,dz=z-b.z,a=Math.abs(dx*b.tz-dz*b.tx),l=Math.abs(dx*b.tx+dz*b.tz);if(l<1.5&&a<2.3)return .23*Math.max(0,Math.min(1,(2.3-a)/.45))}return 0};
@@ -850,7 +850,7 @@ const snowTex=(()=>{let a=7;const r=()=>{a=(a*16807)%2147483647;return a/2147483
   const wrap=(x,y,rr,f)=>{for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const X=x+ox,Y=y+oy;if(X+rr<0||X-rr>w||Y+rr<0||Y-rr>h)continue;f(X,Y)}};
   for(let i=0;i<420;i++){const x=r()*w,y=r()*h,rr=12+r()*34,c=r()<.5?'rgba(170,188,214,.62)':'rgba(255,255,255,.9)';wrap(x,y,rr,(X,Y)=>{const gr=g.createRadialGradient(X,Y,0,X,Y,rr);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(X-rr,Y-rr,rr*2,rr*2)})}
   for(let i=0;i<700;i++){const x=r()*w,y=r()*h,rr=.6+r()*1.3;g.fillStyle=r()<.5?'rgba(190,206,226,.5)':'rgba(255,255,255,.9)';wrap(x,y,rr,(X,Y)=>{g.beginPath();g.arc(X,Y,rr,0,7);g.fill()})}},[12,12])})();
-const grassMat=carveM(new THREE.MeshLambertMaterial({map:WINTER?snowTex:grass,color:WINTER?'#c9d3df':'#ffffff'}));town.add(flat(90,90,grassMat,0,BEACH-45,0));
+const grassMat=carveM(new THREE.MeshLambertMaterial({map:WINTER?snowTex:grass,color:WINTER?'#c9d3df':'#ffffff'}));town.add(flat(112,90,grassMat,0,BEACH-45,0));
 const speckTex=(base,cols,n,rep)=>canvasTex(128,128,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=cols[i%cols.length];g.beginPath();g.arc(srnd()*w,srnd()*h,.8+srnd()*1.8,0,7);g.fill()}},rep);
 const sandM=r=>carveM(new THREE.MeshLambertMaterial({map:speckTex('#f2cb7c',['#e2b45f','#f9dc9c','#d9a955'],420,r)}));
 const path=M('#d49a58');
@@ -868,10 +868,10 @@ town.add(flat(240,72,seaW,0,SHORE+30,WY));
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
  const rm=new THREE.Mesh(g,riverW);rm.position.y=WY;rm.receiveShadow=true;town.add(rm);town.add(flat(4.6,52,riverW,RX0,-CLX-.05-26,WY+CLH))}
 /* beach: sand that slopes gently down into the sea */
-{const g=new THREE.PlaneGeometry(96,21.2,64,44);g.rotateX(-Math.PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++){const z=P.getZ(i)+BEACH-.2+10.6;P.setY(i,z<BEACH+4.6?0:Math.max(-2.2,-(z-BEACH-4.6)*.32))}g.computeVertexNormals();
- const sm=new THREE.Mesh(g,sandM([24,5]));sm.position.set(0,-.004,BEACH-.2+10.6);sm.receiveShadow=true;town.add(sm)}
+{const g=new THREE.PlaneGeometry(116,21.2,80,44);g.rotateX(-Math.PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++){const z=P.getZ(i)+BEACH-.2+10.6;P.setY(i,z<BEACH+4.6?0:Math.max(-2.2,-(z-BEACH-4.6)*.32))}g.computeVertexNormals();
+ const sm=new THREE.Mesh(g,sandM([29,5]));sm.position.set(0,-.004,BEACH-.2+10.6);sm.receiveShadow=true;town.add(sm)}
 {const t=canvasTex(256,32,(g,W,H)=>{g.fillStyle=WINTER?'#dfe7f0':'#57ab45';g.fillRect(0,0,W,14);for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x+8,13,8,0,7);g.fill()}g.fillStyle=WINTER?'#d6e0ec':'#4c9c3c';for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x,22,4,0,Math.PI);g.fill()}},[24,1]);
- town.add(flat(96,1.1,carveM(new THREE.MeshLambertMaterial({map:t,alphaTest:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})),0,BEACH+.5,.006))}
+ town.add(flat(116,1.1,carveM(new THREE.MeshLambertMaterial({map:t,alphaTest:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})),0,BEACH+.5,.006))}
 const foamM=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.55,depthWrite:false,map:canvasTex(256,32,(g,W,H)=>{g.fillStyle='#fff';for(let x=0;x<=W;x+=12){g.beginPath();g.arc(x+6,10+Math.sin(x)*3,7,0,7);g.fill()}g.fillRect(0,0,W,9)},[30,1])});
 const foam=flat(120,.9,foamM,0,SHORE+.15,WY+.03);town.add(foam);
 const pondW=new THREE.Mesh(new THREE.CircleGeometry(POND0.pr+.3,48),pondWM);pondW.rotation.x=-Math.PI/2;pondW.position.set(POND.x,WY,POND.z);town.add(pondW);
@@ -927,8 +927,8 @@ function ribbon(P,prof,mat,uvf,bul){const N=prof.length,pos=[],uv=[],idx=[];P.fo
  const m=new THREE.Mesh(g,mat);m.receiveShadow=true;town.add(m);return m}
 function cliffPath(segs){const out=[];for(const sg of segs){if(sg.arc){const[cx,cz,r,a0,a1]=sg.arc;for(let k=1;k<=12;k++){const a=a0+(a1-a0)*k/12;out.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}}else{const[x0,z0,x1,z1]=sg.line,n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.5);for(let k=out.length?1:0;k<=n;k++)out.push([x0+(x1-x0)*k/n,z0+(z1-z0)*k/n])}}return out}
 {const R=3,C=CLX-R,G=24/90;
- const left=cliffPath([{line:[-CLX,70,-CLX,-C]},{arc:[-C,-C,R,Math.PI,Math.PI*1.5]},{line:[-C,-CLX,RX0-RHW,-CLX]}]);
- const right=cliffPath([{line:[RX0+RHW,-CLX,C,-CLX]},{arc:[C,-C,R,-Math.PI/2,0]},{line:[CLX,-C,CLX,70]}]);
+ const CW=CLW-R,left=cliffPath([{line:[-CLW,70,-CLW,-C]},{arc:[-CW,-C,R,Math.PI,Math.PI*1.5]},{line:[-CW,-CLX,RX0-RHW,-CLX]}]);
+ const right=cliffPath([{line:[RX0+RHW,-CLX,CW,-CLX]},{arc:[CW,-C,R,-Math.PI/2,0]},{line:[CLW,-C,CLW,70]}]);
  for(const pts of[left,right]){const P=cliffLine(pts);
   ribbon(P,CPROF,cliffMat,(X,Z,acc,y,j)=>[acc/3.2,1-(CPL-CPS[j])*.108],cliffBulge).userData.occ=1;
   {const[x,z,nx,nz,acc]=pts===left?P[P.length-1]:P[0],pos=[],uv=[],idx=[],om=CPROF[CPROF.length-1][0]+.3;
@@ -1326,7 +1326,7 @@ for(const sx of[-1,1])for(let z=-25;z<=18;z+=3.3){srnd();srnd();srnd()}
 function cliffForest(){
  // pine forest on top of the cliffs (instanced: 4 draw calls)
  const rr=(()=>{let a=91;return()=>{a=(a*16807)%2147483647;return a/2147483647}})(),spots=[];
- for(let x=-54;x<=54;x+=2.5)for(let z=-56;z<=46;z+=2.5){const px=x+rr()*1.6-.8,pz=z+rr()*1.6-.8;const inX=Math.abs(px)<CLX+1.6,inZ=pz>-CLX-1.6;if(inX&&inZ)continue;if(px>RX0-3.5&&px<RX0+3.5&&pz<-CLX+2)continue;if(rr()<.18)continue;spots.push([px,pz,.8+rr()*.45,rr()*6])}
+ for(let x=-66;x<=66;x+=2.5)for(let z=-56;z<=46;z+=2.5){const px=x+rr()*1.6-.8,pz=z+rr()*1.6-.8;const inX=Math.abs(px)<CLW+1.6,inZ=pz>-CLX-1.6;if(inX&&inZ)continue;if(px>RX0-3.5&&px<RX0+3.5&&pz<-CLX+2)continue;if(rr()<.18)continue;spots.push([px,pz,.8+rr()*.45,rr()*6])}
  const parts=[[trunkG,M('#9a5a3c'),.8],[new THREE.ConeGeometry(1.6,1.8,8),PH('#2e7c4e'),1.7],[new THREE.ConeGeometry(1.25,1.6,8),PH('#2e7c4e'),2.6],[new THREE.ConeGeometry(.85,1.3,8),PH('#3d915b'),3.4]],m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),ps=new THREE.Vector3(),ax=new THREE.Vector3(0,1,0);
  if(WINTER)parts.push([new THREE.ConeGeometry(1.25*.66,1.6*.52,8),SNOWM,2.6+.4],[new THREE.ConeGeometry(.85*.66,1.3*.52,8),SNOWM,3.4+.33],[new THREE.ConeGeometry(1.6*.66,1.8*.52,8),SNOWM,1.7+.45]);
  for(const[geo,mat,y]of parts){const im=new THREE.InstancedMesh(geo,mat,spots.length);spots.forEach(([x,z,s,r],i)=>{q.setFromAxisAngle(ax,r);sc.set(s,s,s);ps.set(x,CLH+y*s,z);m4.compose(ps,q,sc);im.setMatrixAt(i,m4)});town.add(im)}
@@ -1934,15 +1934,15 @@ function openShop(){const sellable=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]}));
  openModal('shop',`<h2>Hazel's Goods</h2><p class="sub">You have ${S.bells.toLocaleString()} bells</p><div class="tabs">${[['sell','Sell'],['work','Work'],['house','House']].map(([k,n])=>`<button class="b ${shopTab===k?'':'alt'}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</div>${body}<button class="b big alt" data-a="close">Leave</button>`)}
 
 /* ---------------- town map (Wild World style) ---------------- */
-const MAPB={x0:-CLX-2.2,x1:CLX+2.2,z0:-CLX-2.2,z1:SHORE+3.4},MAPN=120;let mapTerrain=null,mapSel=null;
+const MAPB={x0:-CLW-2.2,x1:CLW+2.2,z0:-CLX-2.2,z1:SHORE+3.4},MAPN=120;let mapTerrain=null,mapSel=null;
 function mapNoise(x,z){const h=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};const xi=Math.floor(x),zi=Math.floor(z),fx=x-xi,fz=z-zi,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz);
  return(h(xi,zi)*(1-u)+h(xi+1,zi)*u)*(1-v)+(h(xi,zi+1)*(1-u)+h(xi+1,zi+1)*u)*v}
 function mapPlazas(){const P=[[HALLP.x,HALLP.z+2,6.2,4.6],[SHOPDOOR.x,SHOPDOOR.z-1.5,4.6,3.8],[CAFEP.x,CAFEP.z+1.5,6,3.6],[MYHOUSE.x,MYHOUSE.zf-1.6,4.2,3.6]];return P}
-function buildMapTerrain(){const c=document.createElement('canvas');c.width=c.height=MAPN;const g=c.getContext('2d'),W=(MAPB.x1-MAPB.x0)/MAPN,Hh=(MAPB.z1-MAPB.z0)/MAPN,pl=mapPlazas();
- for(let j=0;j<MAPN;j++)for(let i=0;i<MAPN;i++){const x=MAPB.x0+(i+.5)*W,z=MAPB.z0+(j+.5)*Hh;let col;
-  const cl=Math.abs(x)>CLX-.3||z<-CLX+.3,wt=waterType(x,z);
+function buildMapTerrain(){const c=document.createElement('canvas'),MW=Math.round(MAPN*(MAPB.x1-MAPB.x0)/(MAPB.z1-MAPB.z0));c.width=MW;c.height=MAPN;const g=c.getContext('2d'),W=(MAPB.x1-MAPB.x0)/MW,Hh=(MAPB.z1-MAPB.z0)/MAPN,pl=mapPlazas();
+ for(let j=0;j<MAPN;j++)for(let i=0;i<MW;i++){const x=MAPB.x0+(i+.5)*W,z=MAPB.z0+(j+.5)*Hh;let col;
+  const cl=Math.abs(x)>CLW-.3||z<-CLX+.3,wt=waterType(x,z);
   if(z>SHORE-.2)col='#3fb2ea';
-  else if(cl)col=(Math.abs(x)>CLX+.6||z<-CLX-.6)?(mapNoise(x*.35,z*.35)>.5?'#5d9c48':'#6aad52'):'#9a6a3e';
+  else if(cl)col=(Math.abs(x)>CLW+.6||z<-CLX-.6)?(mapNoise(x*.35,z*.35)>.5?'#5d9c48':'#6aad52'):'#9a6a3e';
   else if(wt)col='#3fb2ea';
   else if(onBridge(x,z)&&inRiver(x,z))col='#a3a3b4';
   else if(z>BEACH)col='#f1dc94';
@@ -2406,7 +2406,7 @@ function fitRoomCam(W,D){const key=[W,D,camera.aspect.toFixed(3)].join(',');if(f
 let last=performance.now(),saveT=0,camInit=false,warnH=0,warnE=0;const camT=new THREE.Vector3(),camP=new THREE.Vector3(),tip=new THREE.Vector3();
 /* simple town navigation grid + A* so neighbors can find their way around buildings and over bridges */
 var NAV=null;const NR=.625,NO=-32.5,NN=106;
-function navFree(x,z){if(x<-CLX+1.4||x>CLX-1.4||z<-CLX+1.4||z>SHORE-.7)return false;if(!onBridge(x,z))for(const[a,b]of[[0,0],[.45,0],[-.45,0],[0,.45],[0,-.45]])if(waterType(x+a,z+b))return false;
+function navFree(x,z){if(x<-CLW+1.4||x>CLW-1.4||z<-CLX+1.4||z>SHORE-.7)return false;if(!onBridge(x,z))for(const[a,b]of[[0,0],[.45,0],[-.45,0],[0,.45],[0,-.45]])if(waterType(x+a,z+b))return false;
  for(const b of boxes)if(x>b.x0-.25&&x<b.x1+.25&&z>b.z0-.25&&z<b.z1+.25)return false;for(const c of circles)if((x-c.x)**2+(z-c.z)**2<(c.r+.2)**2)return false;return true}
 function buildNav(){NAV=new Uint8Array(NN*NN);for(let j=0;j<NN;j++)for(let i=0;i<NN;i++)NAV[j*NN+i]=navFree(NO+i*NR,NO+j*NR)?1:0}
 function navPath(x0,z0,x1,z1){if(!NAV)buildNav();const ci=x=>Math.max(0,Math.min(NN-1,Math.round((x-NO)/NR)));
@@ -2472,7 +2472,7 @@ function blocked(x,z,self){
   if(!asleep())for(const nb of NB)if(nb.loc===loc&&(loc!=='shop'||shopFloor===1)&&(x-nb.x)**2+(z-nb.z)**2<CHG&&(me.x-nb.x)**2+(me.z-nb.z)**2>=CHG)return true;return false}
  if(!self&&loc==='home'){const[W,D]=homeDims(),gz=DOORZ(D),inRoom=Math.abs(x)<W/2-.3&&z>-D/2+.4&&z<D/2-.1,inDoor=Math.abs(x)<W/2+.3&&Math.abs(z-gz)<.55&&(homeRoom==='living'||(homeRoom==='left'?x>0:x<0));
   if(!inRoom&&!inDoor)return true;for(const it of S.house){if((it.rm||'living')!==homeRoom)continue;const f=FURNBY[it.k];if(!f)continue;const[fw,fd]=fpOf(it.k,it.r),hx=fw*TS/2-.12,hz=fd*TS/2-.12;if(Math.abs(x-it.x)<hx&&Math.abs(z-it.z)<hz&&!(Math.abs(me.x-it.x)<hx&&Math.abs(me.z-it.z)<hz))return true}return false}
- if(x<-CLX+1.2||x>CLX-1.2||z<-CLX+1.2||z>SHORE-.5)return true;
+ if(x<-CLW+1.2||x>CLW-1.2||z<-CLX+1.2||z>SHORE-.5)return true;
  if(!onBridge(x,z)){const wh=(px,pz)=>{let n=0;for(const[a,b]of[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]])if(waterType(px+a,pz+b))n++;return n},w=wh(x,z);
   /* a neighbor that ended up hugging the water may walk out (just never into the water itself) */
   if(w&&!(self&&!waterType(x,z)&&!onBridge(self.x,self.z)&&wh(self.x,self.z)))return true}
@@ -2587,7 +2587,7 @@ let bendT=0;
 // neighbors sometimes go fishing: spots on land with water just ahead (river, pond or sea)
 let FISHSPOTS=null;
 function fishSpots(){if(FISHSPOTS)return FISHSPOTS;const all=[];
- for(let x=-CLX+2.5;x<=CLX-2.5;x+=1.25)for(let z=-CLX+2.5;z<=SHORE-.8;z+=1.25){if(waterType(x,z)||onBridge(x,z)||blocked(x,z)||!navFree(x,z))continue;
+ for(let x=-CLW+2.5;x<=CLW-2.5;x+=1.25)for(let z=-CLX+2.5;z<=SHORE-.8;z+=1.25){if(waterType(x,z)||onBridge(x,z)||blocked(x,z)||!navFree(x,z))continue;
   for(let k=0;k<8;k++){const a=k*Math.PI/4,w1=waterType(x+Math.sin(a)*1.5,z+Math.cos(a)*1.5),w2=waterType(x+Math.sin(a)*2.2,z+Math.cos(a)*2.2);
    if(w1&&w2&&!waterType(x+Math.sin(a)*.6,z+Math.cos(a)*.6)&&!onBridge(x+Math.sin(a)*1.9,z+Math.cos(a)*1.9)){all.push({x,z,a});break}}}
  const out=[];for(const p of all.sort(()=>Math.random()-.5))if(out.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>4))out.push(p);return FISHSPOTS=out}
