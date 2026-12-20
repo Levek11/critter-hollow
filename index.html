@@ -1043,7 +1043,7 @@ function mergeStatic(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().
 function doorRig(parent,o){const{x,y,z,w,h,arch,depth,mat}=o,hinge=new THREE.Group();hinge.position.set(x-w/2,y,z);
  /* automatic bi-parting sliding doors: two glass panels glide apart instead of swinging */
  if(o.slide){hinge.position.set(x,y,z);const fr=o.frame||mat,gl=new THREE.MeshLambertMaterial({color:'#bfe3ee',transparent:true,opacity:.55,emissive:'#000000'}),P=[];
-  for(const s of[-1,1]){const p=new THREE.Group(),pw=w/2;p.add(mesh(box(pw,h,.05),gl,s*pw/2,h/2,depth/2,false));for(const[bw,bh,bx,by]of[[pw,.09,0,h-.045],[pw,.12,0,.06],[.07,h,-pw/2+.035,h/2],[.07,h,pw/2-.035,h/2]])p.add(mesh(box(bw,bh,.07),fr,s*pw/2+bx,by,depth/2,false));
+  for(const s of[-1,1]){const p=new THREE.Group(),pw=w/2;p.add(mesh(box(pw,h,.05),gl,s*pw/2,h/2,depth/2,false));for(const[bw,bh,bx,by]of[[.07,h,-pw/2+.035,h/2],[.07,h,pw/2-.035,h/2]])p.add(mesh(box(bw,bh,.07),fr,s*pw/2+bx,by,depth/2,false));
    p.add(mesh(box(.03,h*.35,.05),M('#d9d9d9'),s*.1,h*.5,depth/2+.05,false));hinge.add(p);P.push([p,s])}
   hinge.userData.pose=e=>{for(const[p,s]of P)p.position.x=s*e*w*.48};hinge.userData.auto=1;parent.add(hinge);
   const gm=new THREE.MeshBasicMaterial({color:'#ffd86a',fog:false}),glow=new THREE.Mesh(new THREE.PlaneGeometry(w-.02,h-.01),gm);glow.position.set(x,y+h/2,o.glowZ);glow.visible=false;parent.add(glow);return{hinge,glow,w,h,auto:1}}
@@ -2940,7 +2940,7 @@ function bowlShell(lv,name){const W=[8,9.5,11,12,13][lv-1],D=[5.5,6,7,7.5,8][lv-
  const lowM=lv>=4&&!cosmic?hMat('planks',lowC):hMat('stone',lowC),upM=lv===1?hMat('plaster',upC):hMat('planks',upC),trim=M(cosmic?'#f3ecff':'#fbf4ea'),gold=M('#e0b04a'),blue=M('#3b5b9a'),white=M('#fbfaf6'),red=M('#c8463a'),stoneD=hMat('stone','#bfae8e');
  add(uvBox(W+.3,B,D+.3,1.4),stoneD,0,B/2,0);
  const hl=H*.5;add(uvBox(W,hl,D,1.4),lowM,0,B+hl/2,0);add(uvBox(W,H-hl,D,1.6),upM,0,B+hl+(H-hl)/2,0);
- add(box(W+.08,.16,D+.08),cosmic?glow('#5fd0ff'):lv>=4?glow('#9a6bff'):gold,0,B+hl,0);
+ const bandM=cosmic?glow('#5fd0ff'):lv>=4?glow('#9a6bff'):gold,gap=1.2,sw2=(W+.08)/2-gap;for(const sx of[-1,1])add(box(sw2,.16,.1),bandM,sx*(gap+sw2/2),B+hl,FZ+.01);add(box(W+.08,.16,D-.1),bandM,0,B+hl,-.04);
  // roof: low blue hip roof with white eaves (flat neon cap at L5)
  if(!cosmic){add(box(W+.5,.18,D+.5),trim,0,B+H+.09,0);const rf=hipRoof((W+.5)/2,(D+.5)/2,B+H+.18,lv>=3?1.0:.85,hMat('slate',lv>=4?'#262b55':'#3b5b9a'));g.add(rf)}
  else{add(box(W+.3,.3,D+.3),M('#2a2350'),0,B+H+.15,0);add(box(W+.36,.07,D+.36),glow('#ff7ad9'),0,B+H+.32,0)}
@@ -2983,13 +2983,20 @@ function bowlShell(lv,name){const W=[8,9.5,11,12,13][lv-1],D=[5.5,6,7,7.5,8][lv-
   for(const[c,y]of[['#ff7ad9',B+H-.35],['#5fd0ff',B+H-.6],['#b48aff',B+H-.85]]){const t=new THREE.CylinderGeometry(.045,.045,W+.1,8);const m=add(t,glow(c),0,y,FZ+.08,0,0,Math.PI/2);for(const sx of[-1,1])add(new THREE.CylinderGeometry(.045,.045,D*.6,8),glow(c),sx*(W/2+.06),y,FZ-D*.3,Math.PI/2)}
   for(const x of[-W/2+.12,-1.25,1.25,W/2-.12])add(cyl(.2,.2,H-.2,16),M('#f3ecff'),x,B+(H-.2)/2,FZ+.12);
   const cn=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.45,.16,32,1,false,-Math.PI/2,Math.PI),M('#2a2350'));cn.position.set(0,B+2.55,FZ);g.add(cn);const cr=new THREE.Mesh(new THREE.TorusGeometry(1.45,.05,8,32,Math.PI),glow('#ff7ad9'));cr.rotation.x=-Math.PI/2;cr.position.set(0,B+2.55,FZ);g.add(cr);
-  add(box(W+.06,.06,.06),glow('#5fd0ff'),0,B+.55,FZ+.04)}
+  {const gap=1.2,sw3=(W+.06)/2-gap;for(const sx of[-1,1])add(box(sw3,.06,.06),glow('#5fd0ff'),sx*(gap+sw3/2),B+.55,FZ+.04)}}
  return{g,w:W,d:D,rig,extraBoxes:eb}}
 
-/* automatic doors open for anyone who walks up, then close behind them */
-function autoDoorTick(){for(const t of BIZ_KEYS){const r=DOORRIG[t];if(!r||!r.auto)continue;const f=bizDoorFace(t),near=(x,z)=>Math.abs(x-f.x)<1.6&&z>f.z-1.2&&z<f.z+2.3;
+/* automatic doors open for anyone who walks up, then close behind them — and walk you straight in */
+var _adz=null;const _adKey=()=>!!(keys.ArrowUp||keys.KeyW||keys.ArrowLeft||keys.ArrowRight||keys.KeyA||keys.KeyD||(joy.id!=null&&Math.hypot(joy.x,joy.y)>.25));
+function autoDoorTick(){const pz=_adz;_adz=loc==='town'?me.z:null;for(const t of BIZ_KEYS){const r=DOORRIG[t];if(!r||!r.auto)continue;const f=bizDoorFace(t),near=(x,z)=>Math.abs(x-f.x)<1.6&&z>f.z-1.2&&z<f.z+2.3;
  let on=bizOpenNow(t)&&((loc==='town'&&near(me.x,me.z))||Object.values(Net.partners).some(p=>p.loc==='town'&&near(p.x,p.z))||NB.some(n=>n.loc==='town'&&near(n.x,n.z)));
+ const Dd=BIZDOOR[t];if(Dd&&pz!=null&&loc==='town'&&bizOpenNow(t)&&!busy()&&!doorFx&&Math.abs(me.x-Dd.x)<.95&&me.z<Dd.z+.45&&me.z>Dd.z-1.3&&Math.cos(me.rot)<-.6&&_adKey()){_adz=null;autoEnter(t);return}
  if(on&&!r._ao){r._ao=1;rigSet(r,true)}else if(!on&&r._ao&&!(doorFx&&doorFx.r===r)){r._ao=0;rigSet(r,false)}}}
+
+/* walking through an automatic door: no handle to pull, just stroll straight in */
+function autoEnter(k){if(cine)return;const f=doorFace(k);openDoorFx(k,.4);
+ walkTo([[f.x,f.z+.25]],()=>{walkTo([[f.x,f.z-.6]],null,1.6);iris(true,()=>irisAt(f.x,.9,f.z),()=>{cine=null;closeDoorFx(true);doorCam=null;camInit=false;camInit2=false;goInto(k,true);const zD=curRoom()[1]/2;me.x=0;me.z=zD-.1;me.rot=Math.PI;
+  setTimeout(()=>{walkTo([[0,zD-1.35]],null,1.9);iris(false,charPt)},220)},560)},2.4)}
 
 /* ---------- interiors ---------- */
 var BWL={laneW:1.6,pitch:2.25,len:11,ballR:.12,pinR:.06};   // bowling lane geometry (world units)
@@ -3296,7 +3303,7 @@ if(S.me&&S.me.cl)rebuildMe(S.me);
 bizChanged();
 setInterval(()=>{if(S.me)bizCredit()},4000);
 
-window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
