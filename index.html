@@ -2296,8 +2296,8 @@ function nearFurn(){const p=fwd(.9);let best=-1,bd=1e9;S.house.forEach((it,i)=>{
 function getAct(){
  if(!S.me||BG)return null;
  if(F.on)return{l:F.state==='bite'?'Reel in!':'Reel in',f:reel,hot:F.state==='bite'};
- /* TESTING ONLY: hidden 80,000-bell pickup in the far top-right corner behind the bank, respawns every 2 in-game hours */
- if(loc==='town'&&me.x>CLW-6&&me.z<-CLX+6&&(S.devB||0)!==S.day*12+Math.floor(S.mins/120))return{l:'Pick up',f:()=>{S.devB=S.day*12+Math.floor(S.mins/120);addBells(80000);sfx('coin');buzz(30);save();hud();toast('You found 80,000 bells!')}};
+ /* TESTING ONLY: hidden 80,000-bell pickup in the far top-right corner behind the bank, respawns every 2 in-game hours, and missed piles stack up */
+ if(loc==='town'&&me.x>CLW-6&&me.z<-CLX+6){const cur=S.day*12+Math.floor(S.mins/120),n=S.devB2?cur-S.devB2:1;if(n>0)return{l:'Pick up',f:()=>{S.devB2=cur;const amt=80000*n;addBells(amt);sfx('coin');buzz(30);save();hud();toast(`You found ${amt.toLocaleString()} bells!`)}}}
  if(loc==='home'){
   if(homeRoom==='living'&&me.z>room()[1]/2-.9&&Math.abs(me.x)<1.4)return{l:'Go outside',f:doorExit};
   const i=nearFurn();if(i>=0){const it=S.house[i];
@@ -2682,7 +2682,7 @@ const netLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'
 function addBells(n){S.bells=Math.max(0,S.bells+n);if(Net.on)setTimeout(netPush,0)}  // each player has their own wallet
 function netClock(){CLK={day:S.day,mins:Math.round(S.mins*10)/10,at:Date.now(),date:(CLK&&CLK.date)||realDate()};S.clk=CLK;if(Net.on)Net.base.child('clock').set(CLK)}
 const shObj=()=>({frr:S.frr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null});
-const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,seenFr:S.seenFr,favor:S.favor,favDay:S.favDay,knowLike:S.knowLike,frDay:S.frDay||0,pd:S.pd,pdLast:S.pdLast,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells,wardrobe:S.wardrobe||[],bowlPaid:S.bowlPaid||{},devB:S.devB||0});
+const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,seenFr:S.seenFr,favor:S.favor,favDay:S.favDay,knowLike:S.knowLike,frDay:S.frDay||0,pd:S.pd,pdLast:S.pdLast,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells,wardrobe:S.wardrobe||[],bowlPaid:S.bowlPaid||{},devB2:S.devB2||0});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
  if(S.me){const b=JSON.stringify(plObj());if(b!==Net.lastPl){Net.lastPl=b;Net.base.child('players/'+Net.pid).set(JSON.parse(b))}}}
 function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle};
@@ -2691,7 +2691,7 @@ function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor,h
  const sb=ensureStarterBeds(); if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse();
  renderHouse();renderGround();refreshTrees();if(sb)save();const chg=ensureCast();if(chg||oc!==JSON.stringify([S.cast,S.newcomer]))buildNeighbors();if(chg)setTimeout(netPush,50);
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function applyPlayer(v){S.me=v.me;if(v.devB!=null)S.devB=Math.max(S.devB||0,v.devB);S.inv=Object.values(v.inv||[]);S.needs=v.needs||{hunger:100,energy:100};S.sk=v.sk||{};S.fr=v.fr&&typeof v.fr==='object'?v.fr:{};S.seenFr=v.seenFr||{};S.favor=v.favor||{};S.favDay=v.favDay||{};S.knowLike=v.knowLike||{};S.frDay=v.frDay||S.frDay;if(v.pd!=null){S.pd=v.pd;S.pdLast=v.pdLast}S.talked=v.talked||{};S.gave=v.gave||{};S.gift=v.gift||{};S.shiftDay=v.shiftDay||0;S.shiftN=v.shiftN||0;S.intro=v.intro||1;S.cafe=v.cafe||{d:0,c:0};S.metMayor=v.metMayor||0;if(v.bells!=null)S.bells=v.bells;S.wardrobe=Object.values(v.wardrobe||S.wardrobe||[]);S.bowlPaid=v.bowlPaid||S.bowlPaid||{};
+function applyPlayer(v){S.me=v.me;if(v.devB2!=null)S.devB2=Math.max(S.devB2||0,v.devB2);S.inv=Object.values(v.inv||[]);S.needs=v.needs||{hunger:100,energy:100};S.sk=v.sk||{};S.fr=v.fr&&typeof v.fr==='object'?v.fr:{};S.seenFr=v.seenFr||{};S.favor=v.favor||{};S.favDay=v.favDay||{};S.knowLike=v.knowLike||{};S.frDay=v.frDay||S.frDay;if(v.pd!=null){S.pd=v.pd;S.pdLast=v.pdLast}S.talked=v.talked||{};S.gave=v.gave||{};S.gift=v.gift||{};S.shiftDay=v.shiftDay||0;S.shiftN=v.shiftN||0;S.intro=v.intro||1;S.cafe=v.cafe||{d:0,c:0};S.metMayor=v.metMayor||0;if(v.bells!=null)S.bells=v.bells;S.wardrobe=Object.values(v.wardrobe||S.wardrobe||[]);S.bowlPaid=v.bowlPaid||S.bowlPaid||{};
  Net.lastPl=JSON.stringify(plObj());if(S.me&&S.me.c){rebuildMe(S.me);if(modalKind==='creator')closeModal()}else if(S.me&&modalKind!=='creator')openCreator()}
 function makeTag(name){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='700 34px Fredoka, sans-serif';const w=Math.min(240,g.measureText(name).width+36);g.fillStyle='rgba(255,246,224,.92)';g.beginPath();g.roundRect?g.roundRect((256-w)/2,8,w,48,24):g.rect((256-w)/2,8,w,48);g.fill();g.fillStyle='#4a3a2a';g.textAlign='center';g.textBaseline='middle';g.fillText(name,128,33);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(1.6,.4,1);sp.position.y=1.95;sp.renderOrder=5;return sp}
