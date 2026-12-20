@@ -2986,7 +2986,7 @@ function bowlShell(lv,name){const W=[8,9.5,11,12,13][lv-1],D=[5.5,6,7,7.5,8][lv-
 
 /* automatic doors open for anyone who walks up, then close behind them */
 function autoDoorTick(){for(const t of BIZ_KEYS){const r=DOORRIG[t];if(!r||!r.auto)continue;const f=bizDoorFace(t),near=(x,z)=>Math.abs(x-f.x)<1.6&&z>f.z-1.2&&z<f.z+2.3;
- let on=(loc==='town'&&near(me.x,me.z))||Object.values(Net.partners).some(p=>p.loc==='town'&&near(p.x,p.z))||NB.some(n=>n.loc==='town'&&near(n.x,n.z));
+ let on=bizOpenNow(t)&&((loc==='town'&&near(me.x,me.z))||Object.values(Net.partners).some(p=>p.loc==='town'&&near(p.x,p.z))||NB.some(n=>n.loc==='town'&&near(n.x,n.z)));
  if(on&&!r._ao){r._ao=1;rigSet(r,true)}else if(!on&&r._ao&&!(doorFx&&doorFx.r===r)){r._ao=0;rigSet(r,false)}}}
 
 /* ---------- interiors ---------- */
