@@ -3119,7 +3119,6 @@ var clothPrice=k=>Math.round(CLOTHBY[k].p*(isOwner('clothes')?BIZ_CFG.ownerDisco
 function bizAct(){const t=loc,I=INT[t],w=I.npc.g.position;
  if(Math.hypot(me.x-w.x,me.z-w.z)<2.0)return{l:'Talk',f:()=>workerTalk(t)};
  if(t==='clothes'){let best=null,bd=1.15;const p=fwd(.5);for(const d of I.disp){const dd=Math.hypot(d.x-p.x,d.z-p.z);if(dd<bd){bd=dd;best=d}}if(best)return{l:'Look',f:()=>openClothItem(best.k)}}
- if(t==='bowl'&&!BG){const ln=I.lanes.find(L=>Math.abs(me.x-L.x)<1.0&&me.z>L.zF-.2&&me.z<L.zF+2.6);if(ln)return{l:'Bowl',f:()=>bowlMenu(ln.i)}}
  return null}
 function workerTalk(t){const n=workerName(t),b=bizOf(t),nm=S.me.name;sfx('pop');
  if(isOwner(t)){const e=b.earn|0;say(n,[e>0?`Welcome back, boss! ${b.name} has earned ${e.toLocaleString()} bells since your last collection.`:`Welcome back, boss! Nothing new to collect yet. ${b.name} earns more every day you play.`],()=>openModal('talk',`<h2>${esc(n)}</h2><p class="sub">${esc(b.name)} · Level ${b.lv}</p>
