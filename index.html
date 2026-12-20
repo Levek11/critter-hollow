@@ -2296,8 +2296,8 @@ function nearFurn(){const p=fwd(.9);let best=-1,bd=1e9;S.house.forEach((it,i)=>{
 function getAct(){
  if(!S.me||BG)return null;
  if(F.on)return{l:F.state==='bite'?'Reel in!':'Reel in',f:reel,hot:F.state==='bite'};
- /* TESTING ONLY: hidden 80,000-bell pickup in the far top-right corner behind the bank, once per in-game day */
- if(loc==='town'&&me.x>CLW-6&&me.z<-CLX+6&&(S.devB||0)!==S.day)return{l:'Pick up',f:()=>{S.devB=S.day;addBells(80000);sfx('coin');buzz(30);save();hud();toast('You found 80,000 bells!')}};
+ /* TESTING ONLY: hidden 80,000-bell pickup in the far top-right corner behind the bank, respawns every 2 in-game hours */
+ if(loc==='town'&&me.x>CLW-6&&me.z<-CLX+6&&(S.devB||0)!==S.day*12+Math.floor(S.mins/120))return{l:'Pick up',f:()=>{S.devB=S.day*12+Math.floor(S.mins/120);addBells(80000);sfx('coin');buzz(30);save();hud();toast('You found 80,000 bells!')}};
  if(loc==='home'){
   if(homeRoom==='living'&&me.z>room()[1]/2-.9&&Math.abs(me.x)<1.4)return{l:'Go outside',f:doorExit};
   const i=nearFurn();if(i>=0){const it=S.house[i];
