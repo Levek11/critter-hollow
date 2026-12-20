@@ -1041,6 +1041,12 @@ function mergeStatic(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().
 
 /* a real, hinged door: hinge on the left edge, knob on the right; glow sits just behind it */
 function doorRig(parent,o){const{x,y,z,w,h,arch,depth,mat}=o,hinge=new THREE.Group();hinge.position.set(x-w/2,y,z);
+ /* automatic bi-parting sliding doors: two glass panels glide apart instead of swinging */
+ if(o.slide){hinge.position.set(x,y,z);const fr=o.frame||mat,gl=new THREE.MeshLambertMaterial({color:'#bfe3ee',transparent:true,opacity:.55,emissive:'#000000'}),P=[];
+  for(const s of[-1,1]){const p=new THREE.Group(),pw=w/2;p.add(mesh(box(pw,h,.05),gl,s*pw/2,h/2,depth/2,false));for(const[bw,bh,bx,by]of[[pw,.09,0,h-.045],[pw,.12,0,.06],[.07,h,-pw/2+.035,h/2],[.07,h,pw/2-.035,h/2]])p.add(mesh(box(bw,bh,.07),fr,s*pw/2+bx,by,depth/2,false));
+   p.add(mesh(box(.03,h*.35,.05),M('#d9d9d9'),s*.1,h*.5,depth/2+.05,false));hinge.add(p);P.push([p,s])}
+  hinge.userData.pose=e=>{for(const[p,s]of P)p.position.x=s*e*w*.48};hinge.userData.auto=1;parent.add(hinge);
+  const gm=new THREE.MeshBasicMaterial({color:'#ffd86a',fog:false}),glow=new THREE.Mesh(new THREE.PlaneGeometry(w-.02,h-.01),gm);glow.position.set(x,y+h/2,o.glowZ);glow.visible=false;parent.add(glow);return{hinge,glow,w,h,auto:1}}
  let sg;if(arch){sg=new THREE.ExtrudeGeometry(archShape(w,h),{depth,bevelEnabled:false});const uv=sg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/w+.5,uv.getY(i)/h);sg.translate(w/2,0,0)}
  else{sg=new THREE.BoxGeometry(w,h,depth);sg.translate(w/2,h/2,depth/2)}
  const slab=new THREE.Mesh(sg,mat);slab.castShadow=true;slab.receiveShadow=true;hinge.add(slab);
@@ -2392,9 +2398,10 @@ function doorFace(k){if(k==='home')return myHouse.userData.dface;if(BIZ_KEYS.inc
 const doorRigOf=k=>k==='home'?myHouse.userData.rig:DOORRIG[k];
 let doorFx=null,doorCam=null;
 function openDoorFx(k,dur=.6){const r=doorRigOf(k);if(doorFx&&doorFx.r!==r)closeDoorFx(true);doorFx={r,t:doorFx?doorFx.t:0,open:1,dur};r.glow.visible=true;return doorFace(k)}
-function closeDoorFx(now){if(!doorFx)return;if(now){doorFx.r.hinge.rotation.y=0;doorFx.r.glow.visible=false;doorFx=null}else doorFx.open=0}
-function doorFxTick(dt){if(!doorFx)return;const d=doorFx;d.t=clamp(d.t+(d.open?dt:-dt*1.3)/d.dur,0,1);const e=d.open?1-Math.pow(1-d.t,2.2):d.t*d.t*(3-2*d.t);d.r.hinge.rotation.y=-e*1.85;
- if(!d.open&&d.t<=0){d.r.glow.visible=false;d.r.hinge.rotation.y=0;doorFx=null;sfx('pop')}}
+function rigPose(r,e){if(r.hinge.userData.pose)r.hinge.userData.pose(e);else r.hinge.rotation.y=-e*1.85}
+function closeDoorFx(now){if(!doorFx)return;if(now){rigPose(doorFx.r,0);doorFx.r.glow.visible=false;doorFx=null}else doorFx.open=0}
+function doorFxTick(dt){if(!doorFx)return;const d=doorFx;d.t=clamp(d.t+(d.open?dt:-dt*1.3)/d.dur,0,1);const e=d.open?1-Math.pow(1-d.t,2.2):d.t*d.t*(3-2*d.t);rigPose(d.r,e);
+ if(!d.open&&d.t<=0){d.r.glow.visible=false;rigPose(d.r,0);doorFx=null;sfx('pop')}}
 /* circle wipe */
 function irisAt(x,y,z){const v=new THREE.Vector3(x,y,z).project(camera),r=$('c').getBoundingClientRect();return[(v.x*.5+.5)*r.width+r.left,(-v.y*.5+.5)*r.height+r.top]}
 function iris(close,pt,cb,dur=520){const el=$('iris'),R=Math.hypot(innerWidth,innerHeight);el.style.display='block';const t0=performance.now();
@@ -2493,7 +2500,7 @@ function enterBuilding(nb){const k=nb.v.k,I=INT[k];setNbLoc(nb,k);nb.x=0;nb.z=I.
 /* neighbors use the real doors too: the door swings open, they walk into (or out of) the warm doorway, it swings shut */
 const rigAnim=new Map();
 function rigSet(r,open){if(!r)return;const a=rigAnim.get(r)||{t:doorFx&&doorFx.r===r?doorFx.t:0,open};a.open=open;rigAnim.set(r,a);r.glow.visible=true}
-function rigTick(dt){for(const[r,a]of rigAnim){if(doorFx&&doorFx.r===r){rigAnim.delete(r);continue}a.t=clamp(a.t+(a.open?dt:-dt*1.2)/.45,0,1);const e=a.open?1-Math.pow(1-a.t,2.2):a.t*a.t*(3-2*a.t);r.hinge.rotation.y=-e*1.85;if(!a.open&&a.t<=0){r.hinge.rotation.y=0;r.glow.visible=false;rigAnim.delete(r)}}}
+function rigTick(dt){for(const[r,a]of rigAnim){if(doorFx&&doorFx.r===r){rigAnim.delete(r);continue}a.t=clamp(a.t+(a.open?dt:-dt*1.2)/.45,0,1);const e=a.open?1-Math.pow(1-a.t,2.2):a.t*a.t*(3-2*a.t);rigPose(r,e);if(!a.open&&a.t<=0){rigPose(r,0);r.glow.visible=false;rigAnim.delete(r)}}}
 function npcDoorTick(nb,dt){const d=nb.dr;d.t+=dt;const f=doorFace(d.k),r=doorRigOf(d.k);
  if(d.phase==='in'){if(d.t<.4){let a=Math.PI-nb.rot;a=Math.atan2(Math.sin(a),Math.cos(a));nb.rot+=a*Math.min(1,dt*10);return false}
   const tx=f.x,tz=f.z-.55,dx=tx-nb.x,dz=tz-nb.z,dd=Math.hypot(dx,dz);if(dd>.05){const st=Math.min(dd,1.4*dt);nb.x+=dx/dd*st;nb.z+=dz/dd*st;nb.rot=Math.atan2(dx,dz);return true}
@@ -2552,7 +2559,7 @@ function update(dt,T){
  if(loc==='home'&&!homeGo){const[W,D]=homeDims();if(Math.abs(me.x)>W/2-.05&&Math.abs(me.z-DOORZ(D))<.6){homeGo=1;setTimeout(()=>homeGo=0,1800);goHomeRoom(homeRoom!=='living'?'living':me.x<0?'left':'right')}}
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
- doorFxTick(dt);rigTick(dt);if(BG){bowlKeys(dt);bowlAnimTick(dt);if(BG&&BG.msgT>0){BG.msgT-=dt;if(BG.msgT<=0)bowlUI()}}mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
+ doorFxTick(dt);rigTick(dt);autoDoorTick();if(BG){bowlKeys(dt);bowlAnimTick(dt);if(BG&&BG.msgT>0){BG.msgT-=dt;if(BG.msgT<=0)bowlUI()}}mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
  c.set(SHOW&&SHOW.phase!=='fly'?'showoff':creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?(meal.hop?'idle':meal.pose):F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?(meal.hopY!=null?meal.hopY:SEATY):groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
@@ -2953,7 +2960,7 @@ function bowlShell(lv,name){const W=[8,9.5,11,12,13][lv-1],D=[5.5,6,7,7.5,8][lv-
  if(lv>=4)add(box(sw+.14,.8,.06),glow(cosmic?'#ff7ad9':'#b48aff'),0,cy-.12,FZ+.15);
  // ---- glass double doors (rig) with a frame ----
  add(box(2.1,2.5,.1),lv>=4?M('#262b55'):trim,0,B+1.25,FZ-.02);add(box(2.4,.15,.6),stoneD,0,.08,FZ+.35);
- const rig={x:0,y:B,z:FZ,w:1.7,h:2.25,arch:0,depth:.1,mat:M(lv>=2?navy:'#7a4b2e'),glowZ:FZ+.055,extras:(hg,w,h,dd)=>{const gm=new THREE.MeshLambertMaterial({color:'#ffd98a',emissive:'#000000'});winMats.push(gm);hg.add(mesh(box(w-.32,h*.72,.02),gm,w/2,h*.5,dd+.012),mesh(box(.04,h*.22,.05),gold,w*.82,h*.48,dd+.05))}};
+ const rig={slide:1,frame:M(lv>=4?'#262b55':lv>=2?navy:'#7a4b2e'),x:0,y:B,z:FZ,w:1.7,h:2.25,arch:0,depth:.1,mat:M(lv>=2?navy:'#7a4b2e'),glowZ:FZ+.055,extras:(hg,w,h,dd)=>{const gm=new THREE.MeshLambertMaterial({color:'#ffd98a',emissive:'#000000'});winMats.push(gm);hg.add(mesh(box(w-.32,h*.72,.02),gm,w/2,h*.5,dd+.012),mesh(box(.04,h*.22,.05),gold,w*.82,h*.48,dd+.05))}};
  // ---- windows with striped awnings ----
  const nW=W>=11?2:1,wx0=W/2-(nW===2?1.55:1.75)-(W>=12?.3:0);
  const awT=canvasTex(128,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#ffffff':(lv>=3?'#2f4078':'#3b6bc0');c.fillRect(i*16,0,16,h)}});
@@ -2976,6 +2983,11 @@ function bowlShell(lv,name){const W=[8,9.5,11,12,13][lv-1],D=[5.5,6,7,7.5,8][lv-
   const cn=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.45,.16,32,1,false,-Math.PI/2,Math.PI),M('#2a2350'));cn.position.set(0,B+2.55,FZ);g.add(cn);const cr=new THREE.Mesh(new THREE.TorusGeometry(1.45,.05,8,32,Math.PI),glow('#ff7ad9'));cr.rotation.x=-Math.PI/2;cr.position.set(0,B+2.55,FZ);g.add(cr);
   add(box(W+.06,.06,.06),glow('#5fd0ff'),0,B+.55,FZ+.04)}
  return{g,w:W,d:D,rig,extraBoxes:eb}}
+
+/* automatic doors open for anyone who walks up, then close behind them */
+function autoDoorTick(){for(const t of BIZ_KEYS){const r=DOORRIG[t];if(!r||!r.auto)continue;const f=bizDoorFace(t),near=(x,z)=>Math.abs(x-f.x)<1.6&&z>f.z-1.2&&z<f.z+2.3;
+ let on=(loc==='town'&&near(me.x,me.z))||Object.values(Net.partners).some(p=>p.loc==='town'&&near(p.x,p.z))||NB.some(n=>n.loc==='town'&&near(n.x,n.z));
+ if(on&&!r._ao){r._ao=1;rigSet(r,true)}else if(!on&&r._ao&&!(doorFx&&doorFx.r===r)){r._ao=0;rigSet(r,false)}}}
 
 /* ---------- interiors ---------- */
 var BWL={laneW:1.6,pitch:2.25,len:11,ballR:.12,pinR:.06};   // bowling lane geometry (world units)
