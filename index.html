@@ -1165,10 +1165,10 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
   for(const sx of[-1,1]){window_(sx*W*.3,1.65,fz,1.0,.85,{frame:'#3a2414'});add(box(.18,top,.18),NS('#3a2414'),sx*(gw/2-.05),top/2+.25,FZ+.9);lantern(sx*(doorW/2+.35),1.85,FZ)}
   add(box(gw,.1,1.1),NS('#3a2414'),0,top+.02,FZ+.4)}
  else if(styleK==='p4'){const pw=W*.36,gh=rf.ridgeH*1.15;frontGable(0,pw,gh,.9);dormer(-W*.33,.8);dormer(W*.33,.8);door(0,FZ);
-  const ws=[-W*.38,-W*.22,W*.22,W*.38];for(const wx of ws){window_(wx,1.35,fz,.62,.9,{frame:'#fbf7ee'});window_(wx,3.2,fz,.56,.8,{frame:'#fbf7ee'})}
+  const ws=[-W*.4,-W*.26,W*.26,W*.4],bw=4.3;for(const wx of ws){window_(wx,1.35,fz,.62,.9,{frame:'#fbf7ee'});window_(wx,3.2,fz,.56,.8,{frame:'#fbf7ee'})}
   {const ay=2.75;add(archGeo(1.0,1.15),M('#fbf7ee'),0,ay,FZ+.72);const aw=add(archGeo(.84,1.02),wm,0,ay+.05,FZ+.73)}
-  add(box(pw*.95,.16,1.0),M('#fbf7ee'),0,2.55,FZ+.45);for(let i=0;i<9;i++)add(box(.06,.45,.06),M('#2e2a28'),-pw*.42+i*pw*.105,2.85,FZ+.92);add(box(pw*.9,.06,.08),M('#2e2a28'),0,3.08,FZ+.92);
-  for(const sx of[-1,1]){column(sx*(doorW/2+.38),FZ+.85,2.4,.15,M('#fbf7ee'));lantern(sx*(doorW/2+.12),1.9,FZ);
+  add(box(bw,.16,1.0),M('#fbf7ee'),0,2.55,FZ+.45);for(let i=0;i<13;i++)add(box(.06,.45,.06),M('#2e2a28'),-bw*.46+i*bw*.0767,2.85,FZ+.92);add(box(bw*.94,.06,.08),M('#2e2a28'),0,3.08,FZ+.92);
+  for(const sx of[-1,1]){column(sx*1.95,FZ+.85,2.4,.15,M('#fbf7ee'));lantern(sx*(doorW/2+.3),1.9,FZ);
    add(cyl(.22,.18,.34,12),M('#cdb88e'),sx*(W/2-.6),.17,FZ+.95);add(new THREE.ConeGeometry(.42,1.4,10),PH('#3f7a3a'),sx*(W/2-.6),1.0,FZ+.95);
    const cx=sx*W*.36;add(uvBox(.55,1.2,.55,1.2),hMat('stone',st.chim),cx,top+rf.ridgeH*.75+.4,-D*.1);add(box(.68,.12,.68),M('#8a7e68'),cx,top+rf.ridgeH*.75+1.04,-D*.1)}
   {const fx=-W/2+1.3,fzz=FZ+1.95;add(cyl(.85,.9,.35,20),M('#d8cbb0'),fx,.18,fzz);add(cyl(.72,.72,.06,20),new THREE.MeshLambertMaterial({color:'#7fc4e8'}),fx,.34,fzz);add(cyl(.12,.16,.7,10),M('#d8cbb0'),fx,.6,fzz);add(cyl(.38,.3,.12,14),M('#d8cbb0'),fx,.98,fzz);add(sph(.16,10,8),new THREE.MeshLambertMaterial({color:'#bfe6f8'}),fx,1.12,fzz);cols.push([fx,fzz,.95])}}
