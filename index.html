@@ -2340,6 +2340,7 @@ function updateMayor(dt,T){const outH=mayorOutHours(),hallNpc=INT.hall.npc;
  if(!outH){MT.home=true;MT.c.g.visible=false;hallNpc.g.visible=true;return}
  if(MT.home){if(mayorHeadingBack()){MT.c.g.visible=false;hallNpc.g.visible=true;return}MT.home=false;MT.x=HALLDOOR.x;MT.z=HALLDOOR.z+.6;MT.rot=0;MT.tx=MT.x;MT.tz=MT.z+1.5;MT.wait=0}
  hallNpc.g.visible=false;const g=MT.c.g;g.visible=loc==='town';let mv=false;
+ if(MT.talk){const idle=!modalKind&&$('dlg').classList.contains('hide');MT.talkIdle=idle?(MT.talkIdle||0)+dt:0;if(MT.talkIdle>1.5||loc!=='town'||Math.hypot(me.x-MT.x,me.z-MT.z)>4){MT.talk=false;MT.talkIdle=0}}
  if(MT.talk){const want=Math.atan2(me.x-MT.x,me.z-MT.z);let d=want-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*8)}
  else if(Net.on&&!Net.host&&Net.npc.Mayor){const t=Net.npc.Mayor,dx=t[0]-MT.x,dz=t[1]-MT.z,dd=Math.hypot(dx,dz);if(dd>3){MT.x=t[0];MT.z=t[1]}else{MT.x+=dx*Math.min(1,dt*8);MT.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*10);if(mayorHeadingBack()&&Math.hypot(MT.x-HALLDOOR.x,MT.z-HALLDOOR.z)<.8)MT.home=true}
  else{const back=mayorHeadingBack();if(back){MT.tx=HALLDOOR.x;MT.tz=HALLDOOR.z+.2;MT.wait=0}
@@ -2581,6 +2582,8 @@ function update(dt,T){
  updateMayor(dt,T);
  for(const nb of NB){const g=nb.c.g;nb.loc=nb.loc||'town';g.visible=!sl&&nb.loc===loc&&(loc!=='shop'||shopFloor===1);if(sl){if(nb.loc!=='town'){setNbLoc(nb,'town')}nb.v=null;nb.fish=null;nb.path=null;nb.pose=null;nb.dr=null;nb.x=nb.door.x;nb.z=nb.door.z+.6;if(nb.bob)nb.bob.visible=false;continue}
   let mv=false;
+  /* safety: a conversation that ended without closing (no dialogue or menu open, or you walked away) releases the neighbor */
+  if(nb.talk){const idle=!modalKind&&$('dlg').classList.contains('hide');nb.talkIdle=idle?(nb.talkIdle||0)+dt:0;if(nb.talkIdle>1.5||nb.loc!==loc||Math.hypot(me.x-nb.x,me.z-nb.z)>4){nb.talk=false;nb.talkIdle=0}}
   if(nb.talk){const want=Math.atan2(me.x-nb.x,me.z-nb.z);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}
   else if(Net.on&&!Net.host&&Net.npc[nb.n]){const t=Net.npc[nb.n],nl=NBLOCS[t[3]|0]||'town';if(nl!==nb.loc){setNbLoc(nb,nl);nb.x=t[0];nb.z=t[1]}nb.pose=t[4]===1?'siteat':t[4]===2?'sitdrink':t[4]===3?'sit':t[4]===4?'fishing':null;{const dk=t[5]?VISITS[t[5]-1]:null;if(dk!==nb.drSync){if(nb.drSync)rigSet(doorRigOf(nb.drSync),false);if(dk)rigSet(doorRigOf(dk),true);nb.drSync=dk}}const dx=t[0]-nb.x,dz=t[1]-nb.z,dd=Math.hypot(dx,dz);if(dd>3){nb.x=t[0];nb.z=t[1]}else{nb.x+=dx*Math.min(1,dt*8);nb.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10)}
   else if(nb.dr)mv=npcDoorTick(nb,dt);
