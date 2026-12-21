@@ -1579,8 +1579,7 @@ function homeDecor(G,W,D,lv){const BZ=-D/2,a=(o)=>{G.add(o);return o},wood=M(['#
   fireplace(1.6,1.2,M('#efe2cf'),true);for(const sx of[-1,1]){const x=sx*W*.3;a(mesh(box(.2,.3,.12),M('#3a2a20'),x,2.4,BZ+.14,false));a(mesh(box(.12,.18,.12),lbm(),x,2.42,BZ+.2,false))}pend(0,D*.05,3.0)}
  else if(lv===3){fireplace(2.4,1.4,hMat('stone','#8d8a86'));beam(0,3.85,BZ+.15,W,.26,.3);for(const x of[-W*.42,-W*.17,W*.17,W*.42])beam(x,2,BZ+.15,.26,4,.3)}
  else if(lv===4){const bal=3.0;beam(0,bal,BZ+.55,W,.18,1.1,M('#f3ead6'));for(let x=-W/2+.2;x<=W/2-.2;x+=.32)beam(x,bal+.38,BZ+1.08,.05,.6,.05,M('#2e2a28'));beam(0,bal+.7,BZ+1.08,W,.07,.09,M('#b08a3e'));
-  for(const sx of[-1,1]){const n=10,run=3.0,x0=sx*(W/2-run-.25);for(let i=0;i<n;i++){const h=(i+1)*bal/n,x=x0+sx*(i+.5)*run/n;beam(x,h/2,BZ+.5,run/n+.01,h,.9,M('#efe3c8'));beam(x,h+.02,BZ+.5,run/n+.04,.05,.95,M('#7a2a2a'))}
-   const L=Math.hypot(run,bal),rl=a(mesh(box(L,.07,.07),M('#2e2a28'),x0+sx*run/2,bal/2+.75,BZ+.98,false));rl.rotation.z=sx*Math.atan2(bal,run)}
+  for(const sx of[-1,1]){const n=10,run=3.0,x0=sx*(W/2-run-.25);for(let i=0;i<n;i++){const h=(i+1)*bal/n,x=x0+sx*(i+.5)*run/n;beam(x,h/2,BZ+.5,run/n+.01,h,.9,M('#efe3c8'));beam(x,h+.02,BZ+.5,run/n+.04,.05,.95,M('#7a2a2a'))}}
 }
 }
 function upstairsDecor(G,W,D){const BZ=-D/2,a=o=>{G.add(o);return o},rail=M('#2e2a28'),gold=M('#b08a3e'),stepM=M('#efe3c8'),run=M('#7a2a2a');
@@ -1603,16 +1602,16 @@ function climb(path,dur,mid){cine={pts:[],wait:1e9,cb:null};CLIMB={P:path,dur,t:
 function climbTick(dt){const C=CLIMB;if(!C||C.hold)return;C.t+=dt;const u=Math.min(1,C.t/C.dur),P=C.P;let L=0;const seg=[];for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],P[i][2]-P[i-1][2]);seg.push(l);L+=l}
  let d=u*L,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}const a=P[i],b=P[i+1]||a,k=seg[i]?Math.min(1,d/seg[i]):1,dx=b[0]-a[0],dz=b[1]-a[1];
  me.x=a[0]+dx*k;me.z=a[1]+dz*k;me.y=a[2]+(b[2]-a[2])*k;if(Math.hypot(dx,dz)>.01){const want=Math.atan2(dx,dz);let r=want-me.rot;r=Math.atan2(Math.sin(r),Math.cos(r));me.rot+=r*Math.min(1,dt*14)}me.phase+=dt*8;me.speed=.7;
- const f=$('fade');if(C.mid&&!C.dark&&u>.5){C.dark=true;$('fadeT').textContent='';f.style.transition='opacity .45s';f.classList.add('on')}
+ const f=$('fade');if(C.mid&&!C.dark&&u>.72){C.dark=true;$('fadeT').textContent='';f.style.transition='opacity .45s';f.classList.add('on')}
  if(u>=1){if(C.mid){C.hold=1;const m=C.mid;setTimeout(()=>{const arr=m();if(arr&&arr.path){me.x=arr.path[0][0];me.z=arr.path[0][1];me.y=arr.path[0][2];CLIMB={P:arr.path,dur:arr.dur||1.1,t:0,mid:null,dark:true}}else{CLIMB=null;me.y=0;cine=null;me.speed=0}
    f.classList.remove('on');setTimeout(()=>{f.style.transition=''},500);camInit=false},C.dark?480:0)}else{CLIMB=null;me.y=0;me.speed=0;cine=null;save()}}}
 /* Mansion stairs rise toward the back corners (3 high over 3 across); upstairs, the stairwell opens on its front at the corner */
 const mStepY=(x,W)=>Math.max(0,Math.min(3,(Math.abs(x)-(W/2-3.25))));
 function goStairs(to){const[W,D]=room(),BZ=-D/2,sx=me.x<0?-1:1;sfx('pop');
- if(to==='up')climb([[me.x,me.z,mStepY(me.x,W)],[sx*Math.max(Math.abs(me.x),W/2-3.4),BZ+.5,mStepY(Math.max(Math.abs(me.x),W/2-3.4),W)],[sx*(W/2-.45),BZ+.5,3]],1.5,()=>{homeRoom='up';showHomeRoom();save();
+ if(to==='up')climb([[me.x,me.z,mStepY(me.x,W)],[sx*Math.max(Math.abs(me.x),W/2-3.4),BZ+.5,mStepY(Math.max(Math.abs(me.x),W/2-3.4),W)],[sx*(W/2-.45),BZ+.5,3]],2.2,()=>{homeRoom='up';showHomeRoom();save();
    return{path:[[sx*(W/2-2.1),BZ+.6,-1.35],[sx*(W/2-.6),BZ+.6,0],[sx*(W/2-.6),BZ+2.0,0]],dur:1.3}});
- else climb([[me.x,me.z,0],[sx*(W/2-.6),BZ+.6,0],[sx*(W/2-2.2),BZ+.6,-1.4]],1.3,()=>{homeRoom='living';showHomeRoom();save();
-   return{path:[[sx*(W/2-1.4),BZ+.5,1.85],[sx*(W/2-3.6),BZ+.5,0],[sx*(W/2-3.6),BZ+1.7,0]],dur:1.4}})}
+ else climb([[me.x,me.z,0],[sx*(W/2-.6),BZ+.6,0],[sx*(W/2-2.2),BZ+.6,-1.4]],1.6,()=>{homeRoom='living';showHomeRoom();save();
+   return{path:[[sx*(W/2-1.4),BZ+.5,1.85],[sx*(W/2-3.6),BZ+.5,0],[sx*(W/2-3.6),BZ+1.7,0]],dur:1.9}})}
 function goStairsOld(to){const sx=me.x<0?-1:1;sfx('pop');fade('',()=>{homeRoom=to;showHomeRoom();const[W,D]=room();
   if(to==='up'){me.x=sx*(W/2-1.35);me.z=-D/2+2.0}else{me.x=sx*(W/2-3.9);me.z=-D/2+1.7}me.rot=0;camInit=false;save()})}
 /* ---- tile grid for furniture ---- */
@@ -2013,7 +2012,7 @@ function stockShop(){const I=INT.shop,st=todaysStock(),sold=soldToday();
 function setShopObs(){const I=INT.shop;I.obs=I.base[shopFloor-1].concat(I.disp.filter(d=>d.fl===shopFloor).map(d=>({x0:d.x-d.w/2,x1:d.x+d.w/2,z0:d.z-d.d/2,z1:d.z+d.d/2})))}
 function showShopFloor(){const I=INT.shop;I.f1.visible=shopFloor===1;I.f2.visible=shopFloor===2;setShopObs();camInit=false;camInit2=false}
 function shopStairs(){if(cine||CLIMB)return;const D=curRoom()[1],top=-D/2+.4,hy=z=>Math.max(0,Math.min(3.6,(-1.6-z)/((D/2-1.6)/9)*.4+.4));sfx('pop');
- if(shopFloor===1)climb([[me.x,me.z,0],[5.5,-1.5,0],[5.5,top,3.6]],1.6,()=>{shopFloor=2;showShopFloor();save();return{path:[[5.5,-1.1,-1.0],[5.5,-.1,0]],dur:1.0}});
+ if(shopFloor===1)climb([[me.x,me.z,0],[5.5,-1.5,0],[5.5,top,3.6]],2.2,()=>{shopFloor=2;showShopFloor();save();return{path:[[5.5,-1.1,-1.0],[5.5,-.1,0]],dur:1.0}});
  else climb([[me.x,me.z,0],[5.5,-1.6,0],[5.5,-2.6,-1.2]],1.1,()=>{shopFloor=1;showShopFloor();save();return{path:[[5.5,top+1.2,hy(top+1.2)],[5.5,-1.6,0],[5.5,-.3,0]],dur:1.3}})}
 function shopAct(){const I=INT.shop;if(HZ.st!=='idle')return null;
  if(shopFloor===1&&Math.hypot(me.x+4.6,me.z+4.3)<1.7)return{l:'Talk',f:()=>{shopTab='sell';say('Hazel',[S.inv.length?'Welcome back! What have you got for me today?':"Hello, dear! Today's furniture is out on the floor. There's more upstairs, plus wallpaper and flooring."],openShop)}};
@@ -2691,7 +2690,7 @@ function update(dt,T){
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed+(me.y||0),me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
  doorFxTick(dt);rigTick(dt);autoDoorTick();cutTick(dt);if(BG){bowlKeys(dt);bowlAnimTick(dt);if(BG&&BG.msgT>0){BG.msgT-=dt;if(BG.msgT<=0)bowlUI()}}mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
- c.set(SHOW&&SHOW.phase!=='fly'?'showoff':(typeof BG!=='undefined'&&BG&&BG.sitting)?'sit':creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?(meal.hop?'idle':meal.pose):F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?(meal.hopY!=null?meal.hopY:SEATY):groundY(me.x,me.z);
+ c.set(SHOW&&SHOW.phase!=='fly'?'showoff':(typeof BG!=='undefined'&&BG&&BG.sitting)?'sit':creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?(meal.hop?'idle':meal.pose):F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?(meal.hopY!=null?meal.hopY:SEATY):groundY(me.x,me.z)+(me.y||0);
  const sl=asleep();
  updateMayor(dt,T);
  for(const nb of NB){const g=nb.c.g;nb.loc=nb.loc||'town';g.visible=!sl&&nb.loc===loc&&(loc!=='shop'||shopFloor===1);if(sl){if(nb.loc!=='town'){setNbLoc(nb,'town')}nb.v=null;nb.fish=null;nb.path=null;nb.pose=null;nb.dr=null;nb.x=nb.door.x;nb.z=nb.door.z+.6;if(nb.bob)nb.bob.visible=false;continue}
