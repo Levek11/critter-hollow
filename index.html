@@ -1592,7 +1592,7 @@ const INT={},CAFE_TABLES=[[-4.0,1.0],[-1.9,1.0],[1.9,1.0],[4.0,1.0]];
 // town hall
 {const W=14,D=10,g=makeRoom(W,D,(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=y%64?'#86593a':'#916243';c.fillRect(0,y,w,30);c.fillStyle='#664229';c.fillRect(0,y+30,w,2);c.fillRect((y*53)%w,y,2,30)}},'#d8c6a4','#3f6a4b','#b08a3e',0xf2dcb4);
  g.add(mesh(box(2.4,.025,7.4),M('#e8b84a'),0,.012,.9,false),mesh(box(2,.03,7.2),M('#c0453a'),0,.015,.9,false));
- const wd=M('#7a4b2e');g.add(mesh(box(3.6,.9,1.1),wd,0,.45,-D/2+2),mesh(box(3.8,.08,1.25),M('#5a3520'),0,.94,-D/2+2));
+ const wd=M('#3e2416');g.add(mesh(box(3.6,.9,1.1),wd,0,.45,-D/2+2),mesh(box(3.8,.08,1.25),M('#6b4128'),0,.94,-D/2+2),mesh(box(3.62,.05,1.12),M('#c9a24a'),0,.86,-D/2+2),mesh(box(3.62,.06,1.12),M('#c9a24a'),0,.03,-D/2+2));
  g.add(mesh(box(.5,.03,.36),M('#fbf7ef'),-.9,.99,-D/2+2),mesh(box(.44,.03,.3),M('#fbf7ef'),-.85,1.02,-D/2+2.05),mesh(cyl(.07,.07,.18,8),M('#3a7be0'),1.1,1.07,-D/2+1.85));
  const np=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#c9a24a';c.fillRect(0,0,w,h);c.fillStyle='#4a3a2a';c.font='700 34px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('MAYOR',w/2,h/2+2)});
  const npm=new THREE.Mesh(new THREE.BoxGeometry(.9,.22,.08),[M('#c9a24a'),M('#c9a24a'),M('#c9a24a'),M('#c9a24a'),new THREE.MeshBasicMaterial({map:np}),M('#c9a24a')]);npm.position.set(0,1.08,-D/2+2.55);npm.rotation.x=-.25;g.add(npm);
