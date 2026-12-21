@@ -2569,7 +2569,7 @@ function update(dt,T){
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
  doorFxTick(dt);rigTick(dt);autoDoorTick();if(BG){bowlKeys(dt);bowlAnimTick(dt);if(BG&&BG.msgT>0){BG.msgT-=dt;if(BG.msgT<=0)bowlUI()}}mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
- c.set(SHOW&&SHOW.phase!=='fly'?'showoff':creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?(meal.hop?'idle':meal.pose):F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?(meal.hopY!=null?meal.hopY:SEATY):groundY(me.x,me.z);
+ c.set(SHOW&&SHOW.phase!=='fly'?'showoff':(typeof BG!=='undefined'&&BG&&BG.sitting)?'sit':creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?(meal.hop?'idle':meal.pose):F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?(meal.hopY!=null?meal.hopY:SEATY):groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
  for(const nb of NB){const g=nb.c.g;nb.loc=nb.loc||'town';g.visible=!sl&&nb.loc===loc&&(loc!=='shop'||shopFloor===1);if(sl){if(nb.loc!=='town'){setNbLoc(nb,'town')}nb.v=null;nb.fish=null;nb.path=null;nb.pose=null;nb.dr=null;nb.x=nb.door.x;nb.z=nb.door.z+.6;if(nb.bob)nb.bob.visible=false;continue}
@@ -2610,7 +2610,7 @@ function update(dt,T){
  // camera
  typeTick(dt);if(talkCam&&$('dlg').classList.contains('hide')&&!['talk','bag','shopitem'].includes(modalKind))talkCam=null;
  talkOcclude(dt,!!(talkCam&&talkCam.g&&talkCam.g.parent&&camInit));
- if(BG&&loc==='bowl'&&INT.bowl){const Ln=INT.bowl.lanes[BG.lane],P=innerWidth<innerHeight,bv=BG.anim?BG.anim.res.st[Math.min(BG.anim.res.st.length-1,Math.floor(BG.anim.t*60))].b[1]:0,f=clamp((bv-2)/7,0,1);camT.set(Ln.x,0,Ln.zF-(P?7.5:8)-f*2.5);camP.set(Ln.x,(P?4.4:3.7)-f*1.5,Ln.zF+(P?6.4:4.3)-f*6.5)}
+ if(BG&&!BG.hold&&BG.step!=='wait'&&loc==='bowl'&&INT.bowl){const Ln=INT.bowl.lanes[BG.lane],P=innerWidth<innerHeight,bv=BG.anim?BG.anim.res.st[Math.min(BG.anim.res.st.length-1,Math.floor(BG.anim.t*60))].b[1]:0,f=clamp((bv-2)/7,0,1);camT.set(Ln.x,0,Ln.zF-(P?7.5:8)-f*2.5);camP.set(Ln.x,(P?4.4:3.7)-f*1.5,Ln.zF+(P?6.4:4.3)-f*6.5)}
  else if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L,L?.5:-.9,me.z);camP.set(me.x+L,L?1.6:2.6,me.z+(L?5.2:6.8))}
  else if(SHOW&&SHOW.phase!=='fly'){const P=innerWidth<innerHeight,gy=loc==='town'?groundY(me.x,me.z):0;camT.set(me.x,gy+(P?.35:.25),me.z);camP.set(me.x,gy+(P?1.9:1.25),me.z+(P?7.4:4.6))}
  else if(talkCam&&talkCam.g&&talkCam.g.parent&&(!$('dlg').classList.contains('hide')||['talk','bag','shopitem'].includes(modalKind))&&!meal&&!doorFx){
@@ -3220,9 +3220,19 @@ function bowlMenu(pref){if(BG)return;if(!bizOpenNow('bowl')){say(workerName('bow
   <button class="b big" data-a="bowlsolo" data-v="${lane}" ${lane==null||S.bells<fee?'disabled':''}>Solo bowling</button>
   <button class="b big alt" data-a="bowlduo" data-v="${lane}" ${lane==null||!pa||S.bells<fee?'disabled':''}>Two-player bowling</button>
   ${!pa?`<p class="note">For two-player bowling, your partner needs to be here at ${esc(bizName('bowl'))} too.</p>`:''}<button class="b big alt" data-a="close">Not now</button>`)}
-function bowlGo(lane,mode,players,id){const I=INT.bowl,L=I.lanes[lane];closeModal();{const n=laneNb(lane);if(n)nbYield(n)}
+function bowlGo(lane,mode,players,id){const I=INT.bowl,L=I.lanes[lane];closeModal();const hn=laneNb(lane);
  BG={lane,mode,id,players,meI:players.findIndex(p=>p.pid===MYID()),rolls:players.map(()=>[]),turn:0,thr:0,stand:Array(10).fill(1),step:'wait',u:0,ang:0,pw:0,pt:0,anim:null,seq:0,msg:'',msgT:0};
+ if(hn){BG.hold=hn;BG.step='hold';nbLastFrame(hn);const w=bowlWaitSeat(lane);BG.seat=w;walkTo(w.path,()=>{if(BG&&BG.hold){me.x=w.x;me.z=w.z;me.rot=Math.PI;BG.sitting=true}},2.4);bowlUI();return}
+ bowlStartLane()}
+function bowlStartLane(){const L=INT.bowl.lanes[BG.lane],mode=BG.mode;
  bowlResetPins();walkTo([[L.x+(BG.meI===0||mode==='solo'?0:1.25),L.zF+(BG.meI===0||mode==='solo'?.6:1.7)]],()=>{me.rot=Math.PI;bowlTurn()},2.4);bowlUI()}
+/* a neighbor on your lane plays one last frame while you wait on the couch */
+function nbLastFrame(n){const v=n.v;if(!v)return;if(v.b)v.b.frames=Math.min(v.b.frames,v.b.fr+1);else v.oneFrame=1}
+function bowlWaitSeat(lane){const I=INT.bowl,L=I.lanes[lane],lv=bizOf('bowl').lv,zF=I.zF,cor=zF+3.7,cx=I.wx;
+ if(lv>=2){const ok=I.lanes.filter(q=>!(Math.abs(q.x-cx)<2.2&&I.lanes.length>2));const q=ok.sort((a,b)=>Math.abs(a.x-L.x)-Math.abs(b.x-L.x))[0]||L,x=q.x-.35,sx=q.x-1.05;return{x,z:zF+3.0,path:[[sx,cor],[sx,zF+3.0],[x,zF+3.0]]}}
+ const lx=-I.W/2+2.6,lz=I.D/2-1.5,x=lx+.5,z=lz+.8,sx=lx+1.4;return{x,z,path:[[sx,z-.9],[sx,z],[x,z]]}}
+function bowlHoldTick(){if(!BG||!BG.hold)return;const n=BG.hold;if(laneNb(BG.lane)===n&&n.loc==='bowl')return;BG.hold=null;const w=BG.seat;BG.sitting=false;BG.step='wait';bowlUI();
+ walkTo(w.path.slice(0,-1).reverse(),()=>{if(BG)bowlStartLane()},2.4)}
 function bowlResetPins(){const L=INT.bowl.lanes[BG.lane];L.pins.forEach((p,i)=>{p.visible=!!BG.stand[i];p.position.set(L.x+BOWL_PINS[i][0],.05,L.zHead-BOWL_PINS[i][1]);p.rotation.set(0,0,0)});L.ball.visible=false}
 const bowlMyTurn=()=>BG&&(BG.mode==='solo'||BG.turn===BG.meI);
 function bowlTurn(){if(!BG)return;const L=INT.bowl.lanes[BG.lane];if(BG.thr===0)BG.stand=Array(10).fill(1);bowlResetPins();
@@ -3239,7 +3249,7 @@ function bowlConfirm(){if(!BG||!bowlMyTurn())return;sfx('pop');
  if(BG.step==='pos'){BG.step='pow';BG.pt=0}else if(BG.step==='pow'){bowlThrow(BG.u,BG.ang,BG.pw,true)}bowlUI()}
 function bowlThrow(u,ang,pow,mine,forced){const res=bowlSim(BG.stand,u,ang,pow);if(forced)res.down=forced;BG.step='roll';BG.anim={res,i:0,t:0,u,ang};if(bwArrow)bwArrow.visible=false;
  if(mine&&BG.mode==='duo'&&Net.on){BG.seq++;Net.base.child('bowl/th/'+BG.seq).set({by:MYID(),u,a:ang,p:pow,d:res.down})}bowlUI()}
-function bowlAnimTick(dt){if(!BG||!BG.anim)return;const A=BG.anim,L=INT.bowl.lanes[BG.lane],st=A.res.st;A.t+=dt;const i=Math.min(st.length-1,Math.floor(A.t*60)),s=st[i];
+function bowlAnimTick(dt){bowlHoldTick();if(!BG||!BG.anim)return;const A=BG.anim,L=INT.bowl.lanes[BG.lane],st=A.res.st;A.t+=dt;const i=Math.min(st.length-1,Math.floor(A.t*60)),s=st[i];
  const[bu,bv,gut,gone]=s.b;L.ball.visible=!gone;L.ball.position.set(L.x+bu,gut?.04:BWL.ballR+.05,L.zF-bv);L.ball.rotation.x-=dt*12;
  s.p.forEach(([pu,pv,dn,da,on],k)=>{const p=L.pins[k];if(!BG.stand[k])return;p.visible=!!on;p.position.set(L.x+pu,.05,L.zF-pv);if(dn){p.userData.ft=(p.userData.ft||0)+dt;p.rotation.order='YXZ';p.rotation.y=-da;p.rotation.x=-Math.min(1,p.userData.ft/.22)*Math.PI/2}else{p.userData.ft=0}});
  if(i>=st.length-1&&A.t>st.length/60+.6){BG.anim=null;bowlScore(A.res.down)}}
@@ -3269,7 +3279,7 @@ function bowlUI(){let el=$('bowlUI');document.body.classList.toggle('bowling',!!
   el.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-bw]');if(!b)return;e.preventDefault();const k=b.dataset.bw;if(k==='l')BG.hold=-1;else if(k==='r')BG.hold=1;else if(k==='al')BG.holdA=-1;else if(k==='ar')BG.holdA=1;else if(k==='ok')bowlConfirm();else if(k==='quit')bowlQuit()});
   const up=()=>{if(BG){BG.hold=0;BG.holdA=0}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
  el.classList.remove('hide');const g=BG,cols=g.players.map((p,pi)=>{const R=g.rolls[pi];let cells='';for(let i=0;i<BIZ_CFG.bowlFrames;i++){const f=R[i];cells+=`<td>${f?`<small>${f[0]===10?'X':f.length===2&&f[0]+f[1]===10?f[0]+' /':f.join(' ')}</small>${frameScore(f)!=null?frameScore(f):''}`:''}</td>`}return`<tr class="${(g.mode==='solo'||g.turn===pi)&&g.step!=='done'?'on':''}"><th>${esc(p.n)}</th>${cells}<td class="tot">${totalScore(R)}</td></tr>`}).join('');
- const my=bowlMyTurn(),stepTxt={pos:'Pick your spot and aim, then Set',pow:'Tap Throw when the power is right',roll:'',watch:`${esc(g.players[g.turn]?g.players[g.turn].n:'')}'s turn`,wait:'Walk to the lane…',done:''}[g.step]||'';
+ const my=bowlMyTurn(),stepTxt={pos:'Pick your spot and aim, then Set',pow:'Tap Throw when the power is right',roll:'',watch:`${esc(g.players[g.turn]?g.players[g.turn].n:'')}'s turn`,wait:'Walk to the lane…',hold:g.hold?`${esc(g.hold.n)} is finishing their last frame. Have a seat!`:'',done:''}[g.step]||'';
  const fr=g.rolls[g.mode==='solo'?0:g.turn].length+(g.thr?0:1);
  el.innerHTML=`<table class="bwsc"><tr><th></th>${[...Array(BIZ_CFG.bowlFrames)].map((_,i)=>`<th>${i+1}</th>`).join('')}<th>Total</th></tr>${cols}</table>
   ${g.msgT>0?`<div class="bwmsg">${esc(g.msg)}</div>`:''}
@@ -3321,7 +3331,7 @@ function bizPlanInside(nb,k){const I=INT[k],v=nb.v,ez=I.D/2-.35,taken=(x,z)=>NB.
   for(const L of I.lanes){if(Math.abs(L.x-cx)<2.2)continue;c.push({p:[L.x+rnd(-.5,.5),cor+rnd(.1,.5)],face:Math.PI,via:[]});
    if(lv>=2)for(const s of[-1,1])c.push({p:[L.x+s*.35,zF+3.0],face:Math.PI,pose:'sit',via:[[L.x+s*1.05,cor],[L.x+s*1.05,zF+3.0]]})}
   if(lv>=3)c.push({p:[-I.W/2+2.0,zF+2.0],face:-Math.PI/2,via:[[-I.W/2+2.0,cor]]});
-  if(lv>=2&&Math.random()<.55){const fl=I.lanes.filter(L=>!laneTaken(L.i)&&!laneNb(L.i)&&!NB.some(o=>o!==nb&&o.v&&o.v.lane===L.i));if(fl.length>1||(fl.length===1&&I.lanes.length>2)){const L=fl[Math.floor(Math.random()*fl.length)],sx=L.x+1.05;
+  if(Math.random()<.55){const fl=I.lanes.filter(L=>!laneTaken(L.i)&&!laneNb(L.i)&&!NB.some(o=>o!==nb&&o.v&&o.v.lane===L.i));if(fl.length){const L=fl[Math.floor(Math.random()*fl.length)],sx=L.x+1.05;
    v.lane=L.i;v.pts=[[0,ez-.6],[0,cor],[sx,cor],[sx,zF+2.2],[L.x,zF+1.6]];v.out=[[sx,zF+2.2],[sx,cor],[0,cor],[0,ez]];v.spot=[L.x,zF+1.6];v.face=Math.PI;v.stay=999;return}}
   const free=c.filter(o=>!taken(o.p[0],o.p[1])),o=(free.length?free:c)[Math.floor(Math.random()*(free.length||c.length))];
   const first=o.via.length?o.via[0][0]:o.p[0];v.pts=[[0,ez-.6],[0,cor],[first,cor],...o.via,o.p];v.out=[...o.via.slice().reverse(),[first,cor],[0,cor],[0,ez]];v.spot=o.p;v.face=o.face;if(o.pose)v.sitPose=o.pose;v.stay=rnd(25,50);return}
@@ -3334,8 +3344,8 @@ function laneTaken(i){return laneBusy(i)||(BG&&BG.lane===i)}
 function nbLaneReset(i){const L=INT.bowl&&INT.bowl.lanes[i];if(!L)return;L.pins.forEach((p,k)=>{p.visible=true;p.position.set(L.x+BOWL_PINS[k][0],.05,L.zHead-BOWL_PINS[k][1]);p.rotation.set(0,0,0);p.userData.ft=0});L.ball.visible=false}
 function nbYield(nb){const v=nb.v;if(!v||v.lane==null)return;const i=v.lane;v.lane=null;v.b=null;nb.pose=null;if(!BG||BG.lane!==i)nbLaneReset(i);v.stage='walkout';v.pts=v.out.slice()}
 function nbBowlTick(nb,dt){const v=nb.v,I=INT.bowl;if(!I||v.lane==null){v.stage='walkout';v.pts=v.out.slice();return false}
- const L=I.lanes[v.lane];if(!L||laneTaken(v.lane)){nbYield(nb);return false}
- if(!v.b){v.b={fr:0,thr:0,stand:Array(10).fill(1),ph:'aim',t:0,frames:2+(Math.random()<.5?1:0),strike:0};nbLaneReset(v.lane)}
+ const L=I.lanes[v.lane];if(!L||laneBusy(v.lane)||(BG&&BG.lane===v.lane&&BG.hold!==nb)){nbYield(nb);return false}
+ if(!v.b){v.b={fr:0,thr:0,stand:Array(10).fill(1),ph:'aim',t:0,frames:v.oneFrame?1:2+(Math.random()<.5?1:0),strike:0};nbLaneReset(v.lane)}
  const B=v.b,zF=L.zF;B.t+=dt;
  if(B.ph==='aim'){nb.pose=null;let d=Math.PI-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8);L.ball.visible=true;L.ball.position.set(nb.x+.22,.42,nb.z-.18);
   if(B.t>rnd(1.1,2.2)){B.u=clamp(nb.x-L.x,-.55,.55);B.ph='step';B.t=0}return false}
