@@ -3415,6 +3415,12 @@ function openWardrobe(){const sp=ROSTER[S.me.c]||ROSTER.gus,cur=S.me.cl||null;
  openModal('wardrobe',`<h2>My clothes</h2><h3>Your outfits</h3><div class="chips">${own}</div><h3>From the store</h3><div class="chips">${bought}</div><button class="b big alt" data-a="close">Done</button>`)}
 function wearOutfit(o,cl){S.me.o=o==null?S.me.o:o;S.me.cl=cl||null;rebuildMe(S.me);portCache={k:''};save();sfx('pop')}
 
+/* who pays: your own business comes out of your wallet; a future joint business (BIZ_TYPES[t].joint) comes out of the shared bank */
+function bizJoint(t){return !!(BIZ_TYPES[t]&&BIZ_TYPES[t].joint)}
+function bizFunds(t){return bizJoint(t)?bankVal():S.bells}
+function bizPay(t,c){if(bizJoint(t))return bankAdd(-c);if(S.bells<c)return Promise.resolve(false);addBells(-c);save();hud();return Promise.resolve(true)}
+function bizRefund(t,c){if(bizJoint(t))bankAdd(c);else{addBells(c);save();hud()}}
+function bizWhere(t){return bizJoint(t)?'in the bank':'in your wallet'}
 /* ---------- Town Hall: open or upgrade a business ---------- */
 var bizDraft=null,bizPrev={};
 function bizPreview(t){if(bizPrev[t])return bizPrev[t];
@@ -3425,8 +3431,8 @@ function bizPreview(t){if(bizPrev[t])return bizPrev[t];
 function mayorBizRefresh(){if(modalKind==='bizlist')openBizList();else if(modalKind==='bizup')openBizUpgrade(bizUpT||undefined)}
 function openBizList(){const mine=!BIZ_CFG.multiOwn&&myBizType();
  const cards=BIZ_KEYS.map(t=>{const T=BIZ_TYPES[t],b=bizOf(t),c0=BIZ_CFG.cost[0];
-  const av=b?(b.own===MYID()?`<b>You own this one: ${esc(b.name)}</b>`:`<b>Not available.</b> ${esc(b.on||'Your partner')} owns it: ${esc(b.name)}`):mine?'Available, but you already own a business.':bankVal()<c0?`You need ${(c0-bankVal()).toLocaleString()} more bells in the bank.`:'Available';
-  const can=!b&&!mine&&bankVal()>=c0;
+  const av=b?(b.own===MYID()?`<b>You own this one: ${esc(b.name)}</b>`:`<b>Not available.</b> ${esc(b.on||'Your partner')} owns it: ${esc(b.name)}`):mine?'Available, but you already own a business.':bizFunds(t)<c0?`You need ${(c0-bizFunds(t)).toLocaleString()} more bells ${bizWhere(t)}.`:'Available';
+  const can=!b&&!mine&&bizFunds(t)>=c0;
   return`<div class="bizcard${b&&b.own!==MYID()?' off':''}"><div><h3>${esc(T.n)}</h3><p>${esc(T.short)}</p>
    ${av==='Available'?'':`<p class="note">${av}</p>`}<button class="b" data-a="bizpick" data-v="${t}" ${can?'':'disabled'}>Costs ${c0.toLocaleString()} bells</button></div></div>`}).join('');
  openModal('bizlist',`<h2>Open a Business</h2>${cards}<button class="b big alt" data-a="bizback">Back</button>`)}
@@ -3435,14 +3441,14 @@ function openBizName(t){bizDraft={t,name:bizDraft&&bizDraft.t===t?bizDraft.name:
   <input type="text" id="bizNameIn" maxlength="22" placeholder="${t==='clothes'?'Like: Cozy Threads':'Like: Strike Hollow'}" value="${esc(bizDraft.name)}" autocomplete="off">
   <div class="tabs"><button class="b" data-a="biznamego">Next</button><button class="b alt" data-a="bizlistgo">Back</button></div>`);setTimeout(()=>{const i=$('bizNameIn');i&&i.focus()},60)}
 function openBizConfirm(){const{t,name}=bizDraft,c=BIZ_CFG.cost[0];
- openModal('bizconfirm',`<h2>Open ${esc(name)}?</h2><p class="sub">${esc(BIZ_TYPES[t].n)} · ${c.toLocaleString()} bells from the bank</p>
+ openModal('bizconfirm',`<h2>Open ${esc(name)}?</h2><p class="sub">${esc(BIZ_TYPES[t].n)} · ${c.toLocaleString()} bells${bizJoint(t)?' from the bank':''}</p>
   <p class="note">This name is permanent. You won't be able to change it later. Continue?</p>
-  <div class="tabs"><button class="b" data-a="bizbuy" ${bankVal()<c?'disabled':''}>Open it!</button><button class="b alt" data-a="bizrename">Go back</button></div>`)}
+  <div class="tabs"><button class="b" data-a="bizbuy" ${bizFunds(t)<c?'disabled':''}>Open it!</button><button class="b alt" data-a="bizrename">Go back</button></div>`)}
 var bizBusy=false;
-function bizBuy(){if(bizBusy||!bizDraft)return;const{t,name}=bizDraft,c=BIZ_CFG.cost[0];if(bankVal()<c||(!BIZ_CFG.multiOwn&&myBizType())||bizOf(t))return;bizBusy=true;const w=pickWorker(t),me0=MYID(),pr=plotRect(t),oldTrees=trees.filter(tr=>inRect(pr,tr.x,tr.z,.6)).map(tr=>tr.g);
- bankAdd(-c).then(paid=>{if(!paid){bizBusy=false;toast('Not enough in the bank.');return}
+function bizBuy(){if(bizBusy||!bizDraft)return;const{t,name}=bizDraft,c=BIZ_CFG.cost[0];if(bizFunds(t)<c||(!BIZ_CFG.multiOwn&&myBizType())||bizOf(t))return;bizBusy=true;const w=pickWorker(t),me0=MYID(),pr=plotRect(t),oldTrees=trees.filter(tr=>inRect(pr,tr.x,tr.z,.6)).map(tr=>tr.g);
+ bizPay(t,c).then(paid=>{if(!paid){bizBusy=false;toast('Not enough bells '+bizWhere(t)+'.');return}
  bizWrite(t,cur=>{if(cur&&cur.own)return;return{own:me0,on:S.me.name,name,lv:1,plv:1,earn:BIZ_CFG.profit[0],last:S.day,w,at:S.day}}).then(ok=>{bizBusy=false;
-  if(!ok){bankAdd(c);toast('Someone just opened that business. Your bells went back to the bank.');openBizList();return}
+  if(!ok){bizRefund(t,c);toast('Someone just opened that business. Your bells were returned.');openBizList();return}
   save();hud();bizChanged();closeModal();bizDraft=null;
   bizCutscene(t,null,oldTrees,[`${name} is open!`,`${BIZ_TYPES[t].n} · Level 1`],()=>say(MAYOR,[`Congratulations! ${name} is open for business!`,`It's built and ready on its own plot. ${ROSTER[w].name} will run it for you.`,`It earns ${BIZ_CFG.profit[0].toLocaleString()} bells every day you play, starting today. Visit ${ROSTER[w].name} there to collect your earnings.`]))})})}
 var bizUpT=null;
@@ -3453,11 +3459,11 @@ function openBizUpgrade(pick){const own=myBizTypes();if(!own.length)return;if(!p
  openModal('bizup',`<h2>Upgrade ${esc(b.name)}</h2><p class="sub">${esc(T.n)}</p>
   <div class="bizup"><div><small>Now</small><b>Level ${b.lv}</b><span>${BIZ_CFG.profit[b.lv-1].toLocaleString()} a day</span></div><div class="arr">→</div><div><small>Next</small><b>Level ${nx}</b><span>${BIZ_CFG.profit[nx-1].toLocaleString()} a day</span></div></div>
   <p class="note">New: ${esc(T.feat[nx-1])}${nx===5?' · open 24 hours':''}. The new building opens right away. The higher daily profit starts tomorrow.</p>
-  <p class="bizfacts"><span>Cost <b>${c.toLocaleString()}</b> bells</span><span>In the bank <b>${bankVal().toLocaleString()}</b></span></p>
-  <div class="tabs"><button class="b" data-a="bizupgo" ${bankVal()<c?'disabled':''}>${bankVal()<c?'Not enough in the bank':'Upgrade'}</button><button class="b alt" data-a="bizback">Cancel</button></div>`)}
-function bizUpgrade(){const t=bizUpT;if(!t||!isOwner(t)||bizBusy)return;const b=bizOf(t),lv=b.lv,c=BIZ_CFG.cost[lv];if(lv>=5||bankVal()<c)return;bizBusy=true;const oldOut=BZX[t]&&BZX[t].out;
- bankAdd(-c).then(paid=>{if(!paid){bizBusy=false;toast('Not enough in the bank.');return}
- bizWrite(t,cur=>{if(!cur||cur.own!==MYID()||cur.lv!==lv)return;cur.lv=lv+1;return cur}).then(ok=>{bizBusy=false;if(!ok){bankAdd(c);toast("Couldn't upgrade right now. Your bells went back to the bank.");return}
+  <p class="bizfacts"><span>Cost <b>${c.toLocaleString()}</b> bells</span><span>${bizJoint(t)?'In the bank':'You have'} <b>${bizFunds(t).toLocaleString()}</b></span></p>
+  <div class="tabs"><button class="b" data-a="bizupgo" ${bizFunds(t)<c?'disabled':''}>${bizFunds(t)<c?'Not enough bells':'Upgrade'}</button><button class="b alt" data-a="bizback">Cancel</button></div>`)}
+function bizUpgrade(){const t=bizUpT;if(!t||!isOwner(t)||bizBusy)return;const b=bizOf(t),lv=b.lv,c=BIZ_CFG.cost[lv];if(lv>=5||bizFunds(t)<c)return;bizBusy=true;const oldOut=BZX[t]&&BZX[t].out;
+ bizPay(t,c).then(paid=>{if(!paid){bizBusy=false;toast('Not enough bells '+bizWhere(t)+'.');return}
+ bizWrite(t,cur=>{if(!cur||cur.own!==MYID()||cur.lv!==lv)return;cur.lv=lv+1;return cur}).then(ok=>{bizBusy=false;if(!ok){bizRefund(t,c);toast("Couldn't upgrade right now. Your bells were returned.");return}
   save();hud();bizChanged();closeModal();const nw=BZX[t]&&BZX[t].out;
   bizCutscene(t,oldOut&&oldOut!==nw?oldOut:null,[],[`${b.name}`,`Upgraded to Level ${lv+1}!`],()=>say(MAYOR,[`All done! ${b.name} is now Level ${lv+1}.`,lv+1===5?'It never closes now, and it earns its new profit starting tomorrow.':'Go take a look! The higher daily profit starts tomorrow.']))})})}
 
