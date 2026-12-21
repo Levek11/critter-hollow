@@ -1625,6 +1625,8 @@ function renderGround(){while(groundG.children.length)groundG.remove(groundG.chi
 function refreshTrees(){for(const t of trees)if(t.kind==='fruit'){const ok=!WINTER&&(S.trees[t.i]||0)<=S.day;t.fruits.forEach((f,i)=>f.visible=ok||(!WINTER&&i===6&&S.trees[t.i]!=null&&S.treeLeft&&S.treeLeft[t.i]===S.trees[t.i]))}}
 
 /* ---------------- player ---------------- */
+/* start in front of the house: once after a glitch (POS_RESET), and whenever the save was somewhere that can't be restored */
+{const POS_RESET=1;if((S.posResetV|0)<POS_RESET||!S.pos||!['town','home','cafe','hall','shop','bank'].includes(S.pos.loc)||!isFinite(S.pos.x)||!isFinite(S.pos.z)){S.pos={x:19,z:-1.2,loc:'town',hr:'living'};S.posResetV=POS_RESET}}
 const me={x:S.pos.x,z:S.pos.z,rot:0,phase:0,speed:0,crit:null};
 let loc=['home','cafe','hall','shop','bank'].includes(S.pos.loc)?S.pos.loc:'town';
 const homeDims=()=>homeRoom==='living'?room():[BEDR.w,BEDR.d];
