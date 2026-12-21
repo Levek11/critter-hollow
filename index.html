@@ -2181,7 +2181,7 @@ const H={
  shift:()=>{closeModal();fade('Stocking shelves…',()=>{if(S.shiftDay!==S.day){S.shiftDay=S.day;S.shiftN=0}S.shiftN++;const p=pay();addBells(p);if(!partnersAwake().length){S.mins=Math.min(S.mins+180,1439);netClock()}S.needs.energy=Math.max(0,S.needs.energy-25);S.needs.hunger=Math.max(0,S.needs.hunger-15);xp('work',4);save();setTimeout(()=>say('Hazel',[['Great work today, dear!','You sorted every shelf. Wonderful!',"Customers loved you. Well, one customer. But they loved you a lot."][Math.floor(Math.random()*3)],`Here's your pay: *${p.toLocaleString()} bells*.`]),900)})},
  mapsel:v=>{mapSel=mapSel===v?null:v;const y=$('sheet').scrollTop;openMap();$('sheet').scrollTop=y},
  hstyle:v=>{const st=HSTYLES[v];if(!st||st.unlock>S.homeLv)return;S.hstyle=v;buildMyHouse();sfx('pop');save();openShop();toast('Your house is now '+(/^[AEIOU]/.test(st.n)?'an ':'a ')+st.n+' house!')},
- expand:()=>{const c=EXPAND[S.homeLv+1];if(!c||bankVal()<c)return;bankAdd(-c).then(ok=>{if(!ok){toast('Not enough in savings.');return}S.homeLv++;buildRoom();buildMyHouse();sfx('yay');save();hud();openShop();toast('Your house is bigger now! Paid from savings.')})},
+ expand:()=>{const c=EXPAND[S.homeLv+1];if(!c||bankVal()<c)return;bankAdd(-c).then(ok=>{if(!ok){toast('Not enough in savings.');return}const oldH=myHouse;S.homeLv++;buildRoom();buildMyHouse();save();hud();const fin=()=>{openShop();toast('Your house is bigger now! Paid from savings.')};if(typeof bizCutscene==='function'&&oldH&&myHouse){const bx=myHouse.userData.box;bizCutscene({p:{x:(bx.x0+bx.x1)/2,z:(bx.z0+bx.z1)/2,w:Math.max(6,bx.x1-bx.x0),d:Math.max(5,bx.z1-bx.z0),cd:1.45},nw:myHouse},oldH,[],['Your house got bigger!','Home level '+(S.homeLv+1)],fin)}else{sfx('yay');fin()}})},
  stats:()=>openStats(),
  design:()=>openDesign(),
  wall:v=>{S.wall=+v;buildRoom();save();openDesign()},
@@ -3502,15 +3502,16 @@ function nbBowlTick(nb,dt){const v=nb.v,I=INT.bowl;if(!I||v.lane==null){v.stage=
  return false}
 /* ---- build / upgrade cutscene: the plot transforms in front of you ---- */
 var CUTS=null;
-function cutCam(){const C=CUTS,p=BIZPLOT[C.t],P=innerWidth<innerHeight,k=Math.min(1,C.time/5.5),dist=(P?11.5:8.6)-k*1.3,FZ=p.z+p.d/2;
- camT.set(p.x,P?2.2:1.7,FZ-2.2);camP.set(p.x+1.6,P?5.2:3.9,FZ+dist);CZ.value=FZ}
-function bizCutscene(t,oldOut,oldTrees,banner,done){const nw=BZX[t]&&BZX[t].out;if(!nw){done&&done();return}
+function cutCam(){const C=CUTS,p=C.p,P=innerWidth<innerHeight,k=Math.min(1,C.time/5.5),cd=p.cd||1,dist=((P?11.5:8.6)-k*1.3)*cd,FZ=p.z+p.d/2;
+ camT.set(p.x,(P?2.2:1.7)*cd,FZ-2.2);camP.set(p.x+1.6*cd,(P?5.2:3.9)*cd,FZ+dist);CZ.value=FZ}
+/* t is a business type, or {p:{x,z,w,d},nw} for anything else (e.g. the player's house) */
+function bizCutscene(t,oldOut,oldTrees,banner,done){const nw=typeof t==='object'?t.nw:BZX[t]&&BZX[t].out,cp=typeof t==='object'?t.p:BIZPLOT[t];if(!nw||!cp){done&&done();return}
  const saved={cine};cine={pts:[],wait:1e9,cb:null};document.body.classList.add('cutscene');closeModal();
  iris(true,charPt,()=>{town.visible=true;for(const k in INT)INT[k].g.visible=false;home.visible=false;me.crit.g.visible=false;sun.castShadow=true;
   if(oldOut){oldOut.scale.set(1,1,1);oldOut.position.y=0;town.add(oldOut)}for(const g of oldTrees){g.visible=true;g.scale.setScalar(1)}
-  nw.scale.set(1,.001,1);nw.visible=false;CUTS={t,time:0,nw,oldOut,oldTrees,banner,puffs:[],done,saved,shown:false,fx:[]};camInit=false;
+  nw.scale.set(1,.001,1);nw.visible=false;CUTS={t,p:cp,time:0,nw,oldOut,oldTrees,banner,puffs:[],done,saved,shown:false,fx:[]};camInit=false;
   iris(false,()=>({x:innerWidth/2,y:innerHeight/2}))},520)}
-function cutTick(dt){if(!CUTS)return;const C=CUTS,p=BIZPLOT[C.t],FZ=p.z+p.d/2;C.time+=dt;const T=C.time;
+function cutTick(dt){if(!CUTS)return;const C=CUTS,p=C.p,FZ=p.z+p.d/2;C.time+=dt;const T=C.time;
  // 1.4s: dust bursts and the old building/tree shakes and sinks away
  if(T>1.4&&!C.burst){C.burst=1;sfx('pop');buzz(40);const dm=new THREE.MeshLambertMaterial({color:'#ffffff',emissive:'#d8d0c4',emissiveIntensity:.55,transparent:true,opacity:.9});
   for(let i=0;i<26;i++){const s=new THREE.Mesh(sph(.6,10,8),dm.clone()),a=Math.random()*Math.PI*2,r=Math.random()*p.w*.45;s.position.set(p.x+Math.cos(a)*r,.4+Math.random()*1.2,p.z+Math.sin(a)*r*p.d/p.w);s.userData.v=[Math.cos(a)*1.4,1.2+Math.random()*1.6,Math.sin(a)*1.4];s.userData.s0=.6+Math.random()*.9;town.add(s);C.puffs.push(s)}}
