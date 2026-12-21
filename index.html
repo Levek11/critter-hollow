@@ -2916,39 +2916,97 @@ function buildBizExterior(t){const b=bizOf(t);if(!b)return;const old=BZX[t];
 function bizDoorFace(t){const p=BIZPLOT[t],r=DOORRIG[t];return{x:p.x,z:bizFrontZ(t)+.1,w:r?r.w:1.2,h:r?r.h:2.2}}
 
 /* clothing boutique: pastel plaster, display windows full of clothes, striped awning, name sign */
-function clothesShell(lv,name){const W=[6,7,8,9,10][lv-1],D=[4.6,5,5.5,6,6.4][lv-1],two=lv>=3,H1=two?3.0:3.7,H=two?5.3:H1,B=.3,g=new THREE.Group(),FZ=D/2;
+function clothesShell(lv,name){const W=[6,7,8,9,10][lv-1],D=[4.6,5,5.5,6,6.4][lv-1],B=.3,g=new THREE.Group(),FZ=D/2;
  const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o};
- const wall=hMat('plaster',lv>=5?'#f6dde6':'#f2dfe6'),trim=M('#fbf4ea'),roofM=hMat('slate',lv>=5?'#3f7f7a':'#5a8f8a'),stoneD=hMat('stone','#c9b691'),wood=M('#7a4b2e'),gold=M('#d9a441'),teal=M('#3f7f7a');
- add(uvBox(W+.3,B,D+.3,1.4),stoneD,0,B/2,0);add(uvBox(W,H,D,1.6),wall,0,B+H/2,0);
- for(const sx of[-1,1])add(box(.28,H+.02,.28),trim,sx*(W/2-.08),B+H/2,FZ-.08);
- add(box(W+.25,.22,D+.25),trim,0,B+H+.11,0);if(two)add(box(W+.12,.16,.16),trim,0,B+H1+.05,FZ+.02);
- g.add(hipRoof(W/2+.45,D/2+.45,B+H+.22,lv>=4?1.7:1.4,roofM));
- // display windows with clothes inside (glow warm at night)
- const winT=canvasTex(256,192,(c,w,h)=>{c.fillStyle='#ffe9c9';c.fillRect(0,0,w,h);c.fillStyle='#c9a26b';c.fillRect(0,40,w,6);const cols=['#d98f95','#5a7fa8','#9db58a','#d6a23a','#7d5a8f','#e6d6b8','#c8463a','#3f8a8a'];
-  for(let i=0;i<7;i++){const x=16+i*34,col=cols[(i*3)%cols.length];c.fillStyle='#8a6a40';c.fillRect(x+12,40,2,12);c.fillStyle=col;c.beginPath();c.moveTo(x,58);c.lineTo(x+26,58);c.lineTo(x+30,70);c.lineTo(x+24,72);c.lineTo(x+24,120);c.lineTo(x+2,120);c.lineTo(x+2,72);c.lineTo(x-4,70);c.closePath();c.fill()}
-  c.fillStyle='#e8d2b0';c.fillRect(0,150,w,42);for(let i=0;i<5;i++){c.fillStyle=cols[(i*5+2)%cols.length];c.fillRect(20+i*46,136,34,16)}});
- const winM=new THREE.MeshLambertMaterial({map:winT,emissive:'#000000'});winMats.push(winM);
- const ww=Math.min(1.9,(W-1.6)/2-.4);
- for(const sx of[-1,1]){const cx=sx*(.8+ww/2+.25);add(box(ww+.24,1.9,.12),wood,cx,B+1.3,FZ+.02);add(new THREE.PlaneGeometry(ww,1.66),winM,cx,B+1.3,FZ+.09);add(box(ww+.4,.12,.3),trim,cx,B+.32,FZ+.12);
-  if(lv>=2){add(box(ww+.2,.28,.34),M('#9a6a3e'),cx,B+.12,FZ+.32);for(let i=0;i<6;i++)add(sph(.12,8,6),M(i%2?'#f29ab4':'#5f9a48'),cx-ww/2+.2+i*(ww-.4)/5,B+.34,FZ+.34)}}
- // striped awning + name sign
- const awT=canvasTex(128,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf3e0':'#d98f95';c.fillRect(i*16,0,16,46)}for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf3e0':'#d98f95';c.beginPath();c.arc(i*16+8,46,8,0,Math.PI);c.fill()}});awT.wrapS=THREE.RepeatWrapping;awT.repeat.set(W/2.2,1);
- const am=new THREE.MeshLambertMaterial({map:awT,alphaTest:.5,side:THREE.DoubleSide});am.userData.noSnow=1;add(new THREE.PlaneGeometry(W-.2,.95),am,0,B+2.55,FZ+.42,-1.0);
- const sg=new THREE.Mesh(new THREE.BoxGeometry(Math.min(W-1,4.6),.78,.08),[trim,trim,trim,trim,new THREE.MeshLambertMaterial({map:signTex(name,{bg:'#fff6ec',edge:'#3f7f7a',inner:lv>=5?'#d9a441':null,fg:'#3f5f5a'})}),trim]);sg.position.set(0,B+3.25-(two?0:.08),FZ+.1);g.add(sg);
- if(!two){sg.position.y=B+3.22;sg.scale.set(.92,.85,1)}
- // door (glass-paneled, teal) under the awning
- const rig={x:0,y:B,z:FZ,w:1.16,h:2.15,arch:0,depth:.1,mat:M('#3f7f7a'),glowZ:FZ+.055,extras:(hg,w,h,dd)=>{hg.add(mesh(box(w-.34,h*.52,.02),new THREE.MeshLambertMaterial({color:'#cfe6ea',emissive:'#000000'}),w/2,h*.62,dd+.012))}};
- add(box(1.5,2.4,.1),trim,0,B+1.2,FZ-.02);
- // upper floor
- if(two){for(const x of lv>=4?[-W/2+1.3,0,W/2-1.3]:[-1.5,1.5]){add(box(1.05,1.25,.1),wood,x,B+H1+1.15,FZ+.03);const gm=new THREE.MeshLambertMaterial({color:'#9fc7d6',emissive:'#000000'});winMats.push(gm);add(new THREE.PlaneGeometry(.85,1.05),gm,x,B+H1+1.15,FZ+.09);
-   for(const s of[-1,1])add(box(.3,1.25,.06),teal,x+s*.7,B+H1+1.15,FZ+.06)}}
- if(lv>=4){for(const sx of[-1,1]){add(cyl(.04,.04,2.4,6),gold,sx*(W/2+.15),B+3.0,FZ+.15);const fl=new THREE.Mesh(new THREE.PlaneGeometry(.55,1.3),new THREE.MeshLambertMaterial({color:'#d98f95',side:THREE.DoubleSide}));fl.position.set(sx*(W/2+.15)+sx*.3,B+3.4,FZ+.15);g.add(fl)}}
- if(lv>=5){add(box(W*.6,.12,.9),trim,0,B+H1+.2,FZ+.45);for(let i=0;i<=8;i++)add(cyl(.03,.03,.5,6),gold,-W*.3+i*W*.6/8,B+H1+.5,FZ+.86);add(box(W*.6,.05,.05),gold,0,B+H1+.75,FZ+.86);
-  for(const sx of[-1,1]){const tp=makePlant('olive');tp.position.set(sx*1.15,B,FZ+.55);g.add(tp)}
-  for(let i=0;i<10;i++){const lm=new THREE.MeshLambertMaterial({color:'#fff2c4',emissive:'#000000'});bulbMats.push(lm);add(sph(.06,6,5),lm,-W/2+.5+i*(W-1)/9,B+2.95,FZ+.85)}}
- else if(lv>=2)for(const sx of[-1,1]){add(cyl(.22,.18,.45,10),M('#c98a5a'),sx*1.05,B+.22,FZ+.55);add(sph(.32,10,8),M('#5f9a48'),sx*1.05,B+.72,FZ+.55)}
- // steps
- add(box(1.8,.15,.5),stoneD,0,.08,FZ+.42);
+ /* sheet: L1 stone cottage, L2 blue shop with curved parapet + striped awning, L3 brick with a big arched window,
+    L4 two-storey cream townhouse with maroon awnings + balcony, L5 grand boutique with pillars and a glowing glass dome */
+ const trim=M('#fbf4ea'),gold=M('#d9a441'),black=M('#2b2b30'),stoneD=hMat('stone','#bfae8e'),maroon=M('#8a2a3a'),green=M('#2f6a4a'),navy=M('#2f4078');
+ const shirtT=(bg,fg,ring)=>canvasTex(128,128,(c,w,h)=>{c.fillStyle=bg;c.fillRect(0,0,w,h);if(ring){c.strokeStyle=ring;c.lineWidth=8;c.beginPath();c.arc(64,64,56,0,7);c.stroke()}c.fillStyle=fg;c.beginPath();c.moveTo(40,34);c.lineTo(54,28);c.quadraticCurveTo(64,40,74,28);c.lineTo(88,34);c.lineTo(102,52);c.lineTo(90,60);c.lineTo(86,56);c.lineTo(86,98);c.lineTo(42,98);c.lineTo(42,56);c.lineTo(38,60);c.lineTo(26,52);c.closePath();c.fill()});
+ const glowWin=()=>{const m=new THREE.MeshLambertMaterial({color:'#ffd98a',emissive:'#000000'});winMats.push(m);return m};
+ const winT=canvasTex(256,192,(c,w,h)=>{c.fillStyle='#ffe2a8';c.fillRect(0,0,w,h);const cols=['#d98f95','#5a7fa8','#9db58a','#d6a23a','#7d5a8f','#e6d6b8','#c8463a','#3f8a8a'];c.fillStyle='#8a6a40';c.fillRect(0,40,w,5);
+  for(let i=0;i<7;i++){const x=16+i*34,col=cols[(i*3)%cols.length];c.fillStyle=col;c.beginPath();c.moveTo(x,52);c.lineTo(x+26,52);c.lineTo(x+30,64);c.lineTo(x+24,66);c.lineTo(x+24,118);c.lineTo(x+2,118);c.lineTo(x+2,66);c.lineTo(x-4,64);c.closePath();c.fill()}
+  c.fillStyle='#d8b890';c.fillRect(0,150,w,42)});
+ const dispM=new THREE.MeshLambertMaterial({map:winT,emissive:'#000000'});winMats.push(dispM);
+ const win=(x,y,ww,wh,frame,mat)=>{add(box(ww+.18,wh+.18,.1),frame,x,y,FZ+.02);add(new THREE.PlaneGeometry(ww,wh),mat||dispM,x,y,FZ+.08);add(box(.05,wh,.04),frame,x,y,FZ+.1);add(box(ww+.3,.1,.26),trim,x,y-wh/2-.1,FZ+.14)};
+ const lantern=(x,y)=>{add(box(.05,.05,.3),black,x,y+.25,FZ+.16);add(box(.18,.26,.18),black,x,y,FZ+.32);const bm=new THREE.MeshLambertMaterial({color:'#fff2c4',emissive:'#000000'});bulbMats.push(bm);add(box(.12,.18,.12),bm,x,y,FZ+.32)};
+ const pot=(x,z,col,tall)=>{add(cyl(.22,.17,.4,12),col||M('#c07a4a'),x,.2,z);if(tall){add(cyl(.03,.03,.6,6),M('#6a4a2a'),x,.6,z);add(sph(.3,12,10),M('#3f7a3a'),x,1.05,z).scale.y=1.25}else add(sph(.3,12,10),M('#5f9a48'),x,.55,z)};
+ const flowerBox=(x,w)=>{add(box(w,.24,.32),M('#8a5a3b'),x,B+.12,FZ+.3);for(let i=0;i<Math.floor(w/.22);i++){add(sph(.1,8,6),M('#5f9a48'),x-w/2+.12+i*.22,B+.3,FZ+.3);add(sph(.06,6,5),M(i%2?'#f29ab4':'#ffffff'),x-w/2+.14+i*.22,B+.4,FZ+.36)}};
+ let H,rig;add(uvBox(W+.3,B,D+.3,1.4),stoneD,0,B/2,0);
+ const nameSign=(y,wd,st)=>{const pm=new THREE.MeshLambertMaterial({map:signTex(name,st)});const s=new THREE.Mesh(new THREE.BoxGeometry(wd,.6,.08),[trim,trim,trim,trim,pm,trim]);s.position.set(0,y,FZ+.12);g.add(s);return s};
+ if(lv===1){H=2.9;add(uvBox(W,H,D,1.4),hMat('stone','#e6d8bc'),0,B+H/2,0);
+  // steep green gable roof + chimney
+  const rs=new THREE.Shape();rs.moveTo(-W/2-.4,0);rs.lineTo(0,2.2);rs.lineTo(W/2+.4,0);rs.lineTo(-W/2-.4,0);const rf=add(new THREE.ExtrudeGeometry(rs,{depth:D+.6,bevelEnabled:false}),hMat('slate','#3f7a4a'),0,B+H,-D/2-.3);
+  add(box(W*.5,.0001,.0001),trim,0,0,0);add(uvBox(.55,1.6,.55,1),hMat('stone','#b89a7a'),W/2-1.3,B+H+1.3,-D/4);add(box(.65,.12,.65),M('#7a6a5a'),W/2-1.3,B+H+2.1,-D/4);
+  const gs=new THREE.Shape();gs.moveTo(-W/2+.05,0);gs.lineTo(0,2.05);gs.lineTo(W/2-.05,0);gs.lineTo(-W/2+.05,0);add(new THREE.ShapeGeometry(gs),hMat('plaster','#f3e6cc'),0,B+H,FZ+.01);
+  rig={x:0,y:B,z:FZ,w:1.0,h:2.0,arch:.5,depth:.1,mat:green,glowZ:FZ+.055,extras:(hg,w,h,dd)=>{hg.add(mesh(box(w-.4,h*.4,.02),glowWin(),w/2,h*.64,dd+.012),mesh(sph(.05,8,6),gold,w*.86,h*.46,dd+.05))}};
+  add(box(1.3,2.35,.1),trim,0,B+1.15,FZ-.02);for(const sx of[-1,1])win(sx*1.75,B+1.25,1.0,.95,M('#fbf4ea'),glowWin());
+  // projecting sign with a shirt
+  add(box(.06,.06,.7),black,-.95,B+2.45,FZ+.35);const hs=add(new THREE.BoxGeometry(.62,.62,.05),new THREE.MeshLambertMaterial({map:shirtT('#2f6a4a','#ffffff')}),-.95,B+2.08,FZ+.62,0,Math.PI/2,0);
+  nameSign(B+H+.7,Math.min(3.2,W-1.6),{bg:'#fff6e0',edge:'#2f6a4a',fg:'#2f6a4a'});
+  // chalkboard A-frame + pots
+  for(const s of[-1,1]){const p=add(box(.5,.7,.04),M('#2c3a32'),W/2-.6,.4,FZ+1.0+s*.12,s*.25);p.add(mesh(box(.42,.6,.02),M('#3a4a42'),0,0,s*.02,false))}
+  pot(-W/2+.5,FZ+.5);pot(W/2-1.4,FZ+.45);flowerBox(-1.75,1.0)}
+ else if(lv===2){H=3.2;add(uvBox(W,H,D,1.4),hMat('planks','#3f5f9a'),0,B+H/2,0);add(box(W+.5,.18,D+.5),trim,0,B+H+.09,0);g.add(hipRoof((W+.5)/2,(D+.5)/2,B+H+.18,.7,hMat('slate','#2f3f6a')));
+  // curved parapet with the shirt plaque
+  const ps=new THREE.Shape();ps.moveTo(-W/2,0);ps.lineTo(-W/2,.5);ps.quadraticCurveTo(-W/4,.5,-1.3,.9);ps.quadraticCurveTo(0,1.6,1.3,.9);ps.quadraticCurveTo(W/4,.5,W/2,.5);ps.lineTo(W/2,0);ps.lineTo(-W/2,0);
+  add(new THREE.ExtrudeGeometry(ps,{depth:.25,bevelEnabled:false}),hMat('planks','#3f5f9a'),0,B+H,FZ-.2);add(box(W+.1,.1,.3),trim,0,B+H+.02,FZ-.05);
+  add(new THREE.BoxGeometry(.7,.62,.06),[gold,gold,gold,gold,new THREE.MeshLambertMaterial({map:shirtT('#7a4b2e','#ffffff')}),gold],0,B+H+1.08,FZ+.1);
+  nameSign(B+H+.36,Math.min(3.6,W-1.4),{bg:'#fff6e0',edge:'#d9a441',fg:'#2f4078'});
+  rig={x:0,y:B,z:FZ,w:1.4,h:2.1,arch:0,depth:.1,mat:M('#5a3a24'),glowZ:FZ+.055,extras:(hg,w,h,dd)=>{hg.add(mesh(box(w-.34,h*.55,.02),glowWin(),w/2,h*.6,dd+.012),mesh(box(.04,h*.2,.05),gold,w*.82,h*.48,dd+.05))}};
+  add(box(1.75,2.45,.1),trim,0,B+1.2,FZ-.02);
+  const ww=Math.min(1.7,(W-2.2)/2-.2);for(const sx of[-1,1]){const cx=sx*(1.1+ww/2+.15);win(cx,B+1.25,ww,1.45,M('#fbf4ea'));flowerBox(cx,ww+.2);lantern(sx*1.0,B+2.05)}
+  const awT=canvasTex(128,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#ffffff':'#2f4078';c.fillRect(i*16,0,16,46)}for(let i=0;i<8;i++){c.fillStyle=i%2?'#ffffff':'#2f4078';c.beginPath();c.arc(i*16+8,46,8,0,Math.PI);c.fill()}});awT.wrapS=THREE.RepeatWrapping;awT.repeat.set(W/2.2,1);
+  const am=new THREE.MeshLambertMaterial({map:awT,alphaTest:.5,side:THREE.DoubleSide});am.userData.noSnow=1;add(new THREE.PlaneGeometry(W-.3,.95),am,0,B+2.5,FZ+.42,-1.0)}
+ else if(lv===3){H=3.6;const brick=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#8a4a3a';c.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=-1;x<5;x++){c.fillStyle=['#b0563f','#a24e3a','#bb6a4e','#9a4636'][(x*3+y*5+8)%4];c.fillRect(x*32+(y%2)*16+1,y*16+1,30,14)}},[W/1.6,H/1.6]);
+  add(uvBox(W,H,D,1.4),new THREE.MeshLambertMaterial({map:brick}),0,B+H/2,0);add(box(W+.3,.3,D+.3),M('#4a3a30'),0,B+H+.15,0);add(box(W+.36,.08,D+.36),M('#6a5a4a'),0,B+H+.34,0);
+  // big arched window over the doors + a smaller arched side window
+  const aw=Math.min(3.2,W*.42),ah=2.9,ash=new THREE.Shape();ash.moveTo(-aw/2,0);ash.lineTo(-aw/2,ah-aw/2);ash.absarc(0,ah-aw/2,aw/2,Math.PI,0,true);ash.lineTo(aw/2,0);ash.lineTo(-aw/2,0);
+  const ax=-W*.1;add(new THREE.ShapeGeometry(ash,20),M('#2b2b30'),ax,B+.05,FZ+.03);const inner=add(new THREE.ShapeGeometry(ash,20),glowWin(),ax,B+.17,FZ+.05);inner.scale.set(.9,.93,1);
+  for(let i=1;i<4;i++)add(box(.05,ah-.3,.04),black,ax-aw/2+i*aw/4,B+1.4,FZ+.08);for(const y of[1.0,1.9])add(box(aw*.92,.05,.04),black,ax,B+y,FZ+.08);
+  rig={x:ax,y:B,z:FZ,w:1.5,h:2.0,arch:0,depth:.1,mat:M('#2b2b30'),glowZ:FZ+.065,extras:(hg,w,h,dd)=>{hg.add(mesh(box(w-.3,h*.8,.02),glowWin(),w/2,h*.5,dd+.012),mesh(box(.04,h*.25,.05),gold,w*.85,h*.5,dd+.05))}};
+  const sw2=1.3,sx2=W/2-1.15;add(new THREE.ShapeGeometry((()=>{const s=new THREE.Shape();s.moveTo(-sw2/2,0);s.lineTo(-sw2/2,1.6);s.absarc(0,1.6,sw2/2,Math.PI,0,true);s.lineTo(sw2/2,0);s.lineTo(-sw2/2,0);return s})(),16),M('#2b2b30'),sx2,B+.55,FZ+.03);
+  const sinner=add(new THREE.PlaneGeometry(sw2-.2,1.5),dispM,sx2,B+1.35,FZ+.05);add(box(.04,2.1,.04),black,sx2,B+1.6,FZ+.08);
+  nameSign(B+H-.3,Math.min(3.4,W-1.4),{bg:'#2b2b30',edge:'#d9a441',fg:'#f6e2b0'});
+  // maroon banner with a shirt, lanterns on arms, ivy
+  add(cyl(.03,.03,.9,6),gold,-W/2+.55,B+2.95,FZ+.25,0,0,Math.PI/2);const bn=add(new THREE.PlaneGeometry(.75,1.3),new THREE.MeshLambertMaterial({map:shirtT('#8a2a3a','#f6e6c8'),side:THREE.DoubleSide}),-W/2+.55,B+2.3,FZ+.27);
+  for(const x of[ax-aw/2-.3,ax+aw/2+.3])lantern(x,B+2.6);
+  const ivy=M('#3f7a3a');for(let i=0;i<26;i++){const x=W/2-.2-((i*37)%60)/100,y=B+.4+((i*53)%100)/100*(H-.5);add(sph(.13+((i*7)%5)*.02,6,5),ivy,x,y,FZ+.06)}
+  pot(-W/2+.45,FZ+.45);pot(W/2-.45,FZ+.45)}
+ else if(lv===4){const H1=3.1,H2=2.6;H=H1+H2;const stone=hMat('stone','#ece0c8');add(uvBox(W,H,D,1.4),stone,0,B+H/2,0);
+  add(box(W+.2,.16,.2),trim,0,B+H1,FZ+.05);add(box(W+.4,.3,D+.4),trim,0,B+H+.15,0);add(box(W+.5,.1,D+.5),M('#d8ccb4'),0,B+H+.34,0);for(const sx of[-1,1])add(box(.4,H,.22),M('#e2d4ba'),sx*(W/2-.15),B+H/2,FZ+.05);
+  // ground floor: big glowing glass front with three maroon awnings
+  const gw=W-1.4;add(box(gw+.16,2.3,.1),black,0,B+1.25,FZ+.02);add(new THREE.PlaneGeometry(gw,2.1),dispM,0,B+1.25,FZ+.075);for(const x of[-gw/2+gw/3,gw/2-gw/3])add(box(.08,2.2,.05),black,x,B+1.25,FZ+.1);
+  rig={x:0,y:B,z:FZ+.02,w:1.5,h:2.1,arch:0,depth:.1,mat:black,glowZ:FZ+.085,extras:(hg,w,h,dd)=>{hg.add(mesh(box(w-.3,h*.85,.02),glowWin(),w/2,h*.5,dd+.012),mesh(box(.04,h*.25,.05),gold,w*.85,h*.5,dd+.05))}};
+  const awM=new THREE.MeshLambertMaterial({color:'#8a2a3a',side:THREE.DoubleSide});awM.userData.noSnow=1;
+  const scT=canvasTex(128,32,(c,w,h)=>{c.fillStyle='#8a2a3a';for(let i=0;i<8;i++){c.beginPath();c.arc(i*16+8,0,8,0,Math.PI);c.fill()}});const scM=new THREE.MeshLambertMaterial({map:scT,transparent:true,alphaTest:.5,side:THREE.DoubleSide});
+  for(const[x,w,big]of[[0,2.2,1],[-gw/3-.25,1.5,0],[gw/3+.25,1.5,0]]){const ay=B+2.62+(big?.1:0);add(new THREE.PlaneGeometry(w,.85),awM,x,ay,FZ+.36,-1.05);add(new THREE.PlaneGeometry(w,.16),scM,x,ay-.4,FZ+.72);add(box(w,.06,.06),M('#6a1e2a'),x,ay-.32,FZ+.71)}
+  add(new THREE.PlaneGeometry(.5,.5),new THREE.MeshLambertMaterial({map:shirtT('#8a2a3a','#ffffff')}),0,B+2.76,FZ+.42,-1.05);
+  // upper floor: arched windows, centre balcony, flower boxes
+  for(const[x,w]of[[0,1.9],[-W/2+1.3,.95],[W/2-1.3,.95]]){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,1.3);s.absarc(0,1.3,w/2,Math.PI,0,true);s.lineTo(w/2,0);s.lineTo(-w/2,0);add(new THREE.ShapeGeometry(s,16),black,x,B+H1+.35,FZ+.03);const iw=add(new THREE.ShapeGeometry(s,16),glowWin(),x,B+H1+.42,FZ+.05);iw.scale.set(.86,.9,1);add(box(.04,1.6,.04),black,x,B+H1+1.15,FZ+.08);
+   add(box(w+.25,.2,.3),M('#5a3a24'),x,B+H1+.25,FZ+.2);for(let i=0;i<Math.floor(w/.2);i++)add(sph(.09,6,5),M(i%2?'#d24a6a':'#5f9a48'),x-w/2+.1+i*.2,B+H1+.42,FZ+.22)}
+  add(box(2.6,.1,.6),trim,0,B+H1+.12,FZ+.3);for(let i=0;i<=10;i++)add(cyl(.025,.025,.55,6),black,-1.25+i*.25,B+H1+.45,FZ+.58);add(box(2.6,.05,.05),black,0,B+H1+.72,FZ+.58);
+  nameSign(B+H-.32,Math.min(3.4,W-1.6),{bg:'#fff6ec',edge:'#8a2a3a',inner:'#d9a441',fg:'#8a2a3a'});
+  for(const sx of[-1,1]){pot(sx*(W/2-.4),FZ+.5,M('#2b2b30'),true);lantern(sx*(gw/2+.15),B+2.1)}}
+ else{const H1=3.4;H=H1;const cream=hMat('stone','#f3ead8');add(uvBox(W,H1,D,1.4),cream,0,B+H1/2,0);add(box(W+.4,.35,D+.4),trim,0,B+H1+.18,0);add(box(W+.5,.12,D+.5),gold,0,B+H1+.4,0);
+  // pillars across the front
+  for(const x of[-W/2+.3,-W/2+1.7,-1.25,1.25,W/2-1.7,W/2-.3]){add(cyl(.2,.22,H1,16),M('#fbf6ea'),x,B+H1/2,FZ+.18);add(box(.5,.14,.5),M('#fbf6ea'),x,B+H1-.05,FZ+.18);add(box(.5,.14,.5),M('#e6dcc6'),x,B+.07,FZ+.18)}
+  // tall glowing glass front + entrance
+  add(box(W-.8,2.7,.08),black,0,B+1.45,FZ+.02);add(new THREE.PlaneGeometry(W-1.0,2.5),dispM,0,B+1.45,FZ+.07);for(let i=-3;i<=3;i++)add(box(.05,2.6,.04),M('#3a3020'),i*(W-1)/7,B+1.45,FZ+.1);
+  rig={x:0,y:B,z:FZ+.02,w:1.7,h:2.3,arch:0,depth:.1,mat:M('#3a3020'),glowZ:FZ+.085,extras:(hg,w,h,dd)=>{hg.add(mesh(box(w-.3,h*.86,.02),glowWin(),w/2,h*.5,dd+.012),mesh(box(.04,h*.3,.05),gold,w*.85,h*.5,dd+.05))}};
+  // gold shirt medallion + black and gold banners
+  {const md=new THREE.Mesh(new THREE.CircleGeometry(.6,32),new THREE.MeshLambertMaterial({map:shirtT('#2b2b30','#e8c060','#d9a441')}));md.position.set(0,B+H1+.95,FZ+.05);g.add(md);add(cyl(.66,.66,.1,32),gold,0,B+H1+.95,FZ,Math.PI/2)}
+  for(const sx of[-1,1]){const bn=add(new THREE.PlaneGeometry(.55,1.5),new THREE.MeshLambertMaterial({map:canvasTex(64,160,(c,w,h)=>{c.fillStyle='#1d1d22';c.fillRect(0,0,w,h);c.strokeStyle='#d9a441';c.lineWidth=4;c.strokeRect(4,4,w-8,h-8);c.fillStyle='#d9a441';c.beginPath();c.ellipse(32,80,10,20,0,0,7);c.fill()}),side:THREE.DoubleSide}),sx*(W/2-1.0),B+H1-1.2,FZ+.32)}
+  // glass dome on the roof
+  const dm=new THREE.MeshLambertMaterial({color:'#ffd98a',emissive:'#000000',transparent:true,opacity:.85});winMats.push(dm);const dr=Math.min(W,D)*.42;
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(dr,24,12,0,Math.PI*2,0,Math.PI/2),dm);dome.position.set(0,B+H1+.45,-.2);g.add(dome);
+  for(let i=0;i<12;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(dr+.01,.03,4,20,Math.PI),M('#2b3550'));r.position.copy(dome.position);r.rotation.y=i/12*Math.PI;g.add(r)}
+  const rg=new THREE.Mesh(new THREE.TorusGeometry(dr*.72,.03,4,32),M('#2b3550'));rg.rotation.x=Math.PI/2;rg.position.set(0,B+H1+.45+dr*.69,-.2);g.add(rg);add(cyl(dr+.1,dr+.1,.15,32),gold,0,B+H1+.48,-.2);
+  nameSign(B+2.95,2.0,{bg:'#1d1d22',edge:'#d9a441',fg:'#e8c060'}).position.z=FZ+.3;
+  // red carpet, gold stanchions, topiaries and a little fountain
+  add(box(1.5,.03,1.3),M('#b8323a'),0,.02,FZ+.75);for(const sx of[-1,1]){for(const z of[FZ+.5,FZ+1.25]){add(cyl(.04,.04,.6,8),gold,sx*.95,.3,z);add(sph(.06,8,6),gold,sx*.95,.62,z)}const rp=add(new THREE.CylinderGeometry(.02,.02,.75,6),M('#b8323a'),sx*.95,.5,FZ+.88,Math.PI/2,0,0);pot(sx*(W/2-.95),FZ+.65,M('#2b2b30'),true)}
+  const fx=-W/2+.75,fz=FZ+.8;add(cyl(.45,.5,.3,20),M('#e6dcc6'),fx,.15,fz);add(cyl(.38,.38,.05,20),new THREE.MeshLambertMaterial({color:'#7ac8e8',emissive:'#204858'}),fx,.29,fz);add(cyl(.06,.08,.5,8),M('#e6dcc6'),fx,.5,fz);add(cyl(.18,.12,.08,12),M('#e6dcc6'),fx,.76,fz);
+  for(const sx of[-1,1])lantern(sx*(W/2-1.0),B+2.2)}
+ add(box(Math.min(2.2,W*.35),.15,.5),stoneD,rig.x||0,.08,FZ+.42);
  return{g,w:W,d:D,rig,extraBoxes:[]}}
 
 /* bowling alley: retro cream block with a red band, big pin on the roof, marquee over glass doors */
@@ -3032,16 +3090,46 @@ function buildBizInterior(t){const b=bizOf(t);if(!b)return;const old=INT[t];if(o
  bendAll()}
 var woodFloor=(a,b2,ln)=>(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=(y/32)%2?a:b2;c.fillRect(0,y,w,30);c.fillStyle=ln;c.fillRect(0,y+30,w,2);c.fillRect((y*37)%w,y,2,30);c.fillRect((y*91+128)%w,y,2,30)}};
 
-function clothesRoom(lv){const[W,D]=bizRoomWH('clothes',lv),g=makeRoom(W,D,woodFloor('#d8b48a','#ceaa80','#a8825a'),'#f7e8ee','#d9b4c0','#a86a80',0xffe0c8);
- const obs=[],circ=[],trim=M('#fbf4ea'),wood=M('#a8734a');
+function clothesRoom(lv){const[W,D]=bizRoomWH('clothes',lv);
+ /* sheet: L1-2 cosy wood boutique, L3 warm wood + brick with pendant lights, L4 burgundy + gold with a chandelier and arched mirrors, L5 cream marble hall with arches and a grand chandelier */
+ const marble=(c,w,h)=>{c.fillStyle='#efe6d6';c.fillRect(0,0,w,h);c.strokeStyle='rgba(150,140,120,.25)';c.lineWidth=2;for(let i=0;i<18;i++){c.beginPath();let x=(i*53)%w,y=(i*97)%h;c.moveTo(x,y);for(let k=0;k<4;k++){x+=18;y+=(k%2?12:-9);c.lineTo(x,y)}c.stroke()}c.strokeStyle='#d9c9a8';c.lineWidth=3;for(let x=0;x<=w;x+=w/4){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=0;y<=h;y+=h/4){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}};
+ const floorF=lv>=5?marble:woodFloor(lv>=4?'#8a5a3b':lv>=3?'#b07a4e':'#d0a272',lv>=4?'#7e5234':lv>=3?'#a6704a':'#c4966a','#6e4a2e');
+ const wallC=[['#f3e4c6','#b88a5a','#8a5a3b'],['#f6ead2','#8a6a4a','#6e4a2e'],['#e3c49a','#6e4a2e','#4a3020'],['#7a2a36','#4a1c24','#d9a441'],['#f6efe2','#e3d8c4','#d9a441']][lv-1];
+ const g=makeRoom(W,D,floorF,wallC[0],wallC[1],wallC[2],lv>=4?0xffe0b0:0xffe0c8);
+ const obs=[],circ=[],trim=M('#fbf4ea'),wood=M(lv>=4?'#5a3a24':'#a8734a'),gold=M('#d9a441'),dark=M('#3a2a20');
+ const cols=['#d98f95','#5a7fa8','#9db58a','#d6a23a','#7d5a8f','#e6d6b8','#c8463a','#3f8a8a','#f2f2ee','#2f4078'];
+ // clothes rack against a wall: rail with hanging shirts
+ const rack=(x,z,len,side)=>{const rot=side?Math.PI/2:0,ux=side?0:1,uz=side?1:0,rm=lv>=4?gold:M('#6e4a2e');for(const s of[-1,1]){g.add(mesh(cyl(.03,.03,1.55,6),rm,x+ux*s*len/2,.78,z+uz*s*len/2),mesh(box(side?.5:.08,.04,side?.08:.5),rm,x+ux*s*len/2,.02,z+uz*s*len/2))}
+  const rl=mesh(cyl(.025,.025,len,6),rm,x,1.52,z);rl.rotation.z=side?0:Math.PI/2;rl.rotation.x=side?Math.PI/2:0;g.add(rl);const n=Math.floor(len/.2);
+  for(let i=0;i<n;i++){const t=-len/2+.12+i*(len-.24)/(n-1),px=x+ux*t,pz=z+uz*t,c=M(cols[(i*3+Math.round(x*7+z*3))%cols.length]);const sh=mesh(box(side?.36:.07,.62,side?.07:.36),c,px,1.15,pz);g.add(sh)}
+  obs.push(side?{x0:x-.3,x1:x+.3,z0:z-len/2-.05,z1:z+len/2+.05}:{x0:x-len/2-.05,x1:x+len/2+.05,z0:z-.3,z1:z+.3})};
+ // table with folded stacks
+ const table=(x,z)=>{g.add(mesh(box(1.3,.08,.8),wood,x,.72,z));for(const[a,b]of[[-.55,-.32],[.55,-.32],[-.55,.32],[.55,.32]])g.add(mesh(box(.07,.7,.07),wood,x+a,.35,z+b));
+  for(let i=0;i<4;i++){const sx=x-.42+i*.28;for(let k=0;k<3;k++)g.add(mesh(box(.24,.07,.32),M(cols[(i*2+k)%cols.length]),sx,.8+k*.075,z))}obs.push({x0:x-.7,x1:x+.7,z0:z-.45,z1:z+.45})};
+ const lamp=(x,z,c)=>{g.add(mesh(cyl(.01,.01,.7,4),M('#333'),x,3.65,z));const sh=mesh(new THREE.CylinderGeometry(.08,.24,.22,16,1,true),M(c||'#2f4a3a'),x,3.2,z);sh.material.side=THREE.DoubleSide;g.add(sh);g.add(mesh(sph(.065,8,6),new THREE.MeshLambertMaterial({color:'#fff2c4',emissive:'#ffdf9a',emissiveIntensity:.8}),x,3.12,z))};
+ const chand=(x,z,r,tiers)=>{for(let t=0;t<tiers;t++){const rr=r*(1-t*.3),y=3.1+t*.32;const ring=mesh(new THREE.TorusGeometry(rr,.025,6,28),gold,x,y,z);ring.rotation.x=Math.PI/2;g.add(ring);for(let i=0;i<Math.round(8*rr/.5);i++){const a=i/Math.round(8*rr/.5)*Math.PI*2;g.add(mesh(sph(.055,8,6),new THREE.MeshLambertMaterial({color:'#fff2c4',emissive:'#ffd98a',emissiveIntensity:.9}),x+Math.cos(a)*rr,y+.07,z+Math.sin(a)*rr))}}g.add(mesh(cyl(.015,.015,.8,4),gold,x,3.75,z))};
+ const rug=(w,d,x,z,c1,c2)=>{g.add(mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({map:canvasTex(128,96,(c,ww,hh)=>{c.fillStyle=c2;c.fillRect(0,0,ww,hh);c.fillStyle=c1;c.fillRect(8,8,ww-16,hh-16);c.strokeStyle=c2;c.lineWidth=3;c.strokeRect(16,16,ww-32,hh-32)})}),x,.012,z).rotateX(-Math.PI/2))};
  // counter + register (back right) with the clerk behind it
- const cx=W/2-2.3,cz=-D/2+1.25;g.add(mesh(box(2.6,.62,.8),wood,cx,.31,cz),mesh(box(2.75,.08,.95),M('#f4ead8'),cx,.66,cz),mesh(box(.42,.24,.3),M('#3f7f7a'),cx+.8,.82,cz));obs.push({x0:cx-1.4-.35,x1:cx+1.4+.35,z0:-D/2,z1:cz+.5+.35});
- for(const x of[-W/2+.8,W/2-.8]){const f=makePlant(x<0?'fiddle':'monstera');f.position.set(x,0,D/2-1.2);g.add(f);circ.push({x,z:D/2-1.2,r:.45})}
- backWin(g,-W/4,D);
- if(lv>=2){const fr=new THREE.Group();fr.add(mesh(box(1.0,2.0,.08),M('#d9a441'),0,1.2,0),mesh(box(.86,1.86,.02),new THREE.MeshLambertMaterial({color:'#cfe2ea',emissive:'#203038'}),0,1.2,.05));fr.position.set(-W/2+.06,0,-D/2+2.0);fr.rotation.y=Math.PI/2;g.add(fr)}
- if(lv>=3){for(const x of[-W/2+1.6,-W/2+3.0]){g.add(mesh(box(1.2,1.6,.4),wood,x,.8,-D/2+.25));for(let r=0;r<3;r++)for(let i=0;i<3;i++)g.add(mesh(box(.3,.1,.28),M(['#d98f95','#5a7fa8','#9db58a','#d6a23a'][(r+i+x|0)%4]),x-.35+i*.35,.45+r*.45,-D/2+.3));obs.push({x0:x-.65,x1:x+.65,z0:-D/2,z1:-D/2+.5})}}
- if(lv>=5){const ch=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:'#fff2c4'});ch.add(mesh(cyl(.02,.02,.6,6),M('#d9a441'),0,.3,0));for(let i=0;i<8;i++){const a=i/8*Math.PI*2;ch.add(mesh(sph(.08,8,6),gm,Math.cos(a)*.45,0,Math.sin(a)*.45))}ch.add(mesh(cyl(.5,.45,.06,16),M('#d9a441'),0,.02,0));ch.position.set(0,3.4,0);g.add(ch);
-  g.add(flat(4.2,3.2,M('#c9a2ae'),0,.4,.012))}
+ const cx=W/2-2.3,cz=-D/2+1.25;g.add(mesh(box(2.6,.62,.8),lv>=4?M('#4a1c24'):wood,cx,.31,cz),mesh(box(2.75,.08,.95),lv>=4?M('#2b2b30'):M('#f4ead8'),cx,.66,cz),mesh(box(.42,.24,.3),lv>=4?gold:M('#3f7f7a'),cx+.8,.82,cz));if(lv>=4)g.add(mesh(box(2.6,.06,.04),gold,cx,.5,cz+.41));obs.push({x0:cx-1.4-.35,x1:cx+1.4+.35,z0:-D/2,z1:cz+.5+.35});
+ // racks along both side walls, behind the side display spots
+ const rl=Math.min(2.6,D-4.4);for(const s of[-1,1]){rack(s*(W/2-.35),-D/2+2.2+rl/2,rl,1);if(lv>=2)rack(s*(W/2-.35),-D/2+2.4+rl+.5+Math.min(1.6,D/2-1-(-D/2+2.4+rl+.5))/2,Math.min(1.6,D-rl-5.2),1)}
+ // folded-clothes tables near the front corners
+ for(const s of[-1,1])if(lv>=2||s<0)table(s*(W/2-2.1),D/2-1.0);
+ for(const x of[-W/2+.7,W/2-.7]){const f=makePlant(lv>=5?'olive':x<0?'fiddle':'monstera');f.position.set(x,0,D/2-.6);g.add(f);circ.push({x,z:D/2-.6,r:.45})}
+ // walls: window + picture (L1-2), brick back wall (L3), arched gold mirrors (L4), arched colonnade (L5)
+ if(lv<=2){const w=mesh(box(.06,1.3,1.5),skyWin,-W/2+.02,2.3,.6);g.add(w,mesh(box(.1,1.45,.1),trim,-W/2+.04,2.3,.6),mesh(box(.1,.1,1.65),trim,-W/2+.04,2.3,.6));
+  const pic=canvasTex(96,72,(c,w,h)=>{c.fillStyle='#bfe0e8';c.fillRect(0,0,w,h);c.fillStyle='#7aa86a';c.beginPath();c.moveTo(0,h);c.lineTo(30,30);c.lineTo(60,50);c.lineTo(96,20);c.lineTo(96,h);c.fill()});g.add(mesh(box(1.1,.85,.05),gold,-W/4,2.5,-D/2+.04),mesh(new THREE.PlaneGeometry(.95,.7),new THREE.MeshBasicMaterial({map:pic}),-W/4,2.5,-D/2+.07));
+  if(lv===2){const nx=W/4-1.2;g.add(mesh(box(1.5,2.3,.35),wood,nx,1.4,-D/2+.18));const ns=new THREE.Shape();ns.absarc(0,0,.75,0,Math.PI,false);g.add(mesh(new THREE.ShapeGeometry(ns,16),wood,nx,2.55,-D/2+.36));for(let r=0;r<3;r++)for(let i=0;i<3;i++)g.add(mesh(box(.3,.14,.2),M(cols[(r*3+i)%cols.length]),nx-.4+i*.4,.6+r*.6,-D/2+.3))}
+  rug(lv===2?4.2:3.6,2.6,0,1.2,lv===2?'#3b4f86':'#e8dcc0',lv===2?'#e8d8b0':'#c9a878');lamp(0,1.0,'#2f4a3a');if(lv===2){lamp(-W/4,-1,'#2f4a3a');lamp(W/4,-1,'#2f4a3a')}}
+ if(lv===3){const br=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#7a4a3a';c.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=-1;x<5;x++){c.fillStyle=['#a8563f','#9a4e3a','#b0664e','#904636'][(x*3+y*5+8)%4];c.fillRect(x*32+(y%2)*16+1,y*16+1,30,14)}},[W/1.6,2.2]);
+  g.add(mesh(new THREE.PlaneGeometry(W,3.4),new THREE.MeshLambertMaterial({map:br}),0,2.3,-D/2+.02));rug(4.6,3.0,0,1.2,'#e8d8b8','#a8734a');for(const x of[-W/3,-W/9,W/9,W/3])lamp(x,0,'#2b2b30');lamp(0,2.2,'#2b2b30')}
+ if(lv===4){for(const x of[-W/3,0,W/3]){const s=new THREE.Shape();s.moveTo(-.65,0);s.lineTo(-.65,1.2);s.absarc(0,1.2,.65,Math.PI,0,true);s.lineTo(.65,0);s.lineTo(-.65,0);g.add(mesh(new THREE.ShapeGeometry(s,16),gold,x,1.4,-D/2+.03));const mr=mesh(new THREE.ShapeGeometry(s,16),new THREE.MeshLambertMaterial({color:'#d8e4ea',emissive:'#283038'}),x,1.48,-D/2+.05);mr.scale.set(.86,.9,1);g.add(mr)}
+  g.add(mesh(box(W,.08,.06),gold,0,3.6,-D/2+.04));for(const s of[-1,1])g.add(mesh(box(.06,.08,D),gold,s*(W/2-.04),3.6,0));
+  rug(5.4,3.4,0,1.2,'#9a2a3a','#d9a441');chand(0,1.0,.6,2);for(const[x,z]of[[-1.4,2.9],[1.4,2.9]]){g.add(mesh(cyl(.34,.34,.42,18),M('#8a2a3a'),x,.21,z),mesh(cyl(.36,.36,.06,18),gold,x,.02,z));circ.push({x,z,r:.4})}}
+ if(lv>=5){for(const s of[-1,1])for(let z=-D/2+1;z<=D/2-1.5;z+=2.2){g.add(mesh(cyl(.16,.18,3.4,12),M('#fbf6ea'),s*(W/2-.2),1.7,z));if(z+2.2<=D/2-1.5){const a=mesh(new THREE.TorusGeometry(1.1,.08,6,16,Math.PI),M('#fbf6ea'),s*(W/2-.12),3.0,z+1.1);a.rotation.y=Math.PI/2;g.add(a)}}
+  for(let x=-W/2+1.5;x<=W/2-1.5;x+=2.4){g.add(mesh(cyl(.16,.18,3.4,12),M('#fbf6ea'),x,1.7,-D/2+.2))}
+  g.add(mesh(new THREE.RingGeometry(2.2,2.45,48),gold,0,.014,1.2).rotateX(-Math.PI/2),mesh(new THREE.CircleGeometry(2.2,48),M('#e8dcc6'),0,.011,1.2).rotateX(-Math.PI/2));
+  chand(0,1.2,.95,3);for(const[x,z,r]of[[-W/2+1.6,D/2-1.3,Math.PI/5],[W/2-1.6,D/2-1.3,-Math.PI/5]]){const sf=new THREE.Group();sf.add(mesh(box(1.4,.36,.7),M('#8a1e2e'),0,.22,0),mesh(box(1.4,.5,.18),M('#8a1e2e'),0,.55,-.28),mesh(box(.18,.42,.7),M('#7a1a28'),-.7,.35,0),mesh(box(.18,.42,.7),M('#7a1a28'),.7,.35,0));sf.position.set(x,0,z);sf.rotation.y=r;g.add(sf);circ.push({x,z,r:.75})}}
  // display spots: back wall, then side walls, then the floor
  const spots=[];for(let x=-W/2+1.4;x<=W/2-4.2;x+=1.6)spots.push([x,-D/2+1.2]);
  for(let z=-D/2+2.7;z<=D/2-2.3;z+=1.7){spots.push([-W/2+1.0,z]);spots.push([W/2-1.0,z])}
@@ -3049,7 +3137,6 @@ function clothesRoom(lv){const[W,D]=bizRoomWH('clothes',lv),g=makeRoom(W,D,woodF
  const want=BIZ_CFG.clothesStock[lv-1],pick=[];const order=[...spots.keys()].sort((a,b)=>((a*7)%spots.length)-((b*7)%spots.length));for(const i of order){if(pick.length>=want)break;pick.push(spots[i])}
  for(const[x,z]of pick)circ.push({x,z,r:.42});
  return{g,W,D,obs,circ,wx:cx,wz:cz-.75,wy:0,spots:pick,disp:[]}}
-
 function bowlRoom(lv){const[W,D]=bizRoomWH('bowl',lv),N=BIZ_CFG.lanes[lv-1],cosmic=lv>=5,neonL=lv>=4;
  /* look per level (sheet): L1-2 cosy wood + navy, L3 warm with red booth + snack bar, L4 purple-lit with arcade + checker, L5 cosmic */
  const floorF=cosmic?((c,w,h)=>{c.fillStyle='#231a44';c.fillRect(0,0,w,h);const cols=['#ff7ad9','#5fd0ff','#b48aff','#ffe08a'];for(let i=0;i<26;i++){c.strokeStyle=cols[i%4];c.lineWidth=3;c.beginPath();let x=(i*71)%w,y=(i*113)%h;c.moveTo(x,y);for(let k=0;k<4;k++){x+=14;c.quadraticCurveTo(x,y+(k%2?14:-14),x+14,y)}c.stroke()}}):woodFloor(lv===4?'#b08458':'#c99a66',lv===4?'#a67c52':'#bf905e','#8a5f3a');
