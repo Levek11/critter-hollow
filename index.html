@@ -2121,7 +2121,7 @@ const MAYOR_L=["Running a town is hard work. Mostly I sign things. Very importan
 function talkMayor(){const n=S.me.name,h=S.mins/60,f=t=>t.replace(/\{n\}/g,n);sfx('pop');
  if(!S.metMayor){S.metMayor=1;save();say(MAYOR,[`Well, hello there! You must be ${n}. I'm ${MAYOR}, mayor of *Critter Hollow*!`,"Town Hall is where I keep things running. Ribbon cuttings, rules about napping in the plaza, that sort of thing.","If you ever want to know what's going on in town, check the notice board by the door.","And my door is always open. Literally. The hinge is broken."],mayorMenu);return}
  const line=f(MAYOR_L[Math.floor(Math.random()*MAYOR_L.length)]);say(MAYOR,[h<10?`Good morning, ${n}! The town looks lovely today.`:h>=19?`Working late again, ${n}. The paperwork never sleeps.`:line].concat(h<10||h>=19?[line]:[]),mayorMenu)}
-function mayorMenu(){openModal('talk',`<h2>${esc(MAYOR)}</h2><p class="sub">Mayor of Critter Hollow</p><button class="b big" data-a="mchat">Keep chatting</button><button class="b big alt" data-a="mnews">Town news</button>${myBizType()?'<button class="b big alt" data-a="mbizup">Upgrade my business</button>':'<button class="b big alt" data-a="mbizopen">Open a business</button>'}<button class="b big alt" data-a="close">Bye!</button>`)}
+function mayorMenu(){openModal('talk',`<h2>${esc(MAYOR)}</h2><p class="sub">Mayor of Critter Hollow</p><button class="b big" data-a="mchat">Keep chatting</button><button class="b big alt" data-a="mnews">Town news</button>${myBizTypes().length?'<button class="b big alt" data-a="mbizup">Upgrade my business</button>':''}${(BIZ_CFG.multiOwn?BIZ_KEYS.some(t=>!bizOf(t)):!myBizType())?'<button class="b big alt" data-a="mbizopen">Open a business</button>':''}<button class="b big alt" data-a="close">Bye!</button>`)}
 function openNews(){const rows=[[`Hazel's Goods`,`Hazel buys fruit, sells furniture, and hires helpers 8 AM–5 PM.`],[`Waddles Café`,`Open 6 AM–10 PM. Coffee, fish and chips, pancakes and more. Waddle buys your fish, too!`],[`Town Hall`,`${MAYOR} is at his desk every other couple of hours, and out strolling around town the rest of the day.`]];
  const res=NB.map(n=>`${esc(n.n)} the ${n.sp}`).join(', ');const lot=movedIn<0?'<p class="note">Someone is moving into the empty lot soon!</p>':'';
  openModal('news',`<h2>Notice board</h2><p class="sub">Critter Hollow</p>${rows.map(([a,b])=>`<div class="stat"><b>${a}</b><br><small>${b}</small></div>`).join('')}<h3>Neighbors</h3><p>${res}.</p>${lot}<button class="b big alt" data-a="close">Close</button>`)}
@@ -2760,6 +2760,7 @@ bendAll();setStatus();netInit();requestAnimationFrame(loop);
 /* ======================= BUSINESSES (clothing store + bowling alley) ======================= */
 /* every number here can be changed for playtesting without touching the logic below */
 var BIZ_CFG={
+ multiOwn:true, // TESTING: one player may own every business (set false for the normal one-per-player rule)
  cost:[5000,10000,20000,40000,80000],        // bells to open (Level 1), then the cost of each next level
  profit:[1500,2100,2900,4000,6000],           // bells per in-game day the owner plays, by level
  hours:[[8,22],[8,22],[8,22],[8,22],null],    // open hours by level (null = open 24 hours)
@@ -2832,9 +2833,11 @@ function bizNetInit(base){
  base.child('bowl').on('value',x=>bowlNet(x.val()))}
 
 /* ---------- earnings: once per in-game day the owner plays; upgrades pay more from the next day ---------- */
-var bizCrediting=false;
-function bizCredit(){const t=myBizType();if(!t||bizCrediting)return;const b=bizOf(t);if((b.last|0)>=S.day)return;bizCrediting=true;
- bizWrite(t,c=>{if(!c||c.own!==MYID()||(c.last|0)>=S.day)return;c.plv=c.lv;c.earn=(c.earn|0)+BIZ_CFG.profit[c.plv-1];c.last=S.day;return c}).then(()=>{bizCrediting=false})}
+var bizCrediting={};
+function myBizTypes(){return BIZ_KEYS.filter(t=>{const b=bizOf(t);return b&&b.own===MYID()})}
+function bizCredit(){for(const t of myBizTypes())bizCredit1(t)}
+function bizCredit1(t){if(bizCrediting[t])return;const b=bizOf(t);if((b.last|0)>=S.day)return;bizCrediting[t]=true;
+ bizWrite(t,c=>{if(!c||c.own!==MYID()||(c.last|0)>=S.day)return;c.plv=c.lv;c.earn=(c.earn|0)+BIZ_CFG.profit[c.plv-1];c.last=S.day;return c}).then(()=>{bizCrediting[t]=false})}
 function bizCollect(t){if(!isOwner(t))return;if(!bizOpenNow(t)){say(workerName(t),[`We're closed for the night, boss. Come back at ${fmtH(BIZ_CFG.hours[bizOf(t).lv-1][0])}!`]);return}
  let amt=0;bizWrite(t,c=>{if(!c||c.own!==MYID()||!(c.earn>0))return;amt=c.earn;c.earn=0;return c}).then(ok=>{closeModal();if(!ok||!amt){say(workerName(t),["There's nothing new to collect yet, boss. Check back tomorrow!"]);return}
   addBells(amt);sfx('coin');buzz(20);save();hud();say(workerName(t),[`Here you go, boss: ${amt.toLocaleString()} bells!`,`That's in your wallet now. See you tomorrow!`]);toast(`+${amt.toLocaleString()} bells collected`)})}
@@ -3160,8 +3163,8 @@ function bizPreview(t){if(bizPrev[t])return bizPrev[t];
   const sh=t==='clothes'?clothesShell(1,BIZ_TYPES[t].n):bowlShell(1,BIZ_TYPES[t].n);sc.add(sh.g);const ground=new THREE.Mesh(new THREE.CircleGeometry(7,32),new THREE.MeshLambertMaterial({color:'#8cc06a'}));ground.rotation.x=-Math.PI/2;sc.add(ground);
   const cam=new THREE.PerspectiveCamera(30,1.6,.1,80);cam.position.set(5.5,5,12.5);cam.lookAt(0,1.6,0);const cv=CURVE.value;CURVE.value=0;R.render(sc,cam);CURVE.value=cv;bizPrev[t]=R.domElement.toDataURL();R.dispose();R.forceContextLoss&&R.forceContextLoss()}catch(e){bizPrev[t]=''}
  return bizPrev[t]}
-function mayorBizRefresh(){if(modalKind==='bizlist')openBizList();else if(modalKind==='bizup')openBizUpgrade()}
-function openBizList(){const mine=myBizType();
+function mayorBizRefresh(){if(modalKind==='bizlist')openBizList();else if(modalKind==='bizup')openBizUpgrade(bizUpT||undefined)}
+function openBizList(){const mine=!BIZ_CFG.multiOwn&&myBizType();
  const cards=BIZ_KEYS.map(t=>{const T=BIZ_TYPES[t],b=bizOf(t),img=bizPreview(t),c0=BIZ_CFG.cost[0];
   const av=b?(b.own===MYID()?`<b>You own this one: ${esc(b.name)}</b>`:`<b>Not available.</b> ${esc(b.on||'Your partner')} owns it: ${esc(b.name)}`):mine?'Available, but you already own a business.':S.bells<c0?`Available. You need ${(c0-S.bells).toLocaleString()} more bells.`:'Available';
   const can=!b&&!mine&&S.bells>=c0;
@@ -3178,12 +3181,14 @@ function openBizConfirm(){const{t,name}=bizDraft,c=BIZ_CFG.cost[0];
   <p class="note"><b>This is permanent.</b> Once it's open, you can't change which business you own or its name, and you can't sell it.</p>
   <div class="tabs"><button class="b" data-a="bizbuy" ${S.bells<c?'disabled':''}>Open it!</button><button class="b alt" data-a="bizrename">Go back</button></div>`)}
 var bizBusy=false;
-function bizBuy(){if(bizBusy||!bizDraft)return;const{t,name}=bizDraft,c=BIZ_CFG.cost[0];if(S.bells<c||myBizType()||bizOf(t))return;bizBusy=true;const w=pickWorker(t),me0=MYID();
+function bizBuy(){if(bizBusy||!bizDraft)return;const{t,name}=bizDraft,c=BIZ_CFG.cost[0];if(S.bells<c||(!BIZ_CFG.multiOwn&&myBizType())||bizOf(t))return;bizBusy=true;const w=pickWorker(t),me0=MYID();
  bizWrite(t,cur=>{if(cur&&cur.own)return;return{own:me0,on:S.me.name,name,lv:1,plv:1,earn:BIZ_CFG.profit[0],last:S.day,w,at:S.day}}).then(ok=>{bizBusy=false;
   if(!ok){toast('Someone just opened that business.');openBizList();return}if(S.bells<c){toast('Not enough bells.');return}
   addBells(-c);sfx('yay');save();hud();bizChanged();closeModal();bizDraft=null;
   say(MAYOR,[`Congratulations! ${name} is open for business!`,`It's built and ready on its own plot. ${ROSTER[w].name} will run it for you.`,`It earns ${BIZ_CFG.profit[0].toLocaleString()} bells every day you play, starting today. Visit ${ROSTER[w].name} there to collect your earnings.`])})}
-function openBizUpgrade(){const t=myBizType();if(!t)return;const b=bizOf(t),T=BIZ_TYPES[t];
+var bizUpT=null;
+function openBizUpgrade(pick){const own=myBizTypes();if(!own.length)return;if(!pick&&own.length>1){bizUpT=null;openModal('bizup',`<h2>Upgrade a business</h2><p class="sub">Which one?</p>`+own.map(t=>{const b=bizOf(t);return`<button class="b big" data-a="bizupsel" data-v="${t}">${esc(b.name)} · ${esc(BIZ_TYPES[t].n)} · Level ${b.lv}</button>`}).join('')+`<button class="b big alt" data-a="bizback">Back</button>`);return}
+ const t=pick||own[0];bizUpT=t;const b=bizOf(t),T=BIZ_TYPES[t];
  if(b.lv>=5){openModal('bizup',`<h2>${esc(b.name)}</h2><p class="sub">${esc(T.n)} · Level 5</p><p class="note"><b>Fully Upgraded.</b> It earns ${BIZ_CFG.profit[4].toLocaleString()} bells a day and is open 24 hours.</p><button class="b big alt" data-a="bizback">Back</button>`);return}
  const c=BIZ_CFG.cost[b.lv],nx=b.lv+1;
  openModal('bizup',`<h2>Upgrade ${esc(b.name)}</h2><p class="sub">${esc(T.n)}</p>
@@ -3191,7 +3196,7 @@ function openBizUpgrade(){const t=myBizType();if(!t)return;const b=bizOf(t),T=BI
   <p class="note">New: ${esc(T.feat[nx-1])}${nx===5?' · open 24 hours':''}. The new building opens right away. The higher daily profit starts tomorrow.</p>
   <p class="bizfacts"><span>Cost <b>${c.toLocaleString()}</b> bells</span><span>You have <b>${S.bells.toLocaleString()}</b></span></p>
   <div class="tabs"><button class="b" data-a="bizupgo" ${S.bells<c?'disabled':''}>${S.bells<c?'Not enough bells':'Upgrade'}</button><button class="b alt" data-a="bizback">Cancel</button></div>`)}
-function bizUpgrade(){const t=myBizType();if(!t||bizBusy)return;const b=bizOf(t),lv=b.lv,c=BIZ_CFG.cost[lv];if(lv>=5||S.bells<c)return;bizBusy=true;
+function bizUpgrade(){const t=bizUpT;if(!t||!isOwner(t)||bizBusy)return;const b=bizOf(t),lv=b.lv,c=BIZ_CFG.cost[lv];if(lv>=5||S.bells<c)return;bizBusy=true;
  bizWrite(t,cur=>{if(!cur||cur.own!==MYID()||cur.lv!==lv)return;cur.lv=lv+1;return cur}).then(ok=>{bizBusy=false;if(!ok){toast("Couldn't upgrade right now. Try again.");return}
   addBells(-c);sfx('yay');save();hud();bizChanged();closeModal();say(MAYOR,[`All done! ${b.name} is now Level ${lv+1}.`,lv+1===5?'It never closes now, and it earns its new profit starting tomorrow.':'Go take a look! The higher daily profit starts tomorrow.'])})}
 
@@ -3288,7 +3293,7 @@ Object.assign(H,{
  mbizopen:()=>openBizList(),mbizup:()=>openBizUpgrade(),bizback:()=>mayorMenu(),bizlistgo:()=>openBizList(),
  bizpick:v=>openBizName(v),
  biznamego:()=>{const i=$('bizNameIn'),n=(i?i.value:'').replace(/\s+/g,' ').trim().slice(0,22);if(n.length<2){toast('Give it a name first.');return}bizDraft.name=n;openBizConfirm()},
- bizrename:()=>openBizName(bizDraft.t),bizbuy:()=>bizBuy(),bizupgo:()=>bizUpgrade(),
+ bizrename:()=>openBizName(bizDraft.t),bizbuy:()=>bizBuy(),bizupgo:()=>bizUpgrade(),bizupsel:v=>openBizUpgrade(v),
  bizcollect:()=>bizCollect(loc),
  buycloth:v=>buyCloth(v),wearcl:v=>{wearOutfit(null,v);closeModal();toast(`You're wearing the ${CLOTHBY[v].n}.`)},wearo:v=>{wearOutfit(+v,null);openWardrobe()},clothes:()=>openWardrobe(),
  bowlstart:()=>{closeModal();bowlMenu(null)},
