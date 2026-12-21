@@ -135,6 +135,7 @@ body.cutscene #joyzone,body.cutscene #joy,body.cutscene #acts{visibility:hidden}
 #cutBanner .cbStar{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:34px;color:#f2b632;text-shadow:0 2px 0 #c88a1a}
 @keyframes cbIn{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 @media (orientation:landscape){.bizcard{align-items:center;text-align:center}.bizcard>div{width:100%;display:flex;flex-direction:column;align-items:center}}
+#standby{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0);transition:background .5s;pointer-events:all}#standby.black{background:#000}#standby .sbCard{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;background:var(--paper,#fff6e0);color:#4a3a2a;border-radius:20px;padding:16px 24px;text-align:center;display:flex;flex-direction:column;gap:4px;box-shadow:0 6px 20px rgba(0,0,0,.3)}#standby.show .sbCard{opacity:1;transform:none}#standby .sbCard b{font:700 20px Fredoka,sans-serif}#standby .sbCard span{font-size:14px;opacity:.8}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
@@ -2713,7 +2714,7 @@ function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.
 function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle};
  S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.frr=v.frr|0;let frReset=false;if(S.frr<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET;frReset=true}S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
  Net.lastSh=frReset?'':JSON.stringify(shObj());if(frReset)setTimeout(netPush,50);
- const sb=ensureStarterBeds(); if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse();
+ const sb=ensureStarterBeds(); if(old.lv!==S.homeLv&&loc==='home'&&typeof standbyUpdate==='function'){standbyUpdate(()=>{buildRoom();buildMyHouse();renderHouse();goInto('home',true)})}else{if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse()}
  renderHouse();renderGround();refreshTrees();if(sb)save();const chg=ensureCast();if(chg||oc!==JSON.stringify([S.cast,S.newcomer]))buildNeighbors();if(chg)setTimeout(netPush,50);
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function applyPlayer(v){S.me=v.me;if(v.devB2!=null)S.devB2=Math.max(S.devB2||0,v.devB2);S.inv=Object.values(v.inv||[]);S.needs=v.needs||{hunger:100,energy:100};S.sk=v.sk||{};S.fr=v.fr&&typeof v.fr==='object'?v.fr:{};S.seenFr=v.seenFr||{};S.favor=v.favor||{};S.favDay=v.favDay||{};S.knowLike=v.knowLike||{};S.frDay=v.frDay||S.frDay;if(v.pd!=null){S.pd=v.pd;S.pdLast=v.pdLast}S.talked=v.talked||{};S.gave=v.gave||{};S.gift=v.gift||{};S.shiftDay=v.shiftDay||0;S.shiftN=v.shiftN||0;S.intro=v.intro||1;S.cafe=v.cafe||{d:0,c:0};S.metMayor=v.metMayor||0;if(v.bells!=null)S.bells=v.bells;S.wardrobe=[...new Set(Object.values(v.wardrobe||S.wardrobe||[]).map(clothFix).filter(Boolean))];S.bowlPaid=v.bowlPaid||S.bowlPaid||{};
@@ -2864,7 +2865,8 @@ function bizChanged(){const k=JSON.stringify(BIZ_KEYS.map(t=>bizOf(t)&&[bizOf(t)
 function bizNetInit(base){
  base.child('bizReset').transaction(v=>(v|0)<BIZ_RESET?BIZ_RESET:undefined).then(r=>r.committed?Promise.all(['biz','bizSold','bowl'].map(k=>base.child(k).remove())):0).catch(()=>0).then(()=>bizNetListen(base))}
 function bizNetListen(base){
- base.child('biz').on('value',x=>{const v=x.val()||{};for(const t of BIZ_KEYS){if(v[t])S.biz[t]=v[t]}bizChanged();bizCredit();if(modalKind==='bizlist'||modalKind==='bizup')mayorBizRefresh()});
+ base.child('biz').on('value',x=>{const v=x.val()||{};const here=BIZ_KEYS.includes(loc)&&S.biz[loc]&&v[loc]&&(v[loc].lv|0)!==(S.biz[loc].lv|0)?loc:null;
+  if(here&&typeof standbyUpdate==='function'){for(const t of BIZ_KEYS){if(v[t]&&t!==here)S.biz[t]=v[t]}bizChanged();standbyUpdate(()=>{S.biz[here]=v[here];bizChanged();goInto(here,true)})}else{for(const t of BIZ_KEYS){if(v[t])S.biz[t]=v[t]}bizChanged()}bizCredit();if(modalKind==='bizlist'||modalKind==='bizup')mayorBizRefresh()});
  base.child('bizSold').on('value',x=>{const v=x.val()||{},t=v[S.day]||{};if(S.bizSold.d!==S.day)S.bizSold={d:S.day,l:[]};let ch=false;for(const k in t)if(!S.bizSold.l.includes(k)){S.bizSold.l.push(k);ch=true}if(ch)stockClothes()});
  base.child('bowl').on('value',x=>bowlNet(x.val()))}
 
@@ -3527,6 +3529,15 @@ function cutTick(dt){if(!CUTS)return;const C=CUTS,p=C.p,FZ=p.z+p.d/2;C.time+=dt;
 function cutEnd(){const C=CUTS;if(!C)return;CUTS=null;for(const s of C.puffs){town.remove(s);s.material.dispose()}for(const m of C.fx){town.remove(m);m.geometry.dispose();m.material.dispose()}
  if(C.oldOut&&C.oldOut.parent)town.remove(C.oldOut);for(const g of C.oldTrees)g.visible=false;C.nw.scale.set(1,1,1);C.nw.visible=true;
  const el=$('cutBanner');if(el)el.remove();document.body.classList.remove('cutscene');me.crit.g.visible=true;cine=null;applyLoc();camInit=false;iris(false,charPt);setTimeout(()=>C.done&&C.done(),350)}
+
+/* the partner changed a place you're standing in (house expansion / business upgrade): pause, fade to black, rebuild, put you back at the door */
+var SB=null;
+function standbyUpdate(apply){if(SB){SB.q.push(apply);return}
+ const el=document.createElement('div');el.id='standby';el.innerHTML='<div class="sbCard"><b>Standby for update</b><span>Your partner is upgrading this place…</span></div>';document.body.appendChild(el);
+ SB={el,q:[apply],saved:cine};cine={pts:[],wait:1e9,cb:null};document.body.classList.add('cutscene');if(modalKind)closeModal();
+ requestAnimationFrame(()=>el.classList.add('show'));
+ setTimeout(()=>{el.classList.add('black');setTimeout(()=>{for(const f of SB.q){try{f()}catch(e){console.error(e)}}SB.q=[];
+   setTimeout(()=>{el.classList.remove('black','show');setTimeout(()=>{el.remove();cine=null;document.body.classList.remove('cutscene');SB=null},520)},1000)},520)},900)}
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
