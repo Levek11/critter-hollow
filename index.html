@@ -2797,9 +2797,11 @@ var BIZ_CFG={
  duelReward:250};
 var BIZ_TYPES={
  clothes:{n:'Clothing Store',sh:'clothing store',
+  short:'A cozy boutique with new clothes every day.',
   blurb:'A cozy boutique with a fresh rack of clothes every day. Both of you can shop there, and the owner gets 50% off.',
   feat:['4 clothing displays','6 displays and a fitting mirror','8 displays and a second floor','10 displays and window mannequins','15 displays, a balcony and a chandelier']},
  bowl:{n:'Bowling Alley',sh:'bowling alley',
+  short:'A fun bowling alley for everyone to enjoy.',
   blurb:'A cheerful bowling alley with a playable bowling game, solo or against each other. The owner bowls for half price.',
   feat:['1 lane','2 lanes and more seating','4 lanes and a snack bar','6 lanes and arcade machines','10 lanes, a deluxe lounge and cosmic bowling']}};
 var BIZ_KEYS=['clothes','bowl'];
@@ -3312,9 +3314,8 @@ function openBizList(){const mine=!BIZ_CFG.multiOwn&&myBizType();
  const cards=BIZ_KEYS.map(t=>{const T=BIZ_TYPES[t],b=bizOf(t),c0=BIZ_CFG.cost[0];
   const av=b?(b.own===MYID()?`<b>You own this one: ${esc(b.name)}</b>`:`<b>Not available.</b> ${esc(b.on||'Your partner')} owns it: ${esc(b.name)}`):mine?'Available, but you already own a business.':S.bells<c0?`Available. You need ${(c0-S.bells).toLocaleString()} more bells.`:'Available';
   const can=!b&&!mine&&S.bells>=c0;
-  return`<div class="bizcard${b&&b.own!==MYID()?' off':''}"><div><h3>${esc(T.n)}</h3><p>${esc(T.blurb.split('. ')[0].replace(/\.$/,''))}.</p>
-   <p class="bizfacts"><span>Cost <b>${c0.toLocaleString()}</b> bells</span><span>Earns <b>${BIZ_CFG.profit[0].toLocaleString()}</b> a day</span><span>Starts with ${esc(T.feat[0])}</span><span>${bizHoursText(t,1)}</span></p>
-   <p class="note">${av}</p><button class="b" data-a="bizpick" data-v="${t}" ${can?'':'disabled'}>Choose</button></div></div>`}).join('');
+  return`<div class="bizcard${b&&b.own!==MYID()?' off':''}"><div><h3>${esc(T.n)}</h3><p>${esc(T.short)}</p>
+   ${av==='Available'?'':`<p class="note">${av}</p>`}<button class="b" data-a="bizpick" data-v="${t}" ${can?'':'disabled'}>Costs ${c0.toLocaleString()} bells</button></div></div>`}).join('');
  openModal('bizlist',`<h2>Open a Business</h2>${cards}<button class="b big alt" data-a="bizback">Back</button>`)}
 function openBizName(t){bizDraft={t,name:bizDraft&&bizDraft.t===t?bizDraft.name:''};
  openModal('bizname',`<h2>Name your ${esc(BIZ_TYPES[t].sh)}</h2><p class="sub">This name goes on the sign, the town map and everywhere else.</p>
