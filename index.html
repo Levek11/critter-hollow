@@ -1590,7 +1590,7 @@ const INT={},CAFE_TABLES=[[-4.0,1.0],[-1.9,1.0],[1.9,1.0],[4.0,1.0]];
  pip.g.position.set(0,.5,-D/2+.75);pip.baseY=.5;g.add(mesh(box(1.2,.5,.8),M('#8a5a3b'),0,.25,-D/2+.75));g.add(pip.g);
  INT.cafe={g,W,D,obs,circ,door:CAFEDOOR,npc:pip}}
 // town hall
-{const W=14,D=10,g=makeRoom(W,D,(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=y%64?'#9a6a45':'#a6744d';c.fillRect(0,y,w,30);c.fillStyle='#7a5033';c.fillRect(0,y+30,w,2);c.fillRect((y*53)%w,y,2,30)}},'#f3ead6','#4e7d5b','#c9a24a',0xfff0d0);
+{const W=14,D=10,g=makeRoom(W,D,(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=y%64?'#86593a':'#916243';c.fillRect(0,y,w,30);c.fillStyle='#664229';c.fillRect(0,y+30,w,2);c.fillRect((y*53)%w,y,2,30)}},'#d8c6a4','#3f6a4b','#b08a3e',0xf2dcb4);
  g.add(mesh(box(2.4,.025,7.4),M('#e8b84a'),0,.012,.9,false),mesh(box(2,.03,7.2),M('#c0453a'),0,.015,.9,false));
  const wd=M('#7a4b2e');g.add(mesh(box(3.6,.9,1.1),wd,0,.45,-D/2+2),mesh(box(3.8,.08,1.25),M('#5a3520'),0,.94,-D/2+2));
  g.add(mesh(box(.5,.03,.36),M('#fbf7ef'),-.9,.99,-D/2+2),mesh(box(.44,.03,.3),M('#fbf7ef'),-.85,1.02,-D/2+2.05),mesh(cyl(.07,.07,.18,8),M('#3a7be0'),1.1,1.07,-D/2+1.85));
@@ -1604,7 +1604,7 @@ const INT={},CAFE_TABLES=[[-4.0,1.0],[-1.9,1.0],[1.9,1.0],[4.0,1.0]];
  backWin(g,-5,D);backWin(g,5,D);
  const obs=[{x0:-2.2,x1:2.2,z0:-D/2,z1:-D/2+2.75}],circ=[{x:-2.7,z:-D/2+.8,r:.4},{x:2.7,z:-D/2+.8,r:.4}];
  for(const s of[-1,1]){const sh=makeFurn('shelf');sh.position.set(s*(W/2-.3),0,-1.4);sh.rotation.y=-s*Math.PI/2;g.add(sh);obs.push({x0:s<0?-W/2:W/2-.65,x1:s<0?-W/2+.65:W/2,z0:-2.3,z1:-.5});
-  const bn=new THREE.Group();bn.add(mesh(box(2.4,.12,.6),M('#a8734a'),0,.48,0),mesh(box(2.4,.6,.1),M('#a8734a'),0,.82,-.28));for(const x of[-1,1])bn.add(mesh(box(.12,.45,.5),M('#7a4b2e'),x,.22,0));bn.position.set(s*3.4,0,1.2);g.add(bn);obs.push({x0:s*3.4-1.35,x1:s*3.4+1.35,z0:.75,z1:1.6})}
+  const bn=new THREE.Group();bn.add(mesh(box(2.4,.12,.6),M('#8c5f3e'),0,.48,0),mesh(box(2.4,.6,.1),M('#8c5f3e'),0,.82,-.28));for(const x of[-1,1])bn.add(mesh(box(.12,.45,.5),M('#7a4b2e'),x,.22,0));bn.position.set(s*3.4,0,1.2);g.add(bn);obs.push({x0:s*3.4-1.35,x1:s*3.4+1.35,z0:.75,z1:1.6})}
  const bd=canvasTex(160,110,(c,w,h)=>{c.fillStyle='#c99a63';c.fillRect(0,0,w,h);c.strokeStyle='#7a4b2e';c.lineWidth=8;c.strokeRect(0,0,w,h);[['#fff6e0',14,14],['#fde38a',62,20],['#dcebfa',108,12],['#fbe1e4',24,60],['#dff3e4',78,58]].forEach(([col,x,y],i)=>{c.save();c.translate(x+19,y+18);c.rotate((i%2?-1:1)*.08);c.fillStyle=col;c.fillRect(-19,-18,38,36);c.fillStyle='rgba(74,58,42,.5)';for(let k=0;k<3;k++)c.fillRect(-13,-8+k*8,26-k*6,3);c.fillStyle='#e0574a';c.beginPath();c.arc(0,-15,3,0,7);c.fill();c.restore()})});
  const board=new THREE.Mesh(new THREE.BoxGeometry(.08,1.3,1.9),[new THREE.MeshLambertMaterial({map:bd}),M('#7a4b2e'),M('#7a4b2e'),M('#7a4b2e'),M('#7a4b2e'),M('#7a4b2e')]);board.position.set(-W/2+.05,1.9,2.4);g.add(board);
  for(const x of[-6,6]){const f=makePlant(x<0?'fiddle':'palm');f.position.set(x,0,D/2-.8);g.add(f);circ.push({x,z:D/2-.8,r:.5})}
@@ -2456,7 +2456,7 @@ function drawSky(T){const W=Math.round(clamp(innerWidth*Math.min(devicePixelRati
 function applySky(T){lerpSeg(S.mins/60);const I=skyI,night=I<.4;
  if(loc==='town'){if(Math.abs(camera.position.x-skyCX)>.02||--skyT<=0){skyT=15;skyCX=camera.position.x;drawSky(T)}scene.background=skyTex;scene.fog.color.copy(skyHor);scene.fog.near=20;scene.fog.far=50;
   sun.intensity=.2+.5*I;hemi.intensity=.33+.3*I;/* midday capped so bright grass, paths and snow keep their texture */hemi.color.copy(tint);hemi.groundColor.set('#6b8f4e');sun.color.copy(tint).lerp(cA.set('#ffffff'),.35);CURVE.value=.011}
- else{scene.background=homeBg;scene.fog.near=60;scene.fog.far=120;sun.intensity=0;hemi.intensity=loc==='cafe'?.72:loc==='bank'?.8:loc==='shop'?.84:loc==='hall'?.8:loc==='clothes'?.74:.92;hemi.color.set(loc==='cafe'?'#ffe6c4':'#ffffff');hemi.groundColor.set(loc==='cafe'?'#9a7450':'#d8c3a0');CURVE.value=0}
+ else{scene.background=homeBg;scene.fog.near=60;scene.fog.far=120;sun.intensity=0;hemi.intensity=loc==='cafe'?.72:loc==='bank'?.8:loc==='shop'?.84:loc==='hall'?.7:loc==='clothes'?.74:.92;hemi.color.set(loc==='cafe'?'#ffe6c4':'#ffffff');hemi.groundColor.set(loc==='cafe'?'#9a7450':'#d8c3a0');CURVE.value=0}
  skyWin.color.copy(skyHor);bulbMats.forEach(m=>m.emissive.set(night?'#ffd27a':'#000000'));porchGlow.forEach(q=>q.visible=night);{const k=clamp((.5-I)/.25,0,1);lampGlows.forEach(g=>{g.visible=k>0&&loc==='town'&&!g.userData.gone;g.material.opacity=k})}winMats.forEach(m=>m.emissive.set(night?'#d89a3c':'#000000'));
  waterMats.forEach(m=>m.color.set(night?'#7d92c4':I<.8?'#ffd9c8':'#ffffff'))}
 
