@@ -1533,7 +1533,10 @@ function roomBox(G,W,D,wm,ft,doors){// floor, back wall with window(s), side wal
   G.add(mesh(new THREE.BoxGeometry(.2,4,z1-z0),wm,x,2,(z0+z1)/2,false),mesh(new THREE.BoxGeometry(.2,4,z3-z2),wm,x,2,(z2+z3)/2,false),mesh(new THREE.BoxGeometry(.2,1.4,gw),wm,x,3.3,gz,false));
   const v=new THREE.Mesh(new THREE.PlaneGeometry(gw,2.6),voidM);v.position.set(x+sx*.12,1.3,gz);v.rotation.y=-sx*Math.PI/2;G.add(v);
   G.add(mesh(box(.34,2.7,.16),fr,x,1.35,z1+.06,false),mesh(box(.34,2.7,.16),fr,x,1.35,z2-.06,false),mesh(box(.34,.16,gw+.2),fr,x,2.65,gz,false))}if(wm.userData.wimg)wallUVs(G,wm)}
-const DOORZ=D=>-D*.08,BEDR={w:5*TS,d:5*TS};
+const DOORZ=D=>-D*.08,BEDT=[[5,5],[5,6],[6,6],[6,7],[7,8]],BEDR={w:5*TS,d:5*TS};
+/* bedrooms grow with the house level */
+function setBedSize(lv){const t=BEDT[Math.min(lv|0,BEDT.length-1)];BEDR.w=t[0]*TS;BEDR.d=t[1]*TS}
+setBedSize(S.homeLv);
 function buildRoom(){
  for(const o of roomG.children.slice()){roomG.remove(o);o.traverse(q=>{if(q.material&&q.material.map)q.material.map.dispose()})}
  const[W,D]=room(),wl=WALLS[S.wall]||WALLS[0],fl=FLOORS[S.floor]||FLOORS[0],tile=fl[0]==='Tile';
@@ -1546,7 +1549,7 @@ function buildRoom(){
  Lv.add(mesh(box(1.8,.14,.8),M('#b5704a'),0,.05,D/2+.3,false));for(const sx of[-1,1])Lv.add(mesh(cyl(.06,.06,.03,8),M('#4a3a2a'),sx*.7,.13,D/2+.3,false));
  {const rug=canvasTex(128,96,(g,w,h)=>{g.fillStyle='#d9c7a3';g.fillRect(0,0,w,h);g.strokeStyle='#b49a6e';g.lineWidth=5;g.strokeRect(8,8,w-16,h-16);g.lineWidth=2;g.strokeRect(16,16,w-32,h-32)});Lv.add(flat(Math.min(3.6,W*.42),Math.min(2.6,D*.36),new THREE.MeshLambertMaterial({map:rug}),0,.4,.012))}
  // bedrooms (one at a time): bed against the back wall, door toward the living room
- const BW=BEDR.w,BD=BEDR.d,mk=(sx,name)=>{const G=new THREE.Group();G.name=name;roomBox(G,BW,BD,wtex(BW),ftex(BW,BD),[-sx]);
+ setBedSize(S.homeLv);const BW=BEDR.w,BD=BEDR.d,mk=(sx,name)=>{const G=new THREE.Group();G.name=name;roomBox(G,BW,BD,wtex(BW),ftex(BW,BD),[-sx]);
   G.add(mesh(box(1.1,1,.05),skyWin,-sx*.4,2.4,-BD/2+.02,false),mesh(box(1.3,.12,.2),M('#ffffff'),-sx*.4,1.85,-BD/2+.05,false));
   return G};
  homeDecor(Lv,W,D,S.homeLv|0);
@@ -2254,7 +2257,7 @@ const H={
  mapsel:v=>{mapSel=mapSel===v?null:v;const y=$('sheet').scrollTop;openMap();$('sheet').scrollTop=y},
  hstyle:v=>{const st=HSTYLES[v];if(!st||st.unlock>S.homeLv)return;S.hstyle=v;buildMyHouse();sfx('pop');save();openHouseUp();toast('Your house is now '+(/^[AEIOU]/.test(st.n)?'an ':'a ')+st.n+' house!')},
  mhouse:()=>openHouseUp(),mhback:()=>mayorMenu(),
- expand:()=>{const c=EXPAND[S.homeLv+1];if(!c||bankVal()<c)return;bankAdd(-c).then(ok=>{if(!ok){toast('Not enough in savings.');return}const oldH=myHouse;S.homeLv++;buildRoom();buildMyHouse();save();hud();const fin=()=>{openHouseUp();toast('Your house is bigger now! Paid from savings.')};if(typeof bizCutscene==='function'&&oldH&&myHouse){const bx=myHouse.userData.box;bizCutscene({p:{x:(bx.x0+bx.x1)/2,z:(bx.z0+bx.z1)/2,w:Math.max(6,bx.x1-bx.x0),d:Math.max(5,bx.z1-bx.z0),cd:1.45},nw:myHouse},oldH,[],['Your home is now a '+SIZES[S.homeLv][2]+'!','Home level '+(S.homeLv+1)],fin)}else{sfx('yay');fin()}})},
+ expand:()=>{const c=EXPAND[S.homeLv+1];if(!c||bankVal()<c)return;bankAdd(-c).then(ok=>{if(!ok){toast('Not enough in savings.');return}const oldH=myHouse,ob=[BEDR.w,BEDR.d];S.homeLv++;setBedSize(S.homeLv);{const dw=(BEDR.w-ob[0])/2,dd=(BEDR.d-ob[1])/2;for(const it of S.house){if(it.rm==='left'){it.x-=dw;it.z-=dd}else if(it.rm==='right'){it.x+=dw;it.z-=dd}}}buildRoom();buildMyHouse();save();hud();const fin=()=>{openHouseUp();toast('Your house is bigger now! Paid from savings.')};if(typeof bizCutscene==='function'&&oldH&&myHouse){const bx=myHouse.userData.box;bizCutscene({p:{x:(bx.x0+bx.x1)/2,z:(bx.z0+bx.z1)/2,w:Math.max(6,bx.x1-bx.x0),d:Math.max(5,bx.z1-bx.z0),cd:1.45},nw:myHouse},oldH,[],['Your home is now a '+SIZES[S.homeLv][2]+'!','Home level '+(S.homeLv+1)],fin)}else{sfx('yay');fin()}})},
  stats:()=>openStats(),
  design:()=>openDesign(),
  wall:v=>{S.wall=+v;buildRoom();save();openDesign()},
