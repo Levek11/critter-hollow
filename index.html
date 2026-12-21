@@ -2825,6 +2825,8 @@ function outfitArg(c,o,cl){const sp=ROSTER[c]||ROSTER.gus,base=sp.outfits[clamp(
 
 /* ---------- state ---------- */
 S.biz=S.biz||{};S.wardrobe=S.wardrobe||[];S.bizSold=S.bizSold||{d:0,l:[]};S.bowlPaid=S.bowlPaid||{};
+/* one-time testing reset: bump BIZ_RESET to wipe both businesses back to empty plots */
+var BIZ_RESET=1;if((S.bizResetV|0)<BIZ_RESET){S.biz={};S.bizSold={d:0,l:[]};S.bowlPaid={};S.bizResetV=BIZ_RESET;try{save()}catch(e){}}
 var MYID=()=>Net.pid||(()=>{try{return localStorage.getItem('ch_pid')||'solo'}catch(e){return'solo'}})();
 var bizOf=t=>S.biz[t]&&S.biz[t].own?S.biz[t]:null;
 var myBizType=()=>BIZ_KEYS.find(t=>bizOf(t)&&bizOf(t).own===MYID())||null;
@@ -2845,6 +2847,8 @@ var bizSeen='';
 function bizChanged(){const k=JSON.stringify(BIZ_KEYS.map(t=>bizOf(t)&&[bizOf(t).lv,bizOf(t).name,bizOf(t).w]));if(k===bizSeen)return;bizSeen=k;
  for(const t of BIZ_KEYS){if(bizOf(t)){clearPlot(t);buildBizExterior(t);buildBizInterior(t)}}bizPaths();if(typeof NAV!=='undefined')NAV=null;bendAll()}
 function bizNetInit(base){
+ base.child('bizReset').transaction(v=>(v|0)<BIZ_RESET?BIZ_RESET:undefined).then(r=>r.committed?Promise.all(['biz','bizSold','bowl'].map(k=>base.child(k).remove())):0).catch(()=>0).then(()=>bizNetListen(base))}
+function bizNetListen(base){
  base.child('biz').on('value',x=>{const v=x.val()||{};for(const t of BIZ_KEYS){if(v[t])S.biz[t]=v[t]}bizChanged();bizCredit();if(modalKind==='bizlist'||modalKind==='bizup')mayorBizRefresh()});
  base.child('bizSold').on('value',x=>{const v=x.val()||{},t=v[S.day]||{};if(S.bizSold.d!==S.day)S.bizSold={d:S.day,l:[]};let ch=false;for(const k in t)if(!S.bizSold.l.includes(k)){S.bizSold.l.push(k);ch=true}if(ch)stockClothes()});
  base.child('bowl').on('value',x=>bowlNet(x.val()))}
