@@ -3324,7 +3324,7 @@ function openBizName(t){bizDraft={t,name:bizDraft&&bizDraft.t===t?bizDraft.name:
   <div class="tabs"><button class="b" data-a="biznamego">Next</button><button class="b alt" data-a="bizlistgo">Back</button></div>`);setTimeout(()=>{const i=$('bizNameIn');i&&i.focus()},60)}
 function openBizConfirm(){const{t,name}=bizDraft,c=BIZ_CFG.cost[0];
  openModal('bizconfirm',`<h2>Open ${esc(name)}?</h2><p class="sub">${esc(BIZ_TYPES[t].n)} · ${c.toLocaleString()} bells</p>
-  <p class="note"><b>This is permanent.</b> Once it's open, you can't change which business you own or its name, and you can't sell it.</p>
+  <p class="note">This name is permanent. You won't be able to change it later. Continue?</p>
   <div class="tabs"><button class="b" data-a="bizbuy" ${S.bells<c?'disabled':''}>Open it!</button><button class="b alt" data-a="bizrename">Go back</button></div>`)}
 var bizBusy=false;
 function bizBuy(){if(bizBusy||!bizDraft)return;const{t,name}=bizDraft,c=BIZ_CFG.cost[0];if(S.bells<c||(!BIZ_CFG.multiOwn&&myBizType())||bizOf(t))return;bizBusy=true;const w=pickWorker(t),me0=MYID(),pr=plotRect(t),oldTrees=trees.filter(tr=>inRect(pr,tr.x,tr.z,.6)).map(tr=>tr.g);
