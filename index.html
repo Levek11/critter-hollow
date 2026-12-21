@@ -989,6 +989,7 @@ function cliffPath(segs){const out=[];for(const sg of segs){if(sg.arc){const[cx,
  for(const[x,z,s]of[[-31,29.5,.9],[-30.2,31.4,.55],[31.1,28.6,.8],[30.4,30.8,.6]]){const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.5,z);r.rotation.set(x,z,s);town.add(r);circles.push({x,z,r:s+.3})}
 }
 const winMats=[],bulbMats=[],porchGlow=[];
+const NS=c=>matCache['ns'+c]||(matCache['ns'+c]=(()=>{const m=new THREE.MeshLambertMaterial({color:c});m.userData.noSnow=1;return m})());
 const PH=c=>matCache['p'+c]||(matCache['p'+c]=new THREE.MeshPhongMaterial({color:c,flatShading:true,shininess:0}));
 function makeBuilding(x,z,w,d,h,wall,roof,sign){
  const g=new THREE.Group();g.position.set(x,0,z);
@@ -1077,7 +1078,7 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
  const roofC=opt.roof||st.roof,wallC=opt.wall&&st.wall==='plaster'?opt.wall:st.wc,trim=M(st.trim),white=M('#fbf7ee'),FZ=D/2;
  const wallM=hMat(st.wall,wallC),stoneM=hMat('stone','#a9a9b4'),roofM=hMat(st.shingle,roofC),roofEdge=M(shade(roofC,.72)),doorM=hMat('door',st.door);
  const add=(geo,m,px,py,pz,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,px,py,pz);o.rotation.set(rx,ry,rz);g.add(o);return o};
- const wm=new THREE.MeshLambertMaterial({color:'#bfe3f2',emissive:'#000000'});winMats.push(wm);
+ const wm=new THREE.MeshLambertMaterial({color:'#bfe3f2',emissive:'#000000'});wm.userData.noSnow=1;winMats.push(wm);
  // body + stone foundation
  add(uvBox(W,H,D,2.2),wallM,0,H/2+.25,0);
  add(uvBox(W+.16,st.stoneBase?.9:.4,D+.16,1.4),stoneM,0,st.stoneBase?.45:.2,0);
@@ -1098,11 +1099,11 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
   add(box(w+oh*2+.04,.22,.22),roofEdge,0,y0+ridgeH+th*.8,0);
   for(const s of[-1,1])add(box(w+oh*2+.04,.12,.12),roofEdge,0,y0+ridgeH-half*Math.tan(ang)+th/2,s*half);
   return{ang,ridgeH}};
- const window_=(px,py,pz,w=.8,h=.75,o={})=>{add(box(w+.16,h+.16,.08),o.frame?M(o.frame):white,px,py,pz);const gl=mesh(box(w,h,.06),wm,px,py,pz+.03);g.add(gl);
-  add(box(.06,h,.08),o.frame?M(o.frame):white,px,py,pz+.05);add(box(w,.06,.08),o.frame?M(o.frame):white,px,py,pz+.05);
-  if(o.shutters)for(const s of[-1,1])add(box(w*.42,h+.1,.06),M(o.shutters),px+s*(w/2+w*.27),py,pz+.02);
+ const window_=(px,py,pz,w=.8,h=.75,o={})=>{add(box(w+.16,h+.16,.08),o.frame?NS(o.frame):NS('#fbf7ee'),px,py,pz);const gl=mesh(box(w,h,.06),wm,px,py,pz+.03);g.add(gl);
+  add(box(.06,h,.08),o.frame?NS(o.frame):NS('#fbf7ee'),px,py,pz+.05);add(box(w,.06,.08),o.frame?NS(o.frame):NS('#fbf7ee'),px,py,pz+.05);
+  if(o.shutters)for(const s of[-1,1])add(box(w*.42,h+.1,.06),NS(o.shutters),px+s*(w/2+w*.27),py,pz+.02);
   if(o.box){add(box(w+.2,.22,.26),M('#a8754a'),px,py-h/2-.14,pz+.12);for(let i=0;i<4;i++)add(sph(.09,8,6),M(['#f48aa8','#ffffff','#f6c84c','#ef6a6a'][i%4]),px-w/2+.12+i*(w-.24)/3,py-h/2-.02,pz+.16)}
-  if(o.sill)add(box(w+.26,.08,.16),white,px,py-h/2-.1,pz+.06)};
+  if(o.sill)add(box(w+.26,.08,.16),NS('#fbf7ee'),px,py-h/2-.1,pz+.06)};
  const arched=st.type!=='sidegable',dX=styleK==='garden'&&lv?W*.12:styleK==='forest'?W*.18:0;
  const doorW=lv>=3?1.25:1.0,doorH=1.75;let rigSpec=null;
  const door=(px,pz)=>{if(arched){const fr=new THREE.ExtrudeGeometry(archShape(doorW+.24,doorH+.5),{depth:.11,bevelEnabled:false});scaleUV(fr,1);add(fr,trim,px,0,pz+.01);
@@ -1157,9 +1158,9 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
   for(const[cx,h]of[[-W/2-.15,1.1],[W/2+.2,1.5],[W*.2,.75]]){add(cyl(.24,.18,.36,12),M('#c07a4a'),cx,.18,FZ+.55);add(cyl(.12,.13,h,10),M('#4f8a3e'),cx,.36+h/2,FZ+.55);if(h>1){add(cyl(.07,.08,.5,8),M('#4f8a3e'),cx+.2,.36+h*.6,FZ+.55);add(cyl(.07,.08,.45,8),M('#4f8a3e'),cx-.19,.36+h*.5,FZ+.55)}}}
  else if(styleK==='p3'){const gw=W*.5,gh=rf.ridgeH*1.05;frontGable(0,gw,gh,1.25);door(0,FZ);
   {const wy=top+gh*.32;for(let i=-2;i<=2;i++)window_(i*.42,wy,FZ+.92,.36,.62,{frame:'#3a2414'});window_(0,wy+.66,FZ+.92,.5,.34,{frame:'#3a2414'});
-   for(const sx of[-1,1]){const b=add(box(.14,gh*.95,.12),M('#3a2414'),sx*gw*.22,top+gh*.42,FZ+.97);b.rotation.z=sx*.75}add(box(gw*.9,.14,.14),M('#3a2414'),0,top+.1,FZ+.97)}
-  for(const sx of[-1,1]){window_(sx*W*.3,1.65,fz,1.0,.85,{frame:'#3a2414'});add(box(.18,top,.18),M('#3a2414'),sx*(gw/2-.05),top/2+.25,FZ+.9);lantern(sx*(doorW/2+.35),1.85,FZ)}
-  add(box(gw,.1,1.1),M('#3a2414'),0,top+.02,FZ+.4)}
+   for(const sx of[-1,1]){const b=add(box(.14,gh*.95,.12),NS('#3a2414'),sx*gw*.22,top+gh*.42,FZ+.97);b.rotation.z=sx*.75}add(box(gw*.9,.14,.14),NS('#3a2414'),0,top+.1,FZ+.97)}
+  for(const sx of[-1,1]){window_(sx*W*.3,1.65,fz,1.0,.85,{frame:'#3a2414'});add(box(.18,top,.18),NS('#3a2414'),sx*(gw/2-.05),top/2+.25,FZ+.9);lantern(sx*(doorW/2+.35),1.85,FZ)}
+  add(box(gw,.1,1.1),NS('#3a2414'),0,top+.02,FZ+.4)}
  else if(styleK==='p4'){const pw=W*.36,gh=rf.ridgeH*1.15;frontGable(0,pw,gh,.9);dormer(-W*.33,.8);dormer(W*.33,.8);door(0,FZ);
   const ws=[-W*.38,-W*.22,W*.22,W*.38];for(const wx of ws){window_(wx,1.35,fz,.62,.9,{frame:'#fbf7ee'});window_(wx,3.2,fz,.56,.8,{frame:'#fbf7ee'})}
   {const ay=2.75;add(archGeo(1.0,1.15),M('#fbf7ee'),0,ay,FZ+.72);const aw=add(archGeo(.84,1.02),wm,0,ay+.05,FZ+.73)}
