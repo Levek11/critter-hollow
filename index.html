@@ -2479,11 +2479,17 @@ function navPath(x0,z0,x1,z1){if(!NAV)buildNav();const ci=x=>Math.max(0,Math.min
  // thin out: keep turns only
  const out=[];for(let q=0;q<pts.length;q++){const a=pts[q-1]||[x0,z0],b=pts[q],c=pts[q+1];if(!c||Math.sign(b[0]-a[0])!==Math.sign(c[0]-b[0])||Math.sign(b[1]-a[1])!==Math.sign(c[1]-b[1]))out.push(b)}out.push([x1,z1]);return out}
 /* ---- neighbors visit buildings: walk to a door, go in, do something for a while, come back out ---- */
-const NBLOCS=['town','cafe','shop','hall','bank'],VISITS=['cafe','shop','hall','bank'];
-const visitDoor=k=>k==='cafe'?CAFEDOOR:k==='shop'?SHOPDOOR:k==='hall'?HALLDOOR:BANKDOOR;
+const NBLOCS=['town','cafe','shop','hall','bank','clothes','bowl'],VISITS=['cafe','shop','hall','bank','clothes','bowl'];
+const visitDoor=k=>k==='cafe'?CAFEDOOR:k==='shop'?SHOPDOOR:k==='hall'?HALLDOOR:k==='bank'?BANKDOOR:BIZDOOR[k];
+/* where neighbors wander: open businesses are the new hot spots, so the bank and town hall get fewer visits */
+function pickVisit(){const w={cafe:asleep()?0:3,shop:3,hall:2,bank:2};let biz=0;
+ if(typeof BIZ_KEYS!=='undefined')for(const t of BIZ_KEYS)if(bizOf(t)&&bizOpenNow(t)&&INT[t]&&BIZDOOR[t]){w[t]=t==='bowl'?7:6;biz++}
+ if(biz){w.hall=.6;w.bank=.6;w.shop=2}
+ let tot=0;for(const k in w)tot+=w[k];let r=Math.random()*tot;for(const k in w){r-=w[k];if(r<=0)return k}return'cafe'}
 function setNbLoc(nb,k){if(nb.loc===k)return;nb.loc=k;const par=k==='town'?town:k==='shop'?INT.shop.f1:INT[k].g;par.add(nb.c.g);if(k==='town')nb.pose=null}
 function cafeSeatFree(st){if(meal&&meal.st&&meal.st.x===st.x&&meal.st.z===st.z)return false;if(Object.values(Net.partners).some(p=>p.loc==='cafe'&&Math.hypot(p.x-st.x,p.z-st.z)<.7))return false;return!NB.some(o=>o.v&&o.v.seat&&o.v.seat.x===st.x&&o.v.seat.z===st.z)}
 function planInside(nb,k){const I=INT[k],ez=I.D/2-.35,v=nb.v;v.stage='in';v.pts=[];v.stay=rnd(18,40);v.face=null;v.sitPose=null;v.seat=null;
+ if(typeof bizPlanInside==='function'&&BIZ_KEYS.includes(k)){bizPlanInside(nb,k);v.stage='walkin';return}
  if(k==='cafe'){const fr=cafeSeats().filter(cafeSeatFree);if(!fr.length){v.pts=[[0,2.6]];v.face=Math.PI;v.out=[[0,ez]];}else{const back=fr.filter(x=>x.s<0),pool=back.length?back:fr,st=pool[Math.floor(Math.random()*pool.length)];v.seat=st;
   const sx=st.x+(st.x>=0?-1:1)*.8;v.pts=st.s<0?[[0,2.9],[0,-1.0],[sx,-1.0],[sx,st.z]]:[[sx,2.9],[sx,st.z]];v.hop={x0:sx,x1:st.x,z:st.z};v.face=st.s<0?0:Math.PI;v.sitPose=Math.random()<.6?'sitdrink':'siteat';v.out=v.pts.slice(0,-1).reverse().concat([[0,ez]])}}
  else if(k==='shop'){const spots=[[0,1.5],[0,-.3],[-2.8,1.9]].filter(p=>!NB.some(o=>o!==nb&&o.loc==='shop'&&Math.hypot(o.x-p[0],o.z-p[1])<.8));const p=spots.length?spots[Math.floor(Math.random()*spots.length)]:[.6,2.4];
@@ -2581,7 +2587,7 @@ function update(dt,T){
    else if(dd<.2){nb.path=null;const v=nb.v;
     if(v){const D=visitDoor(v.k);if(Math.hypot(D.x-nb.x,D.z-nb.z)<1.0){startDoorIn(nb)}else{const pth=navPath(nb.x,nb.z,D.x,D.z+.2);if(pth&&pth.length){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}else nb.v=null}}
     else{nb.wait=rnd(2,6);const far=Math.hypot(nb.door.x-nb.x,nb.door.z-nb.z)>9;
-     if(!far&&Math.random()<.3&&!(Net.on&&!Net.host)){const k=VISITS[Math.floor(Math.random()*VISITS.length)];if(k!=='cafe'||!asleep())startVisit(nb,k)}
+     if(!far&&Math.random()<.3&&!(Net.on&&!Net.host)){const k=pickVisit();if(k&&(k!=='cafe'||!asleep()))startVisit(nb,k)}
      if(!nb.v&&!asleep()&&Math.random()<.1&&!(Net.on&&!Net.host))startFish(nb);
      if(!nb.v&&!nb.fish&&far){const pth=navPath(nb.x,nb.z,nb.door.x,nb.door.z+1.5);if(pth){nb.path=pth;const q=nb.path.shift();nb.tx=q[0];nb.tz=q[1]}}
      if(!nb.v&&!nb.fish&&!nb.path){let ok=false;for(let k=0;k<12&&!ok;k++){let tx,tz;if(far){const a=Math.atan2(nb.door.x-nb.x,nb.door.z+1-nb.z)+rnd(-.8,.8),r=rnd(3,5);tx=nb.x+Math.sin(a)*r;tz=nb.z+Math.cos(a)*r}else{const a=Math.random()*6.28,r=rnd(1.5,6);tx=nb.door.x+Math.sin(a)*r;tz=nb.door.z+1+Math.cos(a)*r}nb.tx=tx;nb.tz=tz;ok=!blocked(nb.tx,nb.tz,nb)&&lineClear(nb.x,nb.z,tx,tz,nb)}if(!ok){nb.tx=nb.x;nb.tz=nb.z}}}}
@@ -3077,12 +3083,12 @@ function bowlRoom(lv){const[W,D]=bizRoomWH('bowl',lv),N=BIZ_CFG.lanes[lv-1],cosm
  g.add(mesh(box(2.0,.54,.6),cW,cx,.27,cz-1.25));for(let k=0;k<4;k++)g.add(mesh(box(.35,.12,.5),M(['#c8463a','#3f8a8a','#d6a23a','#7d5a8f'][k]),cx-1.0+k*.45,.6,cz-1.25));
  // ---- seating behind the lanes (L2+) ----
  const seatC=['#3b5b9a','#3b5b9a','#c8463a','#c8463a','#6a3fb0'][lv-1];
- if(lv>=2)for(let i=0;i<N;i++){const x=laneX(i),bz=zF+3.0;if(Math.abs(x-cx)<2.2&&N>2)continue;sofa(x,bz,1.4,seatC,Math.PI)}
+ if(lv>=2)for(let i=0;i<N;i++){const x=laneX(i),bz=zF+3.0;if(Math.abs(x-cx)<2.2&&N>2)continue;sofa(x,bz,1.4,seatC,0)}
  // ---- lounge: L1-2 blue sofa + table, L3-4 red curved booth, L5 purple sofas with a glowing lamp ----
  const lx=lv<=2?-W/2+2.6:lv===3?-W/2+4.0:lv===4?-W/2+4.6:-W/2+5.5,lz=D/2-1.5;
- if(lv<=2){sofa(lx,lz+.8,2.2,'#3b5b9a',Math.PI);table(lx,lz-.25);pot(-W/2+.5,D/2-.6);if(lv===2){sofa(lx+2.2,lz-.1,1.2,'#3b5b9a',Math.PI/2);g.add(mesh(box(.7,.35,.5),M('#8a5a3b'),lx-1.9,.18,lz-.4));obs.push({x0:lx-2.25,x1:lx-1.55,z0:lz-.65,z1:lz-.15})}}
+ if(lv<=2){sofa(lx,lz+.8,2.2,'#3b5b9a',0);table(lx,lz-.25);pot(-W/2+.5,D/2-.6);if(lv===2){sofa(lx+2.2,lz-.1,1.2,'#3b5b9a',Math.PI/2);g.add(mesh(box(.7,.35,.5),M('#8a5a3b'),lx-1.9,.18,lz-.4));obs.push({x0:lx-2.25,x1:lx-1.55,z0:lz-.65,z1:lz-.15})}}
  else if(lv<=4){booth(lx,lz-.6,'#c8463a');pot(lx-1.9,D/2-.5);pot(lx+1.9,D/2-.5,.9)}
- else{sofa(lx,lz+.85,2.4,'#6a3fb0',Math.PI);sofa(lx,lz-1.35,2.4,'#6a3fb0',0);table(lx,lz-.25,true);sofa(lx+3.3,lz-.25,1.6,'#5a3fa0',-Math.PI/2)}
+ else{sofa(lx-1.7,lz+.1,2.2,'#6a3fb0',-Math.PI/2);sofa(lx+1.7,lz+.1,2.2,'#6a3fb0',Math.PI/2);table(lx,lz+.1,true)}
  // ---- snack bar along the left wall (L3+) ----
  if(lv>=3){const sx=-W/2+.55,sz=zF+2.1;g.add(mesh(box(.8,.95,2.6),M(neonL?'#2a2350':'#a8734a'),sx,.48,sz),mesh(box(.95,.08,2.75),M('#f4ead8'),sx+.05,.99,sz));
   const awT=canvasTex(128,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#ffffff':'#c8463a';c.fillRect(i*16,0,16,h)}});const aw=mesh(new THREE.PlaneGeometry(2.9,1.0),new THREE.MeshLambertMaterial({map:awT,side:THREE.DoubleSide}),sx+.35,2.35,sz,false);aw.rotation.set(-Math.PI/2,0,0);aw.rotation.order='YXZ';aw.rotation.y=Math.PI/2;aw.rotation.x=-1.0;g.add(aw);
@@ -3308,8 +3314,19 @@ Object.assign(H,{
 if(S.me&&S.me.cl)rebuildMe(S.me);
 bizChanged();
 setInterval(()=>{if(S.me)bizCredit()},4000);
+/* neighbors visiting a business: never on a bowling approach or in front of the attendant */
+function bizPlanInside(nb,k){const I=INT[k],v=nb.v,ez=I.D/2-.35,taken=(x,z)=>NB.some(o=>o!==nb&&o.loc===k&&o.v&&o.v.spot&&Math.hypot(o.v.spot[0]-x,o.v.spot[1]-z)<.8);
+ if(k==='bowl'){const zF=I.zF,cor=zF+3.7,cx=I.wx,lv=bizOf('bowl').lv,c=[];
+  for(const L of I.lanes){if(Math.abs(L.x-cx)<2.2)continue;c.push({p:[L.x+rnd(-.5,.5),cor+rnd(.1,.5)],face:Math.PI,via:[]});
+   if(lv>=2)for(const s of[-1,1])c.push({p:[L.x+s*.35,zF+3.0],face:Math.PI,pose:'sit',via:[[L.x+s*1.05,cor],[L.x+s*1.05,zF+3.0]]})}
+  if(lv>=3)c.push({p:[-I.W/2+2.0,zF+2.0],face:-Math.PI/2,via:[[-I.W/2+2.0,cor]]});
+  const free=c.filter(o=>!taken(o.p[0],o.p[1])),o=(free.length?free:c)[Math.floor(Math.random()*(free.length||c.length))];
+  const first=o.via.length?o.via[0][0]:o.p[0];v.pts=[[0,ez-.6],[0,cor],[first,cor],...o.via,o.p];v.out=[...o.via.slice().reverse(),[first,cor],[0,cor],[0,ez]];v.spot=o.p;v.face=o.face;if(o.pose)v.sitPose=o.pose;v.stay=rnd(25,50);return}
+ // clothing store: browse a display
+ const ds=I.disp.length?I.disp:[{x:0,z:0}],d=ds[Math.floor(Math.random()*ds.length)],cx0=0,cz0=1,dx=cx0-d.x,dz=cz0-d.z,dl=Math.hypot(dx,dz)||1,p=[d.x+dx/dl*.95,d.z+dz/dl*.95];
+ v.pts=[[0,ez-1.0],p];v.out=[[0,ez-1.0],[0,ez]];v.spot=p;v.face=Math.atan2(d.x-p[0],d.z-p[1]);v.stay=rnd(15,30)}
 
-window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
