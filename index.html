@@ -3035,7 +3035,7 @@ var woodFloor=(a,b2,ln)=>(c,w,h)=>{for(let y=0;y<h;y+=32){c.fillStyle=(y/32)%2?a
 function clothesRoom(lv){const[W,D]=bizRoomWH('clothes',lv),g=makeRoom(W,D,woodFloor('#d8b48a','#ceaa80','#a8825a'),'#f7e8ee','#d9b4c0','#a86a80',0xffe0c8);
  const obs=[],circ=[],trim=M('#fbf4ea'),wood=M('#a8734a');
  // counter + register (back right) with the clerk behind it
- const cx=W/2-2.3,cz=-D/2+1.25;g.add(mesh(box(2.6,1.0,.8),wood,cx,.5,cz),mesh(box(2.75,.08,.95),M('#f4ead8'),cx,1.04,cz),mesh(box(.5,.3,.35),M('#3f7f7a'),cx+.6,1.23,cz));obs.push({x0:cx-1.4,x1:cx+1.4,z0:-D/2,z1:cz+.5});
+ const cx=W/2-2.3,cz=-D/2+1.25;g.add(mesh(box(2.6,.62,.8),wood,cx,.31,cz),mesh(box(2.75,.08,.95),M('#f4ead8'),cx,.66,cz),mesh(box(.42,.24,.3),M('#3f7f7a'),cx+.8,.82,cz));obs.push({x0:cx-1.4-.35,x1:cx+1.4+.35,z0:-D/2,z1:cz+.5+.35});
  for(const x of[-W/2+.8,W/2-.8]){const f=makePlant(x<0?'fiddle':'monstera');f.position.set(x,0,D/2-1.2);g.add(f);circ.push({x,z:D/2-1.2,r:.45})}
  backWin(g,-W/4,D);
  if(lv>=2){const fr=new THREE.Group();fr.add(mesh(box(1.0,2.0,.08),M('#d9a441'),0,1.2,0),mesh(box(.86,1.86,.02),new THREE.MeshLambertMaterial({color:'#cfe2ea',emissive:'#203038'}),0,1.2,.05));fr.position.set(-W/2+.06,0,-D/2+2.0);fr.rotation.y=Math.PI/2;g.add(fr)}
