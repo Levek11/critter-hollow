@@ -2399,7 +2399,7 @@ function doorFace(k){if(k==='home')return myHouse.userData.dface;if(BIZ_KEYS.inc
  return{x:HALLP.x,z:HALLP.z+3.55+.1,w:1.3,h:2.1}}
 const doorRigOf=k=>k==='home'?myHouse.userData.rig:DOORRIG[k];
 let doorFx=null,doorCam=null;
-function openDoorFx(k,dur=.6){const r=doorRigOf(k);if(doorFx&&doorFx.r!==r)closeDoorFx(true);doorFx={r,t:doorFx?doorFx.t:0,open:1,dur};r.glow.visible=true;return doorFace(k)}
+function openDoorFx(k,dur=.6){const r=doorRigOf(k);if(doorFx&&doorFx.r!==r)closeDoorFx(true);doorFx={r,t:doorFx?doorFx.t:(rigAnim.get(r)?rigAnim.get(r).t:0),open:1,dur};r.glow.visible=true;return doorFace(k)}
 function rigPose(r,e){if(r.hinge.userData.pose)r.hinge.userData.pose(e);else r.hinge.rotation.y=-e*1.85}
 function closeDoorFx(now){if(!doorFx)return;if(now){rigPose(doorFx.r,0);doorFx.r.glow.visible=false;doorFx=null}else doorFx.open=0}
 function doorFxTick(dt){if(!doorFx)return;const d=doorFx;d.t=clamp(d.t+(d.open?dt:-dt*1.3)/d.dur,0,1);const e=d.open?1-Math.pow(1-d.t,2.2):d.t*d.t*(3-2*d.t);rigPose(d.r,e);
@@ -3303,7 +3303,7 @@ if(S.me&&S.me.cl)rebuildMe(S.me);
 bizChanged();
 setInterval(()=>{if(S.me)bizCredit()},4000);
 
-window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
