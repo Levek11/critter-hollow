@@ -2617,8 +2617,12 @@ function update(dt,T){
   // conversation camera: ease in and swing to the side so both faces are framed
   talkCam.g.getWorldPosition(_tv);const sx=_tv.x,sz=_tv.z,dx=sx-me.x,dz=sz-me.z,d=Math.max(.6,Math.hypot(dx,dz)),ax=dx/d,az=dz/d;
   let nx=az,nz=-ax;if(nz<0){nx=-nx;nz=-nz}const P=innerWidth<innerHeight,mx=(sx+me.x)/2,mz=(sz+me.z)/2,far=(P?8:4)+d*(P?1.6:.5),ty=loc==='town'?groundY(mx,mz):0;
-  const th=.8,cx=nx*Math.cos(th)-ax*Math.sin(th),cz=nz*Math.cos(th)-az*Math.sin(th),fx=me.x+ax*d*.62,fz=me.z+az*d*.62;  // over your shoulder, angled toward the speaker
-  camT.set(fx,ty+(P?.45:.8),fz);camP.set(fx+cx*far,ty+(P?3.4:2.2),fz+cz*far);
+  const th=.8,fx=me.x+ax*d*.62,fz=me.z+az*d*.62;  // over your shoulder, angled toward the speaker
+  // indoors, swing to whichever side keeps the camera off the walls (and pull in if both sides are tight)
+  const RW=INT[loc]?[INT[loc].W,INT[loc].D]:loc==='home'?homeDims():null,side=(sx2,sz2)=>{const cx=sx2*Math.cos(th)-ax*Math.sin(th),cz=sz2*Math.cos(th)-az*Math.sin(th);let f=far,ex=0;
+   if(RW){const hw=RW[0]/2-.35,hd=RW[1]/2-.35;let k=1;const px=fx+cx*far,pz=fz+cz*far;if(Math.abs(px)>hw)k=Math.min(k,(hw*Math.sign(px)-fx)/(cx*far));if(pz<-hd)k=Math.min(k,(-hd-fz)/(cz*far));k=Math.max(0,k);ex=1-k;f=Math.max(Math.min(far,2.2),far*k)}return{cx,cz,f,ex}};
+  let A=side(nx,nz);if(RW){const B=side(-nx,-nz);if(B.ex<A.ex-.05)A=B}
+  const fr=A.f/far;camT.set(fx,ty+(P?.45:.8),fz);camP.set(fx+A.cx*A.f,ty+(P?3.4:2.2)*Math.max(.7,fr),fz+A.cz*A.f);
   {let r=Math.atan2(dx,dz)-me.rot;r=Math.atan2(Math.sin(r),Math.cos(r));me.rot+=r*Math.min(1,dt*8)}
   // too close? take a small step back to a comfortable talking distance
   if(d<1.45){const st=Math.min(1.45-d,dt*2.2),nx2=me.x-ax*st,nz2=me.z-az*st;if(!blocked(nx2,nz2)&&!(loc==='town'&&waterType(nx2,nz2))){me.x=nx2;me.z=nz2;me.phase+=dt*10}}}
