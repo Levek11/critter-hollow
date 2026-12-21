@@ -2518,10 +2518,11 @@ function npcDoorTick(nb,dt){const d=nb.dr;d.t+=dt;const f=doorFace(d.k),r=doorRi
 function startDoorIn(nb){const k=nb.v.k;nb.dr={phase:'in',k,t:0};rigSet(doorRigOf(k),true)}
 function leaveBuilding(nb){const k=nb.loc,D=visitDoor(k),f=doorFace(k);setNbLoc(nb,'town');nb.x=f.x;nb.z=f.z-.5;nb.rot=0;nb.dr={phase:'out',k,t:0};rigSet(doorRigOf(k),true);nb.v=null;nb.path=null;nb.tx=D.x+rnd(-1,1);nb.tz=D.z+rnd(1.2,2);nb.wait=0}
 function nbInside(nb,dt){const v=nb.v;if(!v){leaveBuilding(nb);return false}
+ if(v.stage==='bowling'&&typeof nbBowlTick==='function')return nbBowlTick(nb,dt);
  if(v.stage==='hopin'||v.stage==='hopout'){const H=v.hop,up=v.stage==='hopin';v.ht+=dt;const u=Math.min(1,v.ht/HOPD),e=u*u*(3-2*u),a=up?H.x0:H.x1,b=up?H.x1:H.x0;nb.x=a+(b-a)*e;nb.z=H.z;
   nb.hy=(up?e*SEATY:(1-e)*SEATY)+Math.sin(Math.PI*u)*.38;if(v.face!=null){let d=v.face-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10)}
   if(u>=1){nb.hy=null;if(up){v.stage='stay';nb.pose=v.sitPose}else{v.stage='walkout';v.pts=v.out.slice()}}return false}
- if(v.stage==='walkin'||v.stage==='walkout'){if(!v.pts.length){if(v.stage==='walkout'){leaveBuilding(nb);return false}if(v.hop){v.stage='hopin';v.ht=0;return false}v.stage='stay';if(v.sitPose){nb.pose=v.sitPose}if(v.face!=null)nb.rot=v.face;return false}
+ if(v.stage==='walkin'||v.stage==='walkout'){if(!v.pts.length){if(v.stage==='walkout'){leaveBuilding(nb);return false}if(v.lane!=null&&typeof nbBowlTick==='function'){v.stage='bowling';return false}if(v.hop){v.stage='hopin';v.ht=0;return false}v.stage='stay';if(v.sitPose){nb.pose=v.sitPose}if(v.face!=null)nb.rot=v.face;return false}
   const[tx,tz]=v.pts[0],dx=tx-nb.x,dz=tz-nb.z,dd=Math.hypot(dx,dz);if(dd<.06){v.pts.shift();return true}const st=Math.min(dd,1.5*dt);nb.x+=dx/dd*st;nb.z+=dz/dd*st;
   const want=Math.atan2(dx,dz);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10);return true}
  if(v.stage==='stay'){v.stay-=dt;if(v.face!=null&&!nb.talk){let d=v.face-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*6)}
@@ -3210,7 +3211,7 @@ function bizUpgrade(){const t=bizUpT;if(!t||!isOwner(t)||bizBusy)return;const b=
 var BG=null;
 const bowlFee=()=>isOwner('bowl')?BIZ_CFG.bowlFee.owner:BIZ_CFG.bowlFee.guest;
 function laneBusy(i){for(const id in Net.partners){const p=Net.partners[id];if(p&&p.loc==='bowl'&&(p.bw|0)===i+1)return true}return false}
-function freeLane(pref){const I=INT.bowl;if(pref!=null&&!laneBusy(pref))return pref;const f=I.lanes.find(L=>!laneBusy(L.i));return f?f.i:null}
+function freeLane(pref){const I=INT.bowl;if(pref!=null&&!laneBusy(pref)&&!laneNb(pref))return pref;let f=I.lanes.find(L=>!laneBusy(L.i)&&!laneNb(L.i));if(!f)f=I.lanes.find(L=>!laneBusy(L.i));return f?f.i:null}
 function partnerInAlley(){return Object.entries(Net.partners).find(([id,p])=>p&&p.loc==='bowl')}
 function bowlMenu(pref){if(BG)return;if(!bizOpenNow('bowl')){say(workerName('bowl'),[`Sorry, we're closed! We open at ${fmtH(BIZ_CFG.hours[bizOf('bowl').lv-1][0])}.`]);return}
  const lane=freeLane(pref),fee=bowlFee(),pa=partnerInAlley();
@@ -3219,7 +3220,7 @@ function bowlMenu(pref){if(BG)return;if(!bizOpenNow('bowl')){say(workerName('bow
   <button class="b big" data-a="bowlsolo" data-v="${lane}" ${lane==null||S.bells<fee?'disabled':''}>Solo bowling</button>
   <button class="b big alt" data-a="bowlduo" data-v="${lane}" ${lane==null||!pa||S.bells<fee?'disabled':''}>Two-player bowling</button>
   ${!pa?`<p class="note">For two-player bowling, your partner needs to be here at ${esc(bizName('bowl'))} too.</p>`:''}<button class="b big alt" data-a="close">Not now</button>`)}
-function bowlGo(lane,mode,players,id){const I=INT.bowl,L=I.lanes[lane];closeModal();
+function bowlGo(lane,mode,players,id){const I=INT.bowl,L=I.lanes[lane];closeModal();{const n=laneNb(lane);if(n)nbYield(n)}
  BG={lane,mode,id,players,meI:players.findIndex(p=>p.pid===MYID()),rolls:players.map(()=>[]),turn:0,thr:0,stand:Array(10).fill(1),step:'wait',u:0,ang:0,pw:0,pt:0,anim:null,seq:0,msg:'',msgT:0};
  bowlResetPins();walkTo([[L.x+(BG.meI===0||mode==='solo'?0:1.25),L.zF+(BG.meI===0||mode==='solo'?.6:1.7)]],()=>{me.rot=Math.PI;bowlTurn()},2.4);bowlUI()}
 function bowlResetPins(){const L=INT.bowl.lanes[BG.lane];L.pins.forEach((p,i)=>{p.visible=!!BG.stand[i];p.position.set(L.x+BOWL_PINS[i][0],.05,L.zHead-BOWL_PINS[i][1]);p.rotation.set(0,0,0)});L.ball.visible=false}
@@ -3320,13 +3321,37 @@ function bizPlanInside(nb,k){const I=INT[k],v=nb.v,ez=I.D/2-.35,taken=(x,z)=>NB.
   for(const L of I.lanes){if(Math.abs(L.x-cx)<2.2)continue;c.push({p:[L.x+rnd(-.5,.5),cor+rnd(.1,.5)],face:Math.PI,via:[]});
    if(lv>=2)for(const s of[-1,1])c.push({p:[L.x+s*.35,zF+3.0],face:Math.PI,pose:'sit',via:[[L.x+s*1.05,cor],[L.x+s*1.05,zF+3.0]]})}
   if(lv>=3)c.push({p:[-I.W/2+2.0,zF+2.0],face:-Math.PI/2,via:[[-I.W/2+2.0,cor]]});
+  if(lv>=2&&Math.random()<.55){const fl=I.lanes.filter(L=>!laneTaken(L.i)&&!laneNb(L.i)&&!NB.some(o=>o!==nb&&o.v&&o.v.lane===L.i));if(fl.length>1||(fl.length===1&&I.lanes.length>2)){const L=fl[Math.floor(Math.random()*fl.length)],sx=L.x+1.05;
+   v.lane=L.i;v.pts=[[0,ez-.6],[0,cor],[sx,cor],[sx,zF+2.2],[L.x,zF+1.6]];v.out=[[sx,zF+2.2],[sx,cor],[0,cor],[0,ez]];v.spot=[L.x,zF+1.6];v.face=Math.PI;v.stay=999;return}}
   const free=c.filter(o=>!taken(o.p[0],o.p[1])),o=(free.length?free:c)[Math.floor(Math.random()*(free.length||c.length))];
   const first=o.via.length?o.via[0][0]:o.p[0];v.pts=[[0,ez-.6],[0,cor],[first,cor],...o.via,o.p];v.out=[...o.via.slice().reverse(),[first,cor],[0,cor],[0,ez]];v.spot=o.p;v.face=o.face;if(o.pose)v.sitPose=o.pose;v.stay=rnd(25,50);return}
  // clothing store: browse a display
  const ds=I.disp.length?I.disp:[{x:0,z:0}],d=ds[Math.floor(Math.random()*ds.length)],cx0=0,cz0=1,dx=cx0-d.x,dz=cz0-d.z,dl=Math.hypot(dx,dz)||1,p=[d.x+dx/dl*.95,d.z+dz/dl*.95];
  v.pts=[[0,ez-1.0],p];v.out=[[0,ez-1.0],[0,ez]];v.spot=p;v.face=Math.atan2(d.x-p[0],d.z-p[1]);v.stay=rnd(15,30)}
+/* ---- neighbors bowling: they borrow a free lane (Level 2+) and always give it up when a player needs one ---- */
+function laneNb(i){return NB.find(n=>n.loc==='bowl'&&n.v&&n.v.lane===i)}
+function laneTaken(i){return laneBusy(i)||(BG&&BG.lane===i)}
+function nbLaneReset(i){const L=INT.bowl&&INT.bowl.lanes[i];if(!L)return;L.pins.forEach((p,k)=>{p.visible=true;p.position.set(L.x+BOWL_PINS[k][0],.05,L.zHead-BOWL_PINS[k][1]);p.rotation.set(0,0,0);p.userData.ft=0});L.ball.visible=false}
+function nbYield(nb){const v=nb.v;if(!v||v.lane==null)return;const i=v.lane;v.lane=null;v.b=null;nb.pose=null;if(!BG||BG.lane!==i)nbLaneReset(i);v.stage='walkout';v.pts=v.out.slice()}
+function nbBowlTick(nb,dt){const v=nb.v,I=INT.bowl;if(!I||v.lane==null){v.stage='walkout';v.pts=v.out.slice();return false}
+ const L=I.lanes[v.lane];if(!L||laneTaken(v.lane)){nbYield(nb);return false}
+ if(!v.b){v.b={fr:0,thr:0,stand:Array(10).fill(1),ph:'aim',t:0,frames:2+(Math.random()<.5?1:0),strike:0};nbLaneReset(v.lane)}
+ const B=v.b,zF=L.zF;B.t+=dt;
+ if(B.ph==='aim'){nb.pose=null;let d=Math.PI-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8);L.ball.visible=true;L.ball.position.set(nb.x+.22,.42,nb.z-.18);
+  if(B.t>rnd(1.1,2.2)){B.u=clamp(nb.x-L.x,-.55,.55);B.ph='step';B.t=0}return false}
+ if(B.ph==='step'){const tz=zF+.7;nb.z=Math.max(tz,nb.z-dt*1.6);L.ball.position.set(nb.x+.22,.38,nb.z-.2);if(nb.z<=tz+.001){const tgt=(Math.random()<.5?1:-1)*rnd(.05,.12)+rnd(-.08,.08),ang=Math.atan((tgt-B.u)/11)+rnd(-.012,.012),pw=rnd(.3,.95);
+   B.res=bowlSim(B.stand,B.u,ang,pw);B.ph='roll';B.t=0}return true}
+ if(B.ph==='roll'){const st=B.res.st,i=Math.min(st.length-1,Math.floor(B.t*60)),s=st[i],[bu,bv,gut,gone]=s.b;L.ball.visible=!gone;L.ball.position.set(L.x+bu,gut?.04:BWL.ballR+.05,zF-bv);L.ball.rotation.x-=dt*12;
+  s.p.forEach(([pu,pv,dn,da,on],k)=>{const p=L.pins[k];if(!B.stand[k])return;p.visible=!!on;p.position.set(L.x+pu,.05,zF-pv);if(dn){p.userData.ft=(p.userData.ft||0)+dt;p.rotation.order='YXZ';p.rotation.y=-da;p.rotation.x=-Math.min(1,p.userData.ft/.22)*Math.PI/2}else p.userData.ft=0});
+  if(i>=st.length-1&&B.t>st.length/60+.6){const down=B.res.down;B.stand=B.stand.map((x,k)=>x&&!down[k]?1:0);const left=B.stand.reduce((a,x)=>a+x,0);
+   if(B.thr===0&&left===0){nb.pose='cheer';B.strike++}else if(B.thr===1&&left===0)nb.pose='cheer';
+   B.thr++;if(B.thr>=2||left===0){B.fr++;B.thr=0;B.stand=Array(10).fill(1)}B.ph='back';B.t=0;L.ball.visible=false}return false}
+ if(B.ph==='back'){if(B.t<1.3&&nb.pose==='cheer')return false;nb.pose=null;const tz=zF+1.6;nb.z=Math.min(tz,nb.z+dt*1.4);let d=0-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8);
+  if(nb.z>=tz-.001){if(B.fr>=B.frames){nbYield(nb);return false}if(B.thr===0){L.pins.forEach((p,k)=>{if(!B.stand[k])return;p.visible=true;p.position.set(L.x+BOWL_PINS[k][0],.05,L.zHead-BOWL_PINS[k][1]);p.rotation.set(0,0,0);p.userData.ft=0})}
+   else L.pins.forEach((p,k)=>{if(!B.stand[k])p.visible=false});nb.x=L.x+rnd(-.35,.35);B.ph='aim';B.t=0}return true}
+ return false}
 
-window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
