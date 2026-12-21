@@ -775,7 +775,10 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(38,1,.1,220);
 const hemi=new THREE.HemisphereLight(0xffffff,0x6b8f4e,.6);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,.85);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:70});sun.shadow.bias=-.0008;
+Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:70});sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;
+/* keep the shadow map steady: follow the player in whole shadow-texel steps (no shimmering on walls as you move) */
+const SUNO=new THREE.Vector3(9,18,7),SLD=SUNO.clone().normalize(),SLR=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),SLD).normalize(),SLU=new THREE.Vector3().crossVectors(SLD,SLR),STX=40/1024,_sp=new THREE.Vector3();
+function sunFollow(x,z){_sp.set(x,0,z);const a=Math.round(_sp.dot(SLR)/STX)*STX,b=Math.round(_sp.dot(SLU)/STX)*STX,c=_sp.dot(SLD);_sp.copy(SLR).multiplyScalar(a).addScaledVector(SLU,b).addScaledVector(SLD,c);sun.target.position.copy(_sp);sun.position.copy(_sp).add(SUNO)}
 scene.add(sun,sun.target);
 scene.fog=new THREE.Fog(0x9fd7ff,45,95);
 function resize(){const cv=$('c'),w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=camera.aspect<.8?46:38;camera.updateProjectionMatrix()}
@@ -2759,7 +2762,7 @@ function update(dt,T){
  if(!camInit){camera.position.copy(camP);camInit=true}else camera.position.lerp(camP,Math.min(1,dt*6));
  camLook.lerp(camV.subVectors(camT,camP),camInit2?Math.min(1,dt*5):1);camInit2=true;
  if(creating)camera.lookAt(camT);else camera.lookAt(camera.position.x+camLook.x,camera.position.y+camLook.y,camera.position.z+camLook.z);
- sun.position.set(me.x+9,18,me.z+7);sun.target.position.set(me.x,0,me.z);
+ sunFollow(me.x,me.z);
  // fishing
  if(F.on){F.t+=dt;let y=WY+.05+Math.sin(T*3)*.02;
   if(F.state==='cast'){const cu=me.crit.ch.castU();bobber.visible=line.visible=cu>=0;
