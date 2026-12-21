@@ -2579,7 +2579,7 @@ function fitRoomCam(W,D){const key=[W,D,camera.aspect.toFixed(3)].join(',');if(f
  for(let it=0;it<4;it++){let lo=2,hi=80;for(let k=0;k<30;k++){const m=(lo+hi)/2,b=box(m);const fit=Math.max(b.x1,-b.x0)<=side&&(b.y1-b.y0)<=top-bot;if(fit)hi=m;else lo=m}
   const b=box(hi);best=hi;const shift=((b.y1+b.y0)/2-(top+bot)/2);const up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);T.addScaledVector(up,shift*hi*Math.tan(cam.fov*Math.PI/360));}
  const r={t:T.clone(),p:T.clone().addScaledVector(dir,best*(innerWidth>innerHeight?.846:1))};return fitCache[key]=r}
-let last=performance.now(),saveT=0,camInit=false,warnH=0,warnE=0;const camT=new THREE.Vector3(),camP=new THREE.Vector3(),tip=new THREE.Vector3();
+const _hd=new THREE.Vector3();let last=performance.now(),saveT=0,camInit=false,warnH=0,warnE=0;const camT=new THREE.Vector3(),camP=new THREE.Vector3(),tip=new THREE.Vector3();
 /* simple town navigation grid + A* so neighbors can find their way around buildings and over bridges */
 var NAV=null;const NR=.625,NO=-32.5,NN=106;
 function navFree(x,z){if(x<-CLW+1.4||x>CLW-1.4||z<-CLX+1.4||z>SHORE-.7)return false;if(!onBridge(x,z))for(const[a,b]of[[0,0],[.45,0],[-.45,0],[0,.45],[0,-.45]])if(waterType(x+a,z+b))return false;
@@ -2753,7 +2753,10 @@ function update(dt,T){
   {let r=Math.atan2(dx,dz)-me.rot;r=Math.atan2(Math.sin(r),Math.cos(r));me.rot+=r*Math.min(1,dt*8)}
   // too close? take a small step back to a comfortable talking distance
   if(d<1.45){const st=Math.min(1.45-d,dt*2.2),nx2=me.x-ax*st,nz2=me.z-az*st;if(!blocked(nx2,nz2)&&!(loc==='town'&&waterType(nx2,nz2))){me.x=nx2;me.z=nz2;me.phase+=dt*10}}}
- else if(loc==='home'){const f=fitRoomCam(...homeDims());camT.copy(f.t);camP.copy(f.p)}
+ else if(loc==='home'){const[HW,HD]=homeDims(),f=fitRoomCam(HW,HD),fd=f.p.distanceTo(f.t),PC=20;
+  /* portrait: don't shrink big houses to fit the screen; stay at a playable zoom and follow the character */
+  if(innerWidth<innerHeight&&fd>PC){const dir=_hd.copy(f.p).sub(f.t).normalize(),tx=clamp(me.x,-Math.max(0,HW/2-2.4),Math.max(0,HW/2-2.4)),tz=clamp(me.z-.4,-HD/2+2.2,Math.max(-HD/2+2.2,HD/2-2.6));camT.set(tx,f.t.y,tz);camP.copy(camT).addScaledVector(dir,PC)}
+  else{camT.copy(f.t);camP.copy(f.p)}}
  else if(doorCam&&loc==='town'){const P=innerWidth>innerHeight;const q=doorCam.h/1.75;camT.set(doorCam.x,1.0*q,doorCam.z+.4);camP.set(doorCam.x,(P?4.2:5.0)*q,doorCam.z+(P?6.0:8.0)*q*q)}
  else if(meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine){const f=meal.st.s<0,P=innerWidth>innerHeight;camT.set(me.x*.85,.65,me.z+(f?.4:-.3));camP.set(me.x*.85,P?4.1:4.6,me.z+(f?(P?5.6:7.0):4.6))}
  else if(INT[loc]&&INT[loc].follow){const L=innerWidth>innerHeight;camT.set(me.x,.6,me.z-(L?1:2.6));camP.set(me.x,L?7.4:8.4,me.z+(L?8.6:11))}
@@ -3659,7 +3662,7 @@ function standbyUpdate(apply){if(SB){SB.q.push(apply);return}
  setTimeout(()=>{el.classList.add('black');setTimeout(()=>{for(const f of SB.q){try{f()}catch(e){console.error(e)}}SB.q=[];
    setTimeout(()=>{el.classList.remove('black','show');setTimeout(()=>{el.remove();cine=null;document.body.classList.remove('cutscene');SB=null},520)},1000)},520)},900)}
 
-window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
+window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
 </body>
