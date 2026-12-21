@@ -129,6 +129,11 @@ body.bowling #joyzone,body.bowling #joy,body.bowling #acts{visibility:hidden}
 body.showoff #joyzone,body.showoff #joy,body.showoff #acts{visibility:hidden}
 .fishimg{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;pointer-events:none;box-sizing:border-box}.bgSlot .fishimg{width:80%;height:80%;margin:auto}
 .ctTile b{font-size:12.5px;line-height:1.15;text-align:center}.ctTile .ci{width:42px;height:42px}
+body.cutscene #joyzone,body.cutscene #joy,body.cutscene #acts{visibility:hidden}
+#cutBanner{position:fixed;left:50%;bottom:calc(12% + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff8ea;border:3px solid #e0b04a;border-radius:22px;padding:14px 28px 10px;text-align:center;z-index:60;box-shadow:0 8px 24px rgba(60,40,10,.25);animation:cbIn .45s cubic-bezier(.2,1.4,.4,1);min-width:240px;font-family:inherit}
+#cutBanner b{display:block;font-size:24px;color:#5a3a1a}#cutBanner span{display:block;font-size:16px;color:#8a6a3a;margin-top:2px}#cutBanner small{display:block;font-size:11px;color:#b09a7a;margin-top:6px}
+#cutBanner .cbStar{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:34px;color:#f2b632;text-shadow:0 2px 0 #c88a1a}
+@keyframes cbIn{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
@@ -2568,7 +2573,7 @@ function update(dt,T){
  if(loc==='home'&&!homeGo){const[W,D]=homeDims();if(Math.abs(me.x)>W/2-.05&&Math.abs(me.z-DOORZ(D))<.6){homeGo=1;setTimeout(()=>homeGo=0,1800);goHomeRoom(homeRoom!=='living'?'living':me.x<0?'left':'right')}}
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed,me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
- doorFxTick(dt);rigTick(dt);autoDoorTick();if(BG){bowlKeys(dt);bowlAnimTick(dt);if(BG&&BG.msgT>0){BG.msgT-=dt;if(BG.msgT<=0)bowlUI()}}mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
+ doorFxTick(dt);rigTick(dt);autoDoorTick();cutTick(dt);if(BG){bowlKeys(dt);bowlAnimTick(dt);if(BG&&BG.msgT>0){BG.msgT-=dt;if(BG.msgT<=0)bowlUI()}}mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
  c.set(SHOW&&SHOW.phase!=='fly'?'showoff':(typeof BG!=='undefined'&&BG&&BG.sitting)?'sit':creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?(meal.hop?'idle':meal.pose):F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?(meal.hopY!=null?meal.hopY:SEATY):groundY(me.x,me.z);
  const sl=asleep();
  updateMayor(dt,T);
@@ -2610,7 +2615,8 @@ function update(dt,T){
  // camera
  typeTick(dt);if(talkCam&&$('dlg').classList.contains('hide')&&!['talk','bag','shopitem'].includes(modalKind))talkCam=null;
  talkOcclude(dt,!!(talkCam&&talkCam.g&&talkCam.g.parent&&camInit));
- if(BG&&!BG.hold&&BG.step!=='wait'&&loc==='bowl'&&INT.bowl){const Ln=INT.bowl.lanes[BG.lane],P=innerWidth<innerHeight,bv=BG.anim?BG.anim.res.st[Math.min(BG.anim.res.st.length-1,Math.floor(BG.anim.t*60))].b[1]:0,f=clamp((bv-2)/7,0,1);camT.set(Ln.x,0,Ln.zF-(P?7.5:8)-f*2.5);camP.set(Ln.x,(P?4.4:3.7)-f*1.5,Ln.zF+(P?6.4:4.3)-f*6.5)}
+ if(CUTS){cutCam()}
+ else if(BG&&!BG.hold&&BG.step!=='wait'&&loc==='bowl'&&INT.bowl){const Ln=INT.bowl.lanes[BG.lane],P=innerWidth<innerHeight,bv=BG.anim?BG.anim.res.st[Math.min(BG.anim.res.st.length-1,Math.floor(BG.anim.t*60))].b[1]:0,f=clamp((bv-2)/7,0,1);camT.set(Ln.x,0,Ln.zF-(P?7.5:8)-f*2.5);camP.set(Ln.x,(P?4.4:3.7)-f*1.5,Ln.zF+(P?6.4:4.3)-f*6.5)}
  else if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L,L?.5:-.9,me.z);camP.set(me.x+L,L?1.6:2.6,me.z+(L?5.2:6.8))}
  else if(SHOW&&SHOW.phase!=='fly'){const P=innerWidth<innerHeight,gy=loc==='town'?groundY(me.x,me.z):0;camT.set(me.x,gy+(P?.35:.25),me.z);camP.set(me.x,gy+(P?1.9:1.25),me.z+(P?7.4:4.6))}
  else if(talkCam&&talkCam.g&&talkCam.g.parent&&(!$('dlg').classList.contains('hide')||['talk','bag','shopitem'].includes(modalKind))&&!meal&&!doorFx){
@@ -3192,11 +3198,11 @@ function openBizConfirm(){const{t,name}=bizDraft,c=BIZ_CFG.cost[0];
   <p class="note"><b>This is permanent.</b> Once it's open, you can't change which business you own or its name, and you can't sell it.</p>
   <div class="tabs"><button class="b" data-a="bizbuy" ${S.bells<c?'disabled':''}>Open it!</button><button class="b alt" data-a="bizrename">Go back</button></div>`)}
 var bizBusy=false;
-function bizBuy(){if(bizBusy||!bizDraft)return;const{t,name}=bizDraft,c=BIZ_CFG.cost[0];if(S.bells<c||(!BIZ_CFG.multiOwn&&myBizType())||bizOf(t))return;bizBusy=true;const w=pickWorker(t),me0=MYID();
+function bizBuy(){if(bizBusy||!bizDraft)return;const{t,name}=bizDraft,c=BIZ_CFG.cost[0];if(S.bells<c||(!BIZ_CFG.multiOwn&&myBizType())||bizOf(t))return;bizBusy=true;const w=pickWorker(t),me0=MYID(),pr=plotRect(t),oldTrees=trees.filter(tr=>inRect(pr,tr.x,tr.z,.6)).map(tr=>tr.g);
  bizWrite(t,cur=>{if(cur&&cur.own)return;return{own:me0,on:S.me.name,name,lv:1,plv:1,earn:BIZ_CFG.profit[0],last:S.day,w,at:S.day}}).then(ok=>{bizBusy=false;
   if(!ok){toast('Someone just opened that business.');openBizList();return}if(S.bells<c){toast('Not enough bells.');return}
-  addBells(-c);sfx('yay');save();hud();bizChanged();closeModal();bizDraft=null;
-  say(MAYOR,[`Congratulations! ${name} is open for business!`,`It's built and ready on its own plot. ${ROSTER[w].name} will run it for you.`,`It earns ${BIZ_CFG.profit[0].toLocaleString()} bells every day you play, starting today. Visit ${ROSTER[w].name} there to collect your earnings.`])})}
+  addBells(-c);save();hud();bizChanged();closeModal();bizDraft=null;
+  bizCutscene(t,null,oldTrees,[`${name} is open!`,`${BIZ_TYPES[t].n} · Level 1`],()=>say(MAYOR,[`Congratulations! ${name} is open for business!`,`It's built and ready on its own plot. ${ROSTER[w].name} will run it for you.`,`It earns ${BIZ_CFG.profit[0].toLocaleString()} bells every day you play, starting today. Visit ${ROSTER[w].name} there to collect your earnings.`]))})}
 var bizUpT=null;
 function openBizUpgrade(pick){const own=myBizTypes();if(!own.length)return;if(!pick&&own.length>1){bizUpT=null;openModal('bizup',`<h2>Upgrade a business</h2><p class="sub">Which one?</p>`+own.map(t=>{const b=bizOf(t);return`<button class="b big" data-a="bizupsel" data-v="${t}">${esc(b.name)} · ${esc(BIZ_TYPES[t].n)} · Level ${b.lv}</button>`}).join('')+`<button class="b big alt" data-a="bizback">Back</button>`);return}
  const t=pick||own[0];bizUpT=t;const b=bizOf(t),T=BIZ_TYPES[t];
@@ -3207,9 +3213,10 @@ function openBizUpgrade(pick){const own=myBizTypes();if(!own.length)return;if(!p
   <p class="note">New: ${esc(T.feat[nx-1])}${nx===5?' · open 24 hours':''}. The new building opens right away. The higher daily profit starts tomorrow.</p>
   <p class="bizfacts"><span>Cost <b>${c.toLocaleString()}</b> bells</span><span>You have <b>${S.bells.toLocaleString()}</b></span></p>
   <div class="tabs"><button class="b" data-a="bizupgo" ${S.bells<c?'disabled':''}>${S.bells<c?'Not enough bells':'Upgrade'}</button><button class="b alt" data-a="bizback">Cancel</button></div>`)}
-function bizUpgrade(){const t=bizUpT;if(!t||!isOwner(t)||bizBusy)return;const b=bizOf(t),lv=b.lv,c=BIZ_CFG.cost[lv];if(lv>=5||S.bells<c)return;bizBusy=true;
+function bizUpgrade(){const t=bizUpT;if(!t||!isOwner(t)||bizBusy)return;const b=bizOf(t),lv=b.lv,c=BIZ_CFG.cost[lv];if(lv>=5||S.bells<c)return;bizBusy=true;const oldOut=BZX[t]&&BZX[t].out;
  bizWrite(t,cur=>{if(!cur||cur.own!==MYID()||cur.lv!==lv)return;cur.lv=lv+1;return cur}).then(ok=>{bizBusy=false;if(!ok){toast("Couldn't upgrade right now. Try again.");return}
-  addBells(-c);sfx('yay');save();hud();bizChanged();closeModal();say(MAYOR,[`All done! ${b.name} is now Level ${lv+1}.`,lv+1===5?'It never closes now, and it earns its new profit starting tomorrow.':'Go take a look! The higher daily profit starts tomorrow.'])})}
+  addBells(-c);save();hud();bizChanged();closeModal();const nw=BZX[t]&&BZX[t].out;
+  bizCutscene(t,oldOut&&oldOut!==nw?oldOut:null,[],[`${b.name}`,`Upgraded to Level ${lv+1}!`],()=>say(MAYOR,[`All done! ${b.name} is now Level ${lv+1}.`,lv+1===5?'It never closes now, and it earns its new profit starting tomorrow.':'Go take a look! The higher daily profit starts tomorrow.']))})}
 
 /* ---------- bowling game ---------- */
 var BG=null;
@@ -3364,6 +3371,32 @@ function nbBowlTick(nb,dt){const v=nb.v,I=INT.bowl;if(!I||v.lane==null){v.stage=
   if(nb.z>=tz-.001){if(B.fr>=B.frames){nbYield(nb);return false}if(B.thr===0){L.pins.forEach((p,k)=>{if(!B.stand[k])return;p.visible=true;p.position.set(L.x+BOWL_PINS[k][0],.05,L.zHead-BOWL_PINS[k][1]);p.rotation.set(0,0,0);p.userData.ft=0})}
    else L.pins.forEach((p,k)=>{if(!B.stand[k])p.visible=false});nb.x=L.x+rnd(-.35,.35);B.ph='aim';B.t=0}return true}
  return false}
+/* ---- build / upgrade cutscene: the plot transforms in front of you ---- */
+var CUTS=null;
+function cutCam(){const C=CUTS,p=BIZPLOT[C.t],P=innerWidth<innerHeight,k=Math.min(1,C.time/5.5),dist=(P?11.5:8.6)-k*1.3,FZ=p.z+p.d/2;
+ camT.set(p.x,P?2.2:1.7,FZ-2.2);camP.set(p.x+1.6,P?5.2:3.9,FZ+dist);CZ.value=FZ}
+function bizCutscene(t,oldOut,oldTrees,banner,done){const nw=BZX[t]&&BZX[t].out;if(!nw){done&&done();return}
+ const saved={cine};cine={pts:[],wait:1e9,cb:null};document.body.classList.add('cutscene');closeModal();
+ iris(true,charPt,()=>{town.visible=true;for(const k in INT)INT[k].g.visible=false;home.visible=false;me.crit.g.visible=false;sun.castShadow=true;
+  if(oldOut){oldOut.scale.set(1,1,1);oldOut.position.y=0;town.add(oldOut)}for(const g of oldTrees){g.visible=true;g.scale.setScalar(1)}
+  nw.scale.set(1,.001,1);nw.visible=false;CUTS={t,time:0,nw,oldOut,oldTrees,banner,puffs:[],done,saved,shown:false,fx:[]};camInit=false;
+  iris(false,()=>({x:innerWidth/2,y:innerHeight/2}))},520)}
+function cutTick(dt){if(!CUTS)return;const C=CUTS,p=BIZPLOT[C.t],FZ=p.z+p.d/2;C.time+=dt;const T=C.time;
+ // 1.4s: dust bursts and the old building/tree shakes and sinks away
+ if(T>1.4&&!C.burst){C.burst=1;sfx('pop');buzz(40);const dm=new THREE.MeshLambertMaterial({color:'#ffffff',emissive:'#d8d0c4',emissiveIntensity:.55,transparent:true,opacity:.9});
+  for(let i=0;i<26;i++){const s=new THREE.Mesh(sph(.6,10,8),dm.clone()),a=Math.random()*Math.PI*2,r=Math.random()*p.w*.45;s.position.set(p.x+Math.cos(a)*r,.4+Math.random()*1.2,p.z+Math.sin(a)*r*p.d/p.w);s.userData.v=[Math.cos(a)*1.4,1.2+Math.random()*1.6,Math.sin(a)*1.4];s.userData.s0=.6+Math.random()*.9;town.add(s);C.puffs.push(s)}}
+ if(T>1.4&&T<2.6){const e=(T-1.4)/1.2,shake=Math.sin(T*60)*.06*(1-e);if(C.oldOut){C.oldOut.scale.y=Math.max(.001,1-e*e);C.oldOut.position.x=shake}for(const g of C.oldTrees){g.scale.setScalar(Math.max(.001,1-e*e))}}
+ if(T>=2.6&&!C.gone){C.gone=1;if(C.oldOut)town.remove(C.oldOut);for(const g of C.oldTrees)g.visible=false}
+ for(const s of C.puffs){const v=s.userData.v;s.position.x+=v[0]*dt;s.position.y+=v[1]*dt;s.position.z+=v[2]*dt;v[1]*=.97;const life=(T-1.4)/2.6;s.scale.setScalar(s.userData.s0*(1+life*1.6));s.material.opacity=Math.max(0,.9*(1-life))}
+ // 2.3s: the new building grows up with a little bounce, sparkles fall
+ if(T>2.3){C.nw.visible=true;const e=Math.min(1,(T-2.3)/1.3),b=e<1?1-Math.pow(1-e,3)+Math.sin(e*Math.PI)*.12:1;C.nw.scale.set(.9+.1*Math.min(1,e*1.4),Math.max(.001,b),.9+.1*Math.min(1,e*1.4));
+  if(!C.sparked){C.sparked=1;sfx('yay');const cols=['#ffd24a','#ff7ad9','#5fd0ff','#7aff9a','#ffffff'];for(let i=0;i<70;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.16,.16),new THREE.MeshBasicMaterial({color:cols[i%5],side:THREE.DoubleSide,transparent:true}));m.position.set(p.x+(Math.random()-.5)*p.w*1.1,4+Math.random()*3,p.z+p.d/2+(Math.random()-.2)*2.5);m.userData.v=[(Math.random()-.5)*.8,-(1+Math.random()*1.2),(Math.random()-.5)*.6];m.userData.r=[Math.random()*6,Math.random()*6];town.add(m);C.fx.push(m)}}}
+ for(const m of C.fx){const v=m.userData.v;m.position.x+=v[0]*dt;m.position.y+=v[1]*dt;m.position.z+=v[2]*dt;m.rotation.x+=m.userData.r[0]*dt;m.rotation.y+=m.userData.r[1]*dt;if(T>5.2)m.material.opacity=Math.max(0,1-(T-5.2)/.6)}
+ if(T>3.4&&!C.shown){C.shown=1;const el=document.createElement('div');el.id='cutBanner';el.innerHTML=`<div class="cbStar">★</div><b>${esc(C.banner[0])}</b><span>${esc(C.banner[1])}</span><small>Tap to continue</small>`;document.body.appendChild(el);el.addEventListener('pointerdown',()=>{if(CUTS&&CUTS.time>3.8)CUTS.time=Math.max(CUTS.time,7.2)})}
+ if(T>7.2&&!C.ending){C.ending=1;iris(true,()=>({x:innerWidth/2,y:innerHeight/2}),()=>cutEnd(),520)}}
+function cutEnd(){const C=CUTS;if(!C)return;CUTS=null;for(const s of C.puffs){town.remove(s);s.material.dispose()}for(const m of C.fx){town.remove(m);m.geometry.dispose();m.material.dispose()}
+ if(C.oldOut&&C.oldOut.parent)town.remove(C.oldOut);for(const g of C.oldTrees)g.visible=false;C.nw.scale.set(1,1,1);C.nw.visible=true;
+ const el=$('cutBanner');if(el)el.remove();document.body.classList.remove('cutscene');me.crit.g.visible=true;cine=null;applyLoc();camInit=false;iris(false,charPt);setTimeout(()=>C.done&&C.done(),350)}
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
