@@ -94,7 +94,8 @@ box(16.2,.18,12.2,M('#c9bba3'),0,-.1,0,LV[1]).visible=true;LV[1].children[LV[1].
 {const sl=LV[1].children[LV[1].children.length-1];LV[1].remove(sl);const sm=M('#c9bba3');const pcs=[[-8.1,ST.x0,-6.1,6.1],[ST.x1,8.1,-6.1,6.1],[ST.x0,ST.x1,-6.1,ST.zb],[ST.x0,ST.x1,ST.zt,6.1]];for(const[a,b,c,d]of pcs)box(b-a,.16,d-c,sm,(a+b)/2,-.09,(c+d)/2,LV[1])}
 // walls
 const WSEG=[],wallIn=M('#f3ead6'),wallTop=M('#8a6a4a'),wallOut=M('#e2d4b8');
-for(const[l,x0,z0,x1,z1,gaps]of WALLS){cur=LV[l];const hor=z0===z1,a0=hor?x0:z0,a1=hor?x1:z1,cuts=[[a0,a0]];for(const g of gaps)cuts.push(g);cuts.push([a1,a1]);cuts.sort((p,q)=>p[0]-q[0]);
+for(const[l,x0,z0,x1,z1,gaps]of WALLS){cur=LV[l];const hor=z0===z1,a0=hor?x0:z0,a1=hor?x1:z1,cuts=[[a0,a0]];for(const g of gaps)cuts.push(g);cuts.push([a1,a1]);
+ const corner=new Set();for(const r of ROOMS)if(r.l===l)for(const c of hor?[r.x0,r.x1]:[r.z0,r.z1])if(c>a0+.01&&c<a1-.01&&!gaps.some(([a,b])=>c>a-.01&&c<b+.01))corner.add(c);for(const c of corner)cuts.push([c,c]);cuts.sort((p,q)=>p[0]-q[0]);
  for(let i=0;i<cuts.length-1;i++){const s=cuts[i][1],e=cuts[i+1][0];if(e-s<.05)continue;const L=e-s,mx=hor?(s+e)/2:x0,mz=hor?z0:(s+e)/2;
   const ext=Math.abs(x0)===8&&!hor||Math.abs(z0)===6&&hor;const m=new THREE.Mesh(new THREE.BoxGeometry(hor?L+WT:WT,1,hor?WT:L+WT),ext?[wallOut,wallOut,wallTop,wallOut,wallOut,wallOut]:[wallIn,wallIn,wallTop,wallIn,wallIn,wallIn]);
   m.castShadow=m.receiveShadow=true;m.position.set(mx,WH/2,mz);m.scale.y=WH;cur.add(m);WSEG.push({l,m,hor,x:mx,z:mz,L,ext,h:WH,box:hor?{x0:s-WT/2,x1:e+WT/2,z0:z0-WT/2,z1:z0+WT/2}:{x0:x0-WT/2,x1:x0+WT/2,z0:s-WT/2,z1:e+WT/2}})}
@@ -184,7 +185,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   if(s.l===0&&showL===1)h=s.lintel?0:WH;
   else if(mode==='cut')h=s.lintel?0:.75;
   else if(mode==='smart'){const front=s.hor?s.z>me.z-.2:(s.z>me.z+.6);const nearCol=!s.hor&&Math.abs(s.x-me.x)<6;if(s.hor&&front)h=s.lintel?0:.75;else if(!s.hor&&front&&nearCol)h=s.lintel?0:.75}
-  else if(mode==='room'&&curRoom){const r=curRoom,inside=s.x>=r.x0-.15&&s.x<=r.x1+.15&&s.z>=r.z0-.15&&s.z<=r.z1+.15;const frontWall=s.hor&&Math.abs(s.z-r.z1)<.2;if(!inside)h=s.lintel?0:.75;else if(frontWall||(!s.hor&&s.z>r.z1-.2))h=s.lintel?0:.75}
+  else if(mode==='room'&&curRoom){const r=curRoom,onEdge=s.l===r.l&&(s.hor?(Math.abs(s.z-r.z0)<.15||Math.abs(s.z-r.z1)<.15)&&s.x>r.x0-.05&&s.x<r.x1+.05:(Math.abs(s.x-r.x0)<.15||Math.abs(s.x-r.x1)<.15)&&s.z>r.z0-.05&&s.z<r.z1+.05),front=s.hor&&Math.abs(s.z-r.z1)<.15;if(!onEdge||front)h=s.lintel?0:.75}
   if(s.lintel){s.m.visible=h>.5}else{s.h+=(h-s.h)*Math.min(1,dt*8);s.m.scale.y=s.h;s.m.position.y=s.h/2}}
  for(const w of WINS)w.visible=!w.userData.seg||w.userData.seg.h>1.9;
  for(const r of ROOMS){const on=mode!=='room'||r===curRoom;const tgt=on?1:.35;for(const m of r.mats){m.color.r+=(tgt-m.color.r)*Math.min(1,dt*6);m.color.g=m.color.b=m.color.r}}
