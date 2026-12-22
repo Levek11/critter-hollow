@@ -185,7 +185,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   if(s.l===0&&showL===1)h=s.lintel?0:WH;
   else if(mode==='cut')h=s.lintel?0:.75;
   else if(mode==='smart'){const front=s.hor?s.z>me.z-.2:(s.z>me.z+.6);const nearCol=!s.hor&&Math.abs(s.x-me.x)<6;if(s.hor&&front)h=s.lintel?0:.75;else if(!s.hor&&front&&nearCol)h=s.lintel?0:.75}
-  else if(mode==='room'&&curRoom){const r=curRoom,onEdge=s.l===r.l&&(s.hor?(Math.abs(s.z-r.z0)<.15||Math.abs(s.z-r.z1)<.15)&&s.x>r.x0-.05&&s.x<r.x1+.05:(Math.abs(s.x-r.x0)<.15||Math.abs(s.x-r.x1)<.15)&&s.z>r.z0-.05&&s.z<r.z1+.05),front=s.hor&&Math.abs(s.z-r.z1)<.15;if(!onEdge||front)h=s.lintel?0:.75}
+  else if(mode==='room'&&curRoom){const r=curRoom,onEdge=s.l===r.l&&(s.hor?(Math.abs(s.z-r.z0)<.15||Math.abs(s.z-r.z1)<.15)&&s.x>r.x0-.05&&s.x<r.x1+.05:(Math.abs(s.x-r.x0)<.15||Math.abs(s.x-r.x1)<.15)&&s.z>r.z0-.05&&s.z<r.z1+.05),front=s.hor&&Math.abs(s.z-r.z1)<.15;if(onEdge&&front)h=s.lintel?0:.75}
   if(s.lintel){s.m.visible=h>.5}else{s.h+=(h-s.h)*Math.min(1,dt*8);s.m.scale.y=s.h;s.m.position.y=s.h/2}}
  for(const w of WINS)w.visible=!w.userData.seg||w.userData.seg.h>1.9;
  for(const r of ROOMS){const on=mode!=='room'||r===curRoom;const tgt=on?1:.35;for(const m of r.mats){m.color.r+=(tgt-m.color.r)*Math.min(1,dt*6);m.color.g=m.color.b=m.color.r}}
