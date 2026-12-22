@@ -147,6 +147,29 @@ body.inlab #labRoom{display:block;position:fixed;left:50%;transform:translateX(-
 body.inlab #labExit{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);border:0;border-radius:14px;padding:8px 14px;background:rgba(255,246,224,.92);font:600 14px Fredoka,sans-serif;color:#4a3a2a;z-index:20;box-shadow:0 3px 8px rgba(0,0,0,.25)}
 @media (orientation:landscape){body.inlab #labRoom{top:calc(env(safe-area-inset-top) + 64px)}}
 
+/* floor plan editor */
+.labTile.mine{padding:6px;gap:6px}.labTile .peGo{all:unset;cursor:pointer;display:flex;flex-direction:inherit;align-items:center;gap:6px;flex:1;min-width:0;width:100%}
+.labTile .peEd{flex:none;min-height:34px;padding:4px 14px;font-size:14px;margin:0}
+#pe{display:none;position:fixed;inset:0;z-index:80;background:#2b2520;flex-direction:column;font-family:Fredoka,Nunito,sans-serif;color:#f3e6cc;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);touch-action:manipulation}
+body.peOn #pe{display:flex}
+.peTop{display:flex;gap:8px;align-items:center;padding:8px 10px}.peTop input{flex:1;min-width:0;font:600 18px Fredoka,sans-serif;background:#3d342c;color:#fff6e0;border:2px solid #5a4b3d;border-radius:12px;padding:7px 10px}
+.peTop .b{margin:0}.peX{all:unset;width:38px;height:38px;border-radius:50%;background:#3d342c;color:#f3e6cc;text-align:center;font-size:18px;line-height:38px;cursor:pointer}
+.peRow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:0 10px 6px;flex-wrap:wrap}
+.peSeg{display:flex;background:#3d342c;border-radius:999px;padding:3px}.peSeg button{all:unset;padding:6px 12px;border-radius:999px;font:600 14px Fredoka,sans-serif;color:#cdbb9c;cursor:pointer}.peSeg button.on{background:#fff6e0;color:#4a3a2a}
+.peSize{display:flex;align-items:center;gap:4px;font-size:13px;color:#cdbb9c}.peSize button{all:unset;width:28px;height:28px;border-radius:50%;background:#3d342c;text-align:center;line-height:28px;font-size:18px;color:#fff6e0;cursor:pointer}.peSize b{min-width:20px;text-align:center;color:#fff6e0}.peSize span{margin-left:4px}
+.peCvW{flex:1;min-height:0;position:relative}#peCv{position:absolute;inset:0;touch-action:none}
+#pePanel{background:#fff6e0;color:#4a3a2a;border-radius:18px 18px 0 0;padding:10px 12px 6px;height:205px;box-sizing:border-box;overflow:auto;flex:none}@media (orientation:landscape){#pePanel{height:150px}}
+.peHint{margin:2px 0 6px;font-size:14px;line-height:1.3;opacity:.85}.peL{margin:6px 0 3px;font-size:12px;font-weight:600;opacity:.65;text-transform:uppercase;letter-spacing:.04em}
+.peChips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.peChip{all:unset;flex:none;padding:6px 11px;border-radius:999px;background:#f0e0c0;font:500 14px Fredoka,sans-serif;cursor:pointer;white-space:nowrap}.peChip.on{background:#6fae5b;color:#fff}
+.peH{display:flex;gap:6px;align-items:center}.peH input{flex:1;min-width:0;font:600 16px Fredoka,sans-serif;border:2px solid #e3cfa8;border-radius:10px;padding:6px 8px;background:#fff}.peN{flex:1;font-size:17px}
+.peSm{all:unset;flex:none;padding:7px 12px;border-radius:999px;background:#f0e0c0;font:600 14px Fredoka,sans-serif;cursor:pointer;text-align:center}.peSm.on{background:#6fae5b;color:#fff}.peSm.red{background:#f6d4cc;color:#a33}.peSm.wide{display:block;margin:6px 0 2px;width:calc(100% - 24px)}
+.peLink{all:unset;font-size:13px;color:#a33;text-decoration:underline;cursor:pointer}
+.peTools{display:flex;background:#fff6e0;border-top:1px solid #ecdcbc;padding:6px 8px 8px}.peTools button{all:unset;flex:1;text-align:center;padding:9px 0;border-radius:12px;font:600 15px Fredoka,sans-serif;color:#8a7558;cursor:pointer}.peTools button.on{background:#6fae5b;color:#fff}
+@media (orientation:landscape){#pe{display:none;grid-template-columns:1fr 330px;grid-template-rows:auto auto 1fr;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}body.peOn #pe{display:grid}
+ .peTop{grid-column:1;grid-row:1}.peRow{grid-column:1;grid-row:2}.peCvW{grid-column:1;grid-row:3}.peSide{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;min-height:0}
+ #pePanel{flex:1;height:auto!important;border-radius:0 0 0 18px}.peTools{border-radius:0}}
+.peSide{display:flex;flex-direction:column;flex:none}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -2900,7 +2923,7 @@ function netInit(){
   base.child('shopTry').on('value',x=>{const v=x.val();if(v&&v.by!==Net.pid&&DECOR[v.k]&&Math.abs(Date.now()-(v.at||0))<8000){if(loc==='shop')tryDecor(v.k,v.n||'Your partner')}else if(!v&&tryD&&tryD.remote)endTry(true)});
   base.child('shopSold').on('value',x=>{const v=x.val()||{},t=v[S.day]||{},sold=soldToday();let ch=false;for(const k in t)if(!sold.includes(k)){sold.push(k);ch=true}
    for(const d in v)if(+d<S.day-1&&Net.host)base.child('shopSold/'+d).remove();if(ch){save();if(INT.shop&&INT.shop.disp.length)stockShop()}});
-  bizNetInit(base);
+  bizNetInit(base);labNetInit(base);
   base.child('claims').on('value',x=>{Net.claims=x.val()||{};if(S.me&&S.me.c)refreshCast();if(modalKind==='creator'&&cStep===0)drawCreator()});
   setStatus();save()}).catch(e=>{Net.on=false;Net.why="Couldn't reach the town server. Check your connection and reopen the game.";setStatus()})}
 /* ---------------- start ---------------- */
@@ -4010,8 +4033,213 @@ function labDiagram(id,w=150){const P=LABPLANS[id];if(!P)return'';const lvls=[..
   s+=`<text x="${ox+P.W/2*sc}" y="${h+11}" font-size="9" text-anchor="middle" fill="#6e4a2e">${lvls.length>1?(l?'Upstairs':'Ground floor'):''}</text>`});return s+'</svg>'}
 function openLabPicker(){const lv=labPickLv,tabs=[1,2,3,4,5].map(n=>`<button class="b ${n===lv?'':'alt'} labLv" data-a="lablv" data-v="${n}">${n}</button>`).join(''),
   tiles=(LAYOUTS[lv]||[]).map((id,i)=>id?`<button class="labTile" data-a="labgo" data-v="${id}">${labDiagram(id)}<b>${esc(LABPLANS[id].n)}</b></button>`:`<div class="labTile off"><div class="labSoon">Layout ${'ABCDE'[i]}</div><b>Coming soon</b></div>`).join('');
- openModal('mlayout',`<h2>Test Layouts</h2><p class="sub">Try house floor plans without changing your real home.</p><p class="note" style="margin:6px 0 4px">House level</p><div class="labLvs">${tabs}</div><p class="note" style="margin:10px 0 4px">Choose your layout</p><div class="labTiles">${tiles}</div><button class="b big alt" data-a="mhback">Back</button>`)}
+ Object.assign(H,{penew:()=>peOpen(),peedit:v=>peOpen(v)});if(typeof peRegisterAll==='function')peRegisterAll();
+ const mine=Object.keys(S.plans||{}).sort((a,b)=>(S.plans[b].ts|0)-(S.plans[a].ts|0)).filter(id=>LABPLANS['u_'+id]).map(id=>`<div class="labTile mine"><button class="peGo" data-a="labgo" data-v="u_${id}">${labDiagram('u_'+id)}<b>${esc(LABPLANS['u_'+id].n)}</b></button><button class="b alt peEd" data-a="peedit" data-v="${id}">Edit</button></div>`).join('');
+ openModal('mlayout',`<h2>Test Layouts</h2><p class="sub">Try house floor plans without changing your real home.</p><p class="note" style="margin:6px 0 4px">House level</p><div class="labLvs">${tabs}</div><p class="note" style="margin:10px 0 4px">Choose your layout</p><div class="labTiles">${tiles}</div><p class="note" style="margin:10px 0 4px">My designs</p><div class="labTiles">${mine}<button class="labTile" data-a="penew"><div class="labSoon">+ New</div><b>Design my own</b></button></div><button class="b big alt" data-a="mhback">Back</button>`)}
 window.__LAB=()=>LAB;
+
+/* ================= Floor plan editor (Mayor → Test layouts → My designs) =================
+   Draw rooms on a grid, add doors and stairs, place furniture (or auto-furnish), then walk through it as a test layout.
+   Designs are shared by the town (towns/<code>/plans/<id>). Coordinates are game units, front of the house at +z (bottom of the screen). */
+var PE=null;
+const PE_TYPES={'Bedroom':['carpet3','#d6c3e2'],'Living Room':['wood','#efd9b0'],'Great Room':['wood2','#f0e0a8'],'Kitchen':['tile','#c9dff0'],'Dining':['wood2','#f2c9a0'],
+ 'Kitchen & Dining':['tile','#bfe0e6'],'Office':['wood','#cfe6c9'],'Library':['wood2','#e6d2b8'],'Den':['carpet','#e6cbe0'],'Loft':['wood2','#f2d9a8'],'Game Room':['carpet2','#c9e6d6'],
+ 'Entry':['tile','#e9e2d4'],'Hall':['wood','#ddd5c6'],'Landing':['wood','#ddd5c6']};
+const PE_FLOORS=[['wood','Light wood'],['wood2','Dark wood'],['tile','Tile'],['carpet','Lilac carpet'],['carpet2','Mint carpet'],['carpet3','Tan carpet']];
+const PE_COL=['#7ea6c9','#5f7fb3','#d98f8f','#e8a04a','#f2c14e','#c9a36a','#7a8fb0','#6aa86a','#9a7ab0'];
+const PE_RUGC=['#e8d6b0','#c9dff0','#c98f5e','#9a7ab0','#7a8fb0','#f2a33a','#d6c3e2'];
+const PE_ITEMS={sofa:{n:'Sofa',w:2.2,d:.9,c:1},armchair:{n:'Armchair',w:.85,d:.8,c:1},bed:{n:'Big bed',w:2.0,d:2.1,c:1},bed1:{n:'Small bed',w:1.2,d:2.1,c:1},
+ table:{n:'Dining table',w:2.0,d:1.1},ctable:{n:'Coffee table',w:1.0,d:.6},chair:{n:'Chair',w:.45,d:.45},tv:{n:'TV',w:1.5,d:.45},counter:{n:'Counter',w:2.4,d:.62},
+ fridge:{n:'Fridge',w:.75,d:.65},dresser:{n:'Dresser',w:1.4,d:.5},nightstand:{n:'Nightstand',w:.45,d:.4},wardrobe:{n:'Wardrobe',w:1.3,d:.55},desk:{n:'Desk',w:1.2,d:.55},
+ shelf:{n:'Bookshelf',w:1.2,d:.35},fireplace:{n:'Fireplace',w:1.9,d:.6},plant:{n:'Plant',w:.55,d:.55},rug:{n:'Rug',w:2.4,d:1.6,c:2,flat:1},runner:{n:'Runner rug',w:.9,d:3.2,c:2,flat:1}};
+const PE_RY=[0,-Math.PI/2,Math.PI,Math.PI/2];
+const peDim=it=>{const I=PE_ITEMS[it.t];return it.r%2?[I.d,I.w]:[I.w,I.d]};
+const peRect=it=>{const[w,d]=peDim(it);return{x0:it.x-w/2,x1:it.x+w/2,z0:it.z-d/2,z1:it.z+d/2}};
+const peOv=(a,b,m=0)=>a.x0<b.x1+m&&a.x1>b.x0-m&&a.z0<b.z1+m&&a.z1>b.z0-m;
+const peIn=(r,x,z)=>x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1;
+const peSn=(v,g=.5)=>Math.round(v/g)*g;
+
+/* ---------- plan data → test layout ---------- */
+function peNorm(d){d=JSON.parse(JSON.stringify(d||{}));d.rooms=Object.values(d.rooms||{});d.doors=Object.values(d.doors||{});d.fur=Object.values(d.fur||{});d.stairs=d.stairs||null;d.door=d.door?Object.values(d.door):[-.6,.6];d.W=d.W||14;d.D=d.D||10;d.n=d.n||'My House';return d}
+function peSegs(d){const out=[];for(const l of[0,1]){const lines={};
+  for(const r of d.rooms){if(r.l!==l)continue;for(const[hor,c,a,b]of[[1,r.z0,r.x0,r.x1],[1,r.z1,r.x0,r.x1],[0,r.x0,r.z0,r.z1],[0,r.x1,r.z0,r.z1]]){
+    if(Math.abs(Math.abs(c)-(hor?d.D:d.W)/2)<.01)continue;const k=hor+'|'+Math.round(c*100);(lines[k]=lines[k]||{hor,c,iv:[]}).iv.push([a,b])}}
+  for(const k in lines){const L=lines[k];L.iv.sort((p,q)=>p[0]-q[0]);const m=[];for(const iv of L.iv){const t=m[m.length-1];if(t&&iv[0]<=t[1]+.01)t[1]=Math.max(t[1],iv[1]);else m.push(iv.slice())}
+   for(const[a0,a1]of m){const gaps=d.doors.filter(o=>o.l===l&&!!o.hor===!!L.hor&&Math.abs(o.c-L.c)<.01&&o.a>a0&&o.a<a1).map(o=>[Math.max(a0+.05,o.a-o.w/2),Math.min(a1-.05,o.a+o.w/2)]).sort((p,q)=>p[0]-q[0]);
+    out.push({l,hor:L.hor,c:L.c,a0,a1,gaps})}}}return out}
+function pePut(h,it){const ry=PE_RY[it.r|0],x=it.x,z=it.z,c=it.c,[w,d]=peDim(it);switch(it.t){
+ case'sofa':return h.sofa(x,z,ry,h.M(c||'#7ea6c9'));case'armchair':return h.armchair(x,z,ry,h.M(c||'#c9a36a'));
+ case'bed':return h.bed(x,z,ry,h.M(c||'#5f7fb3'),2.0);case'bed1':return h.bed(x,z,ry,h.M(c||'#f2c14e'),1.2);
+ case'table':case'ctable':return h.table(x,z,w,d);case'chair':return h.chair(x,z,ry);case'tv':return h.tv(x,z,ry);case'counter':return h.counter(x,z,2.4,ry);
+ case'fridge':return h.fridge(x,z,ry);case'dresser':return h.dresser(x,z,ry,1.4);case'nightstand':return h.nightstand(x,z);case'wardrobe':return h.wardrobe(x,z,ry);
+ case'desk':return h.desk(x,z,ry);case'shelf':return h.shelf(x,z,ry,1.2);case'fireplace':return h.fireplace(x,z,ry);case'plant':return h.potted(x,z,.6);
+ case'rug':case'runner':return h.rug(x,z,w,d,c||'#e8d6b0')}}
+function peToLab(d){d=peNorm(d);const up=d.rooms.some(r=>r.l===1),ST=up&&d.stairs?Object.assign({},d.stairs):null,walls=[...EXT(d.W,d.D,d.door)];
+ if(up)walls.push(...EXT(d.W,d.D,[0,0]).map(w=>[1,w[1],w[2],w[3],w[4],[]]));
+ for(const s of peSegs(d))walls.push(s.hor?[s.l,s.a0,s.c,s.a1,s.c,s.gaps]:[s.l,s.c,s.a0,s.c,s.a1,s.gaps]);
+ return{n:d.n,W:d.W,D:d.D,FH:2.8,door:d.door,autoStairs:1,stairs:ST,mine:1,rooms:d.rooms.map(r=>({n:r.n,l:r.l,x0:r.x0,x1:r.x1,z0:r.z0,z1:r.z1,floor:r.floor||'wood'})),walls,
+  furnish(LV,S2,FH,h){for(const l of[0,1]){h.setCur(l);for(const it of d.fur)if(it.l===l)pePut(h,it)}}}}
+function peRegisterAll(){S.plans=S.plans||{};for(const k in LABPLANS)if(LABPLANS[k].mine&&!S.plans[k.slice(2)])delete LABPLANS[k];for(const id in S.plans){try{LABPLANS['u_'+id]=peToLab(S.plans[id])}catch(e){}}}
+function labNetInit(base){base.child('plans').on('value',x=>{S.plans=x.val()||{};peRegisterAll();if(modalKind==='mlayout')openLabPicker()})}
+
+/* ---------- auto-furnish: a template per room type, tried against each wall; pieces that would block a door or the stairs are dropped ---------- */
+function peObst(d,l,flat){const o=[],st=d.stairs;if(st){o.push({x0:st.x0-.2,x1:st.x1+.2,z0:st.zb-.1,z1:st.zt+.1});if(!flat)o.push(l?{x0:st.x0-.2,x1:st.x1+.2,z0:st.zt,z1:st.zt+1.2}:{x0:st.x0-.2,x1:st.x1+.2,z0:st.zb-1.2,z1:st.zb})}
+ if(!flat){for(const q of d.doors)if(q.l===l)o.push(q.hor?{x0:q.a-q.w/2,x1:q.a+q.w/2,z0:q.c-.9,z1:q.c+.9}:{x0:q.c-.9,x1:q.c+.9,z0:q.a-q.w/2,z1:q.a+q.w/2});if(!l)o.push({x0:d.door[0],x1:d.door[1],z0:d.D/2-1.4,z1:d.D/2})}return o}
+function peFit(d,r,items){const kept=[],ob=peObst(d,r.l),obF=peObst(d,r.l,1);for(const it of items){const f=peRect(it),fl=PE_ITEMS[it.t].flat;
+  if(f.x0<r.x0+.1||f.x1>r.x1-.1||f.z0<r.z0+.1||f.z1>r.z1-.1)continue;if((fl?obF:ob).some(o=>peOv(f,o)))continue;
+  if(!fl&&kept.some(k=>!PE_ITEMS[k.t].flat&&peOv(f,peRect(k),-.03)))continue;kept.push(it)}return kept}
+function peAuto(d,r){const T=r.type||'',w=r.x1-r.x0,dd=r.z1-r.z0,cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2,l=r.l;
+ if(T==='Entry'||T==='Hall'||T==='Landing')return peFit(d,r,[{t:'runner',x:cx,z:cz,r:w>dd?1:0,c:'#7a8fb0',l},{t:'plant',x:r.x1-.45,z:r.z1-.45,r:0,l},{t:'plant',x:r.x0+.45,z:r.z0+.45,r:0,l}]);
+ const bedN=d.rooms.filter(q=>q.type==='Bedroom').indexOf(r);
+ const tpl=(L,D)=>{const a=[],P=(t,u,v,rr=0,c)=>a.push({t,u,v,r:rr,c});
+  const kitchen=()=>{P('fridge',-L/2+.5,.46,0);let u=-L/2+.9+1.2;if(u+1.2<=L/2-.12)P('counter',u,.43,0);u+=2.4;if(u+1.2<=L/2-.12)P('counter',u,.43,0)};
+  const dining=tv=>{P('table',0,tv);P('chair',-.6,tv-.8,0);P('chair',.6,tv-.8,0);P('chair',-.6,tv+.8,2);P('chair',.6,tv+.8,2);if(L>=3.8){P('chair',-1.3,tv,3);P('chair',1.3,tv,1)}P('rug',0,tv,0,'#c98f5e')};
+  const lounge=(head,col)=>{const sv=Math.min(3.6,D-.6),mid=(.6+sv)/2;P(head,0,head==='fireplace'?.42:.35,0);P('sofa',0,sv,2,col);P('ctable',0,mid);P('rug',0,mid,0,'#e8d6b0');
+   if(L>=5.2){P('armchair',-1.9,mid,3,head==='fireplace'?'#c9a36a':'#7a8fb0');if(head==='fireplace')P('armchair',1.9,mid,1,'#c9a36a')}P('plant',-L/2+.4,.4);P('plant',L/2-.4,.4);if(L>=6)P('shelf',L/2-.3,mid,1)};
+  switch(T){
+   case'Bedroom':P('bed',0,1.15,0,bedN%2?'#f2c14e':'#5f7fb3');if(L>=3.6){P('nightstand',-1.35,.33);P('nightstand',1.35,.33)}if(D>=4.4)P('dresser',0,D-.38,2);
+    if(D>=3.9)P('rug',0,Math.min(D-1,2.9),0,'#e8d6b0');P('wardrobe',-L/2+.4,Math.max(2.8,D*.62),3);P('plant',L/2-.4,D-.4);break;
+   case'Living Room':lounge('tv','#7ea6c9');break;case'Den':lounge('tv','#d98f8f');break;case'Loft':lounge('tv','#e8a04a');break;case'Game Room':lounge('tv','#6aa86a');break;
+   case'Great Room':lounge('fireplace','#7ea6c9');break;
+   case'Kitchen':kitchen();if(D>=4.6&&L>=3.6)P('counter',0,D/2+.4,0);P('plant',L/2-.4,D-.4);break;
+   case'Dining':{const tv=Math.max(1.8,D/2);dining(tv);if(tv>=2.3)P('shelf',0,.3,0);P('plant',L/2-.4,D-.4);break}
+   case'Kitchen & Dining':kitchen();if(D>=3.9)dining(Math.max(2.6,D*.6));break;
+   case'Office':P('desk',0,.4,0);P('chair',0,1.0,2);P('shelf',L/2-.3,D/2,1);P('armchair',-L/2+.6,D-.6,2,'#7a8fb0');P('plant',-L/2+.4,.4);if(D>=3.6)P('rug',0,D/2+.3,0,'#c9dff0');break;
+   case'Library':{const m=D/2+.3;P('shelf',-.7,.3,0);P('shelf',.7,.3,0);P('armchair',-1.0,m,3,'#7ea6c9');P('armchair',1.0,m,1,'#7ea6c9');P('ctable',0,m);P('rug',0,m,0,'#c9dff0');P('plant',L/2-.4,D-.4);break}}
+  return a};
+ let best=null;for(let k=0;k<4;k++){const L=k%2?dd:w,D=k%2?w:dd,items=tpl(L,D).map(o=>{let x,z;if(k===0){x=cx+o.u;z=r.z0+o.v}else if(k===1){x=r.x1-o.v;z=cz+o.u}else if(k===2){x=cx-o.u;z=r.z1-o.v}else{x=r.x0+o.v;z=cz-o.u}return{t:o.t,x:Math.round(x*100)/100,z:Math.round(z*100)/100,r:(o.r+k)%4,c:o.c,l}});
+  const kept=peFit(d,r,items),sc=kept.filter(o=>!PE_ITEMS[o.t].flat).length*10+kept.length-k;if(!best||sc>best.sc)best={sc,kept}}
+ return best?best.kept:[]}
+
+/* ---------- editor ---------- */
+function peOpen(id){closeModal();peRegisterAll();const isNew=!id||!S.plans[id];
+ PE={id:isNew?'p'+Date.now().toString(36):id,d:isNew?peNorm({n:'My House',W:14,D:10,door:[-.6,.6]}):peNorm(S.plans[id]),isNew,lv:0,tool:'room',sel:null,item:null,drag:null,dirty:false};
+ let el=$('pe');if(!el){el=document.createElement('div');el.id='pe';document.body.appendChild(el)}
+ el.innerHTML=`<div class="peTop"><button class="peX" onclick="peClose()">✕</button><input id="peName" maxlength="22" autocomplete="off"><button class="b" onclick="peSave()">Save</button></div>
+ <div class="peRow"><div class="peSeg" id="peFl"><button onclick="peFloor(0)">Ground floor</button><button onclick="peFloor(1)">Upstairs</button></div>
+ <div class="peSize"><span>W</span><button onclick="peSize('W',-1)">−</button><b id="peW"></b><button onclick="peSize('W',1)">+</button><span>D</span><button onclick="peSize('D',-1)">−</button><b id="peD"></b><button onclick="peSize('D',1)">+</button></div></div>
+ <div class="peCvW" id="peCvW"><canvas id="peCv"></canvas></div><div class="peSide"><div id="pePanel"></div>
+ <div class="peTools" id="peTools">${[['room','Rooms'],['door','Doors'],['stairs','Stairs'],['fur','Furniture']].map(([k,n])=>`<button data-t="${k}" onclick="peTool('${k}')">${n}</button>`).join('')}</div></div>`;
+ document.body.classList.add('peOn');$('peName').value=PE.d.n;$('peName').oninput=e=>{PE.d.n=e.target.value;PE.dirty=true};
+ el.onkeydown=e=>e.stopPropagation();const cv=$('peCv');cv.onpointerdown=peDown;cv.onpointermove=peMove;cv.onpointerup=cv.onpointercancel=peUp;
+ if(!PE.ro){PE.ro=1;addEventListener('resize',()=>{if(PE)setTimeout(peDraw,60)})}
+ peUI();setTimeout(peDraw,30)}
+function peClose(force){if(!PE)return;if(!force&&PE.dirty&&!confirm('Leave without saving your changes?'))return;document.body.classList.remove('peOn');PE=null;openLabPicker()}
+function peFloor(l){PE.lv=l;PE.sel=null;PE.item=null;peUI();peDraw()}
+function peTool(t){PE.tool=t;PE.sel=null;if(t!=='fur')PE.item=null;peUI();peDraw()}
+function peSize(k,dv){const d=PE.d,v=d[k]+dv;if(v<8||v>20)return;const W=k==='W'?v:d.W,D=k==='D'?v:d.D,ins=(a,b)=>a.x0>=-W/2-.01&&a.x1<=W/2+.01&&a.z0>=-D/2-.01&&a.z1<=D/2+.01;
+ const st=d.stairs&&{x0:d.stairs.x0,x1:d.stairs.x1,z0:d.stairs.zb,z1:d.stairs.zt};if(!d.rooms.every(r=>ins(r))||(st&&!ins(st))){toast('Move or shrink the rooms first so they fit.');return}
+ d[k]=v;if(k==='W'){const c=Math.max(-W/2+.8,Math.min(W/2-.8,(d.door[0]+d.door[1])/2));d.door=[c-.6,c+.6]}d.fur=d.fur.filter(it=>{const f=peRect(it);return ins(f)});PE.dirty=true;peUI();peDraw()}
+function peRoomAt(x,z){return PE.d.rooms.findIndex(r=>r.l===PE.lv&&peIn(r,x,z))}
+function peUI(){const d=PE.d,p=$('pePanel');$('peW').textContent=d.W;$('peD').textContent=d.D;
+ [...$('peFl').children].forEach((b,i)=>b.classList.toggle('on',i===PE.lv));[...$('peTools').children].forEach(b=>b.classList.toggle('on',b.dataset.t===PE.tool));
+ const chips=(arr,cur,fn)=>`<div class="peChips">${arr.map(([v,n])=>`<button class="peChip ${v===cur?'on':''}" onclick="${fn}('${v}')">${esc(n)}</button>`).join('')}</div>`;
+ let h='';const s=PE.sel;
+ if(PE.tool==='room'){if(s&&s.k==='room'){const r=d.rooms[s.i];h=`<div class="peH"><input id="peRn" value="${esc(r.n)}" maxlength="20"><button class="peSm" onclick="peAutoRoom()">Auto-furnish</button><button class="peSm red" onclick="peDelRoom()">Delete</button></div>
+   <p class="peL">Room type</p>${chips(Object.keys(PE_TYPES).map(k=>[k,k]),r.type,'peType')}<p class="peL">Floor</p>${chips(PE_FLOORS,r.floor,'peFloorT')}<p class="peHint">Drag the room to move it. Drag the dots on its edges to resize it.</p>`}
+  else h=`<p class="peHint">Drag on the grid to draw a room. Tap a room to name it, pick its type and floor, or move it.</p>${PE.isNew?'':'<button class="peLink" onclick="peDelPlan()">Delete this design</button>'}`}
+ else if(PE.tool==='door')h=`<p class="peHint">Tap a wall between two rooms to add a door. Tap the door again to make it a wide opening, and once more to remove it.${PE.lv?'':' Tap the front wall to move the front door.'}</p>`;
+ else if(PE.tool==='stairs'){h=d.stairs?`<div class="peH"><span class="peL" style="margin:0">Railing side</span><button class="peSm ${d.stairs.open==='x0'?'on':''}" onclick="peRail('x0')">Left</button><button class="peSm ${d.stairs.open!=='x0'?'on':''}" onclick="peRail('x1')">Right</button><button class="peSm red" onclick="peDelStairs()">Remove</button></div><p class="peHint">Drag the stairs to move them. They go up toward the front of the house and must sit inside one room on each floor.</p>`
+  :`<p class="peHint">Tap the grid to place the stairs. They go up toward the front of the house.</p>`}
+ else{if(s&&s.k==='fur'){const it=d.fur[s.i],I=PE_ITEMS[it.t];h=`<div class="peH"><b class="peN">${I.n}</b><button class="peSm" onclick="peRot()">Rotate</button>${I.c?'<button class="peSm" onclick="peCol()">Color</button>':''}<button class="peSm red" onclick="peDelFur()">Delete</button></div><p class="peHint">Drag to move it.</p>`}
+  else h=`<p class="peHint">${PE.item?`Tap the grid to place a ${PE_ITEMS[PE.item].n.toLowerCase()}.`:'Pick a piece, then tap the grid to place it. Tap a piece to move, rotate or delete it.'}</p>`;
+  h+=chips(Object.keys(PE_ITEMS).map(k=>[k,PE_ITEMS[k].n]),PE.item,'peItem')+`<button class="peSm wide" onclick="peAutoAll()">Auto-furnish every room on this floor</button>`}
+ p.innerHTML=h;const rn=$('peRn');if(rn)rn.oninput=e=>{d.rooms[PE.sel.i].n=e.target.value;PE.dirty=true;peDraw()}}
+function peType(t){const d=PE.d,r=d.rooms[PE.sel.i];r.type=t;r.floor=PE_TYPES[t][0];r.n=t==='Bedroom'?'Bedroom '+(d.rooms.filter(q=>q.type==='Bedroom').indexOf(r)+1):t;PE.dirty=true;peUI();peDraw()}
+function peFloorT(f){PE.d.rooms[PE.sel.i].floor=f;PE.dirty=true;peUI()}
+function peFurIn(r){return PE.d.fur.filter(it=>it.l===r.l&&peIn(r,it.x,it.z))}
+function peAutoRoom(){const d=PE.d,r=d.rooms[PE.sel.i],old=peFurIn(r);d.fur=d.fur.filter(it=>!old.includes(it)).concat(peAuto(d,r));PE.dirty=true;peDraw();if(!r.type)toast('Pick a room type first so I know what to put in it.')}
+function peAutoAll(){const d=PE.d,rs=d.rooms.filter(r=>r.l===PE.lv);if(!rs.length)return toast('Draw some rooms first.');if(d.fur.some(it=>it.l===PE.lv)&&!confirm('Replace the furniture on this floor?'))return;
+ d.fur=d.fur.filter(it=>it.l!==PE.lv);for(const r of rs)d.fur.push(...peAuto(d,r));PE.sel=null;PE.dirty=true;peUI();peDraw()}
+function peDelRoom(){const d=PE.d,r=d.rooms[PE.sel.i],old=peFurIn(r);d.fur=d.fur.filter(it=>!old.includes(it));d.rooms.splice(PE.sel.i,1);PE.sel=null;PE.dirty=true;peUI();peDraw()}
+function peRail(o){PE.d.stairs.open=o;PE.dirty=true;peUI();peDraw()}
+function peDelStairs(){PE.d.stairs=null;PE.dirty=true;peUI();peDraw()}
+function peItem(t){PE.item=PE.item===t?null:t;PE.sel=null;peUI();peDraw()}
+function peRot(){const it=PE.d.fur[PE.sel.i];it.r=((it.r|0)+1)%4;PE.dirty=true;peDraw()}
+function peCol(){const it=PE.d.fur[PE.sel.i],P=PE_ITEMS[it.t].c===2?PE_RUGC:PE_COL,i=P.indexOf(it.c);it.c=P[(i+1)%P.length];PE.dirty=true;peDraw()}
+function peDelFur(){PE.d.fur.splice(PE.sel.i,1);PE.sel=null;PE.dirty=true;peUI();peDraw()}
+function peDelPlan(){if(!confirm('Delete this design for both of you?'))return;const id=PE.id;delete S.plans[id];delete LABPLANS['u_'+id];if(Net.on&&Net.base)Net.base.child('plans/'+id).remove();save();PE.dirty=false;peClose(true)}
+function peSave(){const d=PE.d;d.n=(d.n||'').trim();if(!d.n)return toast('Give your design a name.');
+ const g=d.rooms.filter(r=>r.l===0),u=d.rooms.filter(r=>r.l===1);if(!g.length)return toast('Draw at least one room on the ground floor.');
+ if(u.length){const st=d.stairs;if(!st)return toast('Add stairs so you can get upstairs.');const sr={x0:st.x0,x1:st.x1,z0:st.zb,z1:st.zt},inr=r=>sr.x0>=r.x0-.01&&sr.x1<=r.x1+.01&&sr.z0>=r.z0-.01&&sr.z1<=r.z1+.01;
+  if(!g.some(inr)||!u.some(inr))return toast('The stairs need to sit inside one room on each floor.')}
+ const segs=peSegs(d);d.doors=d.doors.filter(o=>segs.some(s=>s.l===o.l&&!!s.hor===!!o.hor&&Math.abs(s.c-o.c)<.01&&o.a>s.a0&&o.a<s.a1));
+ d.ts=Date.now();const out=JSON.parse(JSON.stringify(d));S.plans=S.plans||{};S.plans[PE.id]=out;LABPLANS['u_'+PE.id]=peToLab(out);if(Net.on&&Net.base)Net.base.child('plans/'+PE.id).set(out);save();
+ PE.dirty=false;PE.isNew=false;toast('Saved! Find it under My designs.');peClose(true)}
+
+/* ---------- canvas ---------- */
+function peView(){const cv=$('peCv'),w=$('peCvW'),dpr=Math.min(2,devicePixelRatio||1),cw=w.clientWidth,ch=w.clientHeight;if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.width=cw+'px';cv.style.height=ch+'px'}
+ const d=PE.d,s=Math.min((cw-24)/d.W,(ch-34)/d.D);PE.v={s,dpr,ox:cw/2-d.W*s/2,oy:(ch-22)/2-d.D*s/2+4,cw,ch};return PE.v}
+const peX=x=>PE.v.ox+(x+PE.d.W/2)*PE.v.s,peY=z=>PE.v.oy+(z+PE.d.D/2)*PE.v.s;
+function peW(e){const b=$('peCv').getBoundingClientRect(),V=PE.v;return{x:(e.clientX-b.left-V.ox)/V.s-PE.d.W/2,z:(e.clientY-b.top-V.oy)/V.s-PE.d.D/2,px:e.clientX-b.left,py:e.clientY-b.top}}
+function peDraw(){if(!PE)return;const V=peView(),g=$('peCv').getContext('2d'),d=PE.d,s=V.s,l=PE.lv;g.setTransform(V.dpr,0,0,V.dpr,0,0);g.clearRect(0,0,V.cw,V.ch);
+ const R=(r,f,st,lw)=>{g.beginPath();g.rect(peX(r.x0),peY(r.z0),(r.x1-r.x0)*s,(r.z1-r.z0)*s);if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=lw||1;g.stroke()}};
+ R({x0:-d.W/2,x1:d.W/2,z0:-d.D/2,z1:d.D/2},'#3d342c');g.strokeStyle='rgba(255,240,210,.07)';g.lineWidth=1;g.beginPath();
+ for(let x=-d.W/2;x<=d.W/2+.01;x+=1){g.moveTo(peX(x),peY(-d.D/2));g.lineTo(peX(x),peY(d.D/2))}for(let z=-d.D/2;z<=d.D/2+.01;z+=1){g.moveTo(peX(-d.W/2),peY(z));g.lineTo(peX(d.W/2),peY(z))}g.stroke();
+ g.setLineDash([4,4]);for(const r of d.rooms)if(r.l!==l)R(r,null,'rgba(255,230,190,.28)',1);g.setLineDash([]);
+ g.textAlign='center';g.textBaseline='middle';
+ for(const[i,r]of d.rooms.entries())if(r.l===l){R(r,(PE_TYPES[r.type]||[0,'#e3dccd'])[1]);}
+ // furniture
+ for(const flat of[1,0])for(const[i,it]of d.fur.entries()){if(it.l!==l||!!PE_ITEMS[it.t].flat!==!!flat)continue;const f=peRect(it),t=it.t;
+  if(flat){g.globalAlpha=.75;R(f,it.c||'#e8d6b0');g.globalAlpha=1}
+  else if(t==='plant'){g.beginPath();g.arc(peX(it.x),peY(it.z),.27*s,0,7);g.fillStyle='#5f9a4a';g.fill();g.strokeStyle='#3e6e30';g.lineWidth=1;g.stroke()}
+  else{const col=PE_ITEMS[t].c?(it.c||{sofa:'#7ea6c9',armchair:'#c9a36a',bed:'#5f7fb3',bed1:'#f2c14e'}[t]):{counter:'#f6f1e6',fridge:'#d9dde0',tv:'#3a3a42',fireplace:'#9a9690',chair:'#c08a5a',table:'#b07c50',ctable:'#b07c50'}[t]||'#a8744a';
+   R(f,col,'rgba(40,25,15,.55)',1);const r=it.r|0,bw=Math.max(2,Math.min(.22*s,5));g.fillStyle='rgba(40,25,15,.45)';
+   if(!['table','ctable','nightstand'].includes(t)){if(r===0)g.fillRect(peX(f.x0),peY(f.z0),(f.x1-f.x0)*s,bw);else if(r===2)g.fillRect(peX(f.x0),peY(f.z1)-bw,(f.x1-f.x0)*s,bw);else if(r===1)g.fillRect(peX(f.x1)-bw,peY(f.z0),bw,(f.z1-f.z0)*s);else g.fillRect(peX(f.x0),peY(f.z0),bw,(f.z1-f.z0)*s)}
+   if(t==='bed'||t==='bed1'){const[dx,dz]=[[0,-1],[1,0],[0,1],[-1,0]][r],cx=it.x+dx*.68,cz=it.z+dz*.68;g.fillStyle='#fbf7ee';const pw=r%2?.3:(t==='bed'?1.5:.8),pd=r%2?(t==='bed'?1.5:.8):.3;g.fillRect(peX(cx-pw/2),peY(cz-pd/2),pw*s,pd*s)}}
+  if(PE.sel&&PE.sel.k==='fur'&&PE.sel.i===i)R({x0:f.x0-.08,x1:f.x1+.08,z0:f.z0-.08,z1:f.z1+.08},null,'#ffb43a',2.5)}
+ // stairs
+ const st=d.stairs;if(st){const sr={x0:st.x0,x1:st.x1,z0:st.zb,z1:st.zt};if(l){R(sr,'#1d1612')}else{R(sr,'#c99a66');g.strokeStyle='rgba(80,50,30,.6)';g.lineWidth=1;g.beginPath();for(let i=1;i<10;i++){const z=st.zb+(st.zt-st.zb)*i/10;g.moveTo(peX(st.x0),peY(z));g.lineTo(peX(st.x1),peY(z))}g.stroke()}
+  const ox=st.open==='x0'?st.x0:st.x1;g.strokeStyle='#2e2a28';g.lineWidth=3;g.beginPath();g.moveTo(peX(ox),peY(st.zb));g.lineTo(peX(ox),peY(st.zt));if(l){g.lineTo(peX(ox),peY(st.zb));g.lineTo(peX(st.open==='x0'?st.x1:st.x0),peY(st.zb))}g.stroke();
+  g.save();g.translate(peX((st.x0+st.x1)/2),peY((st.zb+st.zt)/2));g.rotate(Math.PI/2);g.fillStyle=l?'#f3e6cc':'#4a2e18';g.font=`600 ${Math.max(9,Math.min(13,.42*s))}px Fredoka,sans-serif`;g.fillText(l?'◂ Down':'Up ▸',0,0);g.restore();
+  if(PE.sel&&PE.sel.k==='stairs')R({x0:st.x0-.08,x1:st.x1+.08,z0:st.zb-.08,z1:st.zt+.08},null,'#ffb43a',2.5)}
+ // walls
+ g.lineCap='square';const wall=(hor,c,a,b)=>{g.beginPath();if(hor){g.moveTo(peX(a),peY(c));g.lineTo(peX(b),peY(c))}else{g.moveTo(peX(c),peY(a));g.lineTo(peX(c),peY(b))}g.stroke()};
+ g.strokeStyle='#9c7a54';g.lineWidth=Math.max(3,.16*s);
+ for(const sg of peSegs(d)){if(sg.l!==l)continue;let a=sg.a0;for(const[p,q]of sg.gaps){if(p>a)wall(sg.hor,sg.c,a,p);a=q}if(sg.a1>a)wall(sg.hor,sg.c,a,sg.a1)}
+ g.strokeStyle='#c9a77a';g.lineWidth=Math.max(4,.22*s);const W2=d.W/2,D2=d.D/2;wall(1,-D2,-W2,W2);wall(0,-W2,-D2,D2);wall(0,W2,-D2,D2);if(l)wall(1,D2,-W2,W2);else{wall(1,D2,-W2,d.door[0]);wall(1,D2,d.door[1],W2);
+  g.fillStyle='#8ad07a';g.beginPath();const fx=peX((d.door[0]+d.door[1])/2),fy=peY(D2)+7;g.moveTo(fx-6,fy+6);g.lineTo(fx+6,fy+6);g.lineTo(fx,fy-1);g.fill()}
+ // labels last so furniture never hides them
+ g.font=`600 ${Math.max(10,Math.min(13,.4*s))}px Fredoka,sans-serif`;for(const r of d.rooms)if(r.l===l){const x=peX((r.x0+r.x1)/2),y=peY((r.z0+r.z1)/2),t=r.n||'Room',w=g.measureText(t).width+10;g.fillStyle='rgba(255,250,240,.85)';g.fillRect(x-w/2,y-9,w,18);g.fillStyle='#4a3a2a';g.fillText(t,x,y)}
+ if(PE.sel&&PE.sel.k==='room'){const r=d.rooms[PE.sel.i];R(r,null,'#ffb43a',3);g.fillStyle='#ffb43a';for(const[x,z]of[[r.x0,(r.z0+r.z1)/2],[r.x1,(r.z0+r.z1)/2],[(r.x0+r.x1)/2,r.z0],[(r.x0+r.x1)/2,r.z1]]){g.beginPath();g.arc(peX(x),peY(z),7,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
+ const dr=PE.drag;if(dr&&dr.k==='new'&&dr.r)R(dr.r,dr.bad?'rgba(220,80,60,.35)':'rgba(255,200,120,.35)',dr.bad?'#dc503c':'#ffb43a',2);
+ g.fillStyle='rgba(255,240,210,.55)';g.font='600 11px Fredoka,sans-serif';g.fillText('Front of the house',V.cw/2,peY(D2)+20)}
+
+/* ---------- touch ---------- */
+function peClamp(r){const d=PE.d;return r.x0>=-d.W/2-.01&&r.x1<=d.W/2+.01&&r.z0>=-d.D/2-.01&&r.z1<=d.D/2+.01}
+function peClash(r,skip){return PE.d.rooms.some((q,i)=>i!==skip&&q.l===PE.lv&&peOv(r,q,-.01))}
+function peDown(e){if(PE.drag)return;e.preventDefault();$('peCv').setPointerCapture(e.pointerId);const p=peW(e),d=PE.d,s=PE.v.s;PE.drag={id:e.pointerId,p0:p,moved:false};
+ if(PE.tool==='room'){const sel=PE.sel&&PE.sel.k==='room'?d.rooms[PE.sel.i]:null;
+  if(sel){/* resize by the dots in the middle of each edge */const tol=20/s,cx=(sel.x0+sel.x1)/2,cz=(sel.z0+sel.z1)/2,hit=[['x0',sel.x0,cz],['x1',sel.x1,cz],['z0',cx,sel.z0],['z1',cx,sel.z1]].find(([k,x,z])=>Math.hypot(p.x-x,p.z-z)<tol);
+   if(hit){Object.assign(PE.drag,{k:'edge',i:PE.sel.i,ed:{[hit[0]]:true},o:Object.assign({},sel)});return}}
+  const m=Math.min(.2,6/s),i=PE.d.rooms.findIndex(r=>r.l===PE.lv&&p.x>r.x0+m&&p.x<r.x1-m&&p.z>r.z0+m&&p.z<r.z1-m);if(i>=0){PE.sel={k:'room',i};const r=d.rooms[i];Object.assign(PE.drag,{k:'mv',i,o:Object.assign({},r),fur:peFurIn(r).map(it=>[it,it.x,it.z]),st:d.stairs&&peIn(r,(d.stairs.x0+d.stairs.x1)/2,(d.stairs.zb+d.stairs.zt)/2)&&r.l===0?Object.assign({},d.stairs):null});peUI();peDraw();return}
+  PE.sel=null;Object.assign(PE.drag,{k:'new',a:{x:peSn(p.x),z:peSn(p.z)}});peUI();peDraw()}
+ else if(PE.tool==='fur'){let hit=-1;for(const flat of[0,1]){for(let i=d.fur.length-1;i>=0;i--){const it=d.fur[i];if(it.l!==PE.lv||!!PE_ITEMS[it.t].flat!==!!flat)continue;const f=peRect(it),m=Math.max(0,.3-Math.min(f.x1-f.x0,f.z1-f.z0)/2);if(p.x>f.x0-m&&p.x<f.x1+m&&p.z>f.z0-m&&p.z<f.z1+m){hit=i;break}}if(hit>=0)break}
+  if(hit<0&&PE.item){if(peRoomAt(p.x,p.z)<0){toast('Place furniture inside a room.');PE.drag=null;return}d.fur.push({t:PE.item,x:peSn(p.x,.25),z:peSn(p.z,.25),r:0,l:PE.lv,c:PE_ITEMS[PE.item].c===2?PE_RUGC[0]:PE_ITEMS[PE.item].c?PE_COL[0]:undefined});hit=d.fur.length-1;PE.dirty=true;PE.item=null}
+  if(hit>=0){PE.sel={k:'fur',i:hit};const it=d.fur[hit];Object.assign(PE.drag,{k:'fmv',i:hit,o:[it.x,it.z]})}else PE.sel=null;peUI();peDraw()}
+ else if(PE.tool==='stairs'){const st=d.stairs;if(st&&p.x>st.x0-.3&&p.x<st.x1+.3&&p.z>st.zb-.3&&p.z<st.zt+.3){PE.sel={k:'stairs'};Object.assign(PE.drag,{k:'smv',o:Object.assign({},st)});peDraw();return}
+  if(!st){const x0=peSn(p.x-.5),zb=peSn(p.z-1.75),n={x0,x1:x0+1,zb,zt:zb+3.5,open:p.x<0?'x1':'x0'};if(!peClamp({x0:n.x0,x1:n.x1,z0:n.zb,z1:n.zt}))return toast('Keep the stairs inside the house.');d.stairs=n;PE.dirty=true;PE.sel={k:'stairs'};Object.assign(PE.drag,{k:'smv',o:Object.assign({},n)});peUI();peDraw()}}}
+function peMove(e){const dr=PE&&PE.drag;if(!dr||dr.id!==e.pointerId)return;const p=peW(e),d=PE.d;if(Math.hypot(p.px-dr.p0.px,p.py-dr.p0.py)>6)dr.moved=true;if(!dr.moved)return;
+ const dx=p.x-dr.p0.x,dz=p.z-dr.p0.z;
+ if(dr.k==='new'){const b={x:peSn(p.x),z:peSn(p.z)},r={x0:Math.min(dr.a.x,b.x),x1:Math.max(dr.a.x,b.x),z0:Math.min(dr.a.z,b.z),z1:Math.max(dr.a.z,b.z)};dr.r=r;dr.bad=!peClamp(r)||peClash(r,-1)||r.x1-r.x0<1.5||r.z1-r.z0<1.5}
+ else if(dr.k==='mv'){const o=dr.o,mx=peSn(dx),mz=peSn(dz),n={x0:o.x0+mx,x1:o.x1+mx,z0:o.z0+mz,z1:o.z1+mz};if(peClamp(n)&&!peClash(n,dr.i)){const r=d.rooms[dr.i];Object.assign(r,n);for(const[it,x,z]of dr.fur){it.x=x+mx;it.z=z+mz}if(dr.st)Object.assign(d.stairs,{x0:dr.st.x0+mx,x1:dr.st.x1+mx,zb:dr.st.zb+mz,zt:dr.st.zt+mz});PE.dirty=true}}
+ else if(dr.k==='edge'){const o=dr.o,n=Object.assign({},o);for(const k of['x0','x1','z0','z1'])if(dr.ed[k])n[k]=peSn(o[k]+(k[0]==='x'?dx:dz));if(n.x1-n.x0>=1.5&&n.z1-n.z0>=1.5&&peClamp(n)&&!peClash(n,dr.i)){Object.assign(d.rooms[dr.i],{x0:n.x0,x1:n.x1,z0:n.z0,z1:n.z1});PE.dirty=true}}
+ else if(dr.k==='fmv'){const it=d.fur[dr.i];it.x=peSn(dr.o[0]+dx,.25);it.z=peSn(dr.o[1]+dz,.25);PE.dirty=true}
+ else if(dr.k==='smv'){const o=dr.o,mx=peSn(dx),mz=peSn(dz),n={x0:o.x0+mx,x1:o.x1+mx,z0:o.zb+mz,z1:o.zt+mz};if(peClamp(n)){Object.assign(d.stairs,{x0:n.x0,x1:n.x1,zb:n.z0,zt:n.z1});PE.dirty=true}}
+ peDraw()}
+function peUp(e){const dr=PE&&PE.drag;if(!dr||dr.id!==e.pointerId)return;PE.drag=null;const d=PE.d,p=dr.p0;
+ if(dr.k==='new'&&dr.moved&&dr.r&&!dr.bad){d.rooms.push(Object.assign({n:'Room',l:PE.lv,type:'',floor:'wood'},dr.r));PE.sel={k:'room',i:d.rooms.length-1};PE.dirty=true;toast('Now pick a room type.')}
+ else if(dr.k==='new'&&dr.moved&&dr.bad)toast(dr.r&&(dr.r.x1-dr.r.x0<1.5||dr.r.z1-dr.r.z0<1.5)?'Rooms need to be at least 1.5 squares wide.':"Rooms can't overlap.");
+ else if(dr.k==='fmv'){const it=d.fur[dr.i];if(peRoomAt(it.x,it.z)<0){it.x=dr.o[0];it.z=dr.o[1];toast('Keep furniture inside a room.')}}
+ if(PE.tool==='door'&&!dr.moved)peDoorTap(p);
+ peUI();peDraw()}
+function peDoorTap(p){const d=PE.d,l=PE.lv,tol=Math.max(.45,14/PE.v.s);
+ if(!l&&Math.abs(p.z-d.D/2)<tol&&Math.abs(p.x)<d.W/2){const c=Math.max(-d.W/2+.8,Math.min(d.W/2-.8,peSn(p.x,.25)));d.door=[c-.6,c+.6];PE.dirty=true;return}
+ const i=d.doors.findIndex(o=>o.l===l&&(o.hor?Math.abs(p.z-o.c)<tol&&Math.abs(p.x-o.a)<o.w/2+.1:Math.abs(p.x-o.c)<tol&&Math.abs(p.z-o.a)<o.w/2+.1));
+ if(i>=0){const o=d.doors[i];if(o.w<2)o.w=2.4;else d.doors.splice(i,1);PE.dirty=true;return}
+ let best=null;for(const s of peSegs(d)){if(s.l!==l)continue;const dist=s.hor?Math.abs(p.z-s.c):Math.abs(p.x-s.c),a=s.hor?p.x:p.z;if(dist<tol&&a>s.a0+.4&&a<s.a1-.4&&(!best||dist<best.dist))best={s,dist,a}}
+ if(!best)return toast('Tap on a wall between two rooms.');const s=best.s,w=1.2,a=Math.max(s.a0+w/2+.05,Math.min(s.a1-w/2-.05,peSn(best.a,.25)));if(s.a1-s.a0<w+.1)return toast('That wall is too short for a door.');
+ d.doors.push({l,hor:s.hor?1:0,c:s.c,a,w});PE.dirty=true}
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
