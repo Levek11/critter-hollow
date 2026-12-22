@@ -4578,8 +4578,8 @@ function arcScore(game,s){const me2={n:(S.me&&S.me.name)||'You',s,t:Date.now()},
 function arcNetInit(base){base.child('arcTop').on('value',x=>{const v=x.val();if(v){S.arcTop=S.arcTop||{};for(const k in v)S.arcTop[k]=Object.values(v[k]||{})}})}
 
 /* ---------- the arcade look, shared by every game: drawn at 1/5 resolution with hard pixel edges, flat three-band shading ---------- */
-const ARC_PIX=2.5;let ARC_GM=null;
-function arcGrad(){if(!ARC_GM){ARC_GM=new THREE.DataTexture(new Uint8Array([80,125,170,215,255]),5,1,THREE.LuminanceFormat);ARC_GM.minFilter=ARC_GM.magFilter=THREE.NearestFilter;ARC_GM.needsUpdate=true}return ARC_GM}
+const ARC_PIX=1.9;let ARC_GM=null;
+function arcGrad(){if(!ARC_GM){ARC_GM=new THREE.DataTexture(new Uint8Array([70,105,140,175,205,232,255]),7,1,THREE.LuminanceFormat);ARC_GM.minFilter=ARC_GM.magFilter=THREE.NearestFilter;ARC_GM.needsUpdate=true}return ARC_GM}
 function arcToon(m){const t=new THREE.MeshToonMaterial({color:m.color,map:m.map||null,gradientMap:arcGrad(),emissive:m.emissive||new THREE.Color(0)});t.fog=m.fog!==false;t.transparent=!!m.transparent;t.opacity=m.opacity;return t}
 function arcPixelate(R,root,keep){R.setPixelRatio(1/ARC_PIX);R.domElement.style.imageRendering='pixelated';const skip=new Set();if(keep)keep.traverse(o=>skip.add(o));const done=new Map();
  root.traverse(o=>{if(!o.isMesh||!o.material||skip.has(o)||o.material.isMeshBasicMaterial||o.material.isMeshToonMaterial)return;const m=o.material;if(!done.has(m)){if(m.map){m.map.magFilter=m.map.minFilter=THREE.NearestFilter;m.map.needsUpdate=true}done.set(m,arcToon(m))}o.material=done.get(m)})}
@@ -4614,7 +4614,7 @@ function startRunner(){runStop();const el=arcEl();
  // things that stream past: merlons on the parapets, braziers, banners, cliffs with waterfalls
  const deco=[],stoneM=L('#5e574e'),stoneD=L('#4a443d'),ironM=L('#2a2626'),fire=[new THREE.MeshBasicMaterial({color:'#ffb43a'}),new THREE.MeshBasicMaterial({color:'#ff6a2a'})],banM=L('#8a1e24'),goldM=L('#d9a83a'),poleM=L('#5a3e2a'),rockM=L('#2c3040'),fallM=new THREE.MeshBasicMaterial({color:'#9fc8e8',transparent:true,opacity:.75});
  const merlon=s2=>{const g=new THREE.Group(),b=Bx(.5,.55,.9,stoneM);b.position.y=1.02;g.add(b);g.position.x=s2*wx;return g};
- const brazier=s2=>{const g=new THREE.Group(),p=Bx(.75,1.5,.75,stoneD);p.position.y=.75;g.add(p);const bowl=Cy(.42,.28,.35,ironM,8);bowl.position.y=1.68;g.add(bowl);for(const[dx,h,m]of[[-.1,.55,0],[.12,.45,1],[0,.75,0]]){const f=new THREE.Mesh(new THREE.ConeGeometry(.18,h,6),fire[m]);f.position.set(dx,1.85+h/2,0);g.add(f)}g.position.x=s2*(wx+.05);g.userData.fire=1;return g};
+ const brazier=s2=>{const g=new THREE.Group(),p=Bx(.75,1.5,.75,stoneD);p.position.y=.75;g.add(p);const bowl=Cy(.42,.28,.35,ironM,8);bowl.position.y=1.68;g.add(bowl);for(const[dx,h,m]of[[-.1,.55,0],[.12,.45,1],[0,.75,0]]){const f=new THREE.Mesh(new THREE.ConeGeometry(.18,h,6),fire[m]);f.position.set(dx,1.85+h/2,0);g.add(f)}const pl=new THREE.PointLight(0xff9a3a,.9,5,2);pl.position.set(-s2*.7,2.2,0);g.add(pl);g.position.x=s2*(wx+.05);g.userData.fire=1;return g};
  const banner=s2=>{const g=new THREE.Group(),p=Cy(.06,.06,4.2,poleM,6);p.position.y=2.1;g.add(p);const bar=Bx(1.4,.08,.08,poleM);bar.position.set(0,3.95,0);g.add(bar);const cl=Bx(1.1,2.1,.04,banM);cl.position.set(0,2.85,0);g.add(cl);
   for(const sx of[-.3,.3]){const t=new THREE.Mesh(new THREE.ConeGeometry(.28,.45,3),banM);t.rotation.z=Math.PI;t.position.set(sx,1.6,0);g.add(t)}const em=new THREE.Mesh(new THREE.CircleGeometry(.32,6),goldM);em.position.set(0,2.95,.03);g.add(em);const tr=Bx(1.1,.1,.05,goldM);tr.position.set(0,3.75,.02);g.add(tr);g.position.x=s2*(wx+.9);return g};
  const cliff=s2=>{const g=new THREE.Group(),r=Bx(5+Math.random()*4,10+Math.random()*8,6,rockM);r.position.y=-3;g.add(r);if(Math.random()<.5){const f=Bx(1.4,12,.2,fallM);f.position.set(-s2*1.2,-2,3.1);g.add(f)}g.position.x=s2*(9+Math.random()*6);return g};
