@@ -19,6 +19,7 @@ canvas{display:block}
 #zoom button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,246,224,.92);font:700 22px Fredoka,sans-serif;color:var(--ink);box-shadow:0 3px 8px rgba(0,0,0,.25)}
 #joy{position:fixed;left:calc(env(safe-area-inset-left) + 22px);bottom:calc(env(safe-area-inset-bottom) + 26px);width:130px;height:130px;border-radius:50%;background:rgba(255,246,224,.22);border:3px solid rgba(255,246,224,.75);z-index:5}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--paper);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+#tod{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 84px);border:0;border-radius:16px;padding:10px 14px;background:rgba(255,246,224,.92);font:600 14px Fredoka,sans-serif;color:var(--ink);z-index:5}
 #back{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 30px);border:0;border-radius:16px;padding:10px 14px;background:rgba(255,246,224,.92);font:600 14px Fredoka,sans-serif;color:var(--ink);z-index:5;text-decoration:none}
 @media (orientation:landscape){#room{top:calc(env(safe-area-inset-top) + 86px)}#desc{max-width:60vw}}
 </style>
@@ -27,7 +28,7 @@ canvas{display:block}
 <div id="room">Entry</div>
 <div id="zoom"><button id="zin">+</button><button id="zout">−</button></div>
 <div id="joy"><div id="knob"></div></div>
-<a id="back" href="./">Back to game</a>
+<a id="back" href="./">Back to game</a><button id="tod">Day</button>
 <script src="vendor/three.min.js"></script>
 <script src="characters/kit/critter-kit.js"></script>
 <script>window.ROSTER={};</script>
@@ -41,9 +42,9 @@ const MODES={
  room:{n:'Room view',d:'The camera frames just the room you\'re in and dims the rest, like today\'s rooms, but you walk straight through doorways with no fade.'}};
 let mode='room';
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color('#9fd3a1');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#2c2119');
 const cam=new THREE.PerspectiveCamera(42,1,.5,120);
-scene.add(new THREE.HemisphereLight(0xfff6e6,0x8a7a6a,.75));
+const hemi=new THREE.HemisphereLight(0xfff6e6,0x8a7a6a,.75);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(6,14,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:40});sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;scene.add(sun);
 const M=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
 const tex=(w,h,draw,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(...rep);return t};
@@ -88,7 +89,9 @@ for(const r of ROOMS){const g=new THREE.Group();LV[r.l].add(g);r.g=g;r.mats=[];r
  if(r.hole){floorPiece(r,r.x0,ST.x0,r.z0,r.z1);floorPiece(r,ST.x0,r.x1,r.z0,ST.zb);floorPiece(r,ST.x0,r.x1,ST.zt,r.z1)}else floorPiece(r,r.x0,r.x1,r.z0,r.z1)}
 // upstairs floor slab edges (so level 1 reads as a solid storey) + foundation
 box(16.2,.18,12.2,M('#c9bba3'),0,-.1,0,LV[1]).visible=true;LV[1].children[LV[1].children.length-1].position.y=-.1;
-{const gr=new THREE.Mesh(new THREE.PlaneGeometry(80,80),M('#8cc47f'));gr.rotation.x=-Math.PI/2;gr.position.y=-.16;gr.receiveShadow=true;scene.add(gr);
+{const GW=16+5,GD=12+5,gt=tex(256,208,(g,w,h)=>{g.fillStyle='#8cc47f';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=['#7fb872','#98cc8a','#86be78'][i%3];g.fillRect(Math.random()*w,Math.random()*h,2,3)}
+  const f=g.createImageData(w,h);const id=g.getImageData(0,0,w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ex=Math.min(x,w-1-x)/(w*2.5/GW),ey=Math.min(y,h-1-y)/(h*2.5/GD),a=Math.max(0,Math.min(1,Math.min(ex,ey)));const k=(y*w+x)*4;id.data[k+3]=Math.round(255*a*a*(3-2*a))}g.putImageData(id,0,0)});gt.wrapS=gt.wrapT=THREE.ClampToEdgeWrapping;
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(GW,GD),new THREE.MeshLambertMaterial({map:gt,transparent:true,depthWrite:false}));gr.rotation.x=-Math.PI/2;gr.position.set(0,-.16,.8);gr.receiveShadow=true;scene.add(gr);
  box(2.2,.06,3,M('#d9c7a3'),.75,-.01,7.5,scene);box(17,.12,13,M('#c9bba3'),0,-.09,0,scene)}
 // cut a hole in the slab above the stairs: rebuild the slab as pieces instead
 {const sl=LV[1].children[LV[1].children.length-1];LV[1].remove(sl);const sm=M('#c9bba3');const pcs=[[-8.1,ST.x0,-6.1,6.1],[ST.x1,8.1,-6.1,6.1],[ST.x0,ST.x1,-6.1,ST.zb],[ST.x0,ST.x1,ST.zt,6.1]];for(const[a,b,c,d]of pcs)box(b-a,.16,d-c,sm,(a+b)/2,-.09,(c+d)/2,LV[1])}
@@ -103,7 +106,10 @@ for(const[l,x0,z0,x1,z1,gaps]of WALLS){cur=LV[l];const hor=z0===z1,a0=hor?x0:z0,
   m.castShadow=m.receiveShadow=true;m.position.set(mx,WH/2,mz);m.scale.y=WH;cur.add(m);WSEG.push({l,m,hor,x:mx,z:mz,L,ext,h:WH,box:hor?{x0:s-WT/2,x1:e+WT/2,z0:z0-WT/2,z1:z0+WT/2}:{x0:x0-WT/2,x1:x0+WT/2,z0:s-WT/2,z1:e+WT/2}})}
  for(const[a,b]of gaps){if(b-a>2)continue;const lt=box(hor?b-a:WT+.04,.35,hor?WT+.04:b-a,M('#a87a52'),hor?(a+b)/2:x0,2.1+.175,hor?z0:(a+b)/2);WSEG.push({l,m:lt,hor,x:lt.position.x,z:lt.position.z,lintel:1,h:1})}}
 // windows on the outside walls (both floors)
-const WINS=[];for(const l of[0,1])for(const[x,z,ry]of[[-6,6,0],[-3,6,0],[5,6,0],[7,6,0],[-8,3,1],[-8,-3,1],[8,3,1],[8,-2,1],[-5,-6,0],[3.7,-6,0],[6.5,-6,0]]){const w=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1),new THREE.MeshBasicMaterial({color:'#bfe3f2'}));w.position.set(x+(ry?(x<0?.11:-.11):0),1.55,z+(ry?0:(z<0?.11:-.11)));w.rotation.y=ry?(x<0?Math.PI/2:-Math.PI/2):(z<0?0:Math.PI);LV[l].add(w);w.userData.seg=WSEG.find(s=>s.l===l&&s.ext&&!s.lintel&&(ry?Math.abs(s.x-x)<.3&&Math.abs(s.z-z)<s.L/2:Math.abs(s.z-z)<.3&&Math.abs(s.x-x)<s.L/2));WINS.push(w)}
+/* time of day: window panes take the sky colour, and the light follows it */
+const skyWin=new THREE.MeshBasicMaterial({color:'#bfe3f2'});
+const TOD=[{n:'Morning',sky:'#f6d3a8',hemi:.72,sun:.5,sc:0xffe2c0},{n:'Day',sky:'#bfe3f2',hemi:.78,sun:.55,sc:0xffffff},{n:'Sunset',sky:'#f39a6b',hemi:.62,sun:.42,sc:0xffb27a},{n:'Night',sky:'#2c3a66',hemi:.42,sun:.15,sc:0x9fb4ff}];let tod=1;
+const WINS=[];for(const l of[0,1])for(const[x,z,ry]of[[-6,6,0],[-3,6,0],[5,6,0],[7,6,0],[-8,3,1],[-8,-3,1],[8,3,1],[8,-2,1],[-5,-6,0],[3.7,-6,0],[6.5,-6,0]]){const w=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1),skyWin);w.position.set(x+(ry?(x<0?.11:-.11):0),1.55,z+(ry?0:(z<0?.11:-.11)));w.rotation.y=ry?(x<0?Math.PI/2:-Math.PI/2):(z<0?0:Math.PI);LV[l].add(w);w.userData.seg=WSEG.find(s=>s.l===l&&s.ext&&!s.lintel&&(ry?Math.abs(s.x-x)<.3&&Math.abs(s.z-z)<s.L/2:Math.abs(s.z-z)<.3&&Math.abs(s.x-x)<s.L/2));WINS.push(w)}
 
 /* ---------- furniture ---------- */
 const SOL=[];const solid=(o,pad=.05)=>{const b=new THREE.Box3().setFromObject(o);SOL.push({l:curL,x0:b.min.x-pad,x1:b.max.x+pad,z0:b.min.z-pad,z1:b.max.z+pad});return o};
@@ -176,6 +182,7 @@ let zoom=1;document.getElementById('zin').onclick=()=>zoom=Math.max(.55,zoom-.15
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('desc').textContent=MODES[mode].d});
 document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x.dataset.m===mode));document.getElementById('desc').textContent=MODES[mode].d;
 
+const todBtn=document.getElementById('tod');function applyTod(){const t=TOD[tod];todBtn.textContent='Time: '+t.n;skyWin.color.set(t.sky);hemi.intensity=t.hemi;sun.intensity=t.sun;sun.color.setHex(t.sc)}todBtn.onclick=()=>{tod=(tod+1)%TOD.length;applyTod()};applyTod();
 /* ---------- loop ---------- */
 const camT=new THREE.Vector3(.75,0,4),camP=new THREE.Vector3(.75,12,14);let last=performance.now(),T=0,curRoom=null,lblT=0;const lbl=document.getElementById('room');
 function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
