@@ -4226,7 +4226,7 @@ function peUI(){peCommit();const d=PE.d,p=$('pePanel');$('peUndo').disabled=!PE.
  if(PE.tool==='room'){if(s&&s.k==='room'){const r=d.rooms[s.i];h=`<div class="peH"><input id="peRn" value="${esc(r.n)}" maxlength="20"><button class="peSm" onclick="peAutoRoom()">Auto-furnish</button><button class="peSm red" onclick="peDelRoom()">Delete</button></div>
    <p class="peL">Room type</p>${chips(Object.keys(PE_TYPES).map(k=>[k,k]),r.type,'peType')}<p class="peL">Floor</p>${chips(PE_FLOORS,r.floor,'peFloorT')}<p class="peHint">Drag the room to move it. Drag the dots on its edges to resize it.</p>`}
   else h=`<p class="peHint">Drag on the grid to draw a room. Tap a room to name it, pick its type and floor, or move it.</p><button class="peSm wide" onclick="peCopy()">Copy plan code to send to Claude</button>${PE.isNew?'':`<button class="peLink" onclick="peDelPlan()">${d.over?'Reset to the original plan':'Delete this design'}</button>`}`}
- else if(PE.tool==='door')h=`<p class="peHint">Tap a wall between two rooms to add a door. Tap the door again to make it a wide opening, and once more to remove it.${PE.lv?'':' Tap the front wall to move the front door.'}</p>`;
+ else if(PE.tool==='door')h=`<div class="peH"><button class="peSm ${PE.dmode==='glass'?'':'on'}" onclick="peDMode('door')">Doors</button><button class="peSm ${PE.dmode==='glass'?'on':''}" onclick="peDMode('glass')">Glass walls</button></div>`+(PE.dmode==='glass'?`<p class="peHint">Tap any wall, inside or outside, to turn that stretch of wall into glass. Tap it again to make it a solid wall.</p>`:`<p class="peHint">Tap a wall between two rooms to add a door. Tap the door again to make it a wide opening, and once more to remove it.${PE.lv?'':' Tap the front wall to move the front door.'}</p>`);
 else if(PE.tool==='stairs'){const st=s&&s.k==='stairs'?d.stairs[s.i]:null,X=st&&(st.dir||'z+')[0]==='x',hi=st&&st.open===(X?'z1':'x1');h=st?`<div class="peH"><button class="peSm" onclick="peSRot()">↻ Rotate</button><span class="peL" style="margin:0 0 0 6px">Railing</span><button class="peSm ${hi?'':'on'}" onclick="peRail(0)">${X?'Back':'Left'}</button><button class="peSm ${hi?'on':''}" onclick="peRail(1)">${X?'Front':'Right'}</button></div>
   <p class="peHint">Drag the stairs to move them. Rotate changes which way they go up (the arrow points up the stairs). They must sit inside one room on each floor.</p><button class="peSm red" onclick="peDelStairs()">Remove stairs</button>`
   :`<p class="peHint">${d.stairs.length?'Tap a staircase to move, rotate or remove it, or tap an empty spot to add another.':'Tap the grid to place the stairs. You can rotate them after.'}</p>`}
@@ -4309,6 +4309,7 @@ function peDraw(){if(!PE)return;const V=peView(),g=$('peCv').getContext('2d'),d=
  for(const rl of d.rails||[])if(rl.l===l&&!rl.none){g.strokeStyle=rl.glass?'#9fd3ea':'#d9b45a';g.lineWidth=Math.max(2,.08*s);g.setLineDash([3,3]);wall(rl.hor,rl.c,rl.a0,rl.a1);g.setLineDash([]);g.lineWidth=Math.max(3,.16*s)}
  g.strokeStyle='#c9a77a';g.lineWidth=Math.max(4,.22*s);const W2=d.W/2,D2=d.D/2;wall(1,-D2,-W2,W2);wall(0,-W2,-D2,D2);wall(0,W2,-D2,D2);if(l)wall(1,D2,-W2,W2);else{wall(1,D2,-W2,d.door[0]);wall(1,D2,d.door[1],W2);
   g.fillStyle='#8ad07a';g.beginPath();const fx=peX((d.door[0]+d.door[1])/2),fy=peY(D2)+7;g.moveTo(fx-6,fy+6);g.lineTo(fx+6,fy+6);g.lineTo(fx,fy-1);g.fill()}
+ for(const q of d.glass||[])if(q.l===l&&(q.hor?Math.abs(Math.abs(q.c)-D2)<.01:Math.abs(Math.abs(q.c)-W2)<.01)){g.strokeStyle='#9fd3ea';g.lineWidth=Math.max(4,.22*s);wall(q.hor,q.c,q.a0,q.a1)}
  // labels last so furniture never hides them
  g.font=`600 ${Math.max(10,Math.min(13,.4*s))}px Fredoka,sans-serif`;for(const r of d.rooms)if(r.l===l){const x=peX((r.x0+r.x1)/2),y=peY((r.z0+r.z1)/2),t=r.n||'Room',w=g.measureText(t).width+10;g.fillStyle='rgba(255,250,240,.85)';g.fillRect(x-w/2,y-9,w,18);g.fillStyle='#4a3a2a';g.fillText(t,x,y)}
  if(PE.sel&&PE.sel.k==='room'){const r=d.rooms[PE.sel.i];R(r,null,'#ffb43a',3);g.fillStyle='#ffb43a';for(const[x,z]of[[r.x0,(r.z0+r.z1)/2],[r.x1,(r.z0+r.z1)/2],[(r.x0+r.x1)/2,r.z0],[(r.x0+r.x1)/2,r.z1]]){g.beginPath();g.arc(peX(x),peY(z),7,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
@@ -4348,8 +4349,20 @@ function peUp(e){const dr=PE&&PE.drag;if(!dr||dr.id!==e.pointerId)return;PE.drag
  if(dr.k==='new'&&dr.moved&&dr.r&&!dr.bad){d.rooms.push(Object.assign({n:'Room',l:PE.lv,type:'',floor:'wood'},dr.r));PE.sel={k:'room',i:d.rooms.length-1};PE.dirty=true;toast('Now pick a room type.')}
  else if(dr.k==='new'&&dr.moved&&dr.bad)toast(dr.r&&(dr.r.x1-dr.r.x0<1.5||dr.r.z1-dr.r.z0<1.5)?'Rooms need to be at least 1.5 squares wide.':"Rooms can't overlap.");
  else if(dr.k==='fmv'){const it=d.fur[dr.i];if(peRoomAt(it.x,it.z)<0){it.x=dr.o[0];it.z=dr.o[1];toast('Keep furniture inside a room.')}}
- if(PE.tool==='door'&&!dr.moved)peDoorTap(p);
+ if(PE.tool==='door'&&!dr.moved){if(PE.dmode==='glass')peGlassTap(p);else peDoorTap(p)}
  peUI();peDraw()}
+function peDMode(m){PE.dmode=m;peUI()}
+/* glass: a wall stretch runs between the room corners on its line; tapping toggles that stretch */
+function peGlassTap(p){const d=PE.d,l=PE.lv,tol=Math.max(.45,14/PE.v.s),W2=d.W/2,D2=d.D/2,lines=[];
+ for(const sg of peWalls(d))if(sg.l===l)lines.push({hor:sg.hor?1:0,c:sg.c,a0:sg.a0,a1:sg.a1});
+ if(!(l===1&&d.upOpen))lines.push({hor:1,c:-D2,a0:-W2,a1:W2},{hor:1,c:D2,a0:-W2,a1:W2},{hor:0,c:-W2,a0:-D2,a1:D2},{hor:0,c:W2,a0:-D2,a1:D2});
+ let best=null;for(const L of lines){const dist=L.hor?Math.abs(p.z-L.c):Math.abs(p.x-L.c),a=L.hor?p.x:p.z;if(dist<tol&&a>L.a0&&a<L.a1&&(!best||dist<best.dist))best={L,dist,a}}
+ if(!best)return toast('Tap on a wall.');const L=best.L,cuts=[L.a0,L.a1];
+ for(const r of d.rooms)if(r.l===l){const on=L.hor?(Math.abs(r.z0-L.c)<.01||Math.abs(r.z1-L.c)<.01):(Math.abs(r.x0-L.c)<.01||Math.abs(r.x1-L.c)<.01);if(on)for(const c of L.hor?[r.x0,r.x1]:[r.z0,r.z1])if(c>L.a0+.01&&c<L.a1-.01)cuts.push(c)}
+ cuts.sort((a,b)=>a-b);let a0=L.a0,a1=L.a1;for(let i=0;i<cuts.length-1;i++)if(best.a>=cuts[i]&&best.a<=cuts[i+1]){a0=cuts[i];a1=cuts[i+1];break}
+ d.glass=d.glass||[];const same=q=>q.l===l&&!!q.hor===!!L.hor&&Math.abs(q.c-L.c)<.01,mid=(a0+a1)/2,on=d.glass.some(q=>same(q)&&mid>=q.a0&&mid<=q.a1);
+ if(on){const out=[];for(const q of d.glass){if(!same(q)||q.a1<=a0||q.a0>=a1){out.push(q);continue}for(const[p0,p1]of peCut([q.a0,q.a1],[[a0,a1]]))out.push(Object.assign({},q,{a0:p0,a1:p1}))}d.glass=out}
+ else d.glass.push({l,hor:L.hor,c:L.c,a0,a1});PE.dirty=true}
 function peDoorTap(p){const d=PE.d,l=PE.lv,tol=Math.max(.45,14/PE.v.s);
  if(!l&&Math.abs(p.z-d.D/2)<tol&&Math.abs(p.x)<d.W/2){const c=Math.max(-d.W/2+.8,Math.min(d.W/2-.8,peSn(p.x,.25)));d.door=[c-.6,c+.6];PE.dirty=true;return}
  const i=d.doors.findIndex(o=>o.l===l&&(o.hor?Math.abs(p.z-o.c)<tol&&Math.abs(p.x-o.a)<o.w/2+.1:Math.abs(p.x-o.c)<tol&&Math.abs(p.z-o.a)<o.w/2+.1));
