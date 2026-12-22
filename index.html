@@ -4578,8 +4578,8 @@ function arcScore(game,s){const me2={n:(S.me&&S.me.name)||'You',s,t:Date.now()},
 function arcNetInit(base){base.child('arcTop').on('value',x=>{const v=x.val();if(v){S.arcTop=S.arcTop||{};for(const k in v)S.arcTop[k]=Object.values(v[k]||{})}})}
 
 /* ---------- the arcade look, shared by every game: drawn at 1/5 resolution with hard pixel edges, flat three-band shading ---------- */
-const ARC_PIX=5;let ARC_GM=null;
-function arcGrad(){if(!ARC_GM){ARC_GM=new THREE.DataTexture(new Uint8Array([90,170,255]),3,1,THREE.LuminanceFormat);ARC_GM.minFilter=ARC_GM.magFilter=THREE.NearestFilter;ARC_GM.needsUpdate=true}return ARC_GM}
+const ARC_PIX=2.5;let ARC_GM=null;
+function arcGrad(){if(!ARC_GM){ARC_GM=new THREE.DataTexture(new Uint8Array([80,125,170,215,255]),5,1,THREE.LuminanceFormat);ARC_GM.minFilter=ARC_GM.magFilter=THREE.NearestFilter;ARC_GM.needsUpdate=true}return ARC_GM}
 function arcToon(m){const t=new THREE.MeshToonMaterial({color:m.color,map:m.map||null,gradientMap:arcGrad(),emissive:m.emissive||new THREE.Color(0)});t.fog=m.fog!==false;t.transparent=!!m.transparent;t.opacity=m.opacity;return t}
 function arcPixelate(R,root,keep){R.setPixelRatio(1/ARC_PIX);R.domElement.style.imageRendering='pixelated';const skip=new Set();if(keep)keep.traverse(o=>skip.add(o));const done=new Map();
  root.traverse(o=>{if(!o.isMesh||!o.material||skip.has(o)||o.material.isMeshBasicMaterial||o.material.isMeshToonMaterial)return;const m=o.material;if(!done.has(m)){if(m.map){m.map.magFilter=m.map.minFilter=THREE.NearestFilter;m.map.needsUpdate=true}done.set(m,arcToon(m))}o.material=done.get(m)})}
@@ -4593,7 +4593,7 @@ function startRunner(){runStop();const el=arcEl();
   <div class="runPad R"><button data-k="slide" aria-label="Slide">▼<small>Slide</small></button><button data-k="jump" aria-label="Jump">▲<small>Jump</small></button></div>
   <div id="runMsg"></div><div class="runTurn">Turn your phone sideways for the best view</div></div>`;
  const cv=$('runCv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false});R.setPixelRatio(1/ARC_PIX);cv.style.imageRendering='pixelated';
- const sc=new THREE.Scene(),sky=new THREE.Color('#17203d');sc.background=sky;sc.fog=new THREE.Fog(sky,20,56);
+ const sc=new THREE.Scene(),sky=new THREE.Color('#17203d');sc.background=sky;sc.fog=new THREE.Fog(sky,26,66);
  sc.add(new THREE.HemisphereLight(0x9aaae0,0x3a3040,1.0));const fl=new THREE.DirectionalLight(0xffd9a8,.55);fl.position.set(0,5,9);sc.add(fl);const dl=new THREE.DirectionalLight(0xbfcfff,.45);dl.position.set(4,10,-6);sc.add(dl);const warm=new THREE.PointLight(0xffa64a,1.1,14,1.6);warm.position.set(0,3.2,-1.5);sc.add(warm);
  const cam=new THREE.PerspectiveCamera(60,1,.1,120);
  const G0={},L=k=>new THREE.MeshLambertMaterial({color:k}),Bx=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),Cy=(r1,r2,h,m,n=10)=>new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);
