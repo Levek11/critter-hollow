@@ -4154,7 +4154,13 @@ function peOpenBuiltin(v){const[lv,slot,id]=v.split(':');peOpen(null,Object.assi
 const PE_L4NAMES={1:'Cascade',2:'Evergreen',3:'Summit'};
 function pePromoteL4(){const P=S.plans||{};if(Object.values(P).some(p=>p.lvl===4))return;let ch=0;
  for(const id in P){const m=/^\s*house\s*#?\s*([123])\s*$/i.exec(P[id].n||'');if(!m)continue;const k=+m[1],up={lvl:4,slot:k,n:PE_L4NAMES[k]};Object.assign(P[id],up);ch=1;if(Net.on&&Net.base)Net.base.child('plans/'+id).update(up)}if(ch)save()}
-function peRegisterAll(){S.plans=S.plans||{};pePromoteL4();for(const k in LABPLANS)if(LABPLANS[k].mine&&!S.plans[k.slice(2)])delete LABPLANS[k];for(const id in S.plans){try{LABPLANS['u_'+id]=peToLab(S.plans[id])}catch(e){}}}
+/* one time: in an edited Pavilion, the koi garden takes over the ground-floor breezeway (its doors stay; the wall and glass between them go) */
+function peMigKoi(){let ch=0;for(const id in S.plans||{}){const p0=S.plans[id];if(!p0||p0.migKoi||!p0.over||p0.over.lv!==5)continue;const p=peNorm(p0),B=p.rooms.find(r=>r.l===0&&/breezeway/i.test(r.n)),K=p.rooms.find(r=>r.l===0&&/koi/i.test(r.n));
+  if(B&&K&&Math.abs(B.x0-K.x0)<.01&&Math.abs(B.x1-K.x1)<.01&&(Math.abs(K.z1-B.z0)<.01||Math.abs(K.z0-B.z1)<.01)){const c=Math.abs(K.z1-B.z0)<.01?B.z0:B.z1,inB=(x,z)=>x>B.x0&&x<B.x1&&z>B.z0&&z<B.z1;
+   K.z0=Math.min(K.z0,B.z0);K.z1=Math.max(K.z1,B.z1);p.rooms=p.rooms.filter(r=>r!==B);p.doors=p.doors.filter(o=>!(o.l===0&&o.hor&&Math.abs(o.c-c)<.01&&o.a>B.x0&&o.a<B.x1));
+   p.glass=(p.glass||[]).filter(q=>!(q.l===0&&q.hor&&Math.abs(q.c-c)<.01));p.fur=p.fur.filter(it=>!(it.l===0&&it.t==='runner'&&inB(it.x,it.z)))}
+  p.migKoi=1;S.plans[id]=p;ch=1;if(Net.on&&Net.base)Net.base.child('plans/'+id).set(JSON.parse(JSON.stringify(p)))}if(ch)save()}
+function peRegisterAll(){S.plans=S.plans||{};pePromoteL4();peMigKoi();for(const k in LABPLANS)if(LABPLANS[k].mine&&!S.plans[k.slice(2)])delete LABPLANS[k];for(const id in S.plans){try{LABPLANS['u_'+id]=peToLab(S.plans[id])}catch(e){}}}
 function labNetInit(base){base.child('mlock').on('value',x=>{Net.mlock=x.val()});base.child('plans').on('value',x=>{S.plans=x.val()||{};peRegisterAll();if(modalKind==='mlayout')openLabPicker()})}
 
 /* ---------- auto-furnish: a template per room type, tried against each wall; pieces that would block a door or the stairs are dropped ---------- */
