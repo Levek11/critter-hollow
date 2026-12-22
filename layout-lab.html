@@ -147,6 +147,12 @@ table(5.2,3.2,2.2,1.2);box(2.0,.02,1.0,M('#3f8a4e'),5.2,.775,3.2);sofa(5.2,5.3,M
 solid(box(1.9,.55,.8,white,3.6,.28,-5.5));solid(box(1.2,.85,.5,white,4.2,.42,-.45));
 for(const z of[-5.6,-3.5])solid(box(2.6,1.8,.4,wood,6.5,.9,z));rug(6.5,-1.6,1.8,1.2,'#c98f5e');
 
+/* upstairs fades in/out with the camera instead of popping: give level 1 its own materials so their opacity can change */
+const UPM=[],UPMAP=new Map();LV[1].traverse(o=>{if(!o.isMesh)return;const fix=m=>{if(UPMAP.has(m))return UPMAP.get(m);const c=m.clone();c.userData.baseT=!!m.transparent;UPM.push(c);UPMAP.set(m,c);return c};o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)});
+for(const r of ROOMS)if(r.l===1)r.mats=r.mats.map(m=>UPMAP.get(m)||m);
+let upOp=0,upT=false;
+function setUpOpacity(v){const t=v<.995;if(t!==upT){upT=t;for(const m of UPM){m.transparent=t||m.userData.baseT;m.depthWrite=!t;m.needsUpdate=true}}for(const m of UPM)m.opacity=v;LV[1].visible=v>.01}
+setUpOpacity(0);
 /* ---------- character ---------- */
 const ch=CritterKit.create(THREE,ROSTER.juniper,{noLine:true});ch.setOutfit(0);ch.root.scale.multiplyScalar(.88);ch.root.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(ch.root);
 const me={x:.75,z:4.6,y:0,l:0,rot:Math.PI,pose:''};const setPose=p=>{if(me.pose!==p){me.pose=p;ch.setPose(p)}};
@@ -181,7 +187,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  // which floor are we "on" for display: halfway up the stairs counts as upstairs
  const showL=me.y>FH*.5?1:0;
  const rm=inBand(me.x,me.z)?ROOMS.find(r=>r.l===showL&&(r.n==='Hallway'||r.n==='Landing')):roomAt(showL,me.x,me.z);if(rm&&rm!==curRoom){curRoom=rm;lbl.textContent=rm.n;lbl.style.opacity=1;lblT=2.2}if(lblT>0){lblT-=dt;if(lblT<=0)lbl.style.opacity=mode==='room'?1:0}
- LV[1].visible=showL===1;
+ upOp+=((showL===1?1:0)-upOp)*Math.min(1,dt*2.4);if(Math.abs(upOp-(showL===1?1:0))<.004)upOp=showL===1?1:0;setUpOpacity(upOp);
  const P=innerWidth<innerHeight;
  for(const s of WSEG){let h=s.lintel?1:WH;
   if(s.l===0&&showL===1)h=s.lintel?0:WH;
