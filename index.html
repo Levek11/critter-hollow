@@ -4372,7 +4372,7 @@ LAYOUTS[4]=['k1', 'k2', 'k3'];   // empty slots fall back to the town's promoted
 
 /* ================= Level 5 floor plans: the showpieces =================
    Belvedere (twin grand staircase + gallery), Atrium (rooms ring an open-air courtyard), Sundial (pinwheel around a double-height hearth),
-   Promenade (palace spine to a two-storey ballroom with a grand central stair), Pavilion (twin pavilions linked by glass breezeways over koi and front gardens).
+   Pavilion (twin pavilions linked by glass breezeways over koi and front gardens).
    Rotation r: 0 back to the top (back) wall, 1 back to the right, 2 back to the front, 3 back to the left. */
 const L5={};
 const P5=(id,n,W,D,door,o={})=>L5[id]=Object.assign({n,W,D,door,rooms:[],doors:[],fur:[],stairs:[],voids:[],rails:[],glass:[],pools:[]},o);
@@ -4474,40 +4474,6 @@ const Gl=(P,l,hor,c,a0,a1,low)=>P.glass.push({l,hor,c,a0,a1,low});
  for(const x of[-2.2,-0.9,0.4])Fu(P,1,'shelf',x,8.68,2);Fu(P,1,'armchair',-1.9,5.6,3,'#7a2430');Fu(P,1,'armchair',0.3,5.6,1,'#7a2430');Fu(P,1,'ctable',-0.8,5.6);Fu(P,1,'rugRound',-0.8,5.6,0,'#e8d6b0');Fu(P,1,'telescope',8.2,8.2);Fu(P,1,'lamp',2.5,8.45);
  Fu(P,1,'golf',-7.6,2,0);Fu(P,1,'golf',-4.6,2,0);Fu(P,1,'golf',-6,7,1);Fu(P,1,'bench',-6,-2.6,0)}
 
-/* ---------- Promenade: a columned gallery leads to a two-storey ballroom with a grand central staircase ---------- */
-{const P=P5('m6','Promenade',20,16,[-1,1]);
- Rm(P,0,'Vestibule',-3,3,5,8,'marble');Rm(P,0,'Promenade',-3,3,-1,5,'checker');Rm(P,0,'Ballroom',-5,5,-8,-1,'marble');Rm(P,0,'Garden Room',-10,-5,-8,-1,'stone');Rm(P,0,'Bar Lounge',5,10,-8,-1,'wood2');
- Rm(P,0,'Dining Room',-10,-3,-1,4,'wood2');Rm(P,0,'Library',-10,-3,4,8,'wood2');Rm(P,0,'Kitchen',3,10,-1,3.5,'tile');Rm(P,0,'Bowling Lane',3,10,3.5,8,'wood');
- Rm(P,1,'Mezzanine',-5,5,-8,-1,'marble');Rm(P,1,'Primary Suite',-10,-5,-8,-1,'carpet3');Rm(P,1,'Bedroom 2',5,10,-8,-1,'carpet');Rm(P,1,'Arcade',-10,-3,-1,8,'terrazzo');Rm(P,1,'Portrait Gallery',-3,3,-1,8,'wood2');Rm(P,1,'Theater',3,10,-1,8,'carpetR');
- P.stairs=[{x0:-1,x1:1,zb:-5.9,zt:-2.4,dir:'z-',open:'x1',both:1,noUpRail:1}];
- P.voids=[{x0:-3.8,x1:-1,z0:-5.9,z1:-1},{x0:1,x1:3.8,z0:-5.9,z1:-1},{x0:-1,x1:1,z0:-2.4,z1:-1}];
- Rl(P,1,1,-5.9,-3.8,-1);Rl(P,1,1,-5.9,1,3.8);Rl(P,1,0,-3.8,-5.9,-1);Rl(P,1,0,3.8,-5.9,-1);
- Gl(P,0,0,-10,-8,-1);Gl(P,0,1,-8,-10,-5);
- Dr(P,0,1,5,0,2.4);Dr(P,0,1,-1,0,4);Dr(P,0,0,-3,1.5,1.4);Dr(P,0,0,3,1.5,1.4);Dr(P,0,1,4,-6.5,1.4);Dr(P,0,1,3.5,6.5,1.4);Dr(P,0,0,-5,-4.5,2);Dr(P,0,0,5,-4.5,2);Dr(P,0,0,-3,6.5);Dr(P,0,0,3,6.5);
- Dr(P,1,0,-5,-7);Dr(P,1,0,5,-7);Dr(P,1,1,-1,-4.4,1);Dr(P,1,1,-1,4.4,1);Dr(P,1,0,-3,3.5,1.4);Dr(P,1,0,3,3.5,1.4);
- // vestibule + promenade
- Fu(P,0,'rugRound',0,6.5,0,'#8a2a36');Fu(P,0,'tree',-2.4,7.3);Fu(P,0,'tree',2.4,7.3);
- for(const z of[-0.2,3.6])for(const sx of[-1,1])Fu(P,0,'column',sx*2.35,z);Fu(P,0,'runner',0,0.6,0,'#8a2a36');Fu(P,0,'runner',0,3.4,0,'#8a2a36');Fu(P,0,'sculpture',-2.4,1.6);Fu(P,0,'lamp',2.5,4.6);
- // ballroom
- for(const sx of[-1,1])for(const z of[-7.3,-1.8])Fu(P,0,'column',sx*4.5,z);Fu(P,0,'piano',-3.2,-6.6,0);Fu(P,0,'lamp',4.4,-7.4);Fu(P,0,'tree',3.6,-7.3);Fu(P,0,'bench',3.9,-1.45,2);Fu(P,0,'bench',-3.9,-1.45,2);
- // garden room
- Fu(P,0,'fountain',-7.5,-4.6);Fu(P,0,'tree',-9.3,-7.3);Fu(P,0,'tree',-5.8,-7.3);Fu(P,0,'tree',-9.3,-1.8);Fu(P,0,'lounger',-7.5,-1.6,1);
- // bar lounge
- Fu(P,0,'bar',7.5,-7.53);for(const x of[6.7,7.5,8.3])Fu(P,0,'stool',x,-6.83,2);Fu(P,0,'winerack',9.68,-5.4,1);Fu(P,0,'pooltable',7.6,-3.4,1);Fu(P,0,'armchair',9.4,-1.7,2,'#7a2430');
- // dining + library
- Fu(P,0,'longtable',-6.5,1.5,0);for(const x of[-7.6,-6.5,-5.4]){Fu(P,0,'chair',x,0.5,0);Fu(P,0,'chair',x,2.5,2)}Fu(P,0,'chair',-8.75,1.5,3);Fu(P,0,'chair',-4.25,1.5,1);Fu(P,0,'console',-6.5,-0.66,0);Fu(P,0,'lamp',-9.5,3.5);
- for(const x of[-9,-7.7,-6.4])Fu(P,0,'shelf',x,7.68,2);Fu(P,0,'fireplace',-9.58,5.8,3);Fu(P,0,'armchair',-7.2,5.4,3,'#2e4a6a');Fu(P,0,'armchair',-5,5.4,1,'#2e4a6a');Fu(P,0,'ctable',-6.1,5.4);Fu(P,0,'rug',-6.1,5.4,0,'#c98f5e');
- // kitchen + bowling lane
- Fu(P,0,'counter',9.57,0.4,1);Fu(P,0,'fridge',9.55,2.6,1);Fu(P,0,'island',6,1.0);for(const x of[5.2,6,6.8])Fu(P,0,'stool',x,1.9,2);Fu(P,0,'plant',3.5,-0.45);
- Fu(P,0,'lane',6.6,5.8,1);Fu(P,0,'bench',5.5,7.55,2);Fu(P,0,'lamp',9.5,7.5);
- // upstairs
- Fu(P,1,'console',-3,-7.67,0);Fu(P,1,'console',3,-7.67,0);Fu(P,1,'lamp',-4.5,-7.5);Fu(P,1,'lamp',4.5,-7.5);
- Fu(P,1,'canopy',-8.73,-4.5,3,'#8a2a36');Fu(P,1,'nightstand',-9.65,-6);Fu(P,1,'nightstand',-9.65,-3);Fu(P,1,'sofa',-5.57,-4.5,1,'#e8d6b0');Fu(P,1,'wardrobe',-7.5,-1.38,2);Fu(P,1,'lamp',-9.5,-1.5);
- Fu(P,1,'bed',8.83,-4.5,1,'#f2c14e');Fu(P,1,'nightstand',9.65,-5.9);Fu(P,1,'nightstand',9.65,-3.1);Fu(P,1,'dresser',7.5,-1.38,2);Fu(P,1,'armchair',5.6,-2.2,0,'#7a8fb0');
- for(const z of[0.5,1.5,2.5,3.5,4.5,5.5])Fu(P,1,'arcade',-9.5,z,3,['#4f4fb8','#b84f8a','#4fa87a','#c8463a','#e8a04a','#4f4fb8'][Math.round(z)%6]);for(const x of[-8.5,-7.5,-6.5,-5.5])Fu(P,1,'arcade',x,7.5,2,['#e8a04a','#4fa87a','#b84f8a','#4f4fb8'][(-x|0)%4]);Fu(P,1,'foosball',-6,3.5);Fu(P,1,'hoop',-5.2,0.2,0);
- Fu(P,1,'rugRound',0,3.5,0,'#2e4a6a');for(const sx of[-1,1])Fu(P,1,'sculpture',sx*2.2,1.2);Fu(P,1,'bench',0,6.2,0);Fu(P,1,'column',-2.4,7.4);Fu(P,1,'column',2.4,7.4);
- Fu(P,1,'screen',6.5,7.75,2);for(const z of[4.6,3.3,2.0])for(const x of[5.2,6.1,7,7.9])Fu(P,1,'recliner',x,z,0);Fu(P,1,'lamp',9.5,0)}
-
 /* ---------- Pavilion: two pavilions joined by a glass breezeway between a koi garden and a front garden ---------- */
 {const P=P5('m7','Pavilion',22,16,[-.8,.8],{upOpen:1});
  Rm(P,0,'Breezeway',-3,3,-1,1.5,'stone');Rm(P,0,'Koi Garden',-3,3,-8,-1,'grass');Rm(P,0,'Front Garden',-3,3,1.5,8,'grass');Rm(P,0,'Great Room',-11,-3,-8,1.5,'wood2');Rm(P,0,'Kitchen & Dining',-11,-3,1.5,8,'tile');
@@ -4539,7 +4505,7 @@ const Gl=(P,l,hor,c,a0,a1,low)=>P.glass.push({l,hor,c,a0,a1,low});
  Fu(P,1,'bed',7,6.83,2,'#f2c14e');Fu(P,1,'nightstand',5.65,7.6);Fu(P,1,'nightstand',8.35,7.6);Fu(P,1,'dresser',10.65,4,1);Fu(P,1,'desk',3.45,4.5,3);Fu(P,1,'chair',4.05,4.5,1);Fu(P,1,'armchair',9.8,2.2,0,'#7a8fb0')}
 
 for(const id in L5)LABPLANS[id]=Object.assign(peToLab(L5[id]),{mine:0});
-LAYOUTS[5]=['m1','m3','m4','m6','m7'];
+LAYOUTS[5]=['m1','m3','m4','m7'];
 
 /* ================= Re-furnish: lay out the furniture you own in another floor plan =================
    Each old room's set (living, left/right bedrooms, upstairs) moves to the matching new room. Within a room the big pieces go first
