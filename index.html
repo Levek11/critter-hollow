@@ -3081,7 +3081,7 @@ function clothesShell(lv,name){const W=[6,7,8,9,10][lv-1],D=[4.6,5,5.5,6,6.4][lv
  const pot=(x,z,col,tall)=>{add(cyl(.22,.17,.4,12),col||M('#c07a4a'),x,.2,z);if(tall){add(cyl(.03,.03,.6,6),M('#6a4a2a'),x,.6,z);add(sph(.3,12,10),M('#3f7a3a'),x,1.05,z).scale.y=1.25}else add(sph(.3,12,10),M('#5f9a48'),x,.55,z)};
  const flowerBox=(x,w)=>{add(box(w,.24,.32),M('#8a5a3b'),x,B+.12,FZ+.3);for(let i=0;i<Math.floor(w/.22);i++){add(sph(.1,8,6),M('#5f9a48'),x-w/2+.12+i*.22,B+.3,FZ+.3);add(sph(.06,6,5),M(i%2?'#f29ab4':'#ffffff'),x-w/2+.14+i*.22,B+.4,FZ+.36)}};
  let H,rig;add(uvBox(W+.3,B,D+.3,1.4),stoneD,0,B/2,0);
- const nameSign=(y,wd,st)=>{const pm=new THREE.MeshLambertMaterial({map:signTex(name,st)});const s=new THREE.Mesh(new THREE.BoxGeometry(wd,.6,.08),[trim,trim,trim,trim,pm,trim]);s.position.set(0,y,FZ+.12);g.add(s);return s};
+ const nameSign=(y,wd,st)=>{const pm=new THREE.MeshLambertMaterial({map:signTex(name,st)});const s=new THREE.Mesh(new THREE.BoxGeometry(wd,.6,.08),[NS('#fbf4ea'),NS('#fbf4ea'),NS('#fbf4ea'),NS('#fbf4ea'),(pm.userData.noSnow=1,pm),NS('#fbf4ea')]);s.position.set(0,y,FZ+.12);g.add(s);return s};
  if(lv===1){H=2.9;add(uvBox(W,H,D,1.4),hMat('stone','#e6d8bc'),0,B+H/2,0);
   // steep green gable roof + chimney
   const rs=new THREE.Shape();rs.moveTo(-W/2-.4,0);rs.lineTo(0,2.2);rs.lineTo(W/2+.4,0);rs.lineTo(-W/2-.4,0);const rf=add(new THREE.ExtrudeGeometry(rs,{depth:D+.6,bevelEnabled:false}),hMat('slate','#3f7a4a'),0,B+H,-D/2-.3);
@@ -3172,7 +3172,7 @@ function bowlShell(lv,name){const W=[8,9.5,11,12,13][lv-1],D=[5.5,6,7,7.5,8][lv-
  const win=(x,y,ww,wh,frame,bars=1)=>{add(box(ww+.18,wh+.18,.1),frame,x,y,FZ+.02);add(new THREE.PlaneGeometry(ww,wh),glowWin(),x,y,FZ+.075);if(bars){add(box(.05,wh,.04),frame,x,y,FZ+.1);add(box(ww,.05,.04),frame,x,y,FZ+.1)}};
  const lantern=(x,y)=>{add(box(.05,.05,.3),black,x,y+.25,FZ+.16);add(box(.18,.26,.18),black,x,y,FZ+.32);add(box(.12,.18,.12),bulb(),x,y,FZ+.32)};
  const pot=(x,z,col,kind)=>{add(cyl(.24,.18,.42,12),col||M('#c07a4a'),x,.21,z);if(kind==='palm'){const p=makePlant('palm');p.scale.setScalar(.55);p.position.set(x,.4,z);g.add(p)}else add(sph(.32,12,10),M('#4f8a3e'),x,.6,z).scale.y=.9};
- const nameSign=(y,wd,st,z)=>{const pm=new THREE.MeshLambertMaterial({map:signTex(name.toUpperCase(),st)});if(lv>=4){pm.emissive=new THREE.Color('#ffffff');pm.emissiveMap=pm.map;pm.emissiveIntensity=.35}const s=new THREE.Mesh(new THREE.BoxGeometry(wd,.62,.1),[trim,trim,trim,trim,pm,trim]);s.position.set(0,y,z!=null?z:FZ+.12);g.add(s);return s};
+ const nameSign=(y,wd,st,z)=>{const pm=new THREE.MeshLambertMaterial({map:signTex(name.toUpperCase(),st)});if(lv>=4){pm.emissive=new THREE.Color('#ffffff');pm.emissiveMap=pm.map;pm.emissiveIntensity=.35}const s=new THREE.Mesh(new THREE.BoxGeometry(wd,.62,.1),[NS('#fbf4ea'),NS('#fbf4ea'),NS('#fbf4ea'),NS('#fbf4ea'),(pm.userData.noSnow=1,pm),NS('#fbf4ea')]);s.position.set(0,y,z!=null?z:FZ+.12);g.add(s);return s};
  const eb=[];let rig;add(uvBox(W+.3,B,D+.3,1.4),stoneD,0,B/2,0);
  const slideRig=(frame,w=1.7,h=2.25)=>({slide:1,frame,x:0,y:B,z:FZ,w,h,arch:0,depth:.1,mat:frame,glowZ:FZ+.055});
  if(lv===1){const H=3.0,wd=hMat('planks','#8a5a36');add(uvBox(W,H,D,1.4),wd,0,B+H/2,0);for(const sx of[-1,1])add(box(.25,H,.25),M('#5a3a22'),sx*(W/2-.1),B+H/2,FZ);
