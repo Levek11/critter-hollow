@@ -190,8 +190,9 @@ body.arcOn #arc{display:block}
 .runHud .arcX{pointer-events:auto;background:rgba(0,0,0,.25)}
 .runScore{background:rgba(0,0,0,.28);border-radius:14px;padding:4px 12px;display:flex;gap:10px;align-items:baseline}.runScore b{font-size:24px}.runScore small{font-size:15px}
 .runPad{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:12px}.runPad.L{left:calc(env(safe-area-inset-left) + 16px)}.runPad.R{right:calc(env(safe-area-inset-right) + 16px)}
-.runPad button{all:unset;width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.55);color:#fff;font-size:26px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;-webkit-tap-highlight-color:transparent;text-shadow:0 1px 3px rgba(0,0,0,.4)}
-.runPad button small{font-size:11px;margin-top:-2px}.runPad button:active{background:rgba(255,255,255,.5);transform:scale(.95)}
+.runPad button{all:unset;width:74px;height:74px;border-radius:50%;background:#3a2f5c;border:3px solid #fff6e0;box-shadow:0 3px 0 #1b1530,0 4px 10px rgba(0,0,0,.35);color:#fff;font-size:26px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;-webkit-tap-highlight-color:transparent;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.runPad button small{font-size:11px;margin-top:-2px}.runPad button:active{background:#5a4a8a;transform:translateY(2px) scale(.96);box-shadow:0 1px 0 #1b1530}
+.runPad.R button[data-k=jump]{background:#2f7a4a}.runPad.R button[data-k=slide]{background:#a8542f}.runPad.R button[data-k=jump]:active{background:#3f9a5e}.runPad.R button[data-k=slide]:active{background:#c8683f}
 #runMsg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(20,15,40,.55);text-align:center;padding:20px}
 #runMsg>b{font-size:30px;color:#ffe27a}#runMsg>span{font-size:15px;max-width:440px}#runMsg .runBig{font-size:44px;font-weight:700}
 .runTop{margin:2px 0;padding:0;list-style:none;min-width:200px;font-size:14px}.runTop li{display:flex;justify-content:space-between;gap:16px;padding:2px 10px;border-radius:8px}.runTop li:first-child{background:rgba(255,226,122,.2)}
