@@ -213,6 +213,11 @@ body.arcOn #arc{display:block}
 
 .runScore small{color:#f2c14e}
 
+.brkWrap{background:radial-gradient(circle at 50% 40%,#231a52,#0b0b1a)}
+#brkCv{position:absolute;left:50%;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;border:3px solid #0b0b1a;box-shadow:5px 5px 0 #000;touch-action:none}
+.brkWrap .runScore{flex-direction:column;align-items:flex-start;gap:2px}.brkWrap .runScore small{font-size:13px}#brkL{color:#e8494f!important;letter-spacing:.1em}
+@media (orientation:portrait){.brkWrap .runScore{flex-direction:row;align-items:baseline;gap:10px}}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -4556,13 +4561,12 @@ function peMineFurnish(L,P,H){const plan=rfPlan(P,S.house||[]);L.mineBag=plan.ba
    First game: Trail Dash, a three-lane endless runner. Auto-run; left/right switch lanes, jump over low obstacles,
    slide under high ones. Built for landscape phones; keyboard works too (arrows / WASD / space). */
 var ARC_ON=false,ARC=null;
-const ARC_GAMES=[{id:'runner',n:'Castle Dash',d:'Run, jump and slide across the castle bridge.',ic:'🏰'},{id:'snake',n:'Caterpillar',ic:'🐛'},{id:'flap',n:'Flutter',ic:'🐦'},{id:'brick',n:'Brick Bash',ic:'🧱'},{id:'stack',n:'Stacker',ic:'🧊'}];
+const ARC_GAMES=[{id:'runner',n:'Castle Dash',d:'Run, jump and slide across the castle bridge.',ic:'🏰',f:'startRunner'},{id:'brick',n:'Brick Bash',d:'Bounce the ball and smash every brick.',ic:'🧱',f:'startBrick'},{id:'snake',n:'Caterpillar',ic:'🐛'},{id:'flap',n:'Flutter',ic:'🐦'},{id:'stack',n:'Stacker',ic:'🧊'}];
 function arcNear(){const L=typeof LAB!=='undefined'&&LAB;if(!L||!L.ARC)return false;return L.ARC.some(a=>a.l===L.lv&&Math.hypot(me.x-a.x,me.z-a.z)<1.35)}
 function arcEl(){let el=$('arc');if(!el){el=document.createElement('div');el.id='arc';document.body.appendChild(el);el.onkeydown=e=>e.stopPropagation()}return el}
 function openArcade(){closeModal();ARC_ON=true;document.body.classList.add('arcOn');const el=arcEl();sfx('pop');
- const top=(S.arcTop&&S.arcTop.runner)||[];
  el.innerHTML=`<div class="arcMenu"><div class="arcHead"><b>Critter Arcade</b><button class="arcX" onclick="closeArcade()">✕</button></div>
-  <div class="arcGrid">${ARC_GAMES.map(g=>g.d?`<button class="arcTile" onclick="startRunner()"><span class="arcIc">${g.ic}</span><b>${g.n}</b><small>${g.d}</small>${top[0]?`<small class="arcHi">Best: ${esc(top[0].n)} · ${top[0].s.toLocaleString()}</small>`:''}</button>`
+  <div class="arcGrid">${ARC_GAMES.map(g=>g.d?(top=>`<button class="arcTile" onclick="${g.f}()"><span class="arcIc">${g.ic}</span><b>${g.n}</b><small>${g.d}</small>${top[0]?`<small class="arcHi">Best: ${esc(top[0].n)} · ${top[0].s.toLocaleString()}</small>`:''}</button>`)((S.arcTop&&S.arcTop[g.id])||[])
    :`<div class="arcTile soon"><span class="arcIc">${g.ic}</span><b>${g.n}</b><small>Coming soon</small></div>`).join('')}</div></div>`}
 function closeArcade(){runStop();ARC_ON=false;document.body.classList.remove('arcOn');arcEl().innerHTML='';camInit=false}
 
@@ -4676,8 +4680,126 @@ function runCrash(G){G.state='over';G.dead=0;sfx('bite');buzz&&buzz(60);G.kit.se
  setTimeout(()=>{if(ARC!==G)return;runMsg(`<b>${rec&&s>0?'New high score!':'Ouch!'}</b><span class="runBig">${s.toLocaleString()}</span><span>${Math.floor(G.dist)} m · ◆ ${G.berries}</span>
   <ol class="runTop">${top.map(t=>`<li><span>${esc(t.n)}</span><b>${t.s.toLocaleString()}</b></li>`).join('')}</ol>
   <div class="runBtns"><button class="b" onclick="runGo()">Run again</button><button class="b alt" onclick="runQuit()">Arcade menu</button></div>`)},700)}
-function runStop(){const G=ARC;if(!G)return;cancelAnimationFrame(G.raf);removeEventListener('resize',G.fit);removeEventListener('keydown',G.key);try{G.R.dispose();G.R.forceContextLoss&&G.R.forceContextLoss()}catch(e){}ARC=null}
+function runStop(){const G=ARC;if(!G)return;cancelAnimationFrame(G.raf);removeEventListener('resize',G.fit);removeEventListener('keydown',G.key);removeEventListener('keyup',G.key);try{G.R.dispose();G.R.forceContextLoss&&G.R.forceContextLoss()}catch(e){}ARC=null}
 function runQuit(){runStop();openArcade()}
+
+// ===== Brick Bash: classic brick breaker, drawn as real low-res pixels =====
+const BRK_W=168,BRK_H=208,BRK_TOP=20,BRK_X0=4,BRK_COLS=10,BRK_BW=16,BRK_BH=7,BRK_PY=192;
+// '.' empty · 1-3 hits · # steel (can't break; doesn't count toward clearing)
+const BRK_LEVELS=[
+ ['1111111111','1111111111','1111111111','1111111111','1111111111'],
+ ['2222222222','1111111111','.11111111.','..111111..','...1111...','....11....'],
+ ['1.1.1.1.1.','.2.2.2.2.2','1.1.1.1.1.','.2.2.2.2.2','1.1.1.1.1.','.2.2.2.2.2'],
+ ['3333333333','2........2','2.111111.2','2.1####1.2','2.111111.2','2........2','2222222222'],
+ ['..1....1..','...1..1...','..222222..','.22322322.','2222222222','2.222222.2','2.2....2.2','...22.22..'],
+ ['#.#.#.#.#.','1111111111','2222222222','3333333333','.#.#.#.#.#','1111111111','2222222222'],
+ ['....33....','...3223...','..321123..','.32111123.','..321123..','...3223...','....33....'],
+ ['3#3#3#3#3#','2222222222','1111111111','##......##','1111111111','2222222222','3333333333'],
+];
+const BRK_ROW=['#e8494f','#f28c38','#f2c14e','#5cc46a','#4aa8e8','#7b6cf0','#e86cc4','#5ad6c8'];
+let BRK_FX=null;
+function brkBeep(f,d,type){try{if(typeof actx==='undefined'||!actx){sfx('pop');return}const o=actx.createOscillator(),g=actx.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.05,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+(d||.08));o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(d||.08))}catch(e){}}
+
+function startBrick(){runStop();const el=arcEl();
+ el.innerHTML=`<div id="runWrap" class="brkWrap"><canvas id="brkCv" width="${BRK_W}" height="${BRK_H}"></canvas>
+  <div class="runHud"><div class="runScore"><b id="brkS">0</b><small id="brkL">♥♥♥</small><small id="brkLv">LV 1</small></div><button class="arcX" onclick="runQuit()">✕</button></div>
+  <div id="runMsg"></div></div>`;
+ const cv=$('brkCv'),cx=cv.getContext('2d'),wrap=$('runWrap');cx.imageSmoothingEnabled=false;
+ const G=ARC={game:'brick',cv,cx,state:'ready',score:0,lives:3,lv:0,bricks:[],balls:[],caps:[],parts:[],px:BRK_W/2,pw:28,wideT:0,slowT:0,shake:0,t:0,raf:0,last:0,hold:1,flash:0};
+ const fit=()=>{const w=wrap.clientWidth||innerWidth,h=wrap.clientHeight||innerHeight,land=w>h;
+  const s=Math.min((w-(land?0:16))/BRK_W,(h-(land?16:96))/BRK_H);cv.style.width=Math.floor(BRK_W*s)+'px';cv.style.height=Math.floor(BRK_H*s)+'px';G.scale=s;
+  cv.style.top=(land?Math.floor((h-BRK_H*s)/2):Math.max(60,Math.floor((h-BRK_H*s)/2)))+'px'};fit();G.fit=fit;addEventListener('resize',fit);
+ // touch: drag anywhere to slide the paddle (relative, so your finger never covers it); a tap launches the ball
+ let pid=null,sx=0,lx=0,moved=0;
+ wrap.onpointerdown=e=>{if(e.target.closest('button'))return;e.preventDefault();pid=e.pointerId;sx=lx=e.clientX;moved=0};
+ wrap.onpointermove=e=>{if(e.pointerId!==pid)return;const dx=e.clientX-lx;lx=e.clientX;moved=Math.max(moved,Math.abs(e.clientX-sx));G.px=Math.max(G.pw/2+4,Math.min(BRK_W-4-G.pw/2,G.px+dx/G.scale*1.5))};
+ wrap.onpointerup=wrap.onpointercancel=e=>{if(e.pointerId!==pid)return;pid=null;if(moved<8)brkLaunch()};
+ G.keys={};G.key=e=>{const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A'||k==='ArrowRight'||k==='d'||k==='D'){e.preventDefault();G.keys[k.toLowerCase().replace('arrow','')]=e.type==='keydown'}
+  else if((k===' '||k==='ArrowUp')&&e.type==='keydown'){e.preventDefault();if(G.state==='play')brkLaunch();else if(G.state!=='wait')brkGo()}};
+ addEventListener('keydown',G.key);addEventListener('keyup',G.key);G.keyUp=G.key;
+ runMsg(`<b>Brick Bash</b><span>Drag anywhere to move the paddle · tap to launch the ball · catch the falling capsules for power-ups</span><button class="b" onclick="brkGo()">Play!</button>`);
+ G.last=performance.now();const tick=now=>{if(ARC!==G)return;G.raf=requestAnimationFrame(tick);const dt=Math.min(.033,(now-G.last)/1000);G.last=now;brkStep(G,dt);brkDraw(G)};G.raf=requestAnimationFrame(tick);brkLevel(G,0);brkDraw(G)}
+
+function brkLevel(G,n){G.lv=n;const L=BRK_LEVELS[n%BRK_LEVELS.length],bonus=Math.floor(n/BRK_LEVELS.length);G.bricks=[];
+ L.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='.')return;const hp=ch==='#'?99:Math.min(3,+ch+bonus);G.bricks.push({x:BRK_X0+c*BRK_BW,y:BRK_TOP+r*BRK_BH,hp,max:hp,steel:ch==='#',col:BRK_ROW[r%BRK_ROW.length],hit:0})}));
+ G.caps=[];G.balls=[];G.wideT=G.slowT=0;G.pw=28;brkHold(G);const lt=$('brkLv');if(lt)lt.textContent='LV '+(n+1)}
+function brkSpeed(G){return Math.min(185,118+G.lv*7)*(G.slowT>0?.7:1)}
+function brkHold(G){G.balls=[{x:G.px,y:BRK_PY-3,vx:0,vy:0,stuck:1}];G.hold=1}
+function brkLaunch(){const G=ARC;if(!G||G.game!=='brick'||G.state!=='play')return;for(const b of G.balls)if(b.stuck){const a=(Math.random()*.5-.25),v=brkSpeed(G);b.vx=Math.sin(a)*v;b.vy=-Math.cos(a)*v;b.stuck=0;brkBeep(660,.06)}G.hold=0}
+function brkGo(){const G=ARC;if(!G||G.game!=='brick')return;Object.assign(G,{score:0,lives:3,state:'play',parts:[]});G.px=BRK_W/2;brkLevel(G,0);brkHud(G);runMsg('');sfx('pop')}
+function brkHud(G){const s=$('brkS'),l=$('brkL');if(s)s.textContent=G.score.toLocaleString();if(l)l.textContent='♥'.repeat(Math.max(0,G.lives))||'—'}
+
+function brkStep(G,dt){G.t+=dt;if(G.shake>0)G.shake-=dt;if(G.flash>0)G.flash-=dt;
+ for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt;p.l-=dt}G.parts=G.parts.filter(p=>p.l>0);
+ if(G.state!=='play')return;
+ const kd=(G.keys.left||G.keys.a?-1:0)+(G.keys.right||G.keys.d?1:0);if(kd)G.px+=kd*170*dt;
+ if(G.wideT>0&&(G.wideT-=dt)<=0)G.wideT=0;if(G.slowT>0&&(G.slowT-=dt)<=0)G.slowT=0;
+ const tw=G.wideT>0?42:28;G.pw+=(tw-G.pw)*Math.min(1,dt*10);G.px=Math.max(G.pw/2+4,Math.min(BRK_W-4-G.pw/2,G.px));
+ // balls: small substeps, x then y, so they never tunnel through a brick
+ for(const b of G.balls){if(b.stuck){b.x=G.px+(b.off||0);b.y=BRK_PY-3;continue}
+  const sp=Math.hypot(b.vx,b.vy),want=brkSpeed(G);if(Math.abs(sp-want)>1){b.vx*=want/sp;b.vy*=want/sp}
+  const n=Math.ceil(sp*dt/1.5);for(let i=0;i<n&&!b.dead;i++){b.x+=b.vx*dt/n;if(brkHit(G,b,'x'))b.vx=-b.vx;b.y+=b.vy*dt/n;if(brkHit(G,b,'y'))b.vy=-b.vy;
+   if(b.x<5.5){b.x=5.5;b.vx=Math.abs(b.vx);brkBeep(220,.03)}if(b.x>BRK_W-5.5){b.x=BRK_W-5.5;b.vx=-Math.abs(b.vx);brkBeep(220,.03)}if(b.y<5.5){b.y=5.5;b.vy=Math.abs(b.vy);brkBeep(220,.03)}
+   // paddle: the angle depends on where it lands
+   if(b.vy>0&&b.y+2>=BRK_PY&&b.y-2<=BRK_PY+4&&Math.abs(b.x-G.px)<=G.pw/2+2){const f=Math.max(-1,Math.min(1,(b.x-G.px)/(G.pw/2))),a=f*1.05,v=brkSpeed(G);b.vx=Math.sin(a)*v;b.vy=-Math.cos(a)*v;b.y=BRK_PY-2;brkBeep(330,.05)}
+   if(b.y>BRK_H+4)b.dead=1}}
+ G.balls=G.balls.filter(b=>!b.dead);
+ if(!G.balls.length){G.lives--;brkHud(G);G.shake=.3;sfx('no');buzz&&buzz(80);G.caps=[];G.wideT=G.slowT=0;if(G.lives<=0)return brkOver(G);brkHold(G)}
+ // capsules
+ for(const c of G.caps){c.y+=46*dt;if(c.y+3>=BRK_PY&&c.y-3<=BRK_PY+4&&Math.abs(c.x-G.px)<G.pw/2+5){c.got=1;brkPower(G,c.k)}}
+ G.caps=G.caps.filter(c=>!c.got&&c.y<BRK_H+6);
+ if(!G.bricks.some(k=>!k.steel)){G.state='wait';const bonus=500+G.lv*250;G.score+=bonus;brkHud(G);sfx('yay');
+  runMsg(`<b>Level ${G.lv+1} clear!</b><span>+${bonus} bonus</span>`);setTimeout(()=>{if(ARC!==G)return;runMsg('');G.state='play';brkLevel(G,G.lv+1)},1400)}}
+
+function brkHit(G,b,ax){const r=1.5;for(const k of G.bricks){if(b.x+r<k.x+.5||b.x-r>k.x+BRK_BW-.5||b.y+r<k.y+.5||b.y-r>k.y+BRK_BH-.5)continue;
+  // push the ball back out along the axis it moved on
+  if(ax==='x')b.x=b.vx>0?k.x-r:k.x+BRK_BW+r;else b.y=b.vy>0?k.y-r:k.y+BRK_BH+r;
+  k.hit=.12;if(k.steel){brkBeep(140,.05);return true}
+  k.hp--;if(k.hp<=0){G.bricks.splice(G.bricks.indexOf(k),1);G.score+=10*k.max*(1+Math.floor(G.lv/2));brkBeep(440+Math.random()*440,.07);
+   for(let i=0;i<7;i++)G.parts.push({x:k.x+BRK_BW/2,y:k.y+BRK_BH/2,vx:(Math.random()-.5)*90,vy:-Math.random()*60,l:.45,c:k.col});
+   if(Math.random()<.13){const r2=Math.random(),kind=r2<.34?'W':r2<.64?'M':r2<.9?'S':'+';G.caps.push({x:k.x+BRK_BW/2,y:k.y+BRK_BH/2,k:kind})}}
+  else{G.score+=5;brkBeep(300,.05)}brkHud(G);return true}return false}
+
+function brkPower(G,k){sfx('coin');G.score+=50;brkHud(G);G.flash=.2;
+ if(k==='W')G.wideT=15;else if(k==='S')G.slowT=10;else if(k==='+'){G.lives=Math.min(5,G.lives+1);brkHud(G)}
+ else if(k==='M'){const src=G.balls.find(b=>!b.stuck)||G.balls[0];if(!src)return;if(src.stuck)brkLaunch();const v=brkSpeed(G);
+  for(const a of[-.6,.6]){const b0=G.balls.find(b=>!b.stuck)||src;G.balls.push({x:b0.x,y:b0.y,vx:Math.sin(a)*v,vy:-Math.cos(a)*v,stuck:0})}}}
+
+function brkOver(G){G.state='over';const s=G.score,prev=((S.arcTop&&S.arcTop.brick)||[])[0];arcScore('brick',s);const top=S.arcTop.brick||[],rec=!prev||s>prev.s;
+ setTimeout(()=>{if(ARC!==G)return;runMsg(`<b>${rec&&s>0?'New high score!':'Game over'}</b><span class="runBig">${s.toLocaleString()}</span><span>Reached level ${G.lv+1}</span>
+  <ol class="runTop">${top.map(t=>`<li><span>${esc(t.n)}</span><b>${t.s.toLocaleString()}</b></li>`).join('')}</ol>
+  <div class="runBtns"><button class="b" onclick="brkGo()">Play again</button><button class="b alt" onclick="runQuit()">Arcade menu</button></div>`)},600)}
+
+function brkDraw(G){const c=G.cx,W=BRK_W,H=BRK_H;c.save();if(G.shake>0)c.translate(Math.round((Math.random()-.5)*3),Math.round((Math.random()-.5)*3));
+ c.fillStyle='#0e0b22';c.fillRect(-4,-4,W+8,H+8);
+ // backdrop: faint grid + twinkling stars
+ c.fillStyle='#16123a';for(let x=8;x<W;x+=16)c.fillRect(x,4,1,H);for(let y=BRK_TOP-2;y<H;y+=16)c.fillRect(4,y,W-8,1);
+ for(let i=0;i<14;i++){const sx=(i*53)%(W-12)+6,sy=(i*37)%(H-40)+20;c.fillStyle=(Math.sin(G.t*2+i)>.6)?'#6a62b0':'#2a2460';c.fillRect(sx,sy,1,1)}
+ // walls
+ c.fillStyle='#4a37b0';c.fillRect(0,0,4,H);c.fillRect(W-4,0,4,H);c.fillRect(0,0,W,4);c.fillStyle='#ffe27a';for(let y=6;y<H;y+=8){c.fillRect(1,y,2,2);c.fillRect(W-3,y,2,2)}for(let x=6;x<W;x+=8)c.fillRect(x,1,2,2);
+ // bricks: highlight top/left, shadow bottom/right; cracked look as hp drops
+ for(const k of G.bricks){const x=k.x+1,y=k.y,w=BRK_BW-1,h=BRK_BH-1;let col=k.steel?'#8a90a8':k.max>=3?'#d9a83a':k.max===2?'#b8bfd8':k.col;
+  if(k.hit>0){k.hit-=1/60;col='#ffffff'}c.fillStyle=col;c.fillRect(x,y,w,h);
+  c.fillStyle='rgba(255,255,255,.45)';c.fillRect(x,y,w,1);c.fillRect(x,y,1,h);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x,y+h-1,w,1);c.fillRect(x+w-1,y,1,h);
+  if(k.steel){c.fillStyle='#5a6078';c.fillRect(x+3,y+2,2,2);c.fillRect(x+w-5,y+2,2,2)}
+  else if(k.hp<k.max){c.fillStyle='rgba(0,0,0,.5)';c.fillRect(x+4,y+2,1,2);c.fillRect(x+5,y+3,2,1);if(k.max-k.hp>1){c.fillRect(x+10,y+1,1,3);c.fillRect(x+9,y+3,1,2)}}}
+ // capsules
+ const CC={W:'#4aa8e8',M:'#e86cc4',S:'#5cc46a','+':'#e8494f'};
+ for(const p of G.caps){const x=Math.round(p.x),y=Math.round(p.y);c.fillStyle=CC[p.k];c.fillRect(x-6,y-3,12,6);c.fillStyle='rgba(255,255,255,.5)';c.fillRect(x-6,y-3,12,1);brkGlyph(c,p.k,x-1,y-2)}
+ // paddle
+ const px=Math.round(G.px-G.pw/2),pw=Math.round(G.pw);c.fillStyle=G.flash>0?'#ffffff':'#ffe27a';c.fillRect(px,BRK_PY,pw,4);c.fillStyle='#e8494f';c.fillRect(px,BRK_PY,3,4);c.fillRect(px+pw-3,BRK_PY,3,4);
+ c.fillStyle='rgba(255,255,255,.6)';c.fillRect(px+3,BRK_PY,pw-6,1);c.fillStyle='#a8782a';c.fillRect(px+3,BRK_PY+3,pw-6,1);
+ // balls
+ for(const b of G.balls){const x=Math.round(b.x)-1,y=Math.round(b.y)-1;c.fillStyle='#ffffff';c.fillRect(x,y,3,3);c.fillStyle='#cfd6ff';c.fillRect(x+2,y+2,1,1)}
+ for(const p of G.parts){c.fillStyle=p.c;c.fillRect(Math.round(p.x),Math.round(p.y),2,2)}
+ // power-up timers along the bottom
+ let tx=6;for(const[t,col]of[[G.wideT/15,'#4aa8e8'],[G.slowT/10,'#5cc46a']])if(t>0){c.fillStyle=col;c.fillRect(tx,H-4,Math.ceil(30*t),2);tx+=36}
+ if(G.state==='play'&&G.hold&&G.balls.some(b=>b.stuck)&&Math.sin(G.t*6)>-.2){brkText(c,'TAP TO LAUNCH',W/2,BRK_PY-24)}
+ c.restore()}
+// tiny 3x5 pixel font for the capsule letters and the launch hint
+const BRK_FONT={W:'101101111111101',M:'101111111101101',S:'111100111001111','+':'000010111010000',T:'111010010010010',A:'111101111101101',P:'111101111100100',O:'111101101101111',L:'100100100100111',U:'101101101101111',N:'111101101101101',C:'111100100100111',H:'101101111101101',' ':'000000000000000'};
+function brkGlyph(c,ch,x,y){const g=BRK_FONT[ch];if(!g)return;c.fillStyle='#0e0b22';for(let i=0;i<15;i++)if(g[i]==='1')c.fillRect(x+i%3,y+Math.floor(i/3),1,1)}
+function brkText(c,s,cx,y){const w=s.length*4-1;let x=Math.round(cx-w/2);for(const ch of s){const g=BRK_FONT[ch];if(g){for(let i=0;i<15;i++)if(g[i]==='1'){c.fillStyle='#000';c.fillRect(x+i%3+1,y+Math.floor(i/3)+1,1,1);c.fillStyle='#ffe27a';c.fillRect(x+i%3,y+Math.floor(i/3),1,1)}}x+=4}}
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
