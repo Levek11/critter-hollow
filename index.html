@@ -4159,7 +4159,7 @@ function peUI(){const d=PE.d,p=$('pePanel');$('peW').textContent=d.W;$('peD').te
  let h='';const s=PE.sel;
  if(PE.tool==='room'){if(s&&s.k==='room'){const r=d.rooms[s.i];h=`<div class="peH"><input id="peRn" value="${esc(r.n)}" maxlength="20"><button class="peSm" onclick="peAutoRoom()">Auto-furnish</button><button class="peSm red" onclick="peDelRoom()">Delete</button></div>
    <p class="peL">Room type</p>${chips(Object.keys(PE_TYPES).map(k=>[k,k]),r.type,'peType')}<p class="peL">Floor</p>${chips(PE_FLOORS,r.floor,'peFloorT')}<p class="peHint">Drag the room to move it. Drag the dots on its edges to resize it.</p>`}
-  else h=`<p class="peHint">Drag on the grid to draw a room. Tap a room to name it, pick its type and floor, or move it.</p>${PE.isNew?'':'<button class="peLink" onclick="peDelPlan()">Delete this design</button>'}`}
+  else h=`<p class="peHint">Drag on the grid to draw a room. Tap a room to name it, pick its type and floor, or move it.</p><button class="peSm wide" onclick="peCopy()">Copy plan code to send to Claude</button>${PE.isNew?'':'<button class="peLink" onclick="peDelPlan()">Delete this design</button>'}`}
  else if(PE.tool==='door')h=`<p class="peHint">Tap a wall between two rooms to add a door. Tap the door again to make it a wide opening, and once more to remove it.${PE.lv?'':' Tap the front wall to move the front door.'}</p>`;
  else if(PE.tool==='stairs'){const st=d.stairs,X=st&&(st.dir||'z+')[0]==='x',hi=st&&st.open===(X?'z1':'x1');h=st?`<div class="peH"><button class="peSm" onclick="peSRot()">↻ Rotate</button><span class="peL" style="margin:0 0 0 6px">Railing</span><button class="peSm ${hi?'':'on'}" onclick="peRail(0)">${X?'Back':'Left'}</button><button class="peSm ${hi?'on':''}" onclick="peRail(1)">${X?'Front':'Right'}</button></div>
   <p class="peHint">Drag the stairs to move them. Rotate changes which way they go up (the arrow points up the stairs). They must sit inside one room on each floor.</p><button class="peSm red" onclick="peDelStairs()">Remove stairs</button>`
@@ -4184,6 +4184,9 @@ function peItem(t){PE.item=PE.item===t?null:t;PE.sel=null;peUI();peDraw()}
 function peRot(){const it=PE.d.fur[PE.sel.i];it.r=((it.r|0)+1)%4;PE.dirty=true;peDraw()}
 function peCol(){const it=PE.d.fur[PE.sel.i],P=PE_ITEMS[it.t].c===2?PE_RUGC:PE_COL,i=P.indexOf(it.c);it.c=P[(i+1)%P.length];PE.dirty=true;peDraw()}
 function peDelFur(){PE.d.fur.splice(PE.sel.i,1);PE.sel=null;PE.dirty=true;peUI();peDraw()}
+function peCopy(){const d=JSON.parse(JSON.stringify(PE.d));delete d.ts;const t='CH-PLAN '+JSON.stringify(d);
+ const done=()=>toast('Copied! Paste it into your chat with Claude.'),fb=()=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();ok?done():prompt('Copy this code:',t)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb()}
 function peDelPlan(){if(!confirm('Delete this design for both of you?'))return;const id=PE.id;delete S.plans[id];delete LABPLANS['u_'+id];if(Net.on&&Net.base)Net.base.child('plans/'+id).remove();save();PE.dirty=false;peClose(true)}
 function peSave(){const d=PE.d;d.n=(d.n||'').trim();if(!d.n)return toast('Give your design a name.');
  const g=d.rooms.filter(r=>r.l===0),u=d.rooms.filter(r=>r.l===1);if(!g.length)return toast('Draw at least one room on the ground floor.');
