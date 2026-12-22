@@ -1750,9 +1750,17 @@ const INT={},CAFE_TABLES=[[-4.0,1.0],[-1.9,1.0],[1.9,1.0],[4.0,1.0]];
 const MT={n:MAYOR,c:makeKit('barnaby',0),x:HALLDOOR.x,z:HALLDOOR.z+.6,rot:0,wait:1,tx:HALLDOOR.x,tz:HALLDOOR.z+.6,talk:false,home:true};
 MT.c.g.visible=false;town.add(MT.c.g);
 const MTSPOTS=[[6,4.5],[11,-1.5],[16,-1.5],[3,7.5],[10,-5.5],[17,3]].map(([dx,dz])=>({x:HALLP.x+dx,z:HALLP.z+dz}));  // strolling spots around Town Hall
-const mayorOutHours=()=>!asleep()&&Math.floor(S.mins/120)%2===1;
+/* while someone is talking with the mayor (his menus, the layout editor and test houses included) he stays put and his schedule waits; the lock is shared so both phones agree */
+function mtLock(){if(MT.lock)return MT.lock;const r=Net.on&&Net.mlock;return r&&r.by!==Net.pid&&Math.abs(Date.now()-(r.t||0))<20000?r:null}
+function mtLockStart(){if(MT.lock)return;MT.lock={out:loc!=='hall',t:Date.now(),by:Net.pid||'me',idle:0};MT.wb=false;if(Net.on&&Net.base){const r=Net.base.child('mlock');r.set({out:MT.lock.out,t:Date.now(),by:Net.pid});try{r.onDisconnect().remove()}catch(e){}}}
+function mtLockEnd(){const L=MT.lock;if(!L)return;MT.lock=null;MT.talk=false;if(Net.on&&Net.base)Net.base.child('mlock').remove();
+ if(L.out&&!(!asleep()&&Math.floor(S.mins/120)%2===1))MT.wb=true}   // his stroll ran over: walk back to Town Hall instead of vanishing
+function mtLockTick(dt){const L=MT.lock;if(!L)return;const engaged=busy()||(typeof PE!=='undefined'&&!!PE)||loc==='lab';L.idle=engaged?0:L.idle+dt;
+ const away=L.out?(loc==='town'&&Math.hypot(me.x-MT.x,me.z-MT.z)>4):(loc!=='hall'&&loc!=='lab');
+ if(L.idle>1.2||away){mtLockEnd();return}if(Net.on&&Net.base&&Date.now()-L.t>5000){L.t=Date.now();Net.base.child('mlock').set({out:L.out,t:L.t,by:Net.pid})}}
+const mayorOutHours=()=>{const L=mtLock();if(L)return!!L.out;if(MT.wb)return true;return!asleep()&&Math.floor(S.mins/120)%2===1};
 const mayorOut=()=>mayorOutHours()&&!MT.home;
-const mayorHeadingBack=()=>S.mins%120>=100;
+const mayorHeadingBack=()=>!mtLock()&&(MT.wb||S.mins%120>=100);
 let houseObjs=[];
 function renderHouse(){while(furnG.children.length)furnG.remove(furnG.children[0]);houseObjs=S.house.map(it=>{const g=makeFurn(it.k);g.visible=(it.rm||'living')===homeRoom;g.position.set(it.x,0,it.z);g.rotation.y=it.r*Math.PI/2;furnG.add(g);return g})}
 
@@ -2262,7 +2270,7 @@ function endMeal(){const m=meal;m.done=1;m.pose='sit';const[f,e]=m.gain;save();s
 function consume(k){const it=ITEMS[k],N=S.needs;let en=it.en||0;if(k==='coffee'){if(!coffeeLeft())en=0;else{if(S.cafe.d!==S.day)S.cafe={d:S.day,c:0};S.cafe.c++}}
  const f=Math.min(100-N.hunger,it.fill||0),e=Math.min(100-N.energy,en);N.hunger+=f;N.energy+=e;return[Math.round(f),Math.round(e)]}
 const MAYOR_L=["Running a town is hard work. Mostly I sign things. Very important things!","Have you tried Waddle's pancakes? Strictly for official taste-testing, of course.","Hazel tells me business is booming. That's thanks to you, {n}!","Someday I'd like a museum in town. Or a bandstand. Or both!","Every new neighbor makes Critter Hollow a little cozier.","My hat? It's the official mayor hat. I wear it to bed. Officially."];
-function talkMayor(){const n=S.me.name,h=S.mins/60,f=t=>t.replace(/\{n\}/g,n);sfx('pop');
+function talkMayor(){mtLockStart();const n=S.me.name,h=S.mins/60,f=t=>t.replace(/\{n\}/g,n);sfx('pop');
  if(!S.metMayor){S.metMayor=1;save();say(MAYOR,[`Well, hello there! You must be ${n}. I'm ${MAYOR}, mayor of *Critter Hollow*!`,"Town Hall is where I keep things running. Ribbon cuttings, rules about napping in the plaza, that sort of thing.","If you ever want to know what's going on in town, check the notice board by the door.","And my door is always open. Literally. The hinge is broken."],mayorMenu);return}
  const line=f(MAYOR_L[Math.floor(Math.random()*MAYOR_L.length)]);say(MAYOR,[h<10?`Good morning, ${n}! The town looks lovely today.`:h>=19?`Working late again, ${n}. The paperwork never sleeps.`:line].concat(h<10||h>=19?[line]:[]),mayorMenu)}
 
@@ -2471,7 +2479,7 @@ function getAct(){
  if(Math.hypot(me.x-BANKDOOR.x,me.z-BANKDOOR.z)<1.5)return{l:'Go inside',f:()=>doorEnter('bank')};
  for(const t of BIZ_KEYS)if(bizOf(t)&&BIZDOOR[t]&&Math.hypot(me.x-BIZDOOR[t].x,me.z-BIZDOOR[t].z)<1.5)return{l:'Go inside',f:()=>doorEnter(t)};
  if(Math.hypot(me.x-HOUSEDOOR.x,me.z-HOUSEDOOR.z)<1.5)return{l:'Go inside',f:goIn};
- if(mayorOut()&&loc==='town'&&Math.hypot(MT.x-me.x,MT.z-me.z)<1.7)return{l:'Talk',f:()=>{MT.talk=true;talkMayor()}};
+ if(mayorOut()&&loc==='town'&&Math.hypot(MT.x-me.x,MT.z-me.z)<1.7)return{l:'Talk',f:()=>{MT.talk=true;mtLockStart();talkMayor()}};
  const tn=nearNb();if(tn)return{l:'Talk',f:()=>talk(tn)};
  for(const nb of NB)if(Math.hypot(me.x-nb.door.x,me.z-nb.door.z)<1.3)return{l:'Knock',f:()=>{sfx('pop');toast(asleep()?`${nb.n} is asleep. Shh!`:`${nb.n} is out somewhere in town.`)}};
  let gi=-1,gd=1.2;S.ground.forEach((g,i)=>{const d=Math.hypot(g.x-me.x,g.z-me.z);if(d<gd){gd=d;gi=i}});
@@ -2479,12 +2487,13 @@ function getAct(){
  const p=fwd(1);for(const t of trees){if(t.kind==='pine')continue;if(Math.hypot(t.x-p.x,t.z-p.z)<1.3)return{l:'Shake',f:()=>shake(t)}}
  for(const d of[1.6,2.2,2.8]){const q=fwd(d),w=waterType(q.x,q.z);if(w){const c=fwd(d+.6),cw=waterType(c.x,c.z)?c:q;return{l:'Cast',f:()=>cast(w,cw.x,cw.z)}}}
  return null}
-function updateMayor(dt,T){const outH=mayorOutHours(),hallNpc=INT.hall.npc;
+function updateMayor(dt,T){mtLockTick(dt);if(MT.wb&&MT.home)MT.wb=false;const outH=mayorOutHours(),hallNpc=INT.hall.npc;
  if(!outH){MT.home=true;MT.c.g.visible=false;hallNpc.g.visible=true;return}
  if(MT.home){if(mayorHeadingBack()){MT.c.g.visible=false;hallNpc.g.visible=true;return}MT.home=false;MT.x=HALLDOOR.x;MT.z=HALLDOOR.z+.6;MT.rot=0;MT.tx=MT.x;MT.tz=MT.z+1.5;MT.wait=0}
  hallNpc.g.visible=false;const g=MT.c.g;g.visible=loc==='town';let mv=false;
- if(MT.talk){const idle=!modalKind&&$('dlg').classList.contains('hide');MT.talkIdle=idle?(MT.talkIdle||0)+dt:0;if(MT.talkIdle>1.5||loc!=='town'||Math.hypot(me.x-MT.x,me.z-MT.z)>4){MT.talk=false;MT.talkIdle=0}}
- if(MT.talk){const want=Math.atan2(me.x-MT.x,me.z-MT.z);let d=want-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*8)}
+ const RL=!MT.lock&&mtLock();
+ if(MT.lock){if(loc==='town'){const want=Math.atan2(me.x-MT.x,me.z-MT.z);let d=want-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*8)}}
+ else if(RL&&Net.host){/* your partner is talking with him: hold still */}
  else if(Net.on&&!Net.host&&Net.npc.Mayor){const t=Net.npc.Mayor,dx=t[0]-MT.x,dz=t[1]-MT.z,dd=Math.hypot(dx,dz);if(dd>3){MT.x=t[0];MT.z=t[1]}else{MT.x+=dx*Math.min(1,dt*8);MT.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*10);if(mayorHeadingBack()&&Math.hypot(MT.x-HALLDOOR.x,MT.z-HALLDOOR.z)<.8)MT.home=true}
  else{const back=mayorHeadingBack();if(back){MT.tx=HALLDOOR.x;MT.tz=HALLDOOR.z+.2;MT.wait=0}
   if(MT.wait>0)MT.wait-=dt;
@@ -4029,9 +4038,10 @@ function labTick(dt){const L=LAB;if(!L)return;
 function labCam(dt){const L=LAB,r=L&&L.cur;if(!r)return;const P=innerWidth<innerHeight,by=(me.y>L.FH*.5?1:0)*L.FH,w=r.x1-r.x0,d=r.z1-r.z0,sz=Math.max(w*(P?1.25:.65),d)*1.05+(P?3:1.9),fz=r.cz+(P?.4:-.35),
   tT=_lb1.set(r.cx,by,fz),tP=_lb2.set(r.cx,by+sz*.95,fz+sz*.95);if(!L.camOk){L.camT.copy(tT);L.camP.copy(tP);L.camOk=true}else{L.camT.lerp(tT,Math.min(1,dt*2));L.camP.lerp(tP,Math.min(1,dt*2))}camT.copy(L.camT);camP.copy(L.camP)}
 var _lb1=new THREE.Vector3(),_lb2=new THREE.Vector3();
-function labEnter(id){closeModal();fade('Test layout',()=>{if(LAB){scene.remove(LAB.g)}LAB=labBuild(id);scene.add(LAB.g);loc='lab';me.x=LAB.DX;me.z=LAB.HD-1;me.y=0;me.rot=Math.PI;LAB.lv=0;applyLoc();
+function labEnter(id){closeModal();if(loc!=='lab')LABFROM={loc,x:me.x,z:me.z,rot:me.rot};fade('Test layout',()=>{if(LAB){scene.remove(LAB.g)}LAB=labBuild(id);scene.add(LAB.g);loc='lab';me.x=LAB.DX;me.z=LAB.HD-1;me.y=0;me.rot=Math.PI;LAB.lv=0;applyLoc();
   let t=$('labRoom');if(!t){t=document.createElement('div');t.id='labRoom';document.body.appendChild(t)}let b=$('labExit');if(!b){b=document.createElement('button');b.id='labExit';b.textContent='Leave test house';b.onclick=()=>labExit();document.body.appendChild(b)}document.body.classList.add('inlab')})}
-function labExit(){fade('',()=>{me.y=0;document.body.classList.remove('inlab');if(LAB){scene.remove(LAB.g);LAB=null}goInto('hall',true);me.z=-1.2;me.rot=Math.PI;camInit=false})}
+function labExit(){fade('',()=>{me.y=0;document.body.classList.remove('inlab');if(LAB){scene.remove(LAB.g);LAB=null}const F=LABFROM;LABFROM=null;if(F&&F.loc==='town'){loc='town';me.x=F.x;me.z=F.z;me.rot=F.rot;applyLoc()}else{goInto('hall',true);me.z=-1.2;me.rot=Math.PI}camInit=false})}
+var LABFROM=null;
 /* picker: house level, then one of three layouts (only the test plan exists so far) */
 function labDiagram(id,w=150){const P=LABPLANS[id];if(!P)return'';const lvls=[...new Set(P.rooms.map(r=>r.l))],cols=['#e8d6b0','#c9dff0','#f2c9a0','#d6c3e2','#cfe6c9','#f0e0a8','#e0c8d8'],sc=w/(P.W*lvls.length+2*(lvls.length-1)),h=P.D*sc;
  let s=`<svg viewBox="0 0 ${w} ${h+14}" width="100%" style="max-width:${w}px">`;lvls.forEach((l,i)=>{const ox=i*(P.W+2)*sc;P.rooms.filter(r=>r.l===l).forEach((r,k)=>{s+=`<rect x="${ox+(r.x0+P.W/2)*sc}" y="${(r.z0+P.D/2)*sc}" width="${(r.x1-r.x0)*sc}" height="${(r.z1-r.z0)*sc}" fill="${cols[k%cols.length]}" stroke="#6e4a2e" stroke-width="1"/>`+(lvls.length===1?`<text x="${ox+((r.x0+r.x1)/2+P.W/2)*sc}" y="${((r.z0+r.z1)/2+P.D/2)*sc+3}" font-size="8" text-anchor="middle" fill="#4a3a2a">${esc(r.n.split(' ')[0])}</text>`:'')});
@@ -4085,7 +4095,7 @@ function peToLab(d){d=peNorm(d);const up=d.rooms.some(r=>r.l===1),ST=up&&d.stair
  return{n:d.n,W:d.W,D:d.D,FH:2.8,door:d.door,autoStairs:1,stairs:ST,mine:1,rooms:d.rooms.map(r=>({n:r.n,l:r.l,x0:r.x0,x1:r.x1,z0:r.z0,z1:r.z1,floor:r.floor||'wood'})),walls,
   furnish(LV,S2,FH,h){for(const l of[0,1]){h.setCur(l);for(const it of d.fur)if(it.l===l)pePut(h,it)}}}}
 function peRegisterAll(){S.plans=S.plans||{};for(const k in LABPLANS)if(LABPLANS[k].mine&&!S.plans[k.slice(2)])delete LABPLANS[k];for(const id in S.plans){try{LABPLANS['u_'+id]=peToLab(S.plans[id])}catch(e){}}}
-function labNetInit(base){base.child('plans').on('value',x=>{S.plans=x.val()||{};peRegisterAll();if(modalKind==='mlayout')openLabPicker()})}
+function labNetInit(base){base.child('mlock').on('value',x=>{Net.mlock=x.val()});base.child('plans').on('value',x=>{S.plans=x.val()||{};peRegisterAll();if(modalKind==='mlayout')openLabPicker()})}
 
 /* ---------- auto-furnish: a template per room type, tried against each wall; pieces that would block a door or the stairs are dropped ---------- */
 function peEnds(st){const d=st.dir||'z+',zl={x0:st.x0-.2,x1:st.x1+.2,z0:st.zb-1.2,z1:st.zb},zh={x0:st.x0-.2,x1:st.x1+.2,z0:st.zt,z1:st.zt+1.2},xl={x0:st.x0-1.2,x1:st.x0,z0:st.zb-.2,z1:st.zt+.2},xh={x0:st.x1,x1:st.x1+1.2,z0:st.zb-.2,z1:st.zt+.2};
