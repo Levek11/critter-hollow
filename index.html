@@ -3790,8 +3790,9 @@ function labBuild(id){const P=LABPLANS[id],FH=P.FH||2.8,WH=2.6,WT=.2,ST=P.stairs
  const wallIn=ML('#f3ead6'),wallTop=ML('#8a6a4a'),wallOut=ML('#e2d4b8');
  for(const[l,x0,z0,x1,z1,gaps]of P.walls){cur=LV[l];const hor=z0===z1,a0=hor?x0:z0,a1=hor?x1:z1,cuts=[[a0,a0]];for(const g of gaps)cuts.push(g);cuts.push([a1,a1]);
   for(const r of L.ROOMS)if(r.l===l)for(const c of hor?[r.x0,r.x1]:[r.z0,r.z1])if(c>a0+.01&&c<a1-.01&&!gaps.some(([a,b])=>c>a-.01&&c<b+.01)&&!cuts.some(q=>q[0]===c))cuts.push([c,c]);cuts.sort((p,q)=>p[0]-q[0]);
-  for(let i=0;i<cuts.length-1;i++){const s0=cuts[i][1],e0=cuts[i+1][0];if(e0-s0<.05)continue;const s=s0-(Math.abs(s0-a0)<.01?WT/2:0),e=e0+(Math.abs(e0-a1)<.01?WT/2:0),mx=hor?(s+e)/2:x0,mz=hor?z0:(s+e)/2;
-   const ext=Math.abs(Math.abs(x0)-HW)<.01&&!hor||Math.abs(Math.abs(z0)-HD)<.01&&hor;const m=new THREE.Mesh(new THREE.BoxGeometry(hor?e-s:WT,ext?1:.994,hor?WT:e-s),ext?[wallOut,wallOut,wallTop,wallOut,wallOut,wallOut]:[wallIn,wallIn,wallTop,wallIn,wallIn,wallIn]);
+  for(let i=0;i<cuts.length-1;i++){const s0=cuts[i][1],e0=cuts[i+1][0];if(e0-s0<.05)continue;const ext=Math.abs(Math.abs(x0)-HW)<.01&&!hor||Math.abs(Math.abs(z0)-HD)<.01&&hor,
+    /* only the front/back outside walls run the full width; every other wall stops just inside the wall it meets, so no two faces ever sit in the same spot */
+    xt=ext&&hor?WT/2:WT/2-.02,s=s0-(Math.abs(s0-a0)<.01?xt:0),e=e0+(Math.abs(e0-a1)<.01?xt:0),mx=hor?(s+e)/2:x0,mz=hor?z0:(s+e)/2;const m=new THREE.Mesh(new THREE.BoxGeometry(hor?e-s:WT,ext?1:.994,hor?WT:e-s),ext?[wallOut,wallOut,wallTop,wallOut,wallOut,wallOut]:[wallIn,wallIn,wallTop,wallIn,wallIn,wallIn]);
    m.position.set(mx,WH/2,mz);m.scale.y=WH;cur.add(m);L.WSEG.push({l,m,hor,x:mx,z:mz,ext,h:WH,box:hor?{x0:s,x1:e,z0:z0-WT/2,z1:z0+WT/2}:{x0:x0-WT/2,x1:x0+WT/2,z0:s,z1:e}})}
   for(const[a,b]of gaps){if(b-a>2)continue;const lt=box(hor?b-a:WT+.04,.35,hor?WT+.04:b-a,ML('#a87a52'),hor?(a+b)/2:x0,2.1+.175,hor?z0:(a+b)/2);L.WSEG.push({l,m:lt,hor,x:lt.position.x,z:lt.position.z,lintel:1,h:1})}}
  // windows show the real sky outside (the game's sky-window material follows the time of day)
