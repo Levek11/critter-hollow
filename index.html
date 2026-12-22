@@ -200,6 +200,17 @@ body.arcOn #arc{display:block}
 .runTurn{display:none;position:absolute;top:calc(env(safe-area-inset-top) + 60px);left:0;right:0;text-align:center;font-size:13px;opacity:.85;pointer-events:none}
 @media (orientation:portrait){.runTurn{display:block}.runPad button{width:64px;height:64px}}
 
+/* arcade: 8-bit look for every game and the menu */
+#arc,#arc *{font-family:'Courier New',Courier,monospace;font-weight:900;letter-spacing:.04em}
+#arc .arcX{border-radius:0;background:#0b0b1a;border:3px solid #fff6e0;box-shadow:3px 3px 0 #000;line-height:34px;width:34px;height:34px}
+.arcHead b{text-shadow:3px 3px 0 #000;text-transform:uppercase}
+.arcTile{border-radius:0;box-shadow:4px 4px 0 #0b0b1a;border:3px solid #ffe27a;background:#4a37b0}.arcTile.soon{border-color:#3a3260;background:#241d40}
+.runPad button{border-radius:0;border:4px solid #0b0b1a;box-shadow:4px 4px 0 #0b0b1a;text-transform:uppercase}.runPad button small{font-size:10px}
+.runPad button:active{box-shadow:1px 1px 0 #0b0b1a;transform:translate(3px,3px)}
+.runScore{border-radius:0;background:#0b0b1a;border:3px solid #fff6e0;box-shadow:3px 3px 0 #000}.runScore b{color:#ffe27a;font-size:22px}
+#runMsg>b{text-shadow:3px 3px 0 #000;text-transform:uppercase}#runMsg .b{border-radius:0;box-shadow:4px 4px 0 #0b0b1a;border:3px solid #0b0b1a}
+.runTop li{border-radius:0}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -4559,6 +4570,13 @@ function arcScore(game,s){const me2={n:(S.me&&S.me.name)||'You',s,t:Date.now()},
  if(Net.on&&Net.base){const r=Net.base.child('arcTop/'+game);try{r.transaction(cur=>add(cur&&Object.values(cur)))}catch(e){r.set(S.arcTop[game])}}}
 function arcNetInit(base){base.child('arcTop').on('value',x=>{const v=x.val();if(v){S.arcTop=S.arcTop||{};for(const k in v)S.arcTop[k]=Object.values(v[k]||{})}})}
 
+/* ---------- the arcade look, shared by every game: drawn at 1/5 resolution with hard pixel edges, flat three-band shading ---------- */
+const ARC_PIX=5;let ARC_GM=null;
+function arcGrad(){if(!ARC_GM){ARC_GM=new THREE.DataTexture(new Uint8Array([90,170,255]),3,1,THREE.LuminanceFormat);ARC_GM.minFilter=ARC_GM.magFilter=THREE.NearestFilter;ARC_GM.needsUpdate=true}return ARC_GM}
+function arcToon(m){return new THREE.MeshToonMaterial({color:m.color,map:m.map||null,gradientMap:arcGrad(),emissive:m.emissive||new THREE.Color(0)})}
+function arcPixelate(R,root,keep){R.setPixelRatio(1/ARC_PIX);R.domElement.style.imageRendering='pixelated';const skip=new Set();if(keep)keep.traverse(o=>skip.add(o));const done=new Map();
+ root.traverse(o=>{if(!o.isMesh||!o.material||skip.has(o)||o.material.isMeshBasicMaterial||o.material.isMeshToonMaterial)return;const m=o.material;if(!done.has(m)){if(m.map){m.map.magFilter=m.map.minFilter=THREE.NearestFilter;m.map.needsUpdate=true}done.set(m,arcToon(m))}o.material=done.get(m)})}
+
 /* ================= Trail Dash ================= */
 const RUN_LANE=1.35,RUN_FAR=-62;
 function startRunner(){runStop();const el=arcEl();
@@ -4567,8 +4585,8 @@ function startRunner(){runStop();const el=arcEl();
   <div class="runPad L"><button data-k="left" aria-label="Move left">◀</button><button data-k="right" aria-label="Move right">▶</button></div>
   <div class="runPad R"><button data-k="slide" aria-label="Slide">▼<small>Slide</small></button><button data-k="jump" aria-label="Jump">▲<small>Jump</small></button></div>
   <div id="runMsg"></div><div class="runTurn">Turn your phone sideways for the best view</div></div>`;
- const cv=$('runCv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
- const sc=new THREE.Scene(),sky=new THREE.Color('#9fd3ef');sc.background=sky;sc.fog=new THREE.Fog(sky,28,70);
+ const cv=$('runCv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false});R.setPixelRatio(1/ARC_PIX);cv.style.imageRendering='pixelated';
+ const sc=new THREE.Scene(),sky=new THREE.Color('#9fd3ef');sc.background=sky;sc.fog=new THREE.Fog(sky,22,55);
  sc.add(new THREE.HemisphereLight(0xffffff,0x7aa06a,.85));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(-3,8,4);sc.add(dl);
  const cam=new THREE.PerspectiveCamera(60,1,.1,120);
  const L=k=>new THREE.MeshLambertMaterial({color:k}),Bx=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),Cy=(r1,r2,h,m,n=10)=>new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);
@@ -4587,17 +4605,19 @@ function startRunner(){runStop();const el=arcEl();
  const flower=()=>{const g=new THREE.Group();for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.09,6,5),flw[i%3]);f.position.set((Math.random()-.5)*.8,.12,(Math.random()-.5)*.8);g.add(f)}return g};
  for(let i=0;i<46;i++){const kind=i%4,o=kind===0||kind===3?tree():kind===1?bush():i%8===2?rock():flower(),side=i%2?1:-1;o.position.set(side*(RUN_LANE*1.5+1.4+Math.random()*(kind===0?7:3)),0,RUN_FAR+Math.random()*80);o.rotation.y=Math.random()*6;sc.add(o);deco.push(o)}
  // obstacles: low ones (jump) and high ones (slide); pooled
- const logM=L('#8a5a34'),logEnd=L('#d9b07a'),hedgeM=L('#4f8a3e'),postM=L('#7a5234'),vineM=L('#3f7a3a'),flag=[L('#e85a5a'),L('#f2c14e'),L('#5aa0e8')];
- const mkLow=v=>{const g=new THREE.Group();if(v){const h=Bx(1.15,.6,.55,hedgeM);h.position.y=.3;g.add(h);for(let i=0;i<5;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.07,6,5),flw[i%3]);f.position.set(-.45+i*.22,.62,.2);g.add(f)}}
+ const T2=k=>arcToon(L(k)),logM=T2('#8a5a34'),logEnd=T2('#d9b07a'),hedgeM=T2('#4f8a3e'),postM=T2('#7a5234'),vineM=T2('#3f7a3a'),flag=[T2('#e85a5a'),T2('#f2c14e'),T2('#5aa0e8')],flwT=flw.map(arcToon);
+ const tm=m=>arcToon(m);
+ const mkLow=v=>{const g=new THREE.Group();if(v){const h=Bx(1.15,.6,.55,hedgeM);h.position.y=.3;g.add(h);for(let i=0;i<5;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.07,6,5),flwT[i%3]);f.position.set(-.45+i*.22,.62,.2);g.add(f)}}
   else{const l=Cy(.28,.28,1.15,logM,10);l.rotation.z=Math.PI/2;l.position.y=.28;g.add(l);for(const s of[-1,1]){const e=Cy(.24,.24,.02,logEnd,10);e.rotation.z=Math.PI/2;e.position.set(s*.58,.28,0);g.add(e)}}g.userData.low=1;return g};
  const mkHigh=()=>{const g=new THREE.Group();for(const s of[-1,1]){const p=Cy(.07,.07,2.2,postM,6);p.position.set(s*.6,1.1,0);g.add(p)}const b=Bx(1.35,.5,.2,vineM);b.position.y=1.55;g.add(b);for(let i=0;i<6;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.1,.22,3),flag[i%3]);f.rotation.x=Math.PI;f.position.set(-.5+i*.2,1.2,.05);g.add(f)}g.userData.low=0;return g};
- const obs=[],coins=[],coinM=new THREE.MeshLambertMaterial({color:'#5b4fd0',emissive:new THREE.Color('#2a2070')});
+ const obs=[],coins=[],coinM=arcToon(new THREE.MeshLambertMaterial({color:'#5b4fd0',emissive:new THREE.Color('#2a2070')}));
  // the runner: the player's own critter
  const kit=makeKit(S.me.c||'gus',outfitArg(S.me.c||'gus',S.me.o,S.me.cl));kit.g.rotation.y=Math.PI;sc.add(kit.g);kit.set('run');
+ arcPixelate(R,sc,kit.g);
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.38,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.02;sc.add(shadow);
  const G=ARC={R,sc,cam,kit,shadow,obs,coins,deco,path,grass,dirtT,grassT,mkLow,mkHigh,coinM,
   lane:0,x:0,y:0,vy:0,slideT:0,t:0,dist:0,speed:9,berries:0,next:-22,state:'ready',dead:0,raf:0,last:0};
- const fit=()=>{const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w>h?58:78;cam.updateProjectionMatrix()};fit();G.fit=fit;addEventListener('resize',fit);
+ const fit=()=>{const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;R.setPixelRatio(1/ARC_PIX);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w>h?58:78;cam.updateProjectionMatrix()};fit();G.fit=fit;addEventListener('resize',fit);
  // controls: on-screen pads (pointerdown for instant response) + keyboard
  for(const b of el.querySelectorAll('.runPad button'))b.onpointerdown=e=>{e.preventDefault();runInput(b.dataset.k)};
  G.key=e=>{const k={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'jump',w:'jump',W:'jump',' ':'jump',ArrowDown:'slide',s:'slide',S:'slide'}[e.key];if(k){e.preventDefault();runInput(k)}};addEventListener('keydown',G.key);
