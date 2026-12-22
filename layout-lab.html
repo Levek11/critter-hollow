@@ -42,7 +42,7 @@ const MODES={
 let mode='cut';
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#9fd3a1');
-const cam=new THREE.PerspectiveCamera(42,1,.1,200);
+const cam=new THREE.PerspectiveCamera(42,1,.5,120);
 scene.add(new THREE.HemisphereLight(0xfff6e6,0x8a7a6a,.75));
 const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(6,14,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:40});sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;scene.add(sun);
 const M=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
@@ -74,8 +74,8 @@ const ftex={
 const roomG=[];
 for(const r of ROOMS){const g=new THREE.Group();scene.add(g);r.g=g;const w=r.x1-r.x0,d=r.z1-r.z0,t=ftex[r.floor].clone();t.needsUpdate=true;t.repeat.set(w/2,d/2);
  const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({map:t}));f.rotation.x=-Math.PI/2;f.position.set((r.x0+r.x1)/2,.01,(r.z0+r.z1)/2);f.receiveShadow=true;g.add(f);r.cx=(r.x0+r.x1)/2;r.cz=(r.z0+r.z1)/2}
-{const gr=new THREE.Mesh(new THREE.PlaneGeometry(80,80),M('#8cc47f'));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
- box(2.2,.06,3,M('#d9c7a3'),.75,.03,7.5);box(17,.12,13,M('#c9bba3'),0,-.05,0)}
+{const gr=new THREE.Mesh(new THREE.PlaneGeometry(80,80),M('#8cc47f'));gr.rotation.x=-Math.PI/2;gr.position.y=-.16;gr.receiveShadow=true;scene.add(gr);
+ box(2.2,.06,3,M('#d9c7a3'),.75,-.01,7.5);box(17,.12,13,M('#c9bba3'),0,-.09,0)}
 // wall segments (split at gaps) — each one knows its direction so cutaway can lower the ones facing the camera
 const WSEG=[],wallIn=M('#f3ead6'),wallTop=M('#8a6a4a'),wallOut=M('#e2d4b8');
 for(const[x0,z0,x1,z1,gaps]of WALLS){const hor=z0===z1,a0=hor?x0:z0,a1=hor?x1:z1,cuts=[[a0,a0]];for(const g of gaps)cuts.push(g);cuts.push([a1,a1]);cuts.sort((p,q)=>p[0]-q[0]);
@@ -97,7 +97,7 @@ const bed=(x,z,ry,c,w=1.6)=>{const g=fur(g=>{box(w,.4,2.1,wood,0,.2,0,g);box(w-.
 const table=(x,z,w,d,r)=>{const g=fur(g=>{box(w,.08,d,wood,0,.72,0,g);for(const sx of[-1,1])for(const sz of[-1,1])box(.08,.7,.08,dark,sx*(w/2-.1),.35,sz*(d/2-.1),g)});g.position.set(x,0,z);return solid(g)};
 const chair=(x,z,ry)=>{const g=fur(g=>{box(.45,.06,.45,wood,0,.45,0,g);box(.45,.5,.06,wood,0,.72,-.2,g);for(const sx of[-1,1])for(const sz of[-1,1])box(.05,.45,.05,dark,sx*.18,.22,sz*.18,g)});g.position.set(x,0,z);g.rotation.y=ry;return g};
 const potted=(x,z,s=1)=>{const g=fur(g=>{cyl(.22*s,.4*s,M('#c07a4a'),0,.2*s,0,g);const b=new THREE.Mesh(new THREE.SphereGeometry(.38*s,12,10),plant);b.position.y=.75*s;b.castShadow=true;g.add(b)});g.position.set(x,0,z);return solid(g)};
-const rug=(x,z,w,d,c)=>{const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),M(c));r.rotation.x=-Math.PI/2;r.position.set(x,.02,z);r.receiveShadow=true;scene.add(r)};
+const rug=(x,z,w,d,c)=>{const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),M(c,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));r.rotation.x=-Math.PI/2;r.position.set(x,.035,z);r.receiveShadow=true;scene.add(r)};
 // living
 rug(-4.5,3.2,3.4,2.4,'#e8d6b0');sofa(-4.5,4.9,Math.PI,cush);solid(box(1.6,.5,.45,dark,-4.5,.25,1.3));box(1.3,.75,.06,M('#2a2a30'),-4.5,.95,1.3);
 solid(box(.9,.4,.6,wood,-4.5,.2,3.1));potted(-7.4,5.4);potted(-7.4,.6,.8);sofa(-7.3,3.1,Math.PI/2,M('#c9a36a'));
