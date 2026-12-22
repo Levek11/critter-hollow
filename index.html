@@ -3776,25 +3776,6 @@ LABPLANS.b4={n:'Sea Glass',W:12,D:9,door:[-.2,1.0],
   h.bed(-3.75,-3.35,0,h.M('#f2c14e'),1.1);h.nightstand(-2.9,-4.1);h.desk(-5.55,-1.0,PI/2);h.chair(-5.0,-1.0,-PI/2);h.shelf(-3.6,-.3,PI,1.0)}};
 LAYOUTS[2]=['b1','b3','b4'];
 /* Level 3 (villa): larger living room, two larger bedrooms, office, larger kitchen · 14 x 10.5 */
-LABPLANS.v1={n:'Hacienda',W:14,D:10.5,door:[-.6,.6],
- rooms:[{n:'Hallway',l:0,x0:-1,x1:1,z0:-5.25,z1:5.25,floor:'wood'},{n:'Living Room',l:0,x0:-7,x1:-1,z0:1,z1:5.25,floor:'wood'},{n:'Bedroom 1',l:0,x0:-7,x1:-1,z0:-5.25,z1:1,floor:'carpet'},
-  {n:'Kitchen',l:0,x0:1,x1:7,z0:1,z1:5.25,floor:'tile'},{n:'Office',l:0,x0:1,x1:3.5,z0:-5.25,z1:1,floor:'wood2'},{n:'Bedroom 2',l:0,x0:3.5,x1:7,z0:-5.25,z1:1,floor:'carpet2'}],
- walls:[...EXT(14,10.5,[-.6,.6]),[0,-1,-5.25,-1,5.25,[[2.4,3.6],[-2.6,-1.4]]],[0,1,-5.25,1,5.25,[[2.4,3.6],[-2.6,-1.4]]],[0,-7,1,-1,1,[]],[0,1,1,7,1,[[4.6,5.8]]],[0,3.5,-5.25,3.5,1,[]]],
- furnish(LV,ST,FH,h){h.setCur(0);h.rug(0,0,1.0,9,'#7a8fb0');h.potted(0,-4.75,.6);
-  h.sofa(-4,4.7,PI,h.cush);h.tv(-4,1.35,0);h.rug(-4,3.0,2.6,1.6,'#e8d6b0');h.armchair(-6.3,3.0,PI/2,h.M('#c9a36a'));h.potted(-6.5,1.5,.7);h.shelf(-1.3,4.5,-PI/2,1.0);
-  h.bed(-4.5,-4.1,0,h.M('#e8a0a0'));h.nightstand(-5.7,-4.85);h.nightstand(-3.3,-4.85);h.dresser(-6.65,-1.2,PI/2,1.4);h.rug(-4.5,-2.2,2.4,1.2,'#d6c3e2');h.armchair(-2.2,.2,PI,h.M('#d98f8f'));h.potted(-1.5,-4.75,.6);
-  h.counter(6.65,3.6,2.6,-PI/2);h.fridge(6.55,1.55,-PI/2);h.table(3.6,3.4,1.6,1.0);h.chair(3.1,2.65,0);h.chair(4.1,2.65,0);h.chair(3.1,4.15,PI);h.chair(4.1,4.15,PI);h.potted(1.5,4.75,.6);
-  h.desk(2.25,-4.75,0);h.chair(2.25,-4.15,PI);h.shelf(3.2,-1.5,-PI/2,1.0);h.armchair(2.0,.3,PI,h.M('#7a8fb0'));h.potted(1.4,-4.75,.5);
-  h.bed(5.25,-4.1,0,h.M('#f2c14e'),1.1);h.nightstand(6.15,-4.85);h.desk(6.6,-1.8,-PI/2);h.chair(6.0,-1.8,PI/2);h.wardrobe(3.95,-1.6,PI/2);h.rug(5.2,-2.4,1.6,1.0,'#f2a33a')}};
-LABPLANS.v2={n:'Courtyard',W:14,D:10.5,door:[-.6,.6],
- rooms:[{n:'Living Room',l:0,x0:-3,x1:3,z0:.5,z1:5.25,floor:'wood'},{n:'Kitchen',l:0,x0:-7,x1:-3,z0:.5,z1:5.25,floor:'tile'},{n:'Office',l:0,x0:3,x1:7,z0:.5,z1:5.25,floor:'wood2'},
-  {n:'Bedroom 1',l:0,x0:-7,x1:0,z0:-5.25,z1:.5,floor:'carpet'},{n:'Bedroom 2',l:0,x0:0,x1:7,z0:-5.25,z1:.5,floor:'carpet3'}],
- walls:[...EXT(14,10.5,[-.6,.6]),[0,-3,.5,-3,5.25,[[1.2,4.2]]],[0,3,.5,3,5.25,[[2.4,3.6]]],[0,-7,.5,7,.5,[[-2.6,-1.4],[1.4,2.6]]],[0,0,-5.25,0,.5,[]]],
- furnish(LV,ST,FH,h){h.setCur(0);h.tv(0,.85,0);h.sofa(0,3.3,PI,h.cush);h.rug(0,2.1,2.4,1.4,'#e8d6b0');h.potted(-2.5,4.75,.6);h.potted(2.5,4.75,.6);
-  h.counter(-6.65,3.3,3.0,PI/2);h.fridge(-6.5,.95,0);h.table(-4.8,2.8,1.2,.9);h.chair(-5.3,2.1,0);h.chair(-4.3,2.1,0);h.chair(-5.3,3.5,PI);h.chair(-4.3,3.5,PI);
-  h.desk(5,4.85,PI);h.chair(5,4.25,0);h.shelf(6.65,2.6,-PI/2,1.2);h.armchair(4.0,1.3,0,h.M('#c9a36a'));h.potted(6.5,1.0,.6);
-  h.bed(-3.5,-4.1,0,h.M('#e8a0a0'));h.nightstand(-4.7,-4.85);h.nightstand(-2.3,-4.85);h.dresser(-6.65,-2,PI/2,1.4);h.rug(-3.5,-2.3,2.6,1.2,'#d6c3e2');h.armchair(-.6,-2.4,-PI/2,h.M('#d98f8f'));
-  h.bed(3.5,-4.1,0,h.M('#5f7fb3'));h.nightstand(2.3,-4.85);h.nightstand(4.7,-4.85);h.wardrobe(6.6,-2,-PI/2);h.desk(.4,-2.4,PI/2);h.chair(.95,-2.4,-PI/2);h.rug(3.5,-2.3,2.6,1.2,'#c9dff0')}};
 LABPLANS.v3={n:'Terracotta',W:14,D:10.5,door:[-3.2,-2.0],
  rooms:[{n:'Living Room',l:0,x0:-7,x1:0,z0:1,z1:5.25,floor:'wood'},{n:'Kitchen',l:0,x0:0,x1:7,z0:1,z1:5.25,floor:'tile'},{n:'Hallway',l:0,x0:-7,x1:7,z0:-.5,z1:1,floor:'wood'},
   {n:'Bedroom 1',l:0,x0:-7,x1:-2.5,z0:-5.25,z1:-.5,floor:'carpet'},{n:'Office',l:0,x0:-2.5,x1:1.5,z0:-5.25,z1:-.5,floor:'wood2'},{n:'Bedroom 2',l:0,x0:1.5,x1:7,z0:-5.25,z1:-.5,floor:'carpet2'}],
@@ -3814,16 +3795,46 @@ LABPLANS.v4={n:'Casita',W:14,D:10.5,door:[0,1.2],
   h.desk(-.2,-4.75,0);h.chair(-.2,-4.15,PI);h.shelf(1.65,-2.4,-PI/2,1.0);h.armchair(1.2,.3,PI,h.M('#7a8fb0'));h.potted(-2.0,-4.8,.5);
   h.bed(-4.75,1.15,0,h.M('#e8a0a0'));h.nightstand(-5.95,.4);h.nightstand(-3.55,.4);h.dresser(-4.75,4.85,PI,1.4);h.rug(-4.75,3.0,2.4,1.2,'#d6c3e2');
   h.bed(-4.75,-4.1,0,h.M('#5f7fb3'));h.nightstand(-5.95,-4.85);h.nightstand(-3.55,-4.85);h.wardrobe(-6.6,-1.6,PI/2);h.rug(-4.6,-2.2,2.2,1.0,'#c9dff0')}};
-LABPLANS.v5={n:'Mesa',W:14,D:10.5,door:[-3.6,-2.4],
- rooms:[{n:'Living Room',l:0,x0:-7,x1:1,z0:1.5,z1:5.25,floor:'wood'},{n:'Kitchen',l:0,x0:1,x1:7,z0:1.5,z1:5.25,floor:'tile'},
-  {n:'Bedroom 1',l:0,x0:-7,x1:-2,z0:-5.25,z1:1.5,floor:'carpet'},{n:'Office',l:0,x0:-2,x1:2,z0:-5.25,z1:1.5,floor:'wood2'},{n:'Bedroom 2',l:0,x0:2,x1:7,z0:-5.25,z1:1.5,floor:'carpet3'}],
- walls:[...EXT(14,10.5,[-3.6,-2.4]),[0,1,1.5,1,5.25,[[2.2,4.6]]],[0,-7,1.5,7,1.5,[[-4.6,-3.4],[-.6,.6],[3.4,4.6]]],[0,-2,-5.25,-2,1.5,[]],[0,2,-5.25,2,1.5,[]]],
- furnish(LV,ST,FH,h){h.setCur(0);h.tv(-6.65,3.4,PI/2);h.sofa(-4.3,3.4,-PI/2,h.cush);h.rug(-5.5,3.4,1.5,2.0,'#e8d6b0');h.armchair(.2,4.6,PI,h.M('#c9a36a'));h.potted(-1.2,4.75,.6);h.shelf(-1.5,1.85,0,1.0);
-  h.counter(6.65,3.7,2.8,-PI/2);h.fridge(6.55,1.95,-PI/2);h.table(3.6,3.4,1.6,1.0);h.chair(3.1,2.65,0);h.chair(4.1,2.65,0);h.chair(3.1,4.15,PI);h.chair(4.1,4.15,PI);
-  h.bed(-4.5,-4.1,0,h.M('#e8a0a0'));h.nightstand(-5.7,-4.85);h.nightstand(-3.3,-4.85);h.dresser(-6.65,-1.4,PI/2,1.4);h.rug(-4.5,-2.3,2.4,1.2,'#d6c3e2');
-  h.desk(0,-4.75,0);h.chair(0,-4.15,PI);h.shelf(-1.65,-2.2,PI/2,1.0);h.shelf(1.65,-2.2,-PI/2,1.0);h.armchair(1.25,.85,PI,h.M('#7a8fb0'));h.potted(-1.5,.9,.5);
-  h.bed(4.5,-4.1,0,h.M('#5f7fb3'));h.nightstand(3.3,-4.85);h.nightstand(5.7,-4.85);h.wardrobe(6.6,-1.4,-PI/2);h.desk(2.4,-1.6,PI/2);h.chair(2.95,-1.6,-PI/2);h.rug(4.6,-2.3,2.0,1.0,'#c9dff0')}};
-LAYOUTS[3]=['v1','v2','v3','v4','v5'];
+LABPLANS.v6={n:'Adobe',W:14,D:10.5,door:[-1.2,0],
+ rooms:[{n:'Living Room',l:0,x0:-7,x1:2.5,z0:1,z1:5.25,floor:'wood'},{n:'Kitchen',l:0,x0:-7,x1:-2,z0:-5.25,z1:1,floor:'tile'},{n:'Office',l:0,x0:-2,x1:2.5,z0:-5.25,z1:1,floor:'wood2'},
+  {n:'Bedroom 1',l:0,x0:2.5,x1:7,z0:0,z1:5.25,floor:'carpet'},{n:'Bedroom 2',l:0,x0:2.5,x1:7,z0:-5.25,z1:0,floor:'carpet3'}],
+ walls:[...EXT(14,10.5,[-1.2,0]),[0,2.5,-5.25,2.5,5.25,[[2.6,3.8],[-3.2,-2.0]]],[0,-7,1,2.5,1,[[-6,-3],[.2,1.4]]],[0,-2,-5.25,-2,1,[]],[0,2.5,0,7,0,[]]],
+ furnish(LV,ST,FH,h){h.setCur(0);h.tv(-6.65,3.2,PI/2);h.sofa(-3.8,3.2,-PI/2,h.cush);h.rug(-5.2,3.2,1.6,2.0,'#e8d6b0');h.shelf(-1.4,1.3,0,1.2);h.armchair(1.6,4.5,PI,h.M('#c9a36a'));h.potted(-6.5,4.75,.6);h.potted(2.0,1.5,.6);
+  h.counter(-4.3,-4.85,3.4,0);h.fridge(-6.55,-4.85,0);h.table(-4.5,-2.0,1.6,1.0);h.chair(-5.0,-2.75,0);h.chair(-4.0,-2.75,0);h.chair(-5.0,-1.25,PI);h.chair(-4.0,-1.25,PI);
+  h.desk(.25,-4.75,0);h.chair(.25,-4.15,PI);h.shelf(-1.65,-2.4,PI/2,1.0);h.armchair(-1.2,.3,PI,h.M('#7a8fb0'));h.potted(2.0,-4.8,.5);
+  h.bed(4.75,1.15,0,h.M('#e8a0a0'));h.nightstand(3.55,.4);h.nightstand(5.95,.4);h.dresser(4.75,4.85,PI,1.4);h.rug(4.75,3.0,2.4,1.2,'#d6c3e2');
+  h.bed(4.75,-4.1,0,h.M('#5f7fb3'));h.nightstand(3.55,-4.85);h.nightstand(5.95,-4.85);h.wardrobe(6.6,-1.6,-PI/2);h.rug(4.6,-2.2,2.2,1.0,'#c9dff0')}};
+LABPLANS.v7={n:'Saltillo',W:14,D:10.5,door:[-3.2,-2.0],
+ rooms:[{n:'Living Room',l:0,x0:-7,x1:0,z0:1,z1:5.25,floor:'wood'},{n:'Kitchen',l:0,x0:0,x1:7,z0:1,z1:5.25,floor:'tile'},{n:'Hallway',l:0,x0:-1,x1:1,z0:-5.25,z1:1,floor:'wood'},
+  {n:'Bedroom 1',l:0,x0:-7,x1:-1,z0:-5.25,z1:1,floor:'carpet'},{n:'Office',l:0,x0:1,x1:7,z0:-1.75,z1:1,floor:'wood2'},{n:'Bedroom 2',l:0,x0:1,x1:7,z0:-5.25,z1:-1.75,floor:'carpet2'}],
+ walls:[...EXT(14,10.5,[-3.2,-2.0]),[0,0,1,0,5.25,[[1.6,4.6]]],[0,-7,1,7,1,[[-.6,.6]]],[0,-1,-5.25,-1,1,[[-2.6,-1.4]]],[0,1,-5.25,1,1,[[-1.2,0],[-4.2,-3.0]]],[0,1,-1.75,7,-1.75,[]]],
+ furnish(LV,ST,FH,h){h.setCur(0);h.tv(-6.65,3.2,PI/2);h.sofa(-3.7,3.2,-PI/2,h.cush);h.rug(-5.1,3.2,1.8,2.0,'#e8d6b0');h.armchair(-1.0,4.5,PI,h.M('#c9a36a'));h.potted(-6.5,4.75,.6);h.potted(-.5,1.5,.5);
+  h.counter(4.4,4.85,4.0,PI);h.fridge(6.55,1.55,-PI/2);h.table(3.0,2.8,1.6,1.0);h.chair(2.5,2.05,0);h.chair(3.5,2.05,0);h.chair(2.5,3.55,PI);h.chair(3.5,3.55,PI);h.potted(.5,4.75,.6);
+  h.rug(0,-2.1,.9,5.6,'#7a8fb0');h.potted(0,-4.75,.55);
+  h.bed(-4,-4.1,0,h.M('#e8a0a0'));h.nightstand(-5.2,-4.85);h.nightstand(-2.8,-4.85);h.dresser(-6.65,-1.6,PI/2,1.4);h.armchair(-1.8,.2,PI,h.M('#d98f8f'));h.rug(-4,-2.3,2.4,1.2,'#d6c3e2');
+  h.desk(4,-1.37,0);h.chair(4,-.8,PI);h.shelf(6.65,-.4,-PI/2,1.0);h.potted(1.5,.6,.5);
+  h.bed(4.5,-4.1,0,h.M('#f2c14e'),1.1);h.nightstand(5.4,-4.85);h.wardrobe(6.6,-2.9,-PI/2);h.rug(3.4,-3.4,1.4,1.0,'#f2a33a');h.potted(1.5,-2.2,.5)}};
+LABPLANS.v8={n:'Sierra',W:14,D:10.5,door:[1.4,2.6],
+ rooms:[{n:'Office',l:0,x0:-7,x1:-3,z0:1.5,z1:5.25,floor:'wood2'},{n:'Living Room',l:0,x0:-3,x1:3,z0:1.5,z1:5.25,floor:'wood'},{n:'Kitchen',l:0,x0:3,x1:7,z0:-5.25,z1:5.25,floor:'tile'},
+  {n:'Bedroom 1',l:0,x0:-7,x1:-1,z0:-5.25,z1:1.5,floor:'carpet'},{n:'Bedroom 2',l:0,x0:-1,x1:3,z0:-5.25,z1:1.5,floor:'carpet3'}],
+ walls:[...EXT(14,10.5,[1.4,2.6]),[0,-3,1.5,-3,5.25,[[2.8,4.0]]],[0,-7,1.5,3,1.5,[[-2.6,-1.4],[.8,2.0]]],[0,3,-5.25,3,5.25,[[2.0,4.6]]],[0,-1,-5.25,-1,1.5,[]]],
+ furnish(LV,ST,FH,h){h.setCur(0);h.tv(-.3,1.85,0);h.sofa(-.3,4.0,PI,h.cush);h.rug(-.3,2.9,2.2,1.2,'#e8d6b0');h.potted(-2.5,4.75,.6);
+  h.desk(-5,1.88,0);h.chair(-5,2.45,PI);h.shelf(-6.65,3.6,PI/2,1.2);h.armchair(-4.2,4.5,PI,h.M('#7a8fb0'));h.potted(-3.5,1.9,.5);
+  h.counter(6.65,-1.5,4.4,-PI/2);h.fridge(6.55,-4.6,-PI/2);h.table(5,3.0,1.0,1.6);h.chair(4.35,2.6,PI/2);h.chair(4.35,3.4,PI/2);h.chair(5.65,2.6,-PI/2);h.chair(5.65,3.4,-PI/2);h.potted(3.5,-4.75,.6);
+  h.bed(-4,-4.1,0,h.M('#e8a0a0'));h.nightstand(-5.2,-4.85);h.nightstand(-2.8,-4.85);h.dresser(-6.65,-1.2,PI/2,1.4);h.rug(-4,-2.3,2.4,1.2,'#d6c3e2');
+  h.bed(1,-4.1,0,h.M('#5f7fb3'));h.nightstand(-.2,-4.85);h.nightstand(2.2,-4.85);h.wardrobe(2.6,-1.2,-PI/2);h.rug(.9,-2.3,2.0,1.0,'#c9dff0')}};
+LABPLANS.v9={n:'Plaza',W:14,D:10.5,door:[-.6,.6],
+ rooms:[{n:'Entry',l:0,x0:-1.5,x1:1.5,z0:1.5,z1:5.25,floor:'tile'},{n:'Kitchen',l:0,x0:-7,x1:-1.5,z0:1.5,z1:5.25,floor:'tile'},{n:'Office',l:0,x0:1.5,x1:7,z0:1.5,z1:5.25,floor:'wood2'},
+  {n:'Living Room',l:0,x0:-2.5,x1:2.5,z0:-5.25,z1:1.5,floor:'wood'},{n:'Bedroom 1',l:0,x0:-7,x1:-2.5,z0:-5.25,z1:1.5,floor:'carpet'},{n:'Bedroom 2',l:0,x0:2.5,x1:7,z0:-5.25,z1:1.5,floor:'carpet2'}],
+ walls:[...EXT(14,10.5,[-.6,.6]),[0,-1.5,1.5,-1.5,5.25,[[2.4,3.6]]],[0,1.5,1.5,1.5,5.25,[[2.4,3.6]]],[0,-7,1.5,7,1.5,[[-1.0,1.0]]],[0,-2.5,-5.25,-2.5,1.5,[[-2.6,-1.4]]],[0,2.5,-5.25,2.5,1.5,[[-2.6,-1.4]]]],
+ furnish(LV,ST,FH,h){h.setCur(0);h.rug(0,3.3,1.6,2.2,'#c98f5e');h.potted(-1.05,4.8,.5);h.potted(1.05,4.8,.5);
+  h.counter(-4.6,4.85,3.6,PI);h.fridge(-6.55,1.95,PI/2);h.table(-4.2,2.9,1.4,.9);h.chair(-4.7,2.2,0);h.chair(-3.7,2.2,0);h.chair(-4.7,3.6,PI);h.chair(-3.7,3.6,PI);
+  h.desk(4.25,4.85,PI);h.chair(4.25,4.25,0);h.shelf(6.65,3.2,-PI/2,1.2);h.armchair(5.8,2.1,-PI/2,h.M('#7a8fb0'));h.potted(2.0,1.95,.5);
+  h.tv(0,-4.85,0);h.sofa(0,-2.4,PI,h.cush);h.rug(0,-3.6,2.4,1.4,'#e8d6b0');h.armchair(-1.9,.6,PI/2,h.M('#c9a36a'));h.potted(1.9,.8,.6);
+  h.bed(-4.75,-4.1,0,h.M('#e8a0a0'));h.nightstand(-5.95,-4.85);h.nightstand(-3.55,-4.85);h.dresser(-6.65,-1.2,PI/2,1.4);h.rug(-4.75,-2.3,2.4,1.2,'#d6c3e2');
+  h.bed(4.75,-4.1,0,h.M('#f2c14e'),1.1);h.nightstand(5.65,-4.85);h.desk(6.6,-1.8,-PI/2);h.chair(6.05,-1.8,PI/2);h.wardrobe(4.75,1.12,PI);h.rug(4.2,-2.4,1.6,1.0,'#f2a33a')}};
+LAYOUTS[3]=['v3','v4','v6','v7','v8','v9'];
+
 
 
 const LTEX={};function labTex(k){if(LTEX[k])return LTEX[k];const T=(w,h,f)=>canvasTex(w,h,f);const t=
