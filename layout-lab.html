@@ -187,7 +187,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  // which floor are we "on" for display: halfway up the stairs counts as upstairs
  const showL=me.y>FH*.5?1:0;
  const rm=inBand(me.x,me.z)?ROOMS.find(r=>r.l===showL&&(r.n==='Hallway'||r.n==='Landing')):roomAt(showL,me.x,me.z);if(rm&&rm!==curRoom){curRoom=rm;lbl.textContent=rm.n;lbl.style.opacity=1;lblT=2.2}if(lblT>0){lblT-=dt;if(lblT<=0)lbl.style.opacity=mode==='room'?1:0}
- upOp+=((showL===1?1:0)-upOp)*Math.min(1,dt*2.4);if(Math.abs(upOp-(showL===1?1:0))<.004)upOp=showL===1?1:0;setUpOpacity(upOp);
+ upOp+=((showL===1?1:0)-upOp)*Math.min(1,dt*4.8);if(Math.abs(upOp-(showL===1?1:0))<.004)upOp=showL===1?1:0;setUpOpacity(upOp);
  const P=innerWidth<innerHeight;
  for(const s of WSEG){let h=s.lintel?1:WH;
   if(s.l===0&&showL===1)h=s.lintel?0:WH;
