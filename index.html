@@ -4015,12 +4015,14 @@ function labBuild(id){const P=LABPLANS[id],FH=P.FH||2.8,WH=2.6,WT=.2,STS=P.stair
   L.SOL.push(rl.hor?{l:rl.l,x0:rl.a0,x1:rl.a1,z0:rl.c-.06,z1:rl.c+.06}:{l:rl.l,x0:rl.c-.06,x1:rl.c+.06,z0:rl.a0,z1:rl.a1})}
  for(const pl of P.pools||[]){cur=LV[pl.l||0];const w=pl.x1-pl.x0,d=pl.z1-pl.z0,cx=(pl.x0+pl.x1)/2,cz=(pl.z0+pl.z1)/2,cp=ML('#e9e2d4');
   for(const[a,b,c,e]of[[pl.x0-.25,pl.x1+.25,pl.z0-.25,pl.z0],[pl.x0-.25,pl.x1+.25,pl.z1,pl.z1+.25],[pl.x0-.25,pl.x0,pl.z0,pl.z1],[pl.x1,pl.x1+.25,pl.z0,pl.z1]])box(b-a,.1,e-c,cp,(a+b)/2,.05,(c+e)/2);
-  box(w,.02,d,ML('#2f7fa8'),cx,.005,cz);const wt=new THREE.Mesh(new THREE.PlaneGeometry(w,d),ML(pl.hot?'#7fd3e0':'#4fb3d9',{transparent:true,opacity:.85,emissive:new THREE.Color(pl.hot?'#1d5f6a':'#14506a')}));wt.rotation.x=-Math.PI/2;wt.position.set(cx,.06,cz);cur.add(wt);
+  box(w,.02,d,ML(pl.pond?'#1f4a44':'#2f7fa8'),cx,.005,cz);const wt=new THREE.Mesh(new THREE.PlaneGeometry(w,d),ML(pl.pond?'#3f8f86':pl.hot?'#7fd3e0':'#4fb3d9',{transparent:true,opacity:.85,emissive:new THREE.Color(pl.pond?'#0f3a34':pl.hot?'#1d5f6a':'#14506a')}));wt.rotation.x=-Math.PI/2;wt.position.set(cx,.06,cz);cur.add(wt);
+  if(pl.pond){/* lily pads and koi */for(let i=0;i<7;i++){const lp=new THREE.Mesh(new THREE.CircleGeometry(.16+.06*(i%3),12),ML('#5f9a4a'));lp.rotation.x=-Math.PI/2;lp.position.set(pl.x0+.4+((i*1.37)%1)*(w-.8),.07,pl.z0+.4+((i*.61+.2)%1)*(d-.8));cur.add(lp)}
+   for(let i=0;i<5;i++){const k=box(.28,.04,.1,ML(i%2?'#f08a3a':'#f2f0ea'),pl.x0+.5+((i*.73+.1)%1)*(w-1),.05,pl.z0+.5+((i*.37+.3)%1)*(d-1));k.rotation.y=i*1.3}}
   L.SOL.push({l:pl.l||0,x0:pl.x0-.05,x1:pl.x1+.05,z0:pl.z0-.05,z1:pl.z1+.05})}
- for(const ST of STS)if(P.autoStairs){const f=labSF(ST),n=10,run=f.len/n,sm=ML('#a8744a'),rn=ML('#7a2a2a'),rl=ML('#2e2a28'),gd=ML('#b08a3e'),w=f.hi-f.lo,cc=(f.lo+f.hi)/2,oc=f.openHi?f.hi-.04:f.lo+.04;cur=LV[0];
+ for(const ST of STS)if(P.autoStairs){const f=labSF(ST),n=10,run=f.len/n,sm=ML('#a8744a'),rn=ML('#7a2a2a'),rl=ML('#2e2a28'),gd=ML('#b08a3e'),w=f.hi-f.lo,cc=(f.lo+f.hi)/2,oc0=f.openHi?f.hi-.04:f.lo+.04,oc=oc0;cur=LV[0];
   const B=(al,h,ac,m,a,y,c)=>{const[x,z]=f.P(a,c);return f.X?box(al,h,ac,m,x,y,z):box(ac,h,al,m,x,y,z)};
   for(let i=0;i<n;i++){const hh=(i+1)*FH/n,a=(i+.5)*run;B(run+.01,hh,w,sm,a,hh/2,cc);B(run*.8,.02,w-.2,rn,a,hh+.01,cc)}
-  for(let i=0;i<=n;i+=2)B(.05,.8,.05,rl,i*run,i*FH/n+.4,oc);{const ang=Math.atan2(FH,f.len),hr=B(Math.hypot(f.len,FH),.07,.07,gd,f.len/2,FH/2+.8,oc);if(f.X)hr.rotation.z=f.d==='x+'?ang:-ang;else hr.rotation.x=f.d==='z+'?-ang:ang}
+  for(const oc of ST.both?[f.lo+.04,f.hi-.04]:[oc0]){for(let i=0;i<=n;i+=2)B(.05,.8,.05,rl,i*run,i*FH/n+.4,oc);{const ang=Math.atan2(FH,f.len),hr=B(Math.hypot(f.len,FH),.07,.07,gd,f.len/2,FH/2+.8,oc);if(f.X)hr.rotation.z=f.d==='x+'?ang:-ang;else hr.rotation.x=f.d==='z+'?-ang:ang}}
   if(!ST.noUpRail){cur=LV[1];const rc=f.openHi?f.hi+.03:f.lo-.03;for(let a=0;a<=f.len+.01;a+=.35)B(.05,.75,.05,rl,a,.38,rc);B(f.len,.06,.08,gd,f.len/2,.78,rc);
   for(let c=f.lo;c<=f.hi+.01;c+=.33)B(.05,.75,.05,rl,-.03,.38,c);B(.08,.06,w,gd,-.03,.78,cc)}}
  // level-1 materials get their own copies so the whole floor can fade
@@ -4317,7 +4319,7 @@ Object.assign(PE_ITEMS,{
  bar:{n:'Bar',w:2.6,d:.7},winerack:{n:'Wine wall',w:1.6,d:.4},pooltable:{n:'Pool table',w:2.3,d:1.3},arcade:{n:'Arcade cabinet',w:.8,d:.75},
  screen:{n:'Movie screen',w:4,d:.25},golf:{n:'Mini golf hole',w:1.8,d:4,flat:1},firepit:{n:'Fire pit',w:1.3,d:1.3},lamp:{n:'Floor lamp',w:.45,d:.45},
  console:{n:'Console table',w:1.5,d:.45},telescope:{n:'Telescope',w:.8,d:.8},hottub:{n:'Hot tub',w:2.2,d:2.2},bench:{n:'Bench',w:1.6,d:.5},
- island:{n:'Kitchen island',w:2.8,d:1.1},foosball:{n:'Foosball table',w:1.3,d:.8},hoop:{n:'Basketball hoop',w:1.2,d:.6}});
+ island:{n:'Kitchen island',w:2.8,d:1.1},foosball:{n:'Foosball table',w:1.3,d:.8},hoop:{n:'Basketball hoop',w:1.2,d:.6},lane:{n:'Bowling lane',w:1.3,d:6,flat:1}});
 function luxPut(h,it){const ry=PE_RY[it.r|0],x=it.x,z=it.z,M=h.M,B=h.box,C=h.cyl,mk=(f,s=1)=>{const g=h.fur(f);g.position.set(x,0,z);g.rotation.y=ry;return s?h.solid(g):g};
  const gold=M('#c9a24a'),blk=M('#1e1c1e'),wht=M('#f6f2ea'),wd=M('#7a5234'),dk=M('#3a2a20'),col=M(it.c||'#d9c7a8'),glow=c=>new THREE.MeshBasicMaterial({color:c});
  switch(it.t){
@@ -4353,6 +4355,9 @@ function luxPut(h,it){const ry=PE_RY[it.r|0],x=it.x,z=it.z,M=h.M,B=h.box,C=h.cyl
  case'bench':return mk(g=>{B(1.6,.08,.45,wd,0,.45,0,g);for(const sx of[-1,1])B(.08,.42,.4,dk,sx*.7,.21,0,g)});
  case'island':return mk(g=>{B(2.8,.9,1.0,wht,0,.45,0,g);B(2.9,.06,1.1,M('#d8d0c4'),0,.93,0,g);B(.5,.02,.4,M('#9fb4c4'),-.8,.97,0,g)});
  case'foosball':return mk(g=>{B(1.3,.25,.75,M('#3f7a4a'),0,.85,0,g);B(1.3,.05,.75,wd,0,.98,0,g);for(let i=0;i<4;i++)C(.015,1.1,M('#c9c9c9'),-.45+i*.3,.95,0,g).rotation.x=Math.PI/2;for(const sx of[-1,1])B(.1,.75,.65,wd,sx*.5,.38,0,g)});
+ case'lane':{const g=h.fur(g=>{B(1.05,.04,5.9,M('#e0b77a'),0,.02,0,g);for(const sx of[-1,1])B(.12,.03,5.9,M('#3a3a40'),sx*.6,.015,0,g);B(1.05,.045,.04,M('#c8463a'),0,.025,1.6,g);
+   for(let r=0;r<4;r++)for(let k=0;k<=r;k++){const px=(k-r/2)*.2,pz=-2.2-r*.17;C(.035,.3,wht,px,.17,pz,g);C(.037,.03,M('#c8463a'),px,.25,pz,g)}
+   B(.3,.25,.6,blk,.85,.13,2.4,g);const bl=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),M('#4f4fb8'));bl.position.set(.85,.36,2.3);g.add(bl)});g.position.set(x,0,z);g.rotation.y=ry;return g}
  case'hoop':return mk(g=>{B(.12,2.8,.12,M('#3a3a40'),0,1.4,-.2,g);B(1.1,.7,.05,wht,0,2.6,.0,g);const t=new THREE.Mesh(new THREE.TorusGeometry(.22,.02,6,20),M('#e8703a'));t.rotation.x=Math.PI/2;t.position.set(0,2.35,.28);g.add(t)});
  }}
 
@@ -4366,8 +4371,8 @@ for(const id in PE_BUILT)LABPLANS[id]=Object.assign(peToLab(PE_BUILT[id]),{mine:
 LAYOUTS[4]=['k1', 'k2', 'k3'];   // empty slots fall back to the town's promoted designs (peLayouts)
 
 /* ================= Level 5 floor plans: the showpieces =================
-   Belvedere (twin grand staircase + gallery), Horizon (glass walls, terrace with infinity pool, open-sky upstairs),
-   Atrium (rooms ring an open-air courtyard), Sundial (pinwheel around a double-height hearth), Skyline (glass bridge over a two-storey hall).
+   Belvedere (twin grand staircase + gallery), Atrium (rooms ring an open-air courtyard), Sundial (pinwheel around a double-height hearth),
+   Promenade (palace spine to a two-storey ballroom with a grand central stair), Pavilion (twin pavilions linked by glass breezeways over koi and front gardens).
    Rotation r: 0 back to the top (back) wall, 1 back to the right, 2 back to the front, 3 back to the left. */
 const L5={};
 const P5=(id,n,W,D,door,o={})=>L5[id]=Object.assign({n,W,D,door,rooms:[],doors:[],fur:[],stairs:[],voids:[],rails:[],glass:[],pools:[]},o);
@@ -4409,35 +4414,6 @@ const Gl=(P,l,hor,c,a0,a1,low)=>P.glass.push({l,hor,c,a0,a1,low});
  Fu(P,1,'bed',8.83,3,1,'#f2c14e');Fu(P,1,'nightstand',9.65,1.65);Fu(P,1,'nightstand',9.65,4.35);Fu(P,1,'dresser',7,6.62,2);Fu(P,1,'desk',4.4,5,3);Fu(P,1,'chair',5,5,1);Fu(P,1,'armchair',5.2,1.6,0,'#7a8fb0');Fu(P,1,'rug',7.2,3,1,'#f2a33a');Fu(P,1,'lamp',9.5,6.45);
  // theater
  Fu(P,1,'screen',7,-6.75,0);for(const z of[-4.3,-2.9])for(const x of[5.8,6.7,7.6,8.5])Fu(P,1,'recliner',x,z,2);Fu(P,1,'lamp',9.5,-1.5);Fu(P,1,'lamp',4.5,-6.5)}
-
-/* ---------- Horizon: glass house on the water, terrace with an infinity pool ---------- */
-{const P=P5('m2','Horizon',20,14,[-.7,.7],{upOpen:1});
- Rm(P,0,'Terrace',-10,10,-7,-3,'deck');Rm(P,0,'Great Room',-10,2,-3,2,'marble');Rm(P,0,'Kitchen & Bar',2,10,-3,2,'marble');Rm(P,0,'Media Lounge',-10,-3,2,7,'carpet3');Rm(P,0,'Entry Gallery',-3,3,2,7,'terrazzo');Rm(P,0,'Arcade',3,10,2,7,'terrazzo');
- Rm(P,1,'Primary Suite',-10,-3,-3,7,'carpet3');Rm(P,1,'Sky Lounge',-3,3,-3,7,'wood');Rm(P,1,'Bedroom 2',3,10,-3,2.5,'carpet');Rm(P,1,'Study',3,10,2.5,7,'wood2');
- P.stairs=[{x0:-2.9,x1:-1.9,zb:2.1,zt:5.6,dir:'z-',open:'x1'}];
- P.voids=[{x0:-1,x1:2.5,z0:-1,z1:1.5}];Rl(P,1,1,-1,-1,2.5,{glass:1});Rl(P,1,1,1.5,-1,2.5,{glass:1});Rl(P,1,0,-1,-1,1.5,{glass:1});Rl(P,1,0,2.5,-1,1.5,{glass:1});
- P.pools=[{l:0,x0:-9.2,x1:1.5,z0:-6.5,z1:-5}];
- Gl(P,0,1,-3,-10,10);Gl(P,0,1,-7,-10,10,1);Gl(P,0,0,-10,-7,-3,1);Gl(P,0,0,10,-7,-3,1);Gl(P,1,1,-3,-10,10);
- Dr(P,0,1,-3,-4,3);Dr(P,0,1,-3,6,3);Dr(P,0,1,2,0.75,2.5);Dr(P,0,0,2,-0.5,4);Dr(P,0,1,2,-4,1.4);Dr(P,0,1,2,6.5,1.4);Dr(P,0,0,-3,6.2);Dr(P,0,0,3,4.5,1.4);
- Dr(P,1,0,-3,-1.6);Dr(P,1,0,3,-1.6);Dr(P,1,0,3,4.5);
- // terrace
- for(const x of[-8.6,-6.8,-1.2,0.6])Fu(P,0,'lounger',x,-4,1);Fu(P,0,'sectional',5.6,-5.55,0,'#d9c7a8');Fu(P,0,'firepit',8.6,-4.3);Fu(P,0,'tree',2.6,-6.35);Fu(P,0,'tree',9.4,-6.35);
- // great room + dining
- Fu(P,0,'sectional',-6.5,-0.4,2,'#f2ead8');Fu(P,0,'ctable',-6.5,-2.1);Fu(P,0,'rug',-6.5,-1.3,0,'#e8d6b0');Fu(P,0,'fireplace',-9.58,-0.5,3);Fu(P,0,'lamp',-9.5,1.5);
- Fu(P,0,'longtable',-0.2,-0.2,0);for(const x of[-1.3,-0.2,0.9]){Fu(P,0,'chair',x,-1.2,0);Fu(P,0,'chair',x,0.8,2)}Fu(P,0,'chair',-2.35,-0.2,3);Fu(P,0,'chair',1.9,-0.2,1);
- // kitchen & bar
- Fu(P,0,'island',6,-0.6);for(const x of[5.2,6,6.8])Fu(P,0,'stool',x,0.3,2);Fu(P,0,'counter',9.57,-1.3,1);Fu(P,0,'fridge',9.55,1.1,1);Fu(P,0,'winerack',3.1,1.68,2);
- // media lounge
- Fu(P,0,'tv',-7,2.35,0);Fu(P,0,'sectional',-7,5.3,2,'#7a8fb0');Fu(P,0,'ctable',-7,3.6);Fu(P,0,'rug',-7,3.8,0,'#c9dff0');Fu(P,0,'lamp',-9.5,2.5);Fu(P,0,'plant',-3.5,2.5);
- // entry gallery
- Fu(P,0,'sculpture',1.7,4.4);Fu(P,0,'tree',2.35,6.35);Fu(P,0,'console',2.65,2.9,1);Fu(P,0,'rugRound',0.6,4.6,0,'#2e4a6a');
- // arcade
- for(const z of[3,4,5,6])Fu(P,0,'arcade',9.5,z,1,['#4f4fb8','#b84f8a','#4fa87a','#c8463a'][z%4]);for(const x of[5,6,7,8])Fu(P,0,'arcade',x,6.5,2,['#e8a04a','#4f4fb8','#b84f8a','#4fa87a'][x%4]);Fu(P,0,'foosball',6,4);Fu(P,0,'lamp',3.5,2.5);
- // upstairs
- Fu(P,1,'canopy',-6.5,1.1,2,'#f2ead8');Fu(P,1,'nightstand',-8,2.15);Fu(P,1,'nightstand',-5,2.15);Fu(P,1,'sofa',-6.5,-2.4,2,'#d9c7a8');Fu(P,1,'rug',-6.5,-0.9,0,'#e8d6b0');Fu(P,1,'wardrobe',-8.6,6.6,2);Fu(P,1,'wardrobe',-7.2,6.6,2);Fu(P,1,'dresser',-4.8,6.62,2);Fu(P,1,'fireplace',-9.58,4.3,3);Fu(P,1,'lamp',-3.5,-2.5);Fu(P,1,'plant',-9.45,-2.45);
- Fu(P,1,'armchair',-2.1,-2.35,2,'#f2ead8');Fu(P,1,'armchair',0.2,-2.35,2,'#f2ead8');Fu(P,1,'telescope',2.4,-2.4);Fu(P,1,'bar',1.5,6.55,0);for(const x of[0.7,1.5,2.3])Fu(P,1,'stool',x,5.85,0);Fu(P,1,'lamp',2.55,2.1);
- Fu(P,1,'bed',8.83,-0.3,1,'#7a8fb0');Fu(P,1,'nightstand',9.65,-1.65);Fu(P,1,'nightstand',9.65,1.05);Fu(P,1,'armchair',4.3,-2.3,2,'#f2ead8');Fu(P,1,'dresser',6.6,2.08,2);Fu(P,1,'lamp',3.5,2.0);
- Fu(P,1,'desk',6.5,6.62,2);Fu(P,1,'chair',6.5,6,0);Fu(P,1,'shelf',9.7,4,1);Fu(P,1,'shelf',9.7,5.3,1);Fu(P,1,'armchair',4.2,6.2,2,'#7a2430');Fu(P,1,'lamp',9.5,2.95)}
 
 /* ---------- Atrium: every room opens onto an open-air courtyard ---------- */
 {const P=P5('m3','Atrium',20,16,[-.8,.8],{upOpen:1});
@@ -4498,36 +4474,72 @@ const Gl=(P,l,hor,c,a0,a1,low)=>P.glass.push({l,hor,c,a0,a1,low});
  for(const x of[-2.2,-0.9,0.4])Fu(P,1,'shelf',x,8.68,2);Fu(P,1,'armchair',-1.9,5.6,3,'#7a2430');Fu(P,1,'armchair',0.3,5.6,1,'#7a2430');Fu(P,1,'ctable',-0.8,5.6);Fu(P,1,'rugRound',-0.8,5.6,0,'#e8d6b0');Fu(P,1,'telescope',8.2,8.2);Fu(P,1,'lamp',2.5,8.45);
  Fu(P,1,'golf',-7.6,2,0);Fu(P,1,'golf',-4.6,2,0);Fu(P,1,'golf',-6,7,1);Fu(P,1,'bench',-6,-2.6,0)}
 
-/* ---------- Skyline: a glass bridge crosses a two-storey great hall ---------- */
-{const P=P5('m5','Skyline',20,14,[-1,1]);
- Rm(P,0,'Great Hall',-4,4,-7,7,'marble');Rm(P,0,'Kitchen',-10,-4,-7,0,'tile');Rm(P,0,'Dining Room',-10,-4,0,7,'wood2');Rm(P,0,'Theater',4,10,-7,0,'carpetR');Rm(P,0,'Arcade',4,10,0,7,'terrazzo');
- Rm(P,1,'Sky Bridge',-4,4,-1,1,'wood2');Rm(P,1,'Primary Suite',-10,-4,-7,1,'carpet3');Rm(P,1,'Reading Lounge',-10,-4,1,7,'wood2');Rm(P,1,'Bedroom 2',4,10,-7,1,'carpet');Rm(P,1,'Mini Golf',4,10,1,7,'turf');
- P.stairs=[{x0:-3.9,x1:-2.9,zb:1,zt:4.5,dir:'z-',open:'x1',noUpRail:1}];
- P.voids=[{x0:-4,x1:4,z0:-7,z1:-1},{x0:-2.85,x1:4,z0:1,z1:7},{x0:-4,x1:-2.85,z0:4.5,z1:7}];
- Rl(P,1,1,-1,-4,4,{glass:1});Rl(P,1,1,1,-2.85,4,{glass:1});Rl(P,1,1,1,-4,-2.85,{none:1});
- Gl(P,0,1,-7,-4,4);Gl(P,1,1,-7,-4,4);
- Dr(P,0,0,-4,-3.5,2);Dr(P,0,0,-4,6);Dr(P,0,1,0,-7,1.4);Dr(P,0,0,4,-3.5,1.6);Dr(P,0,0,4,3.5,2);Dr(P,0,1,0,7,1.4);
- Dr(P,1,0,-4,0);Dr(P,1,0,4,0);Dr(P,1,1,1,-7);Dr(P,1,1,1,7);
- // great hall
- Fu(P,0,'sectional',0.9,-3.4,2,'#d9c7a8');Fu(P,0,'ctable',0.9,-5.3);Fu(P,0,'rug',0.9,-4.6,0,'#e8d6b0');Fu(P,0,'armchair',-2.4,-5.2,3,'#7a8fb0');Fu(P,0,'tree',-3.3,-6.35);Fu(P,0,'tree',3.3,-6.35);
- Fu(P,0,'piano',1.5,2.4,0);Fu(P,0,'rugRound',0.4,2.8,0,'#2e4a6a');Fu(P,0,'sculpture',-1.8,1.2);Fu(P,0,'lamp',-3.5,6.45);Fu(P,0,'lamp',3.5,6.45);Fu(P,0,'tree',2.6,6.3);
- // kitchen
- Fu(P,0,'fridge',-9.5,-6.5);Fu(P,0,'counter',-7.9,-6.57);Fu(P,0,'counter',-5.5,-6.57);Fu(P,0,'island',-7,-3.6);for(const x of[-7.8,-7,-6.2])Fu(P,0,'stool',x,-2.7,2);Fu(P,0,'plant',-4.55,-0.55);
- // dining
- Fu(P,0,'longtable',-7,3.6,1);for(const z of[2.6,3.6,4.6]){Fu(P,0,'chair',-8.05,z,3);Fu(P,0,'chair',-5.95,z,1)}Fu(P,0,'chair',-7,1.35,0);Fu(P,0,'chair',-7,5.85,2);Fu(P,0,'console',-9.65,3.6,3);Fu(P,0,'lamp',-9.5,6.45);
- // theater
- Fu(P,0,'screen',9.75,-3.5,1);for(const x of[7.4,6.1])for(const z of[-4.85,-3.95,-3.05,-2.15])Fu(P,0,'recliner',x,z,3);Fu(P,0,'lamp',4.5,-6.5);
- // arcade
- for(const z of[1.5,2.5,3.5,4.5,5.5])Fu(P,0,'arcade',9.5,z,1,['#4f4fb8','#b84f8a','#4fa87a','#c8463a','#e8a04a'][(z*2|0)%5]);for(const x of[5.5,6.5,7.5])Fu(P,0,'arcade',x,6.5,2,['#4fa87a','#c8463a','#4f4fb8'][x%3|0]);Fu(P,0,'pooltable',6.6,3.4,1);
+/* ---------- Promenade: a columned gallery leads to a two-storey ballroom with a grand central staircase ---------- */
+{const P=P5('m6','Promenade',20,16,[-1,1]);
+ Rm(P,0,'Vestibule',-3,3,5,8,'marble');Rm(P,0,'Promenade',-3,3,-1,5,'checker');Rm(P,0,'Ballroom',-5,5,-8,-1,'marble');Rm(P,0,'Garden Room',-10,-5,-8,-1,'stone');Rm(P,0,'Bar Lounge',5,10,-8,-1,'wood2');
+ Rm(P,0,'Dining Room',-10,-3,-1,4,'wood2');Rm(P,0,'Library',-10,-3,4,8,'wood2');Rm(P,0,'Kitchen',3,10,-1,3.5,'tile');Rm(P,0,'Bowling Lane',3,10,3.5,8,'wood');
+ Rm(P,1,'Mezzanine',-5,5,-8,-1,'marble');Rm(P,1,'Primary Suite',-10,-5,-8,-1,'carpet3');Rm(P,1,'Bedroom 2',5,10,-8,-1,'carpet');Rm(P,1,'Arcade',-10,-3,-1,8,'terrazzo');Rm(P,1,'Portrait Gallery',-3,3,-1,8,'wood2');Rm(P,1,'Theater',3,10,-1,8,'carpetR');
+ P.stairs=[{x0:-1,x1:1,zb:-5.9,zt:-2.4,dir:'z-',open:'x1',both:1,noUpRail:1}];
+ P.voids=[{x0:-3.8,x1:-1,z0:-5.9,z1:-1},{x0:1,x1:3.8,z0:-5.9,z1:-1},{x0:-1,x1:1,z0:-2.4,z1:-1}];
+ Rl(P,1,1,-5.9,-3.8,-1);Rl(P,1,1,-5.9,1,3.8);Rl(P,1,0,-3.8,-5.9,-1);Rl(P,1,0,3.8,-5.9,-1);
+ Gl(P,0,0,-10,-8,-1);Gl(P,0,1,-8,-10,-5);
+ Dr(P,0,1,5,0,2.4);Dr(P,0,1,-1,0,4);Dr(P,0,0,-3,1.5,1.4);Dr(P,0,0,3,1.5,1.4);Dr(P,0,1,4,-6.5,1.4);Dr(P,0,1,3.5,6.5,1.4);Dr(P,0,0,-5,-4.5,2);Dr(P,0,0,5,-4.5,2);Dr(P,0,0,-3,6.5);Dr(P,0,0,3,6.5);
+ Dr(P,1,0,-5,-7);Dr(P,1,0,5,-7);Dr(P,1,1,-1,-4.4,1);Dr(P,1,1,-1,4.4,1);Dr(P,1,0,-3,3.5,1.4);Dr(P,1,0,3,3.5,1.4);
+ // vestibule + promenade
+ Fu(P,0,'rugRound',0,6.5,0,'#8a2a36');Fu(P,0,'tree',-2.4,7.3);Fu(P,0,'tree',2.4,7.3);
+ for(const z of[-0.2,3.6])for(const sx of[-1,1])Fu(P,0,'column',sx*2.35,z);Fu(P,0,'runner',0,0.6,0,'#8a2a36');Fu(P,0,'runner',0,3.4,0,'#8a2a36');Fu(P,0,'sculpture',-2.4,1.6);Fu(P,0,'lamp',2.5,4.6);
+ // ballroom
+ for(const sx of[-1,1])for(const z of[-7.3,-1.8])Fu(P,0,'column',sx*4.5,z);Fu(P,0,'piano',-3.2,-6.6,0);Fu(P,0,'lamp',4.4,-7.4);Fu(P,0,'tree',3.6,-7.3);Fu(P,0,'bench',3.9,-1.45,2);Fu(P,0,'bench',-3.9,-1.45,2);
+ // garden room
+ Fu(P,0,'fountain',-7.5,-4.6);Fu(P,0,'tree',-9.3,-7.3);Fu(P,0,'tree',-5.8,-7.3);Fu(P,0,'tree',-9.3,-1.8);Fu(P,0,'lounger',-7.5,-1.6,1);
+ // bar lounge
+ Fu(P,0,'bar',7.5,-7.53);for(const x of[6.7,7.5,8.3])Fu(P,0,'stool',x,-6.83,2);Fu(P,0,'winerack',9.68,-5.4,1);Fu(P,0,'pooltable',7.6,-3.4,1);Fu(P,0,'armchair',9.4,-1.7,2,'#7a2430');
+ // dining + library
+ Fu(P,0,'longtable',-6.5,1.5,0);for(const x of[-7.6,-6.5,-5.4]){Fu(P,0,'chair',x,0.5,0);Fu(P,0,'chair',x,2.5,2)}Fu(P,0,'chair',-8.75,1.5,3);Fu(P,0,'chair',-4.25,1.5,1);Fu(P,0,'console',-6.5,-0.66,0);Fu(P,0,'lamp',-9.5,3.5);
+ for(const x of[-9,-7.7,-6.4])Fu(P,0,'shelf',x,7.68,2);Fu(P,0,'fireplace',-9.58,5.8,3);Fu(P,0,'armchair',-7.2,5.4,3,'#2e4a6a');Fu(P,0,'armchair',-5,5.4,1,'#2e4a6a');Fu(P,0,'ctable',-6.1,5.4);Fu(P,0,'rug',-6.1,5.4,0,'#c98f5e');
+ // kitchen + bowling lane
+ Fu(P,0,'counter',9.57,0.4,1);Fu(P,0,'fridge',9.55,2.6,1);Fu(P,0,'island',6,1.0);for(const x of[5.2,6,6.8])Fu(P,0,'stool',x,1.9,2);Fu(P,0,'plant',3.5,-0.45);
+ Fu(P,0,'lane',6.6,5.8,1);Fu(P,0,'bench',5.5,7.55,2);Fu(P,0,'lamp',9.5,7.5);
  // upstairs
- Fu(P,1,'runner',0,0,1,'#7a8fb0');
- Fu(P,1,'canopy',-8.73,-3,3,'#2e4a6a');Fu(P,1,'nightstand',-9.65,-4.45);Fu(P,1,'nightstand',-9.65,-1.55);Fu(P,1,'sofa',-4.57,-3,1,'#e8d6b0');Fu(P,1,'fireplace',-7,-6.58,0);Fu(P,1,'wardrobe',-9.2,0.6,2);Fu(P,1,'wardrobe',-5.6,0.6,2);Fu(P,1,'rug',-6.9,-3,1,'#e8d6b0');
- Fu(P,1,'shelf',-9.7,3,3);Fu(P,1,'shelf',-9.7,4.4,3);Fu(P,1,'armchair',-8,5.6,2,'#7a2430');Fu(P,1,'armchair',-6,5.6,2,'#7a2430');Fu(P,1,'ctable',-7,4.4);Fu(P,1,'rugRound',-7,4.4,0,'#c98f5e');Fu(P,1,'telescope',-4.7,6.3);Fu(P,1,'lamp',-9.5,6.45);
- Fu(P,1,'bed',8.83,-3,1,'#f2c14e');Fu(P,1,'nightstand',9.65,-4.4);Fu(P,1,'nightstand',9.65,-1.6);Fu(P,1,'dresser',7,-6.62,0);Fu(P,1,'armchair',5,-6.1,0,'#7a8fb0');Fu(P,1,'wardrobe',9.2,0.6,2);
- Fu(P,1,'golf',7,2.6,1);Fu(P,1,'golf',7,5.4,1)}
+ Fu(P,1,'console',-3,-7.67,0);Fu(P,1,'console',3,-7.67,0);Fu(P,1,'lamp',-4.5,-7.5);Fu(P,1,'lamp',4.5,-7.5);
+ Fu(P,1,'canopy',-8.73,-4.5,3,'#8a2a36');Fu(P,1,'nightstand',-9.65,-6);Fu(P,1,'nightstand',-9.65,-3);Fu(P,1,'sofa',-5.57,-4.5,1,'#e8d6b0');Fu(P,1,'wardrobe',-7.5,-1.38,2);Fu(P,1,'lamp',-9.5,-1.5);
+ Fu(P,1,'bed',8.83,-4.5,1,'#f2c14e');Fu(P,1,'nightstand',9.65,-5.9);Fu(P,1,'nightstand',9.65,-3.1);Fu(P,1,'dresser',7.5,-1.38,2);Fu(P,1,'armchair',5.6,-2.2,0,'#7a8fb0');
+ for(const z of[0.5,1.5,2.5,3.5,4.5,5.5])Fu(P,1,'arcade',-9.5,z,3,['#4f4fb8','#b84f8a','#4fa87a','#c8463a','#e8a04a','#4f4fb8'][Math.round(z)%6]);for(const x of[-8.5,-7.5,-6.5,-5.5])Fu(P,1,'arcade',x,7.5,2,['#e8a04a','#4fa87a','#b84f8a','#4f4fb8'][(-x|0)%4]);Fu(P,1,'foosball',-6,3.5);Fu(P,1,'hoop',-5.2,0.2,0);
+ Fu(P,1,'rugRound',0,3.5,0,'#2e4a6a');for(const sx of[-1,1])Fu(P,1,'sculpture',sx*2.2,1.2);Fu(P,1,'bench',0,6.2,0);Fu(P,1,'column',-2.4,7.4);Fu(P,1,'column',2.4,7.4);
+ Fu(P,1,'screen',6.5,7.75,2);for(const z of[4.6,3.3,2.0])for(const x of[5.2,6.1,7,7.9])Fu(P,1,'recliner',x,z,0);Fu(P,1,'lamp',9.5,0)}
+
+/* ---------- Pavilion: two pavilions joined by a glass breezeway between a koi garden and a front garden ---------- */
+{const P=P5('m7','Pavilion',22,16,[-.8,.8],{upOpen:1});
+ Rm(P,0,'Breezeway',-3,3,-1,1.5,'stone');Rm(P,0,'Koi Garden',-3,3,-8,-1,'grass');Rm(P,0,'Front Garden',-3,3,1.5,8,'grass');Rm(P,0,'Great Room',-11,-3,-8,1.5,'wood2');Rm(P,0,'Kitchen & Dining',-11,-3,1.5,8,'tile');
+ Rm(P,0,'Pool Room',3,11,-8,1.5,'stone');Rm(P,0,'Theater',3,11,1.5,8,'carpetR');
+ Rm(P,1,'Sky Bridge',-3,3,-1,1.5,'wood2');Rm(P,1,'West Lounge',-11,-3,-8,1.5,'wood');Rm(P,1,'Primary Suite',-11,-3,1.5,8,'carpet3');Rm(P,1,'Arcade',3,11,-8,1.5,'terrazzo');Rm(P,1,'Bedroom 2',3,11,1.5,8,'carpet');
+ P.stairs=[{x0:-10.9,x1:-9.9,zb:-6.5,zt:-3,dir:'z+',open:'x1'},{x0:9.9,x1:10.9,zb:-6.5,zt:-3,dir:'z+',open:'x0'}];
+ P.pools=[{l:0,x0:-2,x1:2,z0:-6.6,z1:-2.7,pond:1},{l:0,x0:4.6,x1:8.4,z0:-7,z1:-1.2}];
+ for(const l of[0,1]){Gl(P,l,0,-3,-8,8);Gl(P,l,0,3,-8,8);Gl(P,l,1,-1,-3,3);Gl(P,l,1,1.5,-3,3)}Gl(P,0,1,-8,-3,3,1);Gl(P,0,1,8,-3,3,1);
+ Dr(P,0,0,-3,0.25,1.4);Dr(P,0,0,3,0.25,1.4);Dr(P,0,1,-1,0,1.6);Dr(P,0,1,1.5,0,1.6);Dr(P,0,1,1.5,-7,1.6);Dr(P,0,1,1.5,7,1.6);Dr(P,0,0,-3,5,1.4);Dr(P,0,0,3,5,1.4);Dr(P,0,0,-3,-4.5,1.4);Dr(P,0,0,3,-4.5,1.4);
+ Dr(P,1,0,-3,0.25,1.4);Dr(P,1,0,3,0.25,1.4);Dr(P,1,1,1.5,-7);Dr(P,1,1,1.5,7);
+ // gardens + breezeway
+ Fu(P,0,'tree',-2.4,-7.35);Fu(P,0,'tree',2.4,-7.35);Fu(P,0,'lamp',-2.6,-2.1);Fu(P,0,'lamp',2.6,-2.1);Fu(P,0,'plant',-2.5,-5);Fu(P,0,'plant',2.5,-5);
+ Fu(P,0,'runner',0,3.2,0,'#d9d2c4');Fu(P,0,'runner',0,6.4,0,'#d9d2c4');for(const sx of[-1,1]){Fu(P,0,'tree',sx*2.3,3);Fu(P,0,'tree',sx*2.3,6.6)}Fu(P,0,'lamp',-1.5,7.4);Fu(P,0,'lamp',1.5,7.4);
+ Fu(P,0,'runner',0,0.25,1,'#7a8fb0');
+ // great room
+ Fu(P,0,'fireplace',-6.5,-7.58,0);Fu(P,0,'sectional',-6.5,-4.6,2,'#d9c7a8');Fu(P,0,'ctable',-6.5,-6.45);Fu(P,0,'rug',-6.5,-6,0,'#e8d6b0');Fu(P,0,'tree',-3.6,-7.35);Fu(P,0,'armchair',-8.6,-1,0,'#7a8fb0');Fu(P,0,'lamp',-10.5,0.9);
+ // kitchen & dining
+ Fu(P,0,'fridge',-10.55,2.35,3);Fu(P,0,'counter',-10.57,4.0,3);Fu(P,0,'counter',-10.57,6.4,3);Fu(P,0,'island',-7.8,4.5,1);for(const z of[3.8,4.5,5.2])Fu(P,0,'stool',-6.9,z,1);
+ Fu(P,0,'longtable',-5.1,5.2,1);for(const z of[4.1,5.2,6.3])Fu(P,0,'chair',-4.05,z,1);Fu(P,0,'chair',-5.1,7.25,2);Fu(P,0,'chair',-5.1,3.15,0);
+ // pool room
+ Fu(P,0,'hottub',9.6,-0.4);Fu(P,0,'lounger',5,0.2,1);Fu(P,0,'lounger',7.1,0.2,1);Fu(P,0,'tree',3.6,-7.35);Fu(P,0,'plant',8.9,-7.45);
+ // theater
+ Fu(P,0,'screen',7,7.75,2);for(const z of[5.4,4.1])for(const x of[5.2,6.1,7,7.9,8.8])Fu(P,0,'recliner',x,z,0);Fu(P,0,'lamp',10.5,2.0);
+ // upstairs
+ Fu(P,1,'runner',0,0.25,1,'#8a2a36');
+ Fu(P,1,'piano',-6,-5.2,0);Fu(P,1,'rugRound',-6,-5,0,'#2e4a6a');Fu(P,1,'sofa',-6,-1,2,'#e8d6b0');Fu(P,1,'armchair',-8.2,-2.4,3,'#c9a36a');Fu(P,1,'shelf',-6,-7.7,0);Fu(P,1,'lamp',-3.5,-7.5);Fu(P,1,'plant',-10.45,1.0);
+ Fu(P,1,'canopy',-7,6.73,2,'#5f7fb3');Fu(P,1,'nightstand',-8.6,7.6);Fu(P,1,'nightstand',-5.4,7.6);Fu(P,1,'sofa',-7,3,0,'#e8d6b0');Fu(P,1,'wardrobe',-10.6,3.2,3);Fu(P,1,'wardrobe',-10.6,4.6,3);Fu(P,1,'lamp',-3.5,7.5);
+ for(const x of[4,5,6,7,8])Fu(P,1,'arcade',x,-7.5,0,['#4f4fb8','#b84f8a','#4fa87a','#c8463a','#e8a04a'][x%5]);Fu(P,1,'foosball',6,-4.5);Fu(P,1,'golf',6.5,-1.2,1);
+ Fu(P,1,'bed',7,6.83,2,'#f2c14e');Fu(P,1,'nightstand',5.65,7.6);Fu(P,1,'nightstand',8.35,7.6);Fu(P,1,'dresser',10.65,4,1);Fu(P,1,'desk',3.45,4.5,3);Fu(P,1,'chair',4.05,4.5,1);Fu(P,1,'armchair',9.8,2.2,0,'#7a8fb0')}
 
 for(const id in L5)LABPLANS[id]=Object.assign(peToLab(L5[id]),{mine:0});
-LAYOUTS[5]=['m1','m2','m3','m4','m5'];
+LAYOUTS[5]=['m1','m3','m4','m6','m7'];
 
 /* ================= Re-furnish: lay out the furniture you own in another floor plan =================
    Each old room's set (living, left/right bedrooms, upstairs) moves to the matching new room. Within a room the big pieces go first
