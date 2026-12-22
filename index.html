@@ -3421,7 +3421,8 @@ function bowlRoom(lv){const[W,D]=bizRoomWH('bowl',lv),N=BIZ_CFG.lanes[lv-1],cosm
  {const cw=Math.min(3.2,W*.3),cs=new THREE.Shape();cs.absarc(0,0,cw/2,0,Math.PI,false);cs.lineTo(cw/2,0);const cr=mesh(new THREE.ShapeGeometry(cs,24),hM,0,3.0,hz+.16,false);cr.scale.y=.55;g.add(cr);
   const rim=mesh(new THREE.TorusGeometry(cw/2,.05,6,32,Math.PI),cosmic?glow('#ff7ad9'):neonL?glow('#b48aff'):gold,0,3.0,hz+.18,false);rim.scale.y=.55;g.add(rim);
   for(const[x,s,r]of[[-.28,.8,.25],[0,1,0],[.28,.8,-.25]]){const p=mesh(pinGeo,white,x,3.02,hz+.22,false);p.scale.setScalar(1.1*s);p.rotation.z=r;g.add(p)}g.add(mesh(sph(.13,12,10),M('#2f5cc8'),.5,3.14,hz+.3,false))}
- obs.push({x0:-W/2,x1:W/2,z0:-D/2,z1:zF-.05});
+ // lanes are off-limits; at L4+ the strip beside the leftmost lane stays open so you can walk up to the arcade cabinets
+ if(lv>=4){const lx0=laneX(0)-BWL.pitch/2-.3;obs.push({x0:lx0,x1:W/2,z0:-D/2,z1:zF-.05},{x0:-W/2,x1:lx0,z0:-D/2,z1:zF-1.9-2*1.2-.75})}else obs.push({x0:-W/2,x1:W/2,z0:-D/2,z1:zF-.05});
  // ---- small furniture builders ----
  const sofa=(x,z,len,col,ry=0)=>{const s=new THREE.Group(),m=M(col),dk=M(col);s.add(mesh(box(len,.38,.8),m,0,.24,0),mesh(box(len,.55,.22),m,0,.6,.32),mesh(box(.2,.5,.8),dk,-len/2+.1,.4,0),mesh(box(.2,.5,.8),dk,len/2-.1,.4,0));for(let k=0;k<Math.round(len/.7);k++)s.add(mesh(box(len/Math.round(len/.7)-.06,.1,.6),M(col),-len/2+(k+.5)*len/Math.round(len/.7),.46,-.04));s.position.set(x,0,z);s.rotation.y=ry;g.add(s);
   const c=Math.abs(Math.cos(ry))>.5;obs.push(c?{x0:x-len/2,x1:x+len/2,z0:z-.45,z1:z+.45}:{x0:x-.45,x1:x+.45,z0:z-len/2,z1:z+len/2})};
@@ -3452,7 +3453,7 @@ function bowlRoom(lv){const[W,D]=bizRoomWH('bowl',lv),N=BIZ_CFG.lanes[lv-1],cosm
  const arc=[];if(lv>=4)for(let k=0;k<3;k++){const ax=-W/2+.5,az=zF-1.9-k*1.2;arc.push({x:ax,z:az});const col=['#3f5fd0','#d03f8a','#3fb08a'][k];
   const scr=canvasTex(64,48,(c,w,h)=>{c.fillStyle='#0a0a20';c.fillRect(0,0,w,h);for(let i=0;i<14;i++){c.fillStyle=['#ff7ad9','#5fd0ff','#ffe08a','#7aff9a'][i%4];c.fillRect((i*23)%w,(i*17)%h,5,5)}});
   const put=(geo,m,lx,ly,lz)=>{const o=mesh(geo,m,ax+lz,ly,az-lx,false);o.rotation.y=Math.PI/2;g.add(o);return o};
-  put(box(.75,1.7,.7),M(col),0,.85,0);put(box(.6,.45,.04),new THREE.MeshBasicMaterial({map:scr}),0,1.25,.36);put(box(.75,.22,.3),M('#222'),0,.95,.47);put(box(.7,.22,.06),glow(['#ffe08a','#5fd0ff','#ff7ad9'][k]),0,1.6,.38);put(cyl(.03,.03,.1,6),M('#c8463a'),-.12,1.12,.52);put(sph(.04,6,5),M('#c8463a'),-.12,1.19,.52)}
+  put(box(.75,1.7,.7),M(col),0,.85,0);if(k===2)obs.push({x0:-W/2,x1:ax+.42,z0:az-.42,z1:zF-1.9+.42});put(box(.6,.45,.04),new THREE.MeshBasicMaterial({map:scr}),0,1.25,.36);put(box(.75,.22,.3),M('#222'),0,.95,.47);put(box(.7,.22,.06),glow(['#ffe08a','#5fd0ff','#ff7ad9'][k]),0,1.6,.38);put(cyl(.03,.03,.1,6),M('#c8463a'),-.12,1.12,.52);put(sph(.04,6,5),M('#c8463a'),-.12,1.19,.52)}
  // checkerboard floor in the lounge (L4)
  if(lv===4){const ck=canvasTex(128,128,(c,w,h)=>{for(let y=0;y<4;y++)for(let x=0;x<4;x++){c.fillStyle=(x+y)%2?'#e9dcc0':'#7a5aa8';c.fillRect(x*32,y*32,32,32)}},[W/2.4,(D/2-zF-1.2)/2.4]);g.add(mesh(new THREE.PlaneGeometry(W,D/2-zF-1.2),new THREE.MeshLambertMaterial({map:ck}),0,.012,(zF+1.2+D/2)/2,false).rotateX(-Math.PI/2))}
  // ---- walls: windows + pin posters (L1-3), neon strips (L4+) ----
