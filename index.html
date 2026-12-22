@@ -4515,20 +4515,19 @@ const Gl=(P,l,hor,c,a0,a1,low)=>P.glass.push({l,hor,c,a0,a1,low});
  for(const x of[-2.2,-0.9,0.4])Fu(P,1,'shelf',x,8.68,2);Fu(P,1,'armchair',-1.9,5.6,3,'#7a2430');Fu(P,1,'armchair',0.3,5.6,1,'#7a2430');Fu(P,1,'ctable',-0.8,5.6);Fu(P,1,'rugRound',-0.8,5.6,0,'#e8d6b0');Fu(P,1,'telescope',8.2,8.2);Fu(P,1,'lamp',2.5,8.45);
  Fu(P,1,'golf',-7.6,2,0);Fu(P,1,'golf',-4.6,2,0);Fu(P,1,'golf',-6,7,1);Fu(P,1,'bench',-6,-2.6,0)}
 
-/* ---------- Pavilion: two pavilions joined by a glass breezeway between a koi garden and a front garden ---------- */
+/* ---------- Pavilion: two pavilions around a koi garden and a front garden, joined upstairs by a sky bridge ---------- */
 {const P=P5('m7','Pavilion',22,16,[-.8,.8],{upOpen:1});
- Rm(P,0,'Breezeway',-3,3,-1,1.5,'stone');Rm(P,0,'Koi Garden',-3,3,-8,-1,'grass');Rm(P,0,'Front Garden',-3,3,1.5,8,'grass');Rm(P,0,'Great Room',-11,-3,-8,1.5,'wood2');Rm(P,0,'Kitchen & Dining',-11,-3,1.5,8,'tile');
+ Rm(P,0,'Koi Garden',-3,3,-8,1.5,'grass');Rm(P,0,'Front Garden',-3,3,1.5,8,'grass');Rm(P,0,'Great Room',-11,-3,-8,1.5,'wood2');Rm(P,0,'Kitchen & Dining',-11,-3,1.5,8,'tile');
  Rm(P,0,'Pool Room',3,11,-8,1.5,'stone');Rm(P,0,'Theater',3,11,1.5,8,'carpetR');
  Rm(P,1,'Sky Bridge',-3,3,-1,1.5,'wood2');Rm(P,1,'West Lounge',-11,-3,-8,1.5,'wood');Rm(P,1,'Primary Suite',-11,-3,1.5,8,'carpet3');Rm(P,1,'Arcade',3,11,-8,1.5,'terrazzo');Rm(P,1,'Bedroom 2',3,11,1.5,8,'carpet');
  P.stairs=[{x0:-10.9,x1:-9.9,zb:-6.5,zt:-3,dir:'z+',open:'x1'},{x0:9.9,x1:10.9,zb:-6.5,zt:-3,dir:'z+',open:'x0'}];
  P.pools=[{l:0,x0:-2,x1:2,z0:-6.6,z1:-2.7,pond:1},{l:0,x0:4.6,x1:8.4,z0:-7,z1:-1.2}];
- for(const l of[0,1]){Gl(P,l,0,-3,-8,8);Gl(P,l,0,3,-8,8);Gl(P,l,1,-1,-3,3);Gl(P,l,1,1.5,-3,3)}Gl(P,0,1,-8,-3,3,1);Gl(P,0,1,8,-3,3,1);
- Dr(P,0,0,-3,0.25,1.4);Dr(P,0,0,3,0.25,1.4);Dr(P,0,1,-1,0,1.6);Dr(P,0,1,1.5,0,1.6);Dr(P,0,1,1.5,-7,1.6);Dr(P,0,1,1.5,7,1.6);Dr(P,0,0,-3,5,1.4);Dr(P,0,0,3,5,1.4);Dr(P,0,0,-3,-4.5,1.4);Dr(P,0,0,3,-4.5,1.4);
+ for(const l of[0,1]){Gl(P,l,0,-3,-8,8);Gl(P,l,0,3,-8,8);Gl(P,l,1,1.5,-3,3)}Gl(P,1,1,-1,-3,3);Gl(P,0,1,-8,-3,3,1);Gl(P,0,1,8,-3,3,1);
+ Dr(P,0,0,-3,0.25,1.4);Dr(P,0,0,3,0.25,1.4);Dr(P,0,1,1.5,0,1.6);Dr(P,0,1,1.5,-7,1.6);Dr(P,0,1,1.5,7,1.6);Dr(P,0,0,-3,5,1.4);Dr(P,0,0,3,5,1.4);Dr(P,0,0,-3,-4.5,1.4);Dr(P,0,0,3,-4.5,1.4);
  Dr(P,1,0,-3,0.25,1.4);Dr(P,1,0,3,0.25,1.4);Dr(P,1,1,1.5,-7);Dr(P,1,1,1.5,7);
  // gardens + breezeway
  Fu(P,0,'tree',-2.4,-7.35);Fu(P,0,'tree',2.4,-7.35);Fu(P,0,'lamp',-2.6,-2.1);Fu(P,0,'lamp',2.6,-2.1);Fu(P,0,'plant',-2.5,-5);Fu(P,0,'plant',2.5,-5);
  Fu(P,0,'runner',0,3.2,0,'#d9d2c4');Fu(P,0,'runner',0,6.4,0,'#d9d2c4');for(const sx of[-1,1]){Fu(P,0,'tree',sx*2.3,3);Fu(P,0,'tree',sx*2.3,6.6)}Fu(P,0,'lamp',-1.5,7.4);Fu(P,0,'lamp',1.5,7.4);
- Fu(P,0,'runner',0,0.25,1,'#7a8fb0');
  // great room
  Fu(P,0,'fireplace',-6.5,-7.58,0);Fu(P,0,'sectional',-6.5,-4.6,2,'#d9c7a8');Fu(P,0,'ctable',-6.5,-6.45);Fu(P,0,'rug',-6.5,-6,0,'#e8d6b0');Fu(P,0,'tree',-3.6,-7.35);Fu(P,0,'armchair',-8.6,-1,0,'#7a8fb0');Fu(P,0,'lamp',-10.5,0.9);
  // kitchen & dining
