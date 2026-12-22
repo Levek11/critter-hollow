@@ -170,6 +170,8 @@ body.peOn #pe{display:flex}
  #pePanel{flex:1;height:auto!important;border-radius:0 0 0 18px}.peTools{border-radius:0}}
 .peSide{display:flex;flex-direction:column;flex:none}
 
+.labFur{display:inline-flex;margin-bottom:2px}.labFur button{color:#8a7558}.labFur button.on{background:#6fae5b;color:#fff}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -3995,7 +3997,7 @@ function labBuild(id){const P=LABPLANS[id],FH=P.FH||2.8,WH=2.6,WT=.2,ST=P.stairs
   fireplace:(x,z,ry)=>{const g=fur(g=>{const st=ML('#8d8a86');box(1.9,1.3,.6,st,0,.65,0,g);box(1.0,1.3,.4,st,0,1.95,-.08,g);box(2.1,.12,.7,wood,0,1.36,0,g);box(.9,.6,.04,ML('#1d1612'),0,.42,.31,g);for(const[dx,s2]of[[-.12,.8],[.1,1],[0,1.2]])box(.14*s2,.3*s2,.06,new THREE.MeshBasicMaterial({color:'#ff9a3a'}),dx,.24+.15*s2,.3,g)});g.position.set(x,0,z);g.rotation.y=ry;return solid(g)},
   rug:(x,z,w,d,c)=>{const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),ML(c,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));r.rotation.x=-Math.PI/2;r.position.set(x,.035,z);cur.add(r)}};
  // the plan's own furniture script (uses SOL via H.solid and the current level)
- H.SOL=L.SOL;P.furnish(LV,ST,FH,H);
+ H.SOL=L.SOL;if(LABMINE&&typeof peMineFurnish==='function')peMineFurnish(L,P,H);else P.furnish(LV,ST,FH,H);
  if(ST&&P.autoStairs){const f=labSF(ST),n=10,run=f.len/n,sm=ML('#a8744a'),rn=ML('#7a2a2a'),rl=ML('#2e2a28'),gd=ML('#b08a3e'),w=f.hi-f.lo,cc=(f.lo+f.hi)/2,oc=f.openHi?f.hi-.04:f.lo+.04;cur=LV[0];
   const B=(al,h,ac,m,a,y,c)=>{const[x,z]=f.P(a,c);return f.X?box(al,h,ac,m,x,y,z):box(ac,h,al,m,x,y,z)};
   for(let i=0;i<n;i++){const hh=(i+1)*FH/n,a=(i+.5)*run;B(run+.01,hh,w,sm,a,hh/2,cc);B(run*.8,.02,w-.2,rn,a,hh+.01,cc)}
@@ -4003,11 +4005,11 @@ function labBuild(id){const P=LABPLANS[id],FH=P.FH||2.8,WH=2.6,WT=.2,ST=P.stairs
   cur=LV[1];const rc=f.openHi?f.hi+.03:f.lo-.03;for(let a=0;a<=f.len+.01;a+=.35)B(.05,.75,.05,rl,a,.38,rc);B(f.len,.06,.08,gd,f.len/2,.78,rc);
   for(let c=f.lo;c<=f.hi+.01;c+=.33)B(.05,.75,.05,rl,-.03,.38,c);B(.08,.06,w,gd,-.03,.78,cc)}
  // level-1 materials get their own copies so the whole floor can fade
- const UPMAP=new Map();LV[1].traverse(o=>{if(!o.isMesh)return;const fix=m=>{if(m===skyWin)return m;if(UPMAP.has(m))return UPMAP.get(m);const c=m.clone();c.userData.baseT=!!m.transparent;L.UPM.push(c);UPMAP.set(m,c);return c};o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)});
+ const UPMAP=new Map();LV[1].traverse(o=>{if(!o.isMesh)return;const fix=m=>{if(m===skyWin)return m;if(UPMAP.has(m))return UPMAP.get(m);const c=m.clone();c.userData.baseT=!!m.transparent;c.userData.baseO=m.opacity;L.UPM.push(c);UPMAP.set(m,c);return c};o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)});
  for(const r of L.ROOMS)if(r.l===1)r.mats=r.mats.map(m=>UPMAP.get(m)||m);
  root.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
  return L}
-function labUpOpacity(L,v){const t=v<.995;if(t!==L.upT){L.upT=t;for(const m of L.UPM){m.transparent=t||m.userData.baseT;m.depthWrite=!t;m.needsUpdate=true}}for(const m of L.UPM)m.opacity=v;L.LV[1].visible=v>.01}
+function labUpOpacity(L,v){const t=v<.995;if(t!==L.upT){L.upT=t;for(const m of L.UPM){m.transparent=t||m.userData.baseT;m.depthWrite=!t;m.needsUpdate=true}}for(const m of L.UPM)m.opacity=v*(m.userData.baseO==null?1:m.userData.baseO);L.LV[1].visible=v>.01}
 /* stairs frame: x0/x1/zb/zt is the stair rectangle; dir says which way it climbs (z+ toward the front, z-, x+, x-); a = distance from the bottom step, c = across */
 function labSF(S){if(S._f&&S._f.k===S.dir+S.x0+S.zb+S.open)return S._f;const d=S.dir||'z+',X=d[0]==='x';
  return S._f={k:S.dir+S.x0+S.zb+S.open,d,X,len:X?S.x1-S.x0:S.zt-S.zb,lo:X?S.zb:S.x0,hi:X?S.zt:S.x1,openHi:S.open===(X?'z1':'x1'),
@@ -4038,7 +4040,7 @@ function labTick(dt){const L=LAB;if(!L)return;
 function labCam(dt){const L=LAB,r=L&&L.cur;if(!r)return;const P=innerWidth<innerHeight,by=(me.y>L.FH*.5?1:0)*L.FH,w=r.x1-r.x0,d=r.z1-r.z0,sz=Math.max(w*(P?1.25:.65),d)*1.05+(P?3:1.9),fz=r.cz+(P?.4:-.35),
   tT=_lb1.set(r.cx,by,fz),tP=_lb2.set(r.cx,by+sz*.95,fz+sz*.95);if(!L.camOk){L.camT.copy(tT);L.camP.copy(tP);L.camOk=true}else{L.camT.lerp(tT,Math.min(1,dt*2));L.camP.lerp(tP,Math.min(1,dt*2))}camT.copy(L.camT);camP.copy(L.camP)}
 var _lb1=new THREE.Vector3(),_lb2=new THREE.Vector3();
-function labEnter(id){closeModal();if(loc!=='lab')LABFROM={loc,x:me.x,z:me.z,rot:me.rot};fade('Test layout',()=>{if(LAB){scene.remove(LAB.g)}LAB=labBuild(id);scene.add(LAB.g);loc='lab';me.x=LAB.DX;me.z=LAB.HD-1;me.y=0;me.rot=Math.PI;LAB.lv=0;applyLoc();
+function labEnter(id){closeModal();if(loc!=='lab')LABFROM={loc,x:me.x,z:me.z,rot:me.rot};fade('Test layout',()=>{if(LAB){scene.remove(LAB.g)}LAB=labBuild(id);scene.add(LAB.g);loc='lab';me.x=LAB.DX;me.z=LAB.HD-1;me.y=0;me.rot=Math.PI;LAB.lv=0;applyLoc();if(LAB.mineBag)setTimeout(()=>toast(LAB.mineBag+(LAB.mineBag>1?' pieces':' piece')+" wouldn't fit here and would go to your bag."),1200);
   let t=$('labRoom');if(!t){t=document.createElement('div');t.id='labRoom';document.body.appendChild(t)}let b=$('labExit');if(!b){b=document.createElement('button');b.id='labExit';b.textContent='Leave test house';b.onclick=()=>labExit();document.body.appendChild(b)}document.body.classList.add('inlab')})}
 function labExit(){fade('',()=>{me.y=0;document.body.classList.remove('inlab');if(LAB){scene.remove(LAB.g);LAB=null}const F=LABFROM;LABFROM=null;if(F&&F.loc==='town'){loc='town';me.x=F.x;me.z=F.z;me.rot=F.rot;applyLoc()}else{goInto('hall',true);me.z=-1.2;me.rot=Math.PI}camInit=false})}
 var LABFROM=null;
@@ -4046,10 +4048,10 @@ var LABFROM=null;
 function labDiagram(id,w=150){const P=LABPLANS[id];if(!P)return'';const lvls=[...new Set(P.rooms.map(r=>r.l))],cols=['#e8d6b0','#c9dff0','#f2c9a0','#d6c3e2','#cfe6c9','#f0e0a8','#e0c8d8'],sc=w/(P.W*lvls.length+2*(lvls.length-1)),h=P.D*sc;
  let s=`<svg viewBox="0 0 ${w} ${h+14}" width="100%" style="max-width:${w}px">`;lvls.forEach((l,i)=>{const ox=i*(P.W+2)*sc;P.rooms.filter(r=>r.l===l).forEach((r,k)=>{s+=`<rect x="${ox+(r.x0+P.W/2)*sc}" y="${(r.z0+P.D/2)*sc}" width="${(r.x1-r.x0)*sc}" height="${(r.z1-r.z0)*sc}" fill="${cols[k%cols.length]}" stroke="#6e4a2e" stroke-width="1"/>`+(lvls.length===1?`<text x="${ox+((r.x0+r.x1)/2+P.W/2)*sc}" y="${((r.z0+r.z1)/2+P.D/2)*sc+3}" font-size="8" text-anchor="middle" fill="#4a3a2a">${esc(r.n.split(' ')[0])}</text>`:'')});
   s+=`<text x="${ox+P.W/2*sc}" y="${h+11}" font-size="9" text-anchor="middle" fill="#6e4a2e">${lvls.length>1?(l?'Upstairs':'Ground floor'):''}</text>`});return s+'</svg>'}
-function openLabPicker(){Object.assign(H,{penew:()=>peOpen(),peedit:v=>peOpen(v)});if(typeof peRegisterAll==='function')peRegisterAll();const lv=labPickLv,LIST=peLayouts(lv)||LAYOUTS[lv]||[],tabs=[1,2,3,4,5].map(n=>`<button class="b ${n===lv?'':'alt'} labLv" data-a="lablv" data-v="${n}">${n}</button>`).join(''),
+function openLabPicker(){Object.assign(H,{penew:()=>peOpen(),peedit:v=>peOpen(v),labmine:v=>{LABMINE=v==='1';if(LABMINE&&!(S.house||[]).length)toast("You don't have any furniture at home yet.");openLabPicker()}});if(typeof peRegisterAll==='function')peRegisterAll();const lv=labPickLv,LIST=peLayouts(lv)||LAYOUTS[lv]||[],tabs=[1,2,3,4,5].map(n=>`<button class="b ${n===lv?'':'alt'} labLv" data-a="lablv" data-v="${n}">${n}</button>`).join(''),
   tiles=LIST.map((id,i)=>id?`<div class="labTile mine"><button class="peGo" data-a="labgo" data-v="${id}">${labDiagram(id)}<b>${esc(LABPLANS[id].n)}</b></button>${LABPLANS[id].mine?`<button class="b alt peEd" data-a="peedit" data-v="${id.slice(2)}">Edit</button>`:''}</div>`:`<div class="labTile off"><div class="labSoon">Layout ${'ABCDE'[i]}</div><b>Coming soon</b></div>`).join('');
  const mine=Object.keys(S.plans||{}).filter(id=>!S.plans[id].lvl).sort((a,b)=>(S.plans[b].ts|0)-(S.plans[a].ts|0)).filter(id=>LABPLANS['u_'+id]).map(id=>`<div class="labTile mine"><button class="peGo" data-a="labgo" data-v="u_${id}">${labDiagram('u_'+id)}<b>${esc(LABPLANS['u_'+id].n)}</b></button><button class="b alt peEd" data-a="peedit" data-v="${id}">Edit</button></div>`).join('');
- openModal('mlayout',`<h2>Test Layouts</h2><p class="sub">Try house floor plans without changing your real home.</p><p class="note" style="margin:6px 0 4px">House level</p><div class="labLvs">${tabs}</div><p class="note" style="margin:10px 0 4px">Choose your layout</p><div class="labTiles">${tiles}</div><p class="note" style="margin:10px 0 4px">My designs</p><div class="labTiles">${mine}<button class="labTile" data-a="penew"><div class="labSoon">+ New</div><b>Design my own</b></button></div><button class="b big alt" data-a="mhback">Back</button>`)}
+ openModal('mlayout',`<h2>Test Layouts</h2><p class="sub">Try house floor plans without changing your real home.</p><p class="note" style="margin:6px 0 4px">House level</p><div class="labLvs">${tabs}</div><p class="note" style="margin:10px 0 4px">Furniture</p><div class="peSeg labFur"><button class="${LABMINE?'':'on'}" data-a="labmine" data-v="0">Sample</button><button class="${LABMINE?'on':''}" data-a="labmine" data-v="1">My furniture</button></div><p class="note" style="margin:10px 0 4px">Choose your layout</p><div class="labTiles">${tiles}</div><p class="note" style="margin:10px 0 4px">My designs</p><div class="labTiles">${mine}<button class="labTile" data-a="penew"><div class="labSoon">+ New</div><b>Design my own</b></button></div><button class="b big alt" data-a="mhback">Back</button>`)}
 window.__LAB=()=>LAB;
 
 /* ================= Floor plan editor (Mayor → Test layouts → My designs) =================
@@ -4273,6 +4275,62 @@ function peDoorTap(p){const d=PE.d,l=PE.lv,tol=Math.max(.45,14/PE.v.s);
  let best=null;for(const s of peSegs(d)){if(s.l!==l)continue;const dist=s.hor?Math.abs(p.z-s.c):Math.abs(p.x-s.c),a=s.hor?p.x:p.z;if(dist<tol&&a>s.a0+.4&&a<s.a1-.4&&(!best||dist<best.dist))best={s,dist,a}}
  if(!best)return toast('Tap on a wall between two rooms.');const s=best.s,w=1.2,a=Math.max(s.a0+w/2+.05,Math.min(s.a1-w/2-.05,peSn(best.a,.25)));if(s.a1-s.a0<w+.1)return toast('That wall is too short for a door.');
  d.doors.push({l,hor:s.hor?1:0,c:s.c,a,w});PE.dirty=true}
+
+/* ================= Re-furnish: lay out the furniture you own in another floor plan =================
+   Each old room's set (living, left/right bedrooms, upstairs) moves to the matching new room. Within a room the big pieces go first
+   (bed on a wall with nightstands beside it, sofa facing a coffee table with chairs alongside), the rest go along free walls, and
+   the layout is tried against each of the room's four walls to keep the one that fits the most. Doors, the front door and the
+   stairs stay clear. Whatever can't fit anywhere would go to the bag. Used by Test layouts → "My furniture". */
+var LABMINE=false;
+const RF_KIND=k=>{const F=FURNBY[k];if(!F)return'other';return F.bed?'bed':F.seat?(F.n2===2?'sofa':'chair'):F.dress?'dresser':F.nst?'nstand':F.ctab?'ctable':F.plant?'plant':'other'};
+const RF_ORDER={bed:0,sofa:1,ctable:2,nstand:3,dresser:4,chair:5,other:6,plant:7};
+const RF_TYPE=n=>{n=(n||'').toLowerCase();if(/bed|suite|primary/.test(n))return'bed';if(/kitchen|dining|pantry/.test(n))return'kitchen';if(/hall|entry|landing|foyer|stair|mud/.test(n))return'pass';if(/office|study|library|studio|craft|hobby|nook/.test(n))return'office';return'lounge'};
+const RF_HR=[0,3,2,1],RF_BACK=[0,3,2,1];   // home rotation r (r*90°) ↔ editor rotation index; the mapping is its own inverse
+function rfObst(P,l){const o=[];for(const w of P.walls){if(w[0]!==l)continue;const hor=Math.abs(w[2]-w[4])<.01;for(const[a,b]of(w[5]||[])){const c=hor?w[2]:w[1];o.push(hor?{x0:a,x1:b,z0:c-.95,z1:c+.95}:{x0:c-.95,x1:c+.95,z0:a,z1:b})}}
+ if(l===0)o.push({x0:P.door[0]-.1,x1:P.door[1]+.1,z0:P.D/2-1.5,z1:P.D/2+1});
+ const st=P.stairs;if(st&&P.rooms.some(r=>r.l===1)){o.push({x0:st.x0-.15,x1:st.x1+.15,z0:st.zb-.15,z1:st.zt+.15});o.push(...(typeof peEnds==='function'?peEnds(st):[]).filter((e,i)=>i===l))}
+ return o}
+const rfDim=(it,r)=>r%2?[it.d,it.w]:[it.w,it.d];
+function rfFits(room,ob,placed,it,x,z,r){const[w,d]=rfDim(it,r),f={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2},m=.115;
+ if(f.x0<room.x0+m||f.x1>room.x1-m||f.z0<room.z0+m||f.z1>room.z1-m)return null;if(ob.some(o=>peOv(f,o)))return null;if(placed.some(p=>peOv(f,p.f,.04)))return null;return f}
+/* candidate spots in the room's frame k (0 = back wall at the top, then clockwise); u runs along that wall, v away from it */
+function rfPlaceRoom(room,ob,items,fixed,frames){let best=null;
+ for(const k of frames){const W=room.x1-room.x0,D=room.z1-room.z0,L=k%2?D:W,Dp=k%2?W:D,cx=(room.x0+room.x1)/2,cz=(room.z0+room.z1)/2,
+   toW=(u,v)=>k===0?[cx+u,room.z0+v]:k===1?[room.x1-v,cz+u]:k===2?[cx-u,room.z1-v]:[room.x0+v,cz-u],placed=fixed.slice(),left=[],a={};
+  const tryAt=(it,u,v,rl)=>{const r=(rl+k)%4,[x,z]=toW(u,v),f=rfFits(room,ob,placed,it,x,z,r);if(!f)return false;placed.push({k:it.k,x,z,r,l:room.l,f,kind:it.kind,u,v,rl,it});return true};
+  const wallScan=it=>{const[w,d]=[it.w,it.d];const out=[];for(let i=0;i<=Math.floor(L/.25);i++){const s=(i%2?1:-1)*Math.ceil(i/2)*.25;out.push([s,.12+d/2,0],[s,Dp-.12-d/2,2])}
+   for(let i=0;i<=Math.floor(Dp/.25);i++){const s=Dp/2+(i%2?1:-1)*Math.ceil(i/2)*.25;out.push([-L/2+.12+d/2,s,3],[L/2-.12-d/2,s,1])}return out};
+  const freeScan=it=>{const out=[];for(let v=.6;v<Dp-.5;v+=.5)for(let u=-L/2+.6;u<L/2-.5;u+=.5)out.push([u,v,0]);return out};
+  const list=items.slice().sort((p,q)=>(RF_ORDER[p.kind]-RF_ORDER[q.kind])||(q.w*q.d-p.w*p.d));
+  for(const it of list){const c=[];
+   if(it.kind==='bed'){c.push([0,.12+it.d/2,0]);if(a.bed)c.push([-L/4,.12+it.d/2,0],[L/4,.12+it.d/2,0])}
+   else if(it.kind==='nstand'&&a.bed){const b=a.bed,bw=b.it.w;for(const sd of[-1,1])if(!a['ns'+sd])c.push([b.u+sd*(bw/2+it.w/2+.06),.12+it.d/2,0,sd])}
+   else if(it.kind==='sofa'){if(!a.sofa){const v=Math.min(3.7,Dp-.12-it.d/2);c.push([0,v,2],[0,Math.max(.12+it.d/2,Dp-.12-it.d/2),2])}else c.push([0,.12+it.d/2,0])}
+   else if(it.kind==='ctable'&&a.sofa){const s=a.sofa,fv=s.v-s.it.d/2;c.push([s.u,fv-.55-it.d/2,0],[s.u,fv-.45-it.d/2,0])}
+   else if(it.kind==='chair'&&a.ct){const t=a.ct;for(const sd of[-1,1])if(!a['ch'+sd])c.push([t.u+sd*(t.it.w/2+.45+it.d/2),t.v,sd<0?3:1,sd])}
+   else if(it.kind==='dresser'){c.push([0,Dp-.12-it.d/2,2])}
+   else if(it.kind==='plant'){const e=.12+it.w/2;c.push([-L/2+e,e,0],[L/2-e,e,0],[-L/2+e,Dp-e,0],[L/2-e,Dp-e,0])}
+   let ok=false;for(const q of c){if(tryAt(it,q[0],q[1],q[2])){const p=placed[placed.length-1];if(it.kind==='bed'&&!a.bed)a.bed=p;if(it.kind==='sofa'&&!a.sofa)a.sofa=p;if(it.kind==='ctable'&&!a.ct)a.ct=p;if(q[3]&&it.kind==='nstand')a['ns'+q[3]]=1;if(q[3]&&it.kind==='chair')a['ch'+q[3]]=1;ok=true;break}}
+   if(!ok)for(const q of wallScan(it))if(tryAt(it,q[0],q[1],q[2])){ok=true;break}
+   if(!ok&&it.kind!=='bed')for(const q of freeScan(it))if(tryAt(it,q[0],q[1],q[2])){ok=true;break}
+   if(!ok)left.push(it)}
+  const n=placed.length-fixed.length,sc=n*100+(a.bed?20:0)+(a.sofa?10:0)+(a.ct?5:0)-k;if(!best||sc>best.sc)best={sc,placed,left}}
+ return best}
+/* the whole house: which old room goes where, then overflow into other rooms, then the bag */
+function rfPlan(P,house){const rooms=P.rooms.map(r=>Object.assign({},r,{t:RF_TYPE(r.n),A:(r.x1-r.x0)*(r.z1-r.z0)})),by=t=>rooms.filter(r=>r.t===t),
+  beds=by('bed').sort((a,b)=>(a.n||'').localeCompare(b.n||'',undefined,{numeric:true})),lounges=by('lounge').sort((a,b)=>b.A-a.A),offices=by('office').sort((a,b)=>b.A-a.A),big=rooms.slice().sort((a,b)=>b.A-a.A);
+ const dest={living:lounges[0]||offices[0]||big[0],left:beds[0]||lounges[0]||big[0],right:beds[1]||beds[0]||lounges[0]||big[0],up:lounges[1]||offices[0]||lounges[0]||big[0]},
+  groups=new Map();for(const it of house){const F=FURNBY[it.k],o={k:it.k,kind:RF_KIND(it.k),w:F?F.w:.9,d:F?F.d:.9,old:it};const rm=dest[it.rm||'living']||big[0];if(!groups.has(rm))groups.set(rm,[]);groups.get(rm).push(o)}
+ const OB=[rfObst(P,0),rfObst(P,1)],placed=[],per=new Map();let left=[];
+ for(const[rm,items]of groups){const r=rfPlaceRoom(rm,OB[rm.l],items,[],[0,1,2,3]);per.set(rm,r.placed);placed.push(...r.placed);left.push(...r.left)}
+ // overflow: same kind of room first, then lounges/offices, then (plants only) halls and kitchens
+ const order=[...beds,...lounges,...offices,...rooms.filter(r=>r.t==='kitchen'),...rooms.filter(r=>r.t==='pass')];
+ for(const rm of order){if(!left.length)break;const fixed=per.get(rm)||[],its=left.filter(it=>rm.t==='pass'||rm.t==='kitchen'?it.kind==='plant'||it.kind==='chair':true);if(!its.length)continue;
+  const r=rfPlaceRoom(rm,OB[rm.l],its,fixed,[0]);const got=r.placed.slice(fixed.length);per.set(rm,r.placed);placed.push(...got);const done=new Set(got.map(p=>p.it));left=left.filter(it=>!done.has(it))}
+ return{placed:placed.map(p=>({k:p.k,x:p.x,z:p.z,r:RF_HR[p.r],l:p.l})),bag:left.map(it=>it.k)}}
+/* build step for a test house in "My furniture" mode */
+function peMineFurnish(L,P,H){const plan=rfPlan(P,S.house||[]);L.mineBag=plan.bag.length;
+ for(const p of plan.placed){H.setCur(p.l);const g=makeFurn(p.k);g.position.set(p.x,0,p.z);g.rotation.y=p.r*Math.PI/2;L.LV[p.l].add(g);H.solid(g,.02)}}
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
