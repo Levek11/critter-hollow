@@ -3930,7 +3930,7 @@ LABPLANS.l5={n:'Glacier',W:12,D:16,FH:2.8,door:[-1.6,-.4],autoStairs:1,stairs:{x
   h.desk(3.3,-2.55,0);h.chair(3.3,-1.95,PI);h.shelf(5.65,-1.8,-PI/2,1.2);h.potted(1.0,-2.6,.45);
   h.rug(2.6,1.2,1.6,2.4,'#7a8fb0');h.armchair(1.2,1.2,PI/2,h.cush);h.potted(1.0,-.2,.45);
   h.tv(2.4,7.6,PI);h.sofa(2.4,4.6,0,h.M('#e8a04a'));h.table(2.4,5.9,1.0,.6);h.rug(2.4,5.9,2.6,1.6,'#c9dff0');h.armchair(5.2,6.0,-PI/2,h.M('#7a8fb0'));h.shelf(-.85,6.8,PI/2,1.2);h.potted(5.6,7.6,.5)}};
-LAYOUTS[4]=['l1','l2','l3','l4','l5'];
+LAYOUTS[4]=['l1','l2','l3'];   // used only until the town's own Level 4 designs load (see peLayouts)
 
 
 
@@ -4046,10 +4046,9 @@ var LABFROM=null;
 function labDiagram(id,w=150){const P=LABPLANS[id];if(!P)return'';const lvls=[...new Set(P.rooms.map(r=>r.l))],cols=['#e8d6b0','#c9dff0','#f2c9a0','#d6c3e2','#cfe6c9','#f0e0a8','#e0c8d8'],sc=w/(P.W*lvls.length+2*(lvls.length-1)),h=P.D*sc;
  let s=`<svg viewBox="0 0 ${w} ${h+14}" width="100%" style="max-width:${w}px">`;lvls.forEach((l,i)=>{const ox=i*(P.W+2)*sc;P.rooms.filter(r=>r.l===l).forEach((r,k)=>{s+=`<rect x="${ox+(r.x0+P.W/2)*sc}" y="${(r.z0+P.D/2)*sc}" width="${(r.x1-r.x0)*sc}" height="${(r.z1-r.z0)*sc}" fill="${cols[k%cols.length]}" stroke="#6e4a2e" stroke-width="1"/>`+(lvls.length===1?`<text x="${ox+((r.x0+r.x1)/2+P.W/2)*sc}" y="${((r.z0+r.z1)/2+P.D/2)*sc+3}" font-size="8" text-anchor="middle" fill="#4a3a2a">${esc(r.n.split(' ')[0])}</text>`:'')});
   s+=`<text x="${ox+P.W/2*sc}" y="${h+11}" font-size="9" text-anchor="middle" fill="#6e4a2e">${lvls.length>1?(l?'Upstairs':'Ground floor'):''}</text>`});return s+'</svg>'}
-function openLabPicker(){const lv=labPickLv,tabs=[1,2,3,4,5].map(n=>`<button class="b ${n===lv?'':'alt'} labLv" data-a="lablv" data-v="${n}">${n}</button>`).join(''),
-  tiles=(LAYOUTS[lv]||[]).map((id,i)=>id?`<button class="labTile" data-a="labgo" data-v="${id}">${labDiagram(id)}<b>${esc(LABPLANS[id].n)}</b></button>`:`<div class="labTile off"><div class="labSoon">Layout ${'ABCDE'[i]}</div><b>Coming soon</b></div>`).join('');
- Object.assign(H,{penew:()=>peOpen(),peedit:v=>peOpen(v)});if(typeof peRegisterAll==='function')peRegisterAll();
- const mine=Object.keys(S.plans||{}).sort((a,b)=>(S.plans[b].ts|0)-(S.plans[a].ts|0)).filter(id=>LABPLANS['u_'+id]).map(id=>`<div class="labTile mine"><button class="peGo" data-a="labgo" data-v="u_${id}">${labDiagram('u_'+id)}<b>${esc(LABPLANS['u_'+id].n)}</b></button><button class="b alt peEd" data-a="peedit" data-v="${id}">Edit</button></div>`).join('');
+function openLabPicker(){Object.assign(H,{penew:()=>peOpen(),peedit:v=>peOpen(v)});if(typeof peRegisterAll==='function')peRegisterAll();const lv=labPickLv,LIST=peLayouts(lv)||LAYOUTS[lv]||[],tabs=[1,2,3,4,5].map(n=>`<button class="b ${n===lv?'':'alt'} labLv" data-a="lablv" data-v="${n}">${n}</button>`).join(''),
+  tiles=LIST.map((id,i)=>id?`<div class="labTile mine"><button class="peGo" data-a="labgo" data-v="${id}">${labDiagram(id)}<b>${esc(LABPLANS[id].n)}</b></button>${LABPLANS[id].mine?`<button class="b alt peEd" data-a="peedit" data-v="${id.slice(2)}">Edit</button>`:''}</div>`:`<div class="labTile off"><div class="labSoon">Layout ${'ABCDE'[i]}</div><b>Coming soon</b></div>`).join('');
+ const mine=Object.keys(S.plans||{}).filter(id=>!S.plans[id].lvl).sort((a,b)=>(S.plans[b].ts|0)-(S.plans[a].ts|0)).filter(id=>LABPLANS['u_'+id]).map(id=>`<div class="labTile mine"><button class="peGo" data-a="labgo" data-v="u_${id}">${labDiagram('u_'+id)}<b>${esc(LABPLANS['u_'+id].n)}</b></button><button class="b alt peEd" data-a="peedit" data-v="${id}">Edit</button></div>`).join('');
  openModal('mlayout',`<h2>Test Layouts</h2><p class="sub">Try house floor plans without changing your real home.</p><p class="note" style="margin:6px 0 4px">House level</p><div class="labLvs">${tabs}</div><p class="note" style="margin:10px 0 4px">Choose your layout</p><div class="labTiles">${tiles}</div><p class="note" style="margin:10px 0 4px">My designs</p><div class="labTiles">${mine}<button class="labTile" data-a="penew"><div class="labSoon">+ New</div><b>Design my own</b></button></div><button class="b big alt" data-a="mhback">Back</button>`)}
 window.__LAB=()=>LAB;
 
@@ -4094,7 +4093,13 @@ function peToLab(d){d=peNorm(d);const up=d.rooms.some(r=>r.l===1),ST=up&&d.stair
  for(const s of peSegs(d))walls.push(s.hor?[s.l,s.a0,s.c,s.a1,s.c,s.gaps]:[s.l,s.c,s.a0,s.c,s.a1,s.gaps]);
  return{n:d.n,W:d.W,D:d.D,FH:2.8,door:d.door,autoStairs:1,stairs:ST,mine:1,rooms:d.rooms.map(r=>({n:r.n,l:r.l,x0:r.x0,x1:r.x1,z0:r.z0,z1:r.z1,floor:r.floor||'wood'})),walls,
   furnish(LV,S2,FH,h){for(const l of[0,1]){h.setCur(l);for(const it of d.fur)if(it.l===l)pePut(h,it)}}}}
-function peRegisterAll(){S.plans=S.plans||{};for(const k in LABPLANS)if(LABPLANS[k].mine&&!S.plans[k.slice(2)])delete LABPLANS[k];for(const id in S.plans){try{LABPLANS['u_'+id]=peToLab(S.plans[id])}catch(e){}}}
+/* designs promoted to a house level's official floor plans (plan.lvl, plan.slot) */
+function peLayouts(lv){const ids=Object.keys(S.plans||{}).filter(id=>S.plans[id].lvl===lv&&LABPLANS['u_'+id]).sort((a,b)=>(S.plans[a].slot|0)-(S.plans[b].slot|0));return ids.length?ids.map(id=>'u_'+id):null}
+/* one time: the designs named House 1, 2 and 3 become the Level 4 floor plans, renamed to match the others */
+const PE_L4NAMES={1:'Cascade',2:'Evergreen',3:'Summit'};
+function pePromoteL4(){const P=S.plans||{};if(Object.values(P).some(p=>p.lvl===4))return;let ch=0;
+ for(const id in P){const m=/^\s*house\s*#?\s*([123])\s*$/i.exec(P[id].n||'');if(!m)continue;const k=+m[1],up={lvl:4,slot:k,n:PE_L4NAMES[k]};Object.assign(P[id],up);ch=1;if(Net.on&&Net.base)Net.base.child('plans/'+id).update(up)}if(ch)save()}
+function peRegisterAll(){S.plans=S.plans||{};pePromoteL4();for(const k in LABPLANS)if(LABPLANS[k].mine&&!S.plans[k.slice(2)])delete LABPLANS[k];for(const id in S.plans){try{LABPLANS['u_'+id]=peToLab(S.plans[id])}catch(e){}}}
 function labNetInit(base){base.child('mlock').on('value',x=>{Net.mlock=x.val()});base.child('plans').on('value',x=>{S.plans=x.val()||{};peRegisterAll();if(modalKind==='mlayout')openLabPicker()})}
 
 /* ---------- auto-furnish: a template per room type, tried against each wall; pieces that would block a door or the stairs are dropped ---------- */
