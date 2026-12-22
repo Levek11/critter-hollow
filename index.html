@@ -3203,7 +3203,7 @@ function bowlShell(lv,name){const W=[8,9.5,11,12,13][lv-1],D=[5.5,6,7,7.5,8][lv-
   for(const x of[2.25,W/2-1.25]){arch(x,1.9,2.6,B+.4,glowWin());for(let i=1;i<3;i++)add(box(.05,2.2,.03),black,x-.95+i*.633,B+1.5,FZ+.07);for(const y of[1.2,2.0])add(box(1.7,.05,.03),black,x,B+y,FZ+.07)}
   arch(0,2.2,2.95,B,M('#1d1d22'));rig=slideRig(black,1.7,2.25);
   nameSign(B+3.2,2.6,{bg:'#2b2b30',edge:'#e0b04a',fg:'#f6e2b0'});
-  for(let x=-W/2+1;x<=W/2-.8;x+=2.2){add(cyl(.025,.025,.45,6),black,x,B+H-.15,FZ+.22,Math.PI/2);add(new THREE.CylinderGeometry(.06,.2,.18,12,1,true),black,x,B+H-.3,FZ+.45);add(sph(.06,8,6),bulb(),x,B+H-.38,FZ+.45)}
+  for(let x=-W/2+1;x<=W/2-.8;x+=2.2){if(Math.abs(x)<1.4)continue;/* keep the name sign clear */add(cyl(.025,.025,.45,6),black,x,B+H-.15,FZ+.22,Math.PI/2);add(new THREE.CylinderGeometry(.06,.2,.18,12,1,true),black,x,B+H-.3,FZ+.45);add(sph(.06,8,6),bulb(),x,B+H-.38,FZ+.45)}
   // mural: bowler silhouette with a fiery swoosh on the left
   const mu=canvasTex(160,200,(c,w,h)=>{const gr=c.createRadialGradient(80,90,10,80,90,90);gr.addColorStop(0,'#ffcf5a');gr.addColorStop(.6,'#f07a2a');gr.addColorStop(1,'rgba(180,60,30,0)');c.fillStyle=gr;c.beginPath();c.ellipse(85,95,78,92,-.4,0,7);c.fill();
    c.fillStyle='#2a1a1a';c.beginPath();c.arc(70,48,13,0,7);c.fill();c.beginPath();c.moveTo(62,62);c.lineTo(84,62);c.lineTo(98,110);c.lineTo(126,150);c.lineTo(116,158);c.lineTo(86,120);c.lineTo(70,160);c.lineTo(46,188);c.lineTo(38,178);c.lineTo(56,150);c.lineTo(58,104);c.lineTo(34,96);c.lineTo(38,86);c.closePath();c.fill();c.fillStyle='#2f5cc8';c.beginPath();c.arc(118,100,13,0,7);c.fill()});
