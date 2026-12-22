@@ -4076,9 +4076,9 @@ var LABFROM=null;
 function labDiagram(id,w=150){const P=LABPLANS[id];if(!P)return'';const lvls=[...new Set(P.rooms.map(r=>r.l))],cols=['#e8d6b0','#c9dff0','#f2c9a0','#d6c3e2','#cfe6c9','#f0e0a8','#e0c8d8'],sc=w/(P.W*lvls.length+2*(lvls.length-1)),h=P.D*sc;
  let s=`<svg viewBox="0 0 ${w} ${h+14}" width="100%" style="max-width:${w}px">`;lvls.forEach((l,i)=>{const ox=i*(P.W+2)*sc;P.rooms.filter(r=>r.l===l).forEach((r,k)=>{s+=`<rect x="${ox+(r.x0+P.W/2)*sc}" y="${(r.z0+P.D/2)*sc}" width="${(r.x1-r.x0)*sc}" height="${(r.z1-r.z0)*sc}" fill="${cols[k%cols.length]}" stroke="#6e4a2e" stroke-width="1"/>`+(lvls.length===1?`<text x="${ox+((r.x0+r.x1)/2+P.W/2)*sc}" y="${((r.z0+r.z1)/2+P.D/2)*sc+3}" font-size="8" text-anchor="middle" fill="#4a3a2a">${esc(r.n.split(' ')[0])}</text>`:'')});
   s+=`<text x="${ox+P.W/2*sc}" y="${h+11}" font-size="9" text-anchor="middle" fill="#6e4a2e">${lvls.length>1?(l?'Upstairs':'Ground floor'):''}</text>`});return s+'</svg>'}
-function openLabPicker(){Object.assign(H,{penew:()=>peOpen(),peedit:v=>peOpen(v),labmine:v=>{LABMINE=v==='1';if(LABMINE&&!(S.house||[]).length)toast("You don't have any furniture at home yet.");openLabPicker()}});if(typeof peRegisterAll==='function')peRegisterAll();const lv=labPickLv,LIST=peLayouts(lv)||LAYOUTS[lv]||[],tabs=[1,2,3,4,5].map(n=>`<button class="b ${n===lv?'':'alt'} labLv" data-a="lablv" data-v="${n}">${n}</button>`).join(''),
-  tiles=LIST.map((id,i)=>id?`<div class="labTile mine"><button class="peGo" data-a="labgo" data-v="${id}">${labDiagram(id)}<b>${esc(LABPLANS[id].n)}</b></button>${LABPLANS[id].mine?`<button class="b alt peEd" data-a="peedit" data-v="${id.slice(2)}">Edit</button>`:''}</div>`:`<div class="labTile off"><div class="labSoon">Layout ${'ABCDE'[i]}</div><b>Coming soon</b></div>`).join('');
- const mine=Object.keys(S.plans||{}).filter(id=>!S.plans[id].lvl).sort((a,b)=>(S.plans[b].ts|0)-(S.plans[a].ts|0)).filter(id=>LABPLANS['u_'+id]).map(id=>`<div class="labTile mine"><button class="peGo" data-a="labgo" data-v="u_${id}">${labDiagram('u_'+id)}<b>${esc(LABPLANS['u_'+id].n)}</b></button><button class="b alt peEd" data-a="peedit" data-v="${id}">Edit</button></div>`).join('');
+function openLabPicker(){Object.assign(H,{penew:()=>peOpen(),peedit:v=>peOpen(v),peedb:v=>peOpenBuiltin(v),labmine:v=>{LABMINE=v==='1';if(LABMINE&&!(S.house||[]).length)toast("You don't have any furniture at home yet.");openLabPicker()}});if(typeof peRegisterAll==='function')peRegisterAll();const lv=labPickLv,LIST=peLayouts(lv)||LAYOUTS[lv]||[],tabs=[1,2,3,4,5].map(n=>`<button class="b ${n===lv?'':'alt'} labLv" data-a="lablv" data-v="${n}">${n}</button>`).join(''),
+  tiles=LIST.map((id,i)=>id?`<div class="labTile mine"><button class="peGo" data-a="labgo" data-v="${id}">${labDiagram(id)}<b>${esc(LABPLANS[id].n)}</b></button>${LABPLANS[id].mine?`<button class="b alt peEd" data-a="peedit" data-v="${id.slice(2)}">Edit</button>`:`<button class="b alt peEd" data-a="peedb" data-v="${lv}:${i+1}:${id}">Edit</button>`}</div>`:`<div class="labTile off"><div class="labSoon">Layout ${'ABCDE'[i]}</div><b>Coming soon</b></div>`).join('');
+ const mine=Object.keys(S.plans||{}).filter(id=>!S.plans[id].lvl&&!S.plans[id].over).sort((a,b)=>(S.plans[b].ts|0)-(S.plans[a].ts|0)).filter(id=>LABPLANS['u_'+id]).map(id=>`<div class="labTile mine"><button class="peGo" data-a="labgo" data-v="u_${id}">${labDiagram('u_'+id)}<b>${esc(LABPLANS['u_'+id].n)}</b></button><button class="b alt peEd" data-a="peedit" data-v="${id}">Edit</button></div>`).join('');
  openModal('mlayout',`<h2>Test Layouts</h2><p class="sub">Try house floor plans without changing your real home.</p><p class="note" style="margin:6px 0 4px">House level</p><div class="labLvs">${tabs}</div><p class="note" style="margin:10px 0 4px">Furniture</p><div class="peSeg labFur"><button class="${LABMINE?'':'on'}" data-a="labmine" data-v="0">Sample</button><button class="${LABMINE?'on':''}" data-a="labmine" data-v="1">My furniture</button></div><p class="note" style="margin:10px 0 4px">Choose your layout</p><div class="labTiles">${tiles}</div><p class="note" style="margin:10px 0 4px">My designs</p><div class="labTiles">${mine}<button class="labTile" data-a="penew"><div class="labSoon">+ New</div><b>Design my own</b></button></div><button class="b big alt" data-a="mhback">Back</button>`)}
 window.__LAB=()=>LAB;
 
@@ -4104,7 +4104,7 @@ const peIn=(r,x,z)=>x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1;
 const peSn=(v,g=.5)=>Math.round(v/g)*g;
 
 /* ---------- plan data → test layout ---------- */
-function peNorm(d){d=JSON.parse(JSON.stringify(d||{}));d.rooms=Object.values(d.rooms||{});if(d.stairs&&!Array.isArray(d.stairs)&&d.stairs[0])d.stairs=Object.values(d.stairs);d.doors=Object.values(d.doors||{});d.fur=Object.values(d.fur||{});d.stairs=d.stairs||null;d.door=d.door?Object.values(d.door):[-.6,.6];d.W=d.W||14;d.D=d.D||10;d.n=d.n||'My House';return d}
+function peNorm(d){d=JSON.parse(JSON.stringify(d||{}));d.rooms=Object.values(d.rooms||{});if(d.stairs&&!Array.isArray(d.stairs)&&d.stairs[0])d.stairs=Object.values(d.stairs);d.doors=Object.values(d.doors||{});d.fur=Object.values(d.fur||{});d.stairs=!d.stairs?[]:Array.isArray(d.stairs)?d.stairs:[d.stairs];d.door=d.door?Object.values(d.door):[-.6,.6];d.W=d.W||14;d.D=d.D||10;d.n=d.n||'My House';return d}
 function peSegs(d,openUp){const out=[];for(const l of[0,1]){const lines={};
   for(const r of d.rooms){if(r.l!==l)continue;for(const[hor,c,a,b]of[[1,r.z0,r.x0,r.x1],[1,r.z1,r.x0,r.x1],[0,r.x0,r.z0,r.z1],[0,r.x1,r.z0,r.z1]]){
     if(Math.abs(Math.abs(c)-(hor?d.D:d.W)/2)<.01&&!(openUp&&l===1))continue;const k=hor+'|'+Math.round(c*100);(lines[k]=lines[k]||{hor,c,iv:[]}).iv.push([a,b])}}
@@ -4121,16 +4121,32 @@ function pePut(h,it){const ry=PE_RY[it.r|0],x=it.x,z=it.z,c=it.c,[w,d]=peDim(it)
 /* extras used by the built-in Level 5 plans: several staircases, open-to-below voids, railings (which replace walls on their line), glass walls, pools,
    and upOpen (upstairs walls follow the upstairs rooms instead of the whole footprint) */
 function peCut(iv,cuts){let out=[iv];for(const[a,b]of cuts){const n=[];for(const[p,q]of out){if(b<=p||a>=q){n.push([p,q]);continue}if(a>p)n.push([p,a]);if(b<q)n.push([b,q])}out=n}return out.filter(([p,q])=>q-p>.05)}
-function peToLab(d){d=peNorm(d);const up=d.rooms.some(r=>r.l===1),STS=up&&d.stairs?(Array.isArray(d.stairs)?d.stairs:[d.stairs]).map(s=>Object.assign({},s)):[],ST=STS[0]||null,walls=[...EXT(d.W,d.D,d.door)];
+function peWalls(d){const rails=d.rails||[],out=[];for(const s of peSegs(d,d.upOpen)){const cuts=rails.filter(q=>q.l===s.l&&!!q.hor===!!s.hor&&Math.abs(q.c-s.c)<.01).map(q=>[q.a0,q.a1]);
+  for(const[a0,a1]of peCut([s.a0,s.a1],cuts))out.push({l:s.l,hor:s.hor,c:s.c,a0,a1,gaps:s.gaps.filter(([p,q])=>p>=a0-.01&&q<=a1+.01)})}return out}
+function peToLab(d){d=peNorm(d);const up=d.rooms.some(r=>r.l===1),STS=up?d.stairs.map(s=>Object.assign({},s)):[],ST=STS[0]||null,walls=[...EXT(d.W,d.D,d.door)];
  if(up&&!d.upOpen)walls.push(...EXT(d.W,d.D,[0,0]).map(w=>[1,w[1],w[2],w[3],w[4],[]]));
  const rails=d.rails||[];
- for(const s of peSegs(d,d.upOpen)){const cuts=rails.filter(q=>q.l===s.l&&!!q.hor===!!s.hor&&Math.abs(q.c-s.c)<.01).map(q=>[q.a0,q.a1]);
-  for(const[a0,a1]of peCut([s.a0,s.a1],cuts)){const gaps=s.gaps.filter(([p,q])=>p>=a0-.01&&q<=a1+.01);walls.push(s.hor?[s.l,a0,s.c,a1,s.c,gaps]:[s.l,s.c,a0,s.c,a1,gaps])}}
- return{n:d.n,W:d.W,D:d.D,FH:2.8,door:d.door,autoStairs:1,stairs:ST,stairsAll:STS,voids:d.voids||[],rails,glass:d.glass||[],pools:d.pools||[],mine:1,rooms:d.rooms.map(r=>({n:r.n,l:r.l,x0:r.x0,x1:r.x1,z0:r.z0,z1:r.z1,floor:r.floor||'wood'})),walls,
+ for(const s of peWalls(d))walls.push(s.hor?[s.l,s.a0,s.c,s.a1,s.c,s.gaps]:[s.l,s.c,s.a0,s.c,s.a1,s.gaps]);
+ return{n:d.n,W:d.W,D:d.D,FH:2.8,door:d.door,autoStairs:1,stairs:ST,stairsAll:STS,voids:d.voids||[],rails,glass:d.glass||[],pools:d.pools||[],mine:1,src:d,rooms:d.rooms.map(r=>({n:r.n,l:r.l,x0:r.x0,x1:r.x1,z0:r.z0,z1:r.z1,floor:r.floor||'wood'})),walls,
   furnish(LV,S2,FH,h){for(const l of[0,1]){h.setCur(l);for(const it of d.fur)if(it.l===l)pePut(h,it)}}}}
 /* designs promoted to a house level's official floor plans (plan.lvl, plan.slot) */
-function peLayouts(lv){const base=LAYOUTS[lv]||[];if(!base.some(x=>!x))return null;const bySlot={};for(const id in S.plans||{}){const p=S.plans[id];if(p.lvl===lv&&LABPLANS['u_'+id])bySlot[p.slot|0]='u_'+id}
- const out=base.map((x,i)=>x||bySlot[i+1]||null);return out.some(Boolean)?out:null}
+/* a level's floor plans: the built-in ones, with any slot the town has edited (plan.over={lv,slot}) or filled (plan.lvl/slot, older promotions) swapped in */
+function peLayouts(lv){const base=LAYOUTS[lv]||[],over={},fill={};for(const id in S.plans||{}){const p=S.plans[id];if(!LABPLANS['u_'+id])continue;if(p.over&&p.over.lv===lv)over[p.over.slot|0]='u_'+id;else if(p.lvl===lv)fill[p.slot|0]='u_'+id}
+ const out=base.map((x,i)=>over[i+1]||x||fill[i+1]||null);return out.some(Boolean)?out:null}
+/* an editable copy of a built-in plan: plans made in the editor keep their source; the older hand-built ones are read back from their walls and furniture */
+function peFromLab(id){const P=LABPLANS[id];if(P.src)return peNorm(P.src);const ang=ry=>{const a=Math.atan2(Math.sin(ry||0),Math.cos(ry||0));return Math.abs(a)<.4?0:Math.abs(Math.abs(a)-Math.PI)<.4?2:a<0?1:3};
+ const d={n:P.n,W:P.W,D:P.D,door:P.door.slice(),rooms:P.rooms.map(r=>({n:r.n,l:r.l,type:Object.keys(PE_TYPES).find(t=>r.n.toLowerCase().startsWith(t.toLowerCase().split(' ')[0]))||'',x0:r.x0,x1:r.x1,z0:r.z0,z1:r.z1,floor:r.floor||'wood'})),doors:[],fur:[],stairs:P.stairs?[Object.assign({},P.stairs)]:[]};
+ for(const st of d.stairs){delete st._f}
+ for(const[l,x0,z0,x1,z1,gaps]of P.walls){const hor=Math.abs(z0-z1)<.01,c=hor?z0:x0;if(Math.abs(Math.abs(c)-(hor?P.D:P.W)/2)<.01)continue;for(const[a,b]of gaps||[])d.doors.push({l,hor:hor?1:0,c,a:(a+b)/2,w:Math.round((b-a)*100)/100})}
+ let L=0;const col=m=>m&&m.__c,dm=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:dm,apply:()=>dm,set:()=>true}),add=(t,x,z,r,c)=>d.fur.push({t,x:Math.round(x*100)/100,z:Math.round(z*100)/100,r,l:L,c}),
+  h={setCur:l=>{L=l},M:c=>({__c:c}),wood:{__c:'#a8744a'},dark:{__c:'#6e4a2e'},white:{__c:'#fbf7ee'},cush:{__c:'#7ea6c9'},box:()=>dm,cyl:()=>dm,fur:()=>dm,solid:o=>o,SOL:[],
+  sofa:(x,z,ry,c)=>add('sofa',x,z,ang(ry),col(c)),armchair:(x,z,ry,c)=>add('armchair',x,z,ang(ry),col(c)),bed:(x,z,ry,c,w=1.6)=>add(w>=1.5?'bed':'bed1',x,z,ang(ry),col(c)),
+  table:(x,z,w,dd)=>add(Math.max(w,dd)>=3?'longtable':Math.max(w,dd)>=1.6?'table':'ctable',x,z,w>=dd?0:1),chair:(x,z,ry)=>add('chair',x,z,ang(ry)),tv:(x,z,ry)=>add('tv',x,z,ang(ry)),
+  counter:(x,z,len,ry)=>add('counter',x,z,ang(ry)),fridge:(x,z,ry)=>add('fridge',x,z,ang(ry)),dresser:(x,z,ry)=>add('dresser',x,z,ang(ry)),nightstand:(x,z)=>add('nightstand',x,z,0),
+  wardrobe:(x,z,ry)=>add('wardrobe',x,z,ang(ry)),desk:(x,z,ry)=>add('desk',x,z,ang(ry)),shelf:(x,z,ry)=>add('shelf',x,z,ang(ry)),fireplace:(x,z,ry)=>add('fireplace',x,z,ang(ry)),
+  potted:(x,z)=>add('plant',x,z,0),rug:(x,z,w,dd,c)=>Math.min(w,dd)<1.1?add('runner',x,z,w>dd?1:0,c):add('rug',x,z,w>=dd?0:1,c)};
+ try{P.furnish([dm,dm],P.stairs,P.FH||2.8,h)}catch(e){}return peNorm(d)}
+function peOpenBuiltin(v){const[lv,slot,id]=v.split(':');peOpen(null,Object.assign(peFromLab(id),{over:{lv:+lv,slot:+slot}}))}
 /* one time: the designs named House 1, 2 and 3 become the Level 4 floor plans, renamed to match the others */
 const PE_L4NAMES={1:'Cascade',2:'Evergreen',3:'Summit'};
 function pePromoteL4(){const P=S.plans||{};if(Object.values(P).some(p=>p.lvl===4))return;let ch=0;
@@ -4141,7 +4157,7 @@ function labNetInit(base){base.child('mlock').on('value',x=>{Net.mlock=x.val()})
 /* ---------- auto-furnish: a template per room type, tried against each wall; pieces that would block a door or the stairs are dropped ---------- */
 function peEnds(st){const d=st.dir||'z+',zl={x0:st.x0-.2,x1:st.x1+.2,z0:st.zb-1.2,z1:st.zb},zh={x0:st.x0-.2,x1:st.x1+.2,z0:st.zt,z1:st.zt+1.2},xl={x0:st.x0-1.2,x1:st.x0,z0:st.zb-.2,z1:st.zt+.2},xh={x0:st.x1,x1:st.x1+1.2,z0:st.zb-.2,z1:st.zt+.2};
  return d==='z+'?[zl,zh]:d==='z-'?[zh,zl]:d==='x+'?[xl,xh]:[xh,xl]}
-function peObst(d,l,flat){const o=[],st=d.stairs;if(st){o.push({x0:st.x0-.1,x1:st.x1+.1,z0:st.zb-.1,z1:st.zt+.1});if(!flat)o.push(peEnds(st)[l?1:0])}
+function peObst(d,l,flat){const o=[];for(const st of d.stairs){o.push({x0:st.x0-.1,x1:st.x1+.1,z0:st.zb-.1,z1:st.zt+.1});if(!flat)o.push(peEnds(st)[l?1:0])}for(const v of d.voids||[])if(l===1)o.push(v);for(const pl of d.pools||[])if(!l)o.push({x0:pl.x0-.3,x1:pl.x1+.3,z0:pl.z0-.3,z1:pl.z1+.3})
  if(!flat){for(const q of d.doors)if(q.l===l)o.push(q.hor?{x0:q.a-q.w/2,x1:q.a+q.w/2,z0:q.c-.9,z1:q.c+.9}:{x0:q.c-.9,x1:q.c+.9,z0:q.a-q.w/2,z1:q.a+q.w/2});if(!l)o.push({x0:d.door[0],x1:d.door[1],z0:d.D/2-1.4,z1:d.D/2})}return o}
 function peFit(d,r,items){const kept=[],ob=peObst(d,r.l),obF=peObst(d,r.l,1);for(const it of items){const f=peRect(it),fl=PE_ITEMS[it.t].flat;
   if(f.x0<r.x0+.1||f.x1>r.x1-.1||f.z0<r.z0+.1||f.z1>r.z1-.1)continue;if((fl?obF:ob).some(o=>peOv(f,o)))continue;
@@ -4170,8 +4186,8 @@ function peAuto(d,r){const T=r.type||'',w=r.x1-r.x0,dd=r.z1-r.z0,cx=(r.x0+r.x1)/
  return best?best.kept:[]}
 
 /* ---------- editor ---------- */
-function peOpen(id){closeModal();peRegisterAll();const isNew=!id||!S.plans[id];
- PE={id:isNew?'p'+Date.now().toString(36):id,d:isNew?peNorm({n:'My House',W:14,D:10,door:[-.6,.6]}):peNorm(S.plans[id]),isNew,lv:0,tool:'room',sel:null,item:null,drag:null,dirty:false};
+function peOpen(id,seed){closeModal();peRegisterAll();const isNew=!id||!S.plans[id];
+ PE={id:isNew?'p'+Date.now().toString(36):id,d:isNew?(seed||peNorm({n:'My House',W:14,D:10,door:[-.6,.6]})):peNorm(S.plans[id]),isNew,lv:0,tool:'room',sel:null,item:null,drag:null,dirty:false};
  let el=$('pe');if(!el){el=document.createElement('div');el.id='pe';document.body.appendChild(el)}
  el.innerHTML=`<div class="peTop"><button class="peX" onclick="peClose()">✕</button><input id="peName" maxlength="22" autocomplete="off"><button class="b" onclick="peSave()">Save</button></div>
  <div class="peRow"><div class="peSeg" id="peFl"><button onclick="peFloor(0)">Ground floor</button><button onclick="peFloor(1)">Upstairs</button></div>
@@ -4186,7 +4202,7 @@ function peClose(force){if(!PE)return;if(!force&&PE.dirty&&!confirm('Leave witho
 function peFloor(l){PE.lv=l;PE.sel=null;PE.item=null;peUI();peDraw()}
 function peTool(t){PE.tool=t;PE.sel=null;if(t!=='fur')PE.item=null;peUI();peDraw()}
 function peSize(k,dv){const d=PE.d,v=d[k]+dv;if(v<8||v>20)return;const W=k==='W'?v:d.W,D=k==='D'?v:d.D,ins=(a,b)=>a.x0>=-W/2-.01&&a.x1<=W/2+.01&&a.z0>=-D/2-.01&&a.z1<=D/2+.01;
- const st=d.stairs&&{x0:d.stairs.x0,x1:d.stairs.x1,z0:d.stairs.zb,z1:d.stairs.zt};if(!d.rooms.every(r=>ins(r))||(st&&!ins(st))){toast('Move or shrink the rooms first so they fit.');return}
+ if(!d.rooms.every(r=>ins(r))||d.stairs.some(q=>!ins({x0:q.x0,x1:q.x1,z0:q.zb,z1:q.zt}))){toast('Move or shrink the rooms first so they fit.');return}
  d[k]=v;if(k==='W'){const c=Math.max(-W/2+.8,Math.min(W/2-.8,(d.door[0]+d.door[1])/2));d.door=[c-.6,c+.6]}d.fur=d.fur.filter(it=>{const f=peRect(it);return ins(f)});PE.dirty=true;peUI();peDraw()}
 function peRoomAt(x,z){return PE.d.rooms.findIndex(r=>r.l===PE.lv&&peIn(r,x,z))}
 function peUI(){const d=PE.d,p=$('pePanel');$('peW').textContent=d.W;$('peD').textContent=d.D;
@@ -4195,11 +4211,11 @@ function peUI(){const d=PE.d,p=$('pePanel');$('peW').textContent=d.W;$('peD').te
  let h='';const s=PE.sel;
  if(PE.tool==='room'){if(s&&s.k==='room'){const r=d.rooms[s.i];h=`<div class="peH"><input id="peRn" value="${esc(r.n)}" maxlength="20"><button class="peSm" onclick="peAutoRoom()">Auto-furnish</button><button class="peSm red" onclick="peDelRoom()">Delete</button></div>
    <p class="peL">Room type</p>${chips(Object.keys(PE_TYPES).map(k=>[k,k]),r.type,'peType')}<p class="peL">Floor</p>${chips(PE_FLOORS,r.floor,'peFloorT')}<p class="peHint">Drag the room to move it. Drag the dots on its edges to resize it.</p>`}
-  else h=`<p class="peHint">Drag on the grid to draw a room. Tap a room to name it, pick its type and floor, or move it.</p><button class="peSm wide" onclick="peCopy()">Copy plan code to send to Claude</button>${PE.isNew?'':'<button class="peLink" onclick="peDelPlan()">Delete this design</button>'}`}
+  else h=`<p class="peHint">Drag on the grid to draw a room. Tap a room to name it, pick its type and floor, or move it.</p><button class="peSm wide" onclick="peCopy()">Copy plan code to send to Claude</button>${PE.isNew?'':`<button class="peLink" onclick="peDelPlan()">${d.over?'Reset to the original plan':'Delete this design'}</button>`}`}
  else if(PE.tool==='door')h=`<p class="peHint">Tap a wall between two rooms to add a door. Tap the door again to make it a wide opening, and once more to remove it.${PE.lv?'':' Tap the front wall to move the front door.'}</p>`;
- else if(PE.tool==='stairs'){const st=d.stairs,X=st&&(st.dir||'z+')[0]==='x',hi=st&&st.open===(X?'z1':'x1');h=st?`<div class="peH"><button class="peSm" onclick="peSRot()">↻ Rotate</button><span class="peL" style="margin:0 0 0 6px">Railing</span><button class="peSm ${hi?'':'on'}" onclick="peRail(0)">${X?'Back':'Left'}</button><button class="peSm ${hi?'on':''}" onclick="peRail(1)">${X?'Front':'Right'}</button></div>
+else if(PE.tool==='stairs'){const st=s&&s.k==='stairs'?d.stairs[s.i]:null,X=st&&(st.dir||'z+')[0]==='x',hi=st&&st.open===(X?'z1':'x1');h=st?`<div class="peH"><button class="peSm" onclick="peSRot()">↻ Rotate</button><span class="peL" style="margin:0 0 0 6px">Railing</span><button class="peSm ${hi?'':'on'}" onclick="peRail(0)">${X?'Back':'Left'}</button><button class="peSm ${hi?'on':''}" onclick="peRail(1)">${X?'Front':'Right'}</button></div>
   <p class="peHint">Drag the stairs to move them. Rotate changes which way they go up (the arrow points up the stairs). They must sit inside one room on each floor.</p><button class="peSm red" onclick="peDelStairs()">Remove stairs</button>`
-  :`<p class="peHint">Tap the grid to place the stairs. You can rotate them after.</p>`}
+  :`<p class="peHint">${d.stairs.length?'Tap a staircase to move, rotate or remove it, or tap an empty spot to add another.':'Tap the grid to place the stairs. You can rotate them after.'}</p>`}
  else{if(s&&s.k==='fur'){const it=d.fur[s.i],I=PE_ITEMS[it.t];h=`<div class="peH"><b class="peN">${I.n}</b><button class="peSm" onclick="peRot()">Rotate</button>${I.c?'<button class="peSm" onclick="peCol()">Color</button>':''}<button class="peSm red" onclick="peDelFur()">Delete</button></div><p class="peHint">Drag to move it.</p>`}
   else h=`<p class="peHint">${PE.item?`Tap the grid to place a ${PE_ITEMS[PE.item].n.toLowerCase()}.`:'Pick a piece, then tap the grid to place it. Tap a piece to move, rotate or delete it.'}</p>`;
   h+=chips(Object.keys(PE_ITEMS).map(k=>[k,PE_ITEMS[k].n]),PE.item,'peItem')+`<button class="peSm wide" onclick="peAutoAll()">Auto-furnish every room on this floor</button>`}
@@ -4211,11 +4227,11 @@ function peAutoRoom(){const d=PE.d,r=d.rooms[PE.sel.i],old=peFurIn(r);d.fur=d.fu
 function peAutoAll(){const d=PE.d,rs=d.rooms.filter(r=>r.l===PE.lv);if(!rs.length)return toast('Draw some rooms first.');if(d.fur.some(it=>it.l===PE.lv)&&!confirm('Replace the furniture on this floor?'))return;
  d.fur=d.fur.filter(it=>it.l!==PE.lv);for(const r of rs)d.fur.push(...peAuto(d,r));PE.sel=null;PE.dirty=true;peUI();peDraw()}
 function peDelRoom(){const d=PE.d,r=d.rooms[PE.sel.i],old=peFurIn(r);d.fur=d.fur.filter(it=>!old.includes(it));d.rooms.splice(PE.sel.i,1);PE.sel=null;PE.dirty=true;peUI();peDraw()}
-function peRail(hi){const st=PE.d.stairs,X=(st.dir||'z+')[0]==='x';st.open=X?(hi?'z1':'z0'):(hi?'x1':'x0');PE.dirty=true;peUI();peDraw()}
-function peSRot(){const st=PE.d.stairs,o=['z+','x-','z-','x+'],od=st.dir||'z+',nd=o[(o.indexOf(od)+1)%4],cx=(st.x0+st.x1)/2,cz=(st.zb+st.zt)/2,w=st.zt-st.zb,h=st.x1-st.x0,x0=peSn(cx-w/2),zb=peSn(cz-h/2),n={x0,x1:x0+w,zb,zt:zb+h};
+function peRail(hi){const st=PE.d.stairs[PE.sel.i],X=(st.dir||'z+')[0]==='x';st.open=X?(hi?'z1':'z0'):(hi?'x1':'x0');PE.dirty=true;peUI();peDraw()}
+function peSRot(){const st=PE.d.stairs[PE.sel.i],o=['z+','x-','z-','x+'],od=st.dir||'z+',nd=o[(o.indexOf(od)+1)%4],cx=(st.x0+st.x1)/2,cz=(st.zb+st.zt)/2,w=st.zt-st.zb,h=st.x1-st.x0,x0=peSn(cx-w/2),zb=peSn(cz-h/2),n={x0,x1:x0+w,zb,zt:zb+h};
  if(!peClamp({x0:n.x0,x1:n.x1,z0:n.zb,z1:n.zt}))return toast("There isn't room to turn the stairs here. Move them away from the wall first.");const hi=st.open===(od[0]==='x'?'z1':'x1');
  Object.assign(st,n,{dir:nd,open:nd[0]==='x'?(hi?'z1':'z0'):(hi?'x1':'x0')});PE.dirty=true;peUI();peDraw()}
-function peDelStairs(){PE.d.stairs=null;PE.dirty=true;peUI();peDraw()}
+function peDelStairs(){PE.d.stairs.splice(PE.sel.i,1);PE.sel=null;PE.dirty=true;peUI();peDraw()}
 function peItem(t){PE.item=PE.item===t?null:t;PE.sel=null;peUI();peDraw()}
 function peRot(){const it=PE.d.fur[PE.sel.i];it.r=((it.r|0)+1)%4;PE.dirty=true;peDraw()}
 function peCol(){const it=PE.d.fur[PE.sel.i],P=PE_ITEMS[it.t].c===2?PE_RUGC:PE_COL,i=P.indexOf(it.c);it.c=P[(i+1)%P.length];PE.dirty=true;peDraw()}
@@ -4223,14 +4239,14 @@ function peDelFur(){PE.d.fur.splice(PE.sel.i,1);PE.sel=null;PE.dirty=true;peUI()
 function peCopy(){const d=JSON.parse(JSON.stringify(PE.d));delete d.ts;const t='CH-PLAN '+JSON.stringify(d);
  const done=()=>toast('Copied! Paste it into your chat with Claude.'),fb=()=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();ok?done():prompt('Copy this code:',t)};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb()}
-function peDelPlan(){if(!confirm('Delete this design for both of you?'))return;const id=PE.id;delete S.plans[id];delete LABPLANS['u_'+id];if(Net.on&&Net.base)Net.base.child('plans/'+id).remove();save();PE.dirty=false;peClose(true)}
+function peDelPlan(){if(!confirm(PE.d.over?'Undo your changes and go back to the original plan for both of you?':'Delete this design for both of you?'))return;const id=PE.id;delete S.plans[id];delete LABPLANS['u_'+id];if(Net.on&&Net.base)Net.base.child('plans/'+id).remove();save();PE.dirty=false;peClose(true)}
 function peSave(){const d=PE.d;d.n=(d.n||'').trim();if(!d.n)return toast('Give your design a name.');
  const g=d.rooms.filter(r=>r.l===0),u=d.rooms.filter(r=>r.l===1);if(!g.length)return toast('Draw at least one room on the ground floor.');
- if(u.length){const st=d.stairs;if(!st)return toast('Add stairs so you can get upstairs.');const sr={x0:st.x0,x1:st.x1,z0:st.zb,z1:st.zt},inr=r=>sr.x0>=r.x0-.01&&sr.x1<=r.x1+.01&&sr.z0>=r.z0-.01&&sr.z1<=r.z1+.01;
-  if(!g.some(inr)||!u.some(inr))return toast('The stairs need to sit inside one room on each floor.')}
+ if(u.length){if(!d.stairs.length)return toast('Add stairs so you can get upstairs.');for(const st of d.stairs){const sr={x0:st.x0,x1:st.x1,z0:st.zb,z1:st.zt},inr=r=>sr.x0>=r.x0-.01&&sr.x1<=r.x1+.01&&sr.z0>=r.z0-.01&&sr.z1<=r.z1+.01;
+  if(!g.some(inr)||!(u.some(inr)||(d.voids||[]).some(v=>peOv(sr,v))))return toast('Each staircase needs to sit inside one room on each floor.')}}
  const segs=peSegs(d);d.doors=d.doors.filter(o=>segs.some(s=>s.l===o.l&&!!s.hor===!!o.hor&&Math.abs(s.c-o.c)<.01&&o.a>s.a0&&o.a<s.a1));
  d.ts=Date.now();const out=JSON.parse(JSON.stringify(d));S.plans=S.plans||{};S.plans[PE.id]=out;LABPLANS['u_'+PE.id]=peToLab(out);if(Net.on&&Net.base)Net.base.child('plans/'+PE.id).set(out);save();
- PE.dirty=false;PE.isNew=false;toast('Saved! Find it under My designs.');peClose(true)}
+ PE.dirty=false;PE.isNew=false;toast(d.over?'Saved! It now replaces the original in Test layouts.':'Saved! Find it under My designs.');peClose(true)}
 
 /* ---------- canvas ---------- */
 function peView(){const cv=$('peCv'),w=$('peCvW'),dpr=Math.min(2,devicePixelRatio||1),cw=w.clientWidth,ch=w.clientHeight;if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.width=cw+'px';cv.style.height=ch+'px'}
@@ -4254,18 +4270,23 @@ function peDraw(){if(!PE)return;const V=peView(),g=$('peCv').getContext('2d'),d=
    if(t==='bed'||t==='bed1'){const[dx,dz]=[[0,-1],[1,0],[0,1],[-1,0]][r],cx=it.x+dx*.68,cz=it.z+dz*.68;g.fillStyle='#fbf7ee';const pw=r%2?.3:(t==='bed'?1.5:.8),pd=r%2?(t==='bed'?1.5:.8):.3;g.fillRect(peX(cx-pw/2),peY(cz-pd/2),pw*s,pd*s)}}
   if(PE.sel&&PE.sel.k==='fur'&&PE.sel.i===i)R({x0:f.x0-.08,x1:f.x1+.08,z0:f.z0-.08,z1:f.z1+.08},null,'#ffb43a',2.5)}
  // stairs
- const st=d.stairs;if(st){const sr={x0:st.x0,x1:st.x1,z0:st.zb,z1:st.zt},dir=st.dir||'z+',X=dir[0]==='x';if(l){R(sr,'#1d1612')}else{R(sr,'#c99a66');g.strokeStyle='rgba(80,50,30,.6)';g.lineWidth=1;g.beginPath();
+ // built-in extras: pools, open-to-below areas, railings
+ for(const pl of d.pools||[])if(!l){R(pl,pl.pond?'#3f8f86':'#4fb3d9','#e9e2d4',3)}
+ if(l)for(const v of d.voids||[]){R(v,'#1d1612');g.fillStyle='rgba(243,230,204,.5)';g.font='600 10px Fredoka,sans-serif';if(v.x1-v.x0>2&&v.z1-v.z0>1.2)g.fillText('Open below',peX((v.x0+v.x1)/2),peY((v.z0+v.z1)/2))}
+ for(const[si,st]of d.stairs.entries()){const sr={x0:st.x0,x1:st.x1,z0:st.zb,z1:st.zt},dir=st.dir||'z+',X=dir[0]==='x';if(l){R(sr,'#1d1612')}else{R(sr,'#c99a66');g.strokeStyle='rgba(80,50,30,.6)';g.lineWidth=1;g.beginPath();
    for(let i=1;i<10;i++){if(X){const x=st.x0+(st.x1-st.x0)*i/10;g.moveTo(peX(x),peY(st.zb));g.lineTo(peX(x),peY(st.zt))}else{const z=st.zb+(st.zt-st.zb)*i/10;g.moveTo(peX(st.x0),peY(z));g.lineTo(peX(st.x1),peY(z))}}g.stroke()}
   g.strokeStyle='#2e2a28';g.lineWidth=3;g.beginPath();const hi=st.open===(X?'z1':'x1');
   if(X){const oz=hi?st.zt:st.zb;g.moveTo(peX(st.x0),peY(oz));g.lineTo(peX(st.x1),peY(oz));if(l){const bx=dir==='x+'?st.x0:st.x1;g.moveTo(peX(bx),peY(st.zb));g.lineTo(peX(bx),peY(st.zt))}}
   else{const ox=hi?st.x1:st.x0;g.moveTo(peX(ox),peY(st.zb));g.lineTo(peX(ox),peY(st.zt));if(l){const bz=dir==='z+'?st.zb:st.zt;g.moveTo(peX(st.x0),peY(bz));g.lineTo(peX(st.x1),peY(bz))}}g.stroke();
   const rot={'z+':Math.PI/2,'z-':-Math.PI/2,'x+':0,'x-':Math.PI}[dir],flip=dir==='x-';g.save();g.translate(peX((st.x0+st.x1)/2),peY((st.zb+st.zt)/2));g.rotate(flip?0:rot);g.fillStyle=l?'#f3e6cc':'#4a2e18';g.font=`600 ${Math.max(9,Math.min(13,.42*s))}px Fredoka,sans-serif`;
   g.fillText(l?(flip?'Down ▸':'◂ Down'):(flip?'◂ Up':'Up ▸'),0,0);g.restore();
-  if(PE.sel&&PE.sel.k==='stairs')R({x0:st.x0-.08,x1:st.x1+.08,z0:st.zb-.08,z1:st.zt+.08},null,'#ffb43a',2.5)}
+  if(PE.sel&&PE.sel.k==='stairs'&&PE.sel.i===si)R({x0:st.x0-.08,x1:st.x1+.08,z0:st.zb-.08,z1:st.zt+.08},null,'#ffb43a',2.5)}
  // walls
  g.lineCap='square';const wall=(hor,c,a,b)=>{g.beginPath();if(hor){g.moveTo(peX(a),peY(c));g.lineTo(peX(b),peY(c))}else{g.moveTo(peX(c),peY(a));g.lineTo(peX(c),peY(b))}g.stroke()};
  g.strokeStyle='#9c7a54';g.lineWidth=Math.max(3,.16*s);
- for(const sg of peSegs(d)){if(sg.l!==l)continue;let a=sg.a0;for(const[p,q]of sg.gaps){if(p>a)wall(sg.hor,sg.c,a,p);a=q}if(sg.a1>a)wall(sg.hor,sg.c,a,sg.a1)}
+ const isG=(sg,a,b)=>(d.glass||[]).some(q=>q.l===sg.l&&!!q.hor===!!sg.hor&&Math.abs(q.c-sg.c)<.01&&a>=q.a0-.01&&b<=q.a1+.01);
+ for(const sg of peWalls(d)){if(sg.l!==l)continue;let a=sg.a0;const W2=(p,q)=>{g.strokeStyle=isG(sg,p,q)?'#9fd3ea':'#9c7a54';wall(sg.hor,sg.c,p,q)};for(const[p,q]of sg.gaps){if(p>a)W2(a,p);a=q}if(sg.a1>a)W2(a,sg.a1)}
+ for(const rl of d.rails||[])if(rl.l===l&&!rl.none){g.strokeStyle=rl.glass?'#9fd3ea':'#d9b45a';g.lineWidth=Math.max(2,.08*s);g.setLineDash([3,3]);wall(rl.hor,rl.c,rl.a0,rl.a1);g.setLineDash([]);g.lineWidth=Math.max(3,.16*s)}
  g.strokeStyle='#c9a77a';g.lineWidth=Math.max(4,.22*s);const W2=d.W/2,D2=d.D/2;wall(1,-D2,-W2,W2);wall(0,-W2,-D2,D2);wall(0,W2,-D2,D2);if(l)wall(1,D2,-W2,W2);else{wall(1,D2,-W2,d.door[0]);wall(1,D2,d.door[1],W2);
   g.fillStyle='#8ad07a';g.beginPath();const fx=peX((d.door[0]+d.door[1])/2),fy=peY(D2)+7;g.moveTo(fx-6,fy+6);g.lineTo(fx+6,fy+6);g.lineTo(fx,fy-1);g.fill()}
  // labels last so furniture never hides them
@@ -4281,20 +4302,20 @@ function peDown(e){if(PE.drag)return;e.preventDefault();$('peCv').setPointerCapt
  if(PE.tool==='room'){const sel=PE.sel&&PE.sel.k==='room'?d.rooms[PE.sel.i]:null;
   if(sel){/* resize by the dots in the middle of each edge */const tol=20/s,cx=(sel.x0+sel.x1)/2,cz=(sel.z0+sel.z1)/2,hit=[['x0',sel.x0,cz],['x1',sel.x1,cz],['z0',cx,sel.z0],['z1',cx,sel.z1]].find(([k,x,z])=>Math.hypot(p.x-x,p.z-z)<tol);
    if(hit){Object.assign(PE.drag,{k:'edge',i:PE.sel.i,ed:{[hit[0]]:true},o:Object.assign({},sel)});return}}
-  const m=Math.min(.2,6/s),i=PE.d.rooms.findIndex(r=>r.l===PE.lv&&p.x>r.x0+m&&p.x<r.x1-m&&p.z>r.z0+m&&p.z<r.z1-m);if(i>=0){PE.sel={k:'room',i};const r=d.rooms[i];Object.assign(PE.drag,{k:'mv',i,o:Object.assign({},r),fur:peFurIn(r).map(it=>[it,it.x,it.z]),st:d.stairs&&peIn(r,(d.stairs.x0+d.stairs.x1)/2,(d.stairs.zb+d.stairs.zt)/2)&&r.l===0?Object.assign({},d.stairs):null});peUI();peDraw();return}
+  const m=Math.min(.2,6/s),i=PE.d.rooms.findIndex(r=>r.l===PE.lv&&p.x>r.x0+m&&p.x<r.x1-m&&p.z>r.z0+m&&p.z<r.z1-m);if(i>=0){PE.sel={k:'room',i};const r=d.rooms[i];Object.assign(PE.drag,{k:'mv',i,o:Object.assign({},r),fur:peFurIn(r).map(it=>[it,it.x,it.z]),st:r.l===0?d.stairs.filter(q=>peIn(r,(q.x0+q.x1)/2,(q.zb+q.zt)/2)).map(q=>[q,Object.assign({},q)]):[]});peUI();peDraw();return}
   PE.sel=null;Object.assign(PE.drag,{k:'new',a:{x:peSn(p.x),z:peSn(p.z)}});peUI();peDraw()}
  else if(PE.tool==='fur'){let hit=-1;for(const flat of[0,1]){for(let i=d.fur.length-1;i>=0;i--){const it=d.fur[i];if(it.l!==PE.lv||!!PE_ITEMS[it.t].flat!==!!flat)continue;const f=peRect(it),m=Math.max(0,.3-Math.min(f.x1-f.x0,f.z1-f.z0)/2);if(p.x>f.x0-m&&p.x<f.x1+m&&p.z>f.z0-m&&p.z<f.z1+m){hit=i;break}}if(hit>=0)break}
   if(hit<0&&PE.item){if(peRoomAt(p.x,p.z)<0){toast('Place furniture inside a room.');PE.drag=null;return}d.fur.push({t:PE.item,x:peSn(p.x,.25),z:peSn(p.z,.25),r:0,l:PE.lv,c:PE_ITEMS[PE.item].c===2?PE_RUGC[0]:PE_ITEMS[PE.item].c?PE_COL[0]:undefined});hit=d.fur.length-1;PE.dirty=true;PE.item=null}
   if(hit>=0){PE.sel={k:'fur',i:hit};const it=d.fur[hit];Object.assign(PE.drag,{k:'fmv',i:hit,o:[it.x,it.z]})}else PE.sel=null;peUI();peDraw()}
- else if(PE.tool==='stairs'){const st=d.stairs;if(st&&p.x>st.x0-.3&&p.x<st.x1+.3&&p.z>st.zb-.3&&p.z<st.zt+.3){PE.sel={k:'stairs'};Object.assign(PE.drag,{k:'smv',o:Object.assign({},st)});peDraw();return}
-  if(!st){const x0=peSn(p.x-.5),zb=peSn(p.z-1.75),n={x0,x1:x0+1,zb,zt:zb+3.5,dir:'z+',open:p.x<0?'x1':'x0'};if(!peClamp({x0:n.x0,x1:n.x1,z0:n.zb,z1:n.zt}))return toast('Keep the stairs inside the house.');d.stairs=n;PE.dirty=true;PE.sel={k:'stairs'};Object.assign(PE.drag,{k:'smv',o:Object.assign({},n)});peUI();peDraw()}}}
+ else if(PE.tool==='stairs'){const si=d.stairs.findIndex(st=>p.x>st.x0-.3&&p.x<st.x1+.3&&p.z>st.zb-.3&&p.z<st.zt+.3);if(si>=0){PE.sel={k:'stairs',i:si};Object.assign(PE.drag,{k:'smv',i:si,o:Object.assign({},d.stairs[si])});peUI();peDraw();return}
+  {const x0=peSn(p.x-.5),zb=peSn(p.z-1.75),n={x0,x1:x0+1,zb,zt:zb+3.5,dir:'z+',open:p.x<0?'x1':'x0'};if(!peClamp({x0:n.x0,x1:n.x1,z0:n.zb,z1:n.zt}))return toast('Keep the stairs inside the house.');d.stairs.push(n);PE.dirty=true;PE.sel={k:'stairs',i:d.stairs.length-1};Object.assign(PE.drag,{k:'smv',i:d.stairs.length-1,o:Object.assign({},n)});peUI();peDraw()}}}
 function peMove(e){const dr=PE&&PE.drag;if(!dr||dr.id!==e.pointerId)return;const p=peW(e),d=PE.d;if(Math.hypot(p.px-dr.p0.px,p.py-dr.p0.py)>6)dr.moved=true;if(!dr.moved)return;
  const dx=p.x-dr.p0.x,dz=p.z-dr.p0.z;
  if(dr.k==='new'){const b={x:peSn(p.x),z:peSn(p.z)},r={x0:Math.min(dr.a.x,b.x),x1:Math.max(dr.a.x,b.x),z0:Math.min(dr.a.z,b.z),z1:Math.max(dr.a.z,b.z)};dr.r=r;dr.bad=!peClamp(r)||peClash(r,-1)||r.x1-r.x0<1.5||r.z1-r.z0<1.5}
- else if(dr.k==='mv'){const o=dr.o,mx=peSn(dx),mz=peSn(dz),n={x0:o.x0+mx,x1:o.x1+mx,z0:o.z0+mz,z1:o.z1+mz};if(peClamp(n)&&!peClash(n,dr.i)){const r=d.rooms[dr.i];Object.assign(r,n);for(const[it,x,z]of dr.fur){it.x=x+mx;it.z=z+mz}if(dr.st)Object.assign(d.stairs,{x0:dr.st.x0+mx,x1:dr.st.x1+mx,zb:dr.st.zb+mz,zt:dr.st.zt+mz});PE.dirty=true}}
+ else if(dr.k==='mv'){const o=dr.o,mx=peSn(dx),mz=peSn(dz),n={x0:o.x0+mx,x1:o.x1+mx,z0:o.z0+mz,z1:o.z1+mz};if(peClamp(n)&&!peClash(n,dr.i)){const r=d.rooms[dr.i];Object.assign(r,n);for(const[it,x,z]of dr.fur){it.x=x+mx;it.z=z+mz}for(const[q,o]of dr.st||[])Object.assign(q,{x0:o.x0+mx,x1:o.x1+mx,zb:o.zb+mz,zt:o.zt+mz});PE.dirty=true}}
  else if(dr.k==='edge'){const o=dr.o,n=Object.assign({},o);for(const k of['x0','x1','z0','z1'])if(dr.ed[k])n[k]=peSn(o[k]+(k[0]==='x'?dx:dz));if(n.x1-n.x0>=1.5&&n.z1-n.z0>=1.5&&peClamp(n)&&!peClash(n,dr.i)){Object.assign(d.rooms[dr.i],{x0:n.x0,x1:n.x1,z0:n.z0,z1:n.z1});PE.dirty=true}}
  else if(dr.k==='fmv'){const it=d.fur[dr.i];it.x=peSn(dr.o[0]+dx,.25);it.z=peSn(dr.o[1]+dz,.25);PE.dirty=true}
- else if(dr.k==='smv'){const o=dr.o,mx=peSn(dx),mz=peSn(dz),n={x0:o.x0+mx,x1:o.x1+mx,z0:o.zb+mz,z1:o.zt+mz};if(peClamp(n)){Object.assign(d.stairs,{x0:n.x0,x1:n.x1,zb:n.z0,zt:n.z1});PE.dirty=true}}
+ else if(dr.k==='smv'){const o=dr.o,mx=peSn(dx),mz=peSn(dz),n={x0:o.x0+mx,x1:o.x1+mx,z0:o.zb+mz,z1:o.zt+mz};if(peClamp(n)){Object.assign(d.stairs[dr.i],{x0:n.x0,x1:n.x1,zb:n.z0,zt:n.z1});PE.dirty=true}}
  peDraw()}
 function peUp(e){const dr=PE&&PE.drag;if(!dr||dr.id!==e.pointerId)return;PE.drag=null;const d=PE.d,p=dr.p0;
  if(dr.k==='new'&&dr.moved&&dr.r&&!dr.bad){d.rooms.push(Object.assign({n:'Room',l:PE.lv,type:'',floor:'wood'},dr.r));PE.sel={k:'room',i:d.rooms.length-1};PE.dirty=true;toast('Now pick a room type.')}
