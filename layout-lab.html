@@ -189,7 +189,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  for(const w of WINS)w.visible=!w.userData.seg||w.userData.seg.h>1.9;
  for(const r of ROOMS){const on=mode!=='room'||r===curRoom;const tgt=on?1:.35;for(const m of r.mats){m.color.r+=(tgt-m.color.r)*Math.min(1,dt*6);m.color.g=m.color.b=m.color.r}}
  const by=showL*FH;
- if(mode==='room'&&curRoom){const r=curRoom,w=r.x1-r.x0,d=r.z1-r.z0,sz=Math.max(w*(P?1.25:.65),d)*1.05+3;camT.lerp(V(r.cx,by,r.cz+.4),Math.min(1,dt*4));camP.lerp(V(r.cx,by+sz*.95*zoom,r.cz+sz*.95*zoom),Math.min(1,dt*4))}
+ if(mode==='room'&&curRoom){const r=curRoom,w=r.x1-r.x0,d=r.z1-r.z0,sz=Math.max(w*(P?1.25:.65),d)*1.05+3;camT.lerp(V(r.cx,by,r.cz+.4),Math.min(1,dt*2));camP.lerp(V(r.cx,by+sz*.95*zoom,r.cz+sz*.95*zoom),Math.min(1,dt*2))}
  else{const dist=(mode==='cut'?(P?17:13):(P?15.5:12))*zoom;const tx=Math.max(-8+(P?2.2:5),Math.min(8-(P?2.2:5),me.x)),tz=Math.max(-5,Math.min(5,me.z));camT.lerp(V(tx,by+.3,tz-.3),Math.min(1,dt*5));camP.lerp(V(tx,by+dist*.92,tz-.3+dist*.82),Math.min(1,dt*5))}
  cam.position.copy(camP);cam.lookAt(camT);
  sun.target.position.set(me.x,by,me.z);sun.position.set(me.x+6,by+14,me.z+9);sun.target.updateMatrixWorld();
