@@ -3200,7 +3200,7 @@ function bowlShell(lv,name){const W=[8,9.5,11,12,13][lv-1],D=[5.5,6,7,7.5,8][lv-
   add(uvBox(W,H,D,1.4),new THREE.MeshLambertMaterial({map:brick}),0,B+H/2,0);add(box(W+.3,.32,D+.3),black,0,B+H+.16,0);add(box(W+.4,.08,D+.4),M('#3a3a40'),0,B+H+.36,0);
   // two arched windows + arched doorway, gooseneck lamps along the top
   const arch=(x,w,h,y0,mat)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h-w/2);s.absarc(0,h-w/2,w/2,Math.PI,0,true);s.lineTo(w/2,0);s.lineTo(-w/2,0);const o=add(new THREE.ShapeGeometry(s,18),black,x,y0,FZ+.02);const i=add(new THREE.ShapeGeometry(s,18),mat,x,y0+.1,FZ+.04);i.scale.set(.88,.93,1);return o};
-  for(const x of[2.25,W/2-1.25]){arch(x,1.9,2.6,B+.4,glowWin());for(let i=1;i<3;i++)add(box(.05,2.2,.03),black,x-.95+i*.633,B+1.5,FZ+.07);for(const y of[1.2,2.0])add(box(1.7,.05,.03),black,x,B+y,FZ+.07)}
+  for(const x of[2.25,W/2-1.25]){arch(x,1.9,2.6,B+.4,glowWin());/* mullions run right up into the arched frame; no snow on them */for(let i=1;i<3;i++)add(box(.05,2.42,.03),NS('#2b2b30'),x-.95+i*.633,B+1.71,FZ+.07);for(const y of[1.2,2.0])add(box(1.7,.05,.03),NS('#2b2b30'),x,B+y,FZ+.07)}
   arch(0,2.2,2.95,B,M('#1d1d22'));rig=slideRig(black,1.7,2.25);
   nameSign(B+3.2,2.6,{bg:'#2b2b30',edge:'#e0b04a',fg:'#f6e2b0'});
   for(let x=-W/2+1;x<=W/2-.8;x+=2.2){if(Math.abs(x)<1.4)continue;/* keep the name sign clear; lamps never get snow */const lk=NS('#2b2b30'),lb=bulb();lb.userData.noSnow=1;add(cyl(.025,.025,.45,6),lk,x,B+H-.15,FZ+.22,Math.PI/2);add(new THREE.CylinderGeometry(.06,.2,.18,12,1,true),lk,x,B+H-.3,FZ+.45);add(sph(.06,8,6),lb,x,B+H-.38,FZ+.45)}
