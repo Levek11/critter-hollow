@@ -211,6 +211,8 @@ body.arcOn #arc{display:block}
 #runMsg>b{text-shadow:3px 3px 0 #000;text-transform:uppercase}#runMsg .b{border-radius:0;box-shadow:4px 4px 0 #0b0b1a;border:3px solid #0b0b1a}
 .runTop li{border-radius:0}
 
+.runScore small{color:#f2c14e}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -4554,7 +4556,7 @@ function peMineFurnish(L,P,H){const plan=rfPlan(P,S.house||[]);L.mineBag=plan.ba
    First game: Trail Dash, a three-lane endless runner. Auto-run; left/right switch lanes, jump over low obstacles,
    slide under high ones. Built for landscape phones; keyboard works too (arrows / WASD / space). */
 var ARC_ON=false,ARC=null;
-const ARC_GAMES=[{id:'runner',n:'Trail Dash',d:'Run, jump and slide down the forest trail.',ic:'🏃'},{id:'snake',n:'Caterpillar',ic:'🐛'},{id:'flap',n:'Flutter',ic:'🐦'},{id:'brick',n:'Brick Bash',ic:'🧱'},{id:'stack',n:'Stacker',ic:'🧊'}];
+const ARC_GAMES=[{id:'runner',n:'Castle Dash',d:'Run, jump and slide across the castle bridge.',ic:'🏰'},{id:'snake',n:'Caterpillar',ic:'🐛'},{id:'flap',n:'Flutter',ic:'🐦'},{id:'brick',n:'Brick Bash',ic:'🧱'},{id:'stack',n:'Stacker',ic:'🧊'}];
 function arcNear(){const L=typeof LAB!=='undefined'&&LAB;if(!L||!L.ARC)return false;return L.ARC.some(a=>a.l===L.lv&&Math.hypot(me.x-a.x,me.z-a.z)<1.35)}
 function arcEl(){let el=$('arc');if(!el){el=document.createElement('div');el.id='arc';document.body.appendChild(el);el.onkeydown=e=>e.stopPropagation()}return el}
 function openArcade(){closeModal();ARC_ON=true;document.body.classList.add('arcOn');const el=arcEl();sfx('pop');
@@ -4573,7 +4575,7 @@ function arcNetInit(base){base.child('arcTop').on('value',x=>{const v=x.val();if
 /* ---------- the arcade look, shared by every game: drawn at 1/5 resolution with hard pixel edges, flat three-band shading ---------- */
 const ARC_PIX=5;let ARC_GM=null;
 function arcGrad(){if(!ARC_GM){ARC_GM=new THREE.DataTexture(new Uint8Array([90,170,255]),3,1,THREE.LuminanceFormat);ARC_GM.minFilter=ARC_GM.magFilter=THREE.NearestFilter;ARC_GM.needsUpdate=true}return ARC_GM}
-function arcToon(m){return new THREE.MeshToonMaterial({color:m.color,map:m.map||null,gradientMap:arcGrad(),emissive:m.emissive||new THREE.Color(0)})}
+function arcToon(m){const t=new THREE.MeshToonMaterial({color:m.color,map:m.map||null,gradientMap:arcGrad(),emissive:m.emissive||new THREE.Color(0)});t.fog=m.fog!==false;t.transparent=!!m.transparent;t.opacity=m.opacity;return t}
 function arcPixelate(R,root,keep){R.setPixelRatio(1/ARC_PIX);R.domElement.style.imageRendering='pixelated';const skip=new Set();if(keep)keep.traverse(o=>skip.add(o));const done=new Map();
  root.traverse(o=>{if(!o.isMesh||!o.material||skip.has(o)||o.material.isMeshBasicMaterial||o.material.isMeshToonMaterial)return;const m=o.material;if(!done.has(m)){if(m.map){m.map.magFilter=m.map.minFilter=THREE.NearestFilter;m.map.needsUpdate=true}done.set(m,arcToon(m))}o.material=done.get(m)})}
 
@@ -4581,36 +4583,47 @@ function arcPixelate(R,root,keep){R.setPixelRatio(1/ARC_PIX);R.domElement.style.
 const RUN_LANE=1.35,RUN_FAR=-62;
 function startRunner(){runStop();const el=arcEl();
  el.innerHTML=`<div id="runWrap"><canvas id="runCv"></canvas>
-  <div class="runHud"><div class="runScore"><b id="runS">0</b><small id="runC">🫐 0</small></div><button class="arcX" onclick="runQuit()">✕</button></div>
+  <div class="runHud"><div class="runScore"><b id="runS">0</b><small id="runC">◆ 0</small></div><button class="arcX" onclick="runQuit()">✕</button></div>
   <div class="runPad L"><button data-k="left" aria-label="Move left">◀</button><button data-k="right" aria-label="Move right">▶</button></div>
   <div class="runPad R"><button data-k="slide" aria-label="Slide">▼<small>Slide</small></button><button data-k="jump" aria-label="Jump">▲<small>Jump</small></button></div>
   <div id="runMsg"></div><div class="runTurn">Turn your phone sideways for the best view</div></div>`;
  const cv=$('runCv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false});R.setPixelRatio(1/ARC_PIX);cv.style.imageRendering='pixelated';
- const sc=new THREE.Scene(),sky=new THREE.Color('#9fd3ef');sc.background=sky;sc.fog=new THREE.Fog(sky,22,55);
- sc.add(new THREE.HemisphereLight(0xffffff,0x7aa06a,.85));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(-3,8,4);sc.add(dl);
+ const sc=new THREE.Scene(),sky=new THREE.Color('#17203d');sc.background=sky;sc.fog=new THREE.Fog(sky,20,56);
+ sc.add(new THREE.HemisphereLight(0x9aaae0,0x3a3040,1.0));const fl=new THREE.DirectionalLight(0xffd9a8,.55);fl.position.set(0,5,9);sc.add(fl);const dl=new THREE.DirectionalLight(0xbfcfff,.45);dl.position.set(4,10,-6);sc.add(dl);const warm=new THREE.PointLight(0xffa64a,1.1,14,1.6);warm.position.set(0,3.2,-1.5);sc.add(warm);
  const cam=new THREE.PerspectiveCamera(60,1,.1,120);
- const L=k=>new THREE.MeshLambertMaterial({color:k}),Bx=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),Cy=(r1,r2,h,m,n=10)=>new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);
- // ground: a dirt trail between grass, both scroll by moving their textures
+ const G0={},L=k=>new THREE.MeshLambertMaterial({color:k}),Bx=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),Cy=(r1,r2,h,m,n=10)=>new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);
+ // castle bridge: flagstones between crenellated parapets, a chasm with mist below, the castle ahead under the moon
  const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
- const dirtT=tex(64,64,(g,w,h)=>{g.fillStyle='#c9a26e';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){g.fillStyle=['#b8915f','#d6b07c','#a8834f'][i%3];g.fillRect(Math.random()*w,Math.random()*h,2,2)}g.fillStyle='rgba(120,85,50,.35)';g.fillRect(20,0,2,h);g.fillRect(42,0,2,h)});dirtT.repeat.set(1,24);
- const grassT=tex(64,64,(g,w,h)=>{g.fillStyle='#7fb86a';g.fillRect(0,0,w,h);for(let i=0;i<400;i++){g.fillStyle=['#74ad60','#8cc477','#6aa257'][i%3];g.fillRect(Math.random()*w,Math.random()*h,1.5,3)}});grassT.repeat.set(6,24);
+ const dirtT=tex(64,64,(g,w,h)=>{g.fillStyle='#3a3530';g.fillRect(0,0,w,h);const st=['#6e665c','#7a7166','#625a51','#857b6e'];for(let r=0;r<4;r++)for(let c2=0;c2<3;c2++){const off=r%2?10:0;g.fillStyle=st[(r*3+c2)%4];g.fillRect(((c2*22+off)%w)+1,r*16+1,20,14);if(off&&c2===2){g.fillRect(0,r*16+1,9,14)}}for(let i=0;i<120;i++){g.fillStyle='rgba(0,0,0,.12)';g.fillRect(Math.random()*w,Math.random()*h,2,2)}});dirtT.repeat.set(2,30);
+ const grassT=tex(32,32,(g,w,h)=>{g.fillStyle='#4a443d';g.fillRect(0,0,w,h);g.fillStyle='#5a534a';g.fillRect(1,1,14,7);g.fillRect(17,1,14,7);g.fillRect(9,9,14,7);g.fillRect(1,17,14,7);g.fillRect(17,17,14,7);g.fillRect(9,25,14,6)});grassT.repeat.set(1,40);
  const path=new THREE.Mesh(new THREE.PlaneGeometry(RUN_LANE*3+.6,100),new THREE.MeshLambertMaterial({map:dirtT}));path.rotation.x=-Math.PI/2;path.position.set(0,.01,-40);sc.add(path);
- const grass=new THREE.Mesh(new THREE.PlaneGeometry(60,100),new THREE.MeshLambertMaterial({map:grassT}));grass.rotation.x=-Math.PI/2;grass.position.set(0,0,-40);sc.add(grass);
- for(const s of[-1,1]){const e=Bx(.25,.18,100,L('#8a6a48'));e.position.set(s*(RUN_LANE*1.5+.42),.09,-40);sc.add(e)}
- // scenery that streams past: trees, bushes, rocks, flowers
- const deco=[],trunk=L('#7a5234'),leafs=[L('#4f8a3e'),L('#5f9a4a'),L('#3f7a3a')],rockM=L('#9a958c'),flw=[L('#f2c14e'),L('#e87a9a'),L('#ffffff')];
- const tree=()=>{const g=new THREE.Group(),t=Cy(.18,.25,1.6,trunk,7);t.position.y=.8;g.add(t);const lm=leafs[(Math.random()*3)|0];for(const[y,r]of[[2.0,1.0],[2.7,.75],[3.25,.45]]){const c=new THREE.Mesh(new THREE.ConeGeometry(r,1.1,8),lm);c.position.y=y;g.add(c)}return g};
- const bush=()=>{const g=new THREE.Group(),m=leafs[(Math.random()*3)|0];for(const[x,r]of[[-.3,.45],[.25,.5],[0,.6]]){const b=new THREE.Mesh(new THREE.SphereGeometry(r,9,7),m);b.position.set(x,r*.7,0);g.add(b)}return g};
- const rock=()=>{const g=new THREE.Group(),b=new THREE.Mesh(new THREE.DodecahedronGeometry(.45,0),rockM);b.position.y=.25;b.scale.set(1.2,.7,1);g.add(b);return g};
- const flower=()=>{const g=new THREE.Group();for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.09,6,5),flw[i%3]);f.position.set((Math.random()-.5)*.8,.12,(Math.random()-.5)*.8);g.add(f)}return g};
- for(let i=0;i<46;i++){const kind=i%4,o=kind===0||kind===3?tree():kind===1?bush():i%8===2?rock():flower(),side=i%2?1:-1;o.position.set(side*(RUN_LANE*1.5+1.4+Math.random()*(kind===0?7:3)),0,RUN_FAR+Math.random()*80);o.rotation.y=Math.random()*6;sc.add(o);deco.push(o)}
+ const under=Bx(RUN_LANE*3+1.6,1.2,100,L('#3d3832'));under.position.set(0,-.6,-40);sc.add(under);
+ const grass=new THREE.Mesh(new THREE.PlaneGeometry(120,140),new THREE.MeshLambertMaterial({color:'#1f2a44'}));grass.rotation.x=-Math.PI/2;grass.position.set(0,-7,-50);sc.add(grass);
+ const wallM=new THREE.MeshLambertMaterial({map:grassT}),wx=RUN_LANE*1.5+.55;for(const s2 of[-1,1]){const w=Bx(.5,.75,100,wallM);w.position.set(s2*wx,.37,-40);sc.add(w)}
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(4,16,12),new THREE.MeshBasicMaterial({color:'#f4f1e0',fog:false}));moon.position.set(-11,24,-100);sc.add(moon);
+ // the castle at the end of the bridge (a backdrop: you never reach it)
+ {const c=new THREE.Group(),dk=new THREE.MeshLambertMaterial({color:'#4a5478',fog:false}),rf=new THREE.MeshLambertMaterial({color:'#2c3458',fog:false}),win=new THREE.MeshBasicMaterial({color:'#ffc45a',fog:false});
+  const B=(w,h,d,m,x,y,z)=>{const o=Bx(w,h,d,m);o.position.set(x,y,z);c.add(o);return o};B(30,12,4,dk,0,6,0);for(let i=-7;i<=7;i++)B(1.2,1.2,4,dk,i*2,12.6,0);
+  for(const[x,h]of[[-13,18],[13,18],[-6,22],[6,22],[0,26]]){const t=Cy(2.4,2.6,h,dk,10);t.position.set(x,h/2,-1);c.add(t);const r=new THREE.Mesh(new THREE.ConeGeometry(2.9,5,10),rf);r.position.set(x,h+2.5,-1);c.add(r);for(let k=0;k<3;k++)B(.5,.9,.1,win,x+(k-1)*.9,h-3-k*3,1.5)}
+  B(5,7,.3,new THREE.MeshBasicMaterial({color:'#120d0a',fog:false}),0,3.5,2.1);for(let i=-6;i<=6;i++)B(.5,1,.1,win,i*2.2,8.5,2.1);c.position.set(0,-4,-88);sc.add(c);G0.castle=c}
+ // things that stream past: merlons on the parapets, braziers, banners, cliffs with waterfalls
+ const deco=[],stoneM=L('#5e574e'),stoneD=L('#4a443d'),ironM=L('#2a2626'),fire=[new THREE.MeshBasicMaterial({color:'#ffb43a'}),new THREE.MeshBasicMaterial({color:'#ff6a2a'})],banM=L('#8a1e24'),goldM=L('#d9a83a'),poleM=L('#5a3e2a'),rockM=L('#2c3040'),fallM=new THREE.MeshBasicMaterial({color:'#9fc8e8',transparent:true,opacity:.75});
+ const merlon=s2=>{const g=new THREE.Group(),b=Bx(.5,.55,.9,stoneM);b.position.y=1.02;g.add(b);g.position.x=s2*wx;return g};
+ const brazier=s2=>{const g=new THREE.Group(),p=Bx(.75,1.5,.75,stoneD);p.position.y=.75;g.add(p);const bowl=Cy(.42,.28,.35,ironM,8);bowl.position.y=1.68;g.add(bowl);for(const[dx,h,m]of[[-.1,.55,0],[.12,.45,1],[0,.75,0]]){const f=new THREE.Mesh(new THREE.ConeGeometry(.18,h,6),fire[m]);f.position.set(dx,1.85+h/2,0);g.add(f)}g.position.x=s2*(wx+.05);g.userData.fire=1;return g};
+ const banner=s2=>{const g=new THREE.Group(),p=Cy(.06,.06,4.2,poleM,6);p.position.y=2.1;g.add(p);const bar=Bx(1.4,.08,.08,poleM);bar.position.set(0,3.95,0);g.add(bar);const cl=Bx(1.1,2.1,.04,banM);cl.position.set(0,2.85,0);g.add(cl);
+  for(const sx of[-.3,.3]){const t=new THREE.Mesh(new THREE.ConeGeometry(.28,.45,3),banM);t.rotation.z=Math.PI;t.position.set(sx,1.6,0);g.add(t)}const em=new THREE.Mesh(new THREE.CircleGeometry(.32,6),goldM);em.position.set(0,2.95,.03);g.add(em);const tr=Bx(1.1,.1,.05,goldM);tr.position.set(0,3.75,.02);g.add(tr);g.position.x=s2*(wx+.9);return g};
+ const cliff=s2=>{const g=new THREE.Group(),r=Bx(5+Math.random()*4,10+Math.random()*8,6,rockM);r.position.y=-3;g.add(r);if(Math.random()<.5){const f=Bx(1.4,12,.2,fallM);f.position.set(-s2*1.2,-2,3.1);g.add(f)}g.position.x=s2*(9+Math.random()*6);return g};
+ const add=(o,z)=>{o.position.z=z;sc.add(o);deco.push(o)};
+ for(let z=6;z>-77;z-=2.2)for(const s2 of[-1,1])add(merlon(s2),z);
+ for(let z=2;z>-77;z-=16.6)for(const s2 of[-1,1])add(brazier(s2),z);
+ for(let z=-6;z>-77;z-=16.6)for(const s2 of[-1,1])add(banner(s2),z);
+ for(let z=0;z>-77;z-=13.8)for(const s2 of[-1,1])add(cliff(s2),z+Math.random()*4);
  // obstacles: low ones (jump) and high ones (slide); pooled
- const T2=k=>arcToon(L(k)),logM=T2('#8a5a34'),logEnd=T2('#d9b07a'),hedgeM=T2('#4f8a3e'),postM=T2('#7a5234'),vineM=T2('#3f7a3a'),flag=[T2('#e85a5a'),T2('#f2c14e'),T2('#5aa0e8')],flwT=flw.map(arcToon);
- const tm=m=>arcToon(m);
- const mkLow=v=>{const g=new THREE.Group();if(v){const h=Bx(1.15,.6,.55,hedgeM);h.position.y=.3;g.add(h);for(let i=0;i<5;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.07,6,5),flwT[i%3]);f.position.set(-.45+i*.22,.62,.2);g.add(f)}}
-  else{const l=Cy(.28,.28,1.15,logM,10);l.rotation.z=Math.PI/2;l.position.y=.28;g.add(l);for(const s of[-1,1]){const e=Cy(.24,.24,.02,logEnd,10);e.rotation.z=Math.PI/2;e.position.set(s*.58,.28,0);g.add(e)}}g.userData.low=1;return g};
- const mkHigh=()=>{const g=new THREE.Group();for(const s of[-1,1]){const p=Cy(.07,.07,2.2,postM,6);p.position.set(s*.6,1.1,0);g.add(p)}const b=Bx(1.35,.5,.2,vineM);b.position.y=1.55;g.add(b);for(let i=0;i<6;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.1,.22,3),flag[i%3]);f.rotation.x=Math.PI;f.position.set(-.5+i*.2,1.2,.05);g.add(f)}g.userData.low=0;return g};
- const obs=[],coins=[],coinM=arcToon(new THREE.MeshLambertMaterial({color:'#5b4fd0',emissive:new THREE.Color('#2a2070')}));
+ const T2=k=>arcToon(L(k)),logM=T2('#7a5232'),logEnd=T2('#a8783e'),hedgeM=T2('#6e665c'),postM=T2('#4a443d'),vineM=T2('#5a3e2a'),flag=[T2('#2a2626'),T2('#2a2626'),T2('#2a2626')],flwT=[T2('#b08a3e'),T2('#8a2a24'),T2('#d9a83a')];
+ const mkLow=v=>{const g=new THREE.Group();if(v){const h=Bx(1.15,.6,.6,hedgeM);h.position.y=.3;g.add(h);for(const sx of[-.3,.3]){const b=Bx(.4,.18,.55,postM);b.position.set(sx,.69,0);g.add(b)}}
+  else{for(const sx of[-.3,.3]){const l=Cy(.28,.28,.62,logM,10);l.position.set(sx,.31,0);g.add(l);for(const y of[.12,.5]){const hp=Cy(.3,.3,.05,flwT[0],10);hp.position.set(sx,y,0);g.add(hp)}}}g.userData.low=1;return g};
+ const mkHigh=()=>{const g=new THREE.Group();for(const s of[-1,1]){const p=Bx(.22,2.2,.22,postM);p.position.set(s*.62,1.1,0);g.add(p)}const b=Bx(1.45,.3,.3,vineM);b.position.y=1.6;g.add(b);for(let i=0;i<6;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.07,.35,4),flag[i%3]);f.rotation.x=Math.PI;f.position.set(-.5+i*.2,1.3,0);g.add(f)}g.userData.low=0;return g};
+ const obs=[],coins=[],coinM=arcToon(new THREE.MeshLambertMaterial({color:'#f2c14e',emissive:new THREE.Color('#7a5208')}));
  // the runner: the player's own critter
  const kit=makeKit(S.me.c||'gus',outfitArg(S.me.c||'gus',S.me.o,S.me.cl));kit.g.rotation.y=Math.PI;sc.add(kit.g);kit.set('run');
  arcPixelate(R,sc,kit.g);
@@ -4621,7 +4634,7 @@ function startRunner(){runStop();const el=arcEl();
  // controls: on-screen pads (pointerdown for instant response) + keyboard
  for(const b of el.querySelectorAll('.runPad button'))b.onpointerdown=e=>{e.preventDefault();runInput(b.dataset.k)};
  G.key=e=>{const k={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'jump',w:'jump',W:'jump',' ':'jump',ArrowDown:'slide',s:'slide',S:'slide'}[e.key];if(k){e.preventDefault();runInput(k)}};addEventListener('keydown',G.key);
- runMsg(`<b>Trail Dash</b><span>◀ ▶ switch lanes · ▲ jump over logs and hedges · ▼ slide under the vine gates</span><button class="b" onclick="runGo()">Run!</button>`);
+ runMsg(`<b>Castle Dash</b><span>◀ ▶ switch lanes · ▲ jump over barrels and fallen stones · ▼ slide under the spiked beams</span><button class="b" onclick="runGo()">Run!</button>`);
  G.last=performance.now();const tick=now=>{if(ARC!==G)return;G.raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-G.last)/1000);G.last=now;runStep(G,dt);R.render(sc,cam)};G.raf=requestAnimationFrame(tick);runStep(G,0)}
 function runMsg(h){const m=$('runMsg');if(!m)return;m.innerHTML=h;m.style.display=h?'flex':'none'}
 function runGo(){const G=ARC;if(!G)return;for(const o of G.obs)G.sc.remove(o.g);for(const c of G.coins)G.sc.remove(c.m);G.obs.length=0;G.coins.length=0;
@@ -4633,13 +4646,13 @@ function runInput(k){const G=ARC;if(!G)return;if(G.state==='ready'||G.state==='o
 /* a row of obstacles every so often: one or two lanes blocked, each low or high, never all three; berries in the open lane */
 function runSpawn(G,z0){const z=z0||RUN_FAR,two=Math.random()<Math.min(.65,.2+G.t*.012),lanes=[-1,0,1].sort(()=>Math.random()-.5),block=lanes.slice(0,two?2:1),free=lanes.slice(two?2:1);
  for(const ln of block){const low=Math.random()<.55,g=low?G.mkLow(Math.random()<.4):G.mkHigh();g.position.set(ln*RUN_LANE,0,z);G.sc.add(g);G.obs.push({g,lane:ln,low,z})}
- if(Math.random()<.7&&!z0){const ln=free[(Math.random()*free.length)|0];for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),G.coinM);m.position.set(ln*RUN_LANE,.55,z+4+i*1.6);G.sc.add(m);G.coins.push({m,lane:ln})}}}
+ if(Math.random()<.7&&!z0){const ln=free[(Math.random()*free.length)|0];for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),G.coinM);m.scale.set(1,1.3,.5);m.position.set(ln*RUN_LANE,.55,z+4+i*1.6);G.sc.add(m);G.coins.push({m,lane:ln})}}}
 function runStep(G,dt){const k=G.kit;
  if(G.state==='run'){G.t+=dt;G.speed=Math.min(22,9+G.t*.22);const dz=G.speed*dt;G.dist+=dz;
   G.next+=dz;if(G.next>=0){runSpawn(G);G.next=-Math.max(11,19-G.speed*.38)}
   for(const o of G.obs){o.z+=dz;o.g.position.z=o.z}for(const c of G.coins){c.m.position.z+=dz;c.m.rotation.y+=dt*3}
-  for(const d of G.deco){d.position.z+=dz;if(d.position.z>8)d.position.z-=83}
-  G.dirtT.offset.y+=dz/100*24;G.grassT.offset.y+=dz/100*24;
+  for(const d of G.deco){d.position.z+=dz;if(d.position.z>8)d.position.z-=83;if(d.userData.fire){const f=Math.sin(G.t*14+d.position.z)*.08;d.children[2].scale.y=1+f;d.children[4].scale.y=1-f}}
+  G.dirtT.offset.y+=dz/100*30;G.grassT.offset.y+=dz/100*40;
   // movement
   G.x+=(G.lane*RUN_LANE-G.x)*Math.min(1,dt*14);
   if(G.y>0||G.vy>0){G.vy-=22*dt;G.y=Math.max(0,G.y+G.vy*dt);if(G.y===0)G.vy=0}
@@ -4649,7 +4662,7 @@ function runStep(G,dt){const k=G.kit;
   for(const o of G.obs){if(o.lane!==lane||Math.abs(o.z)>.42||Math.abs(G.x-o.lane*RUN_LANE)>.55)continue;if(o.low?G.y<.62:!sliding){runCrash(G);break}}
   for(let i=G.coins.length-1;i>=0;i--){const c=G.coins[i];if(c.lane===lane&&Math.abs(c.m.position.z)<.5&&G.y<1.4){G.sc.remove(c.m);G.coins.splice(i,1);G.berries++;sfx('coin')}}
   G.obs=G.obs.filter(o=>{if(o.z>8){G.sc.remove(o.g);return false}return true});G.coins=G.coins.filter(c=>{if(c.m.position.z>8){G.sc.remove(c.m);return false}return true});
-  const s=runPts(G);$('runS').textContent=s.toLocaleString();$('runC').textContent='🫐 '+G.berries}
+  const s=runPts(G);$('runS').textContent=s.toLocaleString();$('runC').textContent='◆ '+G.berries}
  else if(G.state==='over'){G.dead+=dt}
  // pose: run, tuck while jumping, flat while sliding, tumble when crashed
  const g=k.g;g.position.set(G.x,G.y,0);
@@ -4660,7 +4673,7 @@ function runStep(G,dt){const k=G.kit;
 const runPts=G=>Math.floor(G.dist)+G.berries*10;
 function runCrash(G){G.state='over';G.dead=0;sfx('bite');buzz&&buzz(60);G.kit.set('idle');const s=runPts(G),prev=((S.arcTop&&S.arcTop.runner)||[])[0];arcScore('runner',s);
  const top=(S.arcTop.runner||[]),rec=!prev||s>prev.s;
- setTimeout(()=>{if(ARC!==G)return;runMsg(`<b>${rec&&s>0?'New high score!':'Ouch!'}</b><span class="runBig">${s.toLocaleString()}</span><span>${Math.floor(G.dist)} m · 🫐 ${G.berries}</span>
+ setTimeout(()=>{if(ARC!==G)return;runMsg(`<b>${rec&&s>0?'New high score!':'Ouch!'}</b><span class="runBig">${s.toLocaleString()}</span><span>${Math.floor(G.dist)} m · ◆ ${G.berries}</span>
   <ol class="runTop">${top.map(t=>`<li><span>${esc(t.n)}</span><b>${t.s.toLocaleString()}</b></li>`).join('')}</ol>
   <div class="runBtns"><button class="b" onclick="runGo()">Run again</button><button class="b alt" onclick="runQuit()">Arcade menu</button></div>`)},700)}
 function runStop(){const G=ARC;if(!G)return;cancelAnimationFrame(G.raf);removeEventListener('resize',G.fit);removeEventListener('keydown',G.key);try{G.R.dispose();G.R.forceContextLoss&&G.R.forceContextLoss()}catch(e){}ARC=null}
