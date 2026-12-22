@@ -3932,7 +3932,7 @@ LABPLANS.l5={n:'Glacier',W:12,D:16,FH:2.8,door:[-1.6,-.4],autoStairs:1,stairs:{x
   h.desk(3.3,-2.55,0);h.chair(3.3,-1.95,PI);h.shelf(5.65,-1.8,-PI/2,1.2);h.potted(1.0,-2.6,.45);
   h.rug(2.6,1.2,1.6,2.4,'#7a8fb0');h.armchair(1.2,1.2,PI/2,h.cush);h.potted(1.0,-.2,.45);
   h.tv(2.4,7.6,PI);h.sofa(2.4,4.6,0,h.M('#e8a04a'));h.table(2.4,5.9,1.0,.6);h.rug(2.4,5.9,2.6,1.6,'#c9dff0');h.armchair(5.2,6.0,-PI/2,h.M('#7a8fb0'));h.shelf(-.85,6.8,PI/2,1.2);h.potted(5.6,7.6,.5)}};
-LAYOUTS[4]=['l1','l2','l3'];   // used only until the town's own Level 4 designs load (see peLayouts)
+LAYOUTS[4]=['l1','l2','l3'];   // replaced in plans4.js
 
 
 
@@ -4096,7 +4096,8 @@ function peToLab(d){d=peNorm(d);const up=d.rooms.some(r=>r.l===1),ST=up&&d.stair
  return{n:d.n,W:d.W,D:d.D,FH:2.8,door:d.door,autoStairs:1,stairs:ST,mine:1,rooms:d.rooms.map(r=>({n:r.n,l:r.l,x0:r.x0,x1:r.x1,z0:r.z0,z1:r.z1,floor:r.floor||'wood'})),walls,
   furnish(LV,S2,FH,h){for(const l of[0,1]){h.setCur(l);for(const it of d.fur)if(it.l===l)pePut(h,it)}}}}
 /* designs promoted to a house level's official floor plans (plan.lvl, plan.slot) */
-function peLayouts(lv){const ids=Object.keys(S.plans||{}).filter(id=>S.plans[id].lvl===lv&&LABPLANS['u_'+id]).sort((a,b)=>(S.plans[a].slot|0)-(S.plans[b].slot|0));return ids.length?ids.map(id=>'u_'+id):null}
+function peLayouts(lv){const base=LAYOUTS[lv]||[];if(!base.some(x=>!x))return null;const bySlot={};for(const id in S.plans||{}){const p=S.plans[id];if(p.lvl===lv&&LABPLANS['u_'+id])bySlot[p.slot|0]='u_'+id}
+ const out=base.map((x,i)=>x||bySlot[i+1]||null);return out.some(Boolean)?out:null}
 /* one time: the designs named House 1, 2 and 3 become the Level 4 floor plans, renamed to match the others */
 const PE_L4NAMES={1:'Cascade',2:'Evergreen',3:'Summit'};
 function pePromoteL4(){const P=S.plans||{};if(Object.values(P).some(p=>p.lvl===4))return;let ch=0;
@@ -4275,6 +4276,13 @@ function peDoorTap(p){const d=PE.d,l=PE.lv,tol=Math.max(.45,14/PE.v.s);
  let best=null;for(const s of peSegs(d)){if(s.l!==l)continue;const dist=s.hor?Math.abs(p.z-s.c):Math.abs(p.x-s.c),a=s.hor?p.x:p.z;if(dist<tol&&a>s.a0+.4&&a<s.a1-.4&&(!best||dist<best.dist))best={s,dist,a}}
  if(!best)return toast('Tap on a wall between two rooms.');const s=best.s,w=1.2,a=Math.max(s.a0+w/2+.05,Math.min(s.a1-w/2-.05,peSn(best.a,.25)));if(s.a1-s.a0<w+.1)return toast('That wall is too short for a door.');
  d.doors.push({l,hor:s.hor?1:0,c:s.c,a,w});PE.dirty=true}
+
+/* ================= Built-in floor plans designed by the players in the floor plan editor ================= */
+const PE_BUILT={
+ k1:{"D":10,"W":14,"door":[-0.6,0.6],"doors":[{"a":2.25,"c":-4,"hor":0,"l":0,"w":1.2},{"a":6.35,"c":0,"hor":1,"l":0,"w":1.2},{"a":-1,"c":-4,"hor":0,"l":0,"w":1.2},{"a":4.25,"c":-1,"hor":0,"l":1,"w":1.2},{"a":-4.35,"c":-1,"hor":0,"l":1,"w":1.2},{"a":-3.25,"c":-1,"hor":0,"l":1,"w":1.2},{"a":6.25,"c":-1,"hor":1,"l":1,"w":1.2}],"fur":[{"l":0,"r":2,"t":"tv","x":1.5,"z":4.65},{"c":"#7ea6c9","l":0,"r":0,"t":"sofa","x":1.5,"z":1.4},{"l":0,"r":2,"t":"ctable","x":1.5,"z":2.9},{"c":"#e8d6b0","l":0,"r":2,"t":"rug","x":1.5,"z":2.9},{"c":"#7a8fb0","l":0,"r":1,"t":"armchair","x":3.4,"z":2.9},{"l":0,"r":2,"t":"plant","x":6.6,"z":4.6},{"l":0,"r":2,"t":"plant","x":-3.6,"z":4.6},{"l":0,"r":0,"t":"shelf","x":-2.45,"z":-4.7},{"l":0,"r":0,"t":"shelf","x":-1.05,"z":-4.7},{"c":"#7ea6c9","l":0,"r":3,"t":"armchair","x":-2.75,"z":-2.2},{"c":"#7ea6c9","l":0,"r":1,"t":"armchair","x":-0.75,"z":-2.2},{"l":0,"r":0,"t":"ctable","x":-1.75,"z":-2.2},{"c":"#c9dff0","l":0,"r":0,"t":"rug","x":-1.75,"z":-2.2},{"l":0,"r":0,"t":"plant","x":0.1,"z":-0.4},{"l":0,"r":0,"t":"fridge","x":1,"z":-4.54},{"l":0,"r":0,"t":"counter","x":2.6,"z":-4.57},{"l":0,"r":0,"t":"counter","x":5,"z":-4.57},{"l":0,"r":0,"t":"counter","x":3.75,"z":-2.1},{"l":1,"r":2,"t":"tv","x":-4,"z":0.15},{"c":"#e8a04a","l":1,"r":0,"t":"sofa","x":-4,"z":-3.1},{"l":1,"r":2,"t":"ctable","x":-4,"z":-1.6},{"c":"#e8d6b0","l":1,"r":2,"t":"rug","x":-4,"z":-1.6},{"c":"#7a8fb0","l":1,"r":1,"t":"armchair","x":-2.1,"z":-1.6},{"l":1,"r":2,"t":"plant","x":-1.4,"z":0.1},{"l":1,"r":0,"t":"fireplace","x":3,"z":-4.58},{"c":"#7ea6c9","l":1,"r":2,"t":"sofa","x":3,"z":-1.6},{"l":1,"r":0,"t":"ctable","x":3,"z":-3},{"c":"#e8d6b0","l":1,"r":0,"t":"rug","x":3,"z":-3},{"c":"#c9a36a","l":1,"r":3,"t":"armchair","x":1.1,"z":-3},{"c":"#c9a36a","l":1,"r":1,"t":"armchair","x":4.9,"z":-3},{"l":1,"r":0,"t":"plant","x":6.6,"z":-4.6},{"l":1,"r":1,"t":"shelf","x":6.7,"z":-3},{"c":"#5f7fb3","l":1,"r":0,"t":"bed","x":3,"z":0.15},{"l":1,"r":0,"t":"nightstand","x":1.65,"z":-0.67},{"l":1,"r":0,"t":"nightstand","x":4.35,"z":-0.67},{"l":1,"r":2,"t":"dresser","x":3,"z":4.62},{"c":"#e8d6b0","l":1,"r":0,"t":"rug","x":3,"z":1.9},{"l":1,"r":3,"t":"wardrobe","x":-0.6,"z":2.72},{"l":1,"r":0,"t":"plant","x":6.6,"z":4.6},{"l":1,"r":0,"t":"desk","x":-4,"z":0.9},{"l":1,"r":2,"t":"chair","x":-4,"z":1.5},{"l":1,"r":1,"t":"shelf","x":-1.3,"z":2.75},{"c":"#7a8fb0","l":1,"r":2,"t":"armchair","x":-6.4,"z":4.4},{"c":"#c9dff0","l":1,"r":0,"t":"rug","x":-4,"z":3.05}],"n":"Cascade","rooms":[{"floor":"wood","l":0,"n":"Living Room","type":"Living Room","x0":-4,"x1":7,"z0":0,"z1":5},{"floor":"wood","l":0,"n":"Stair Hall","type":"Hall","x0":-7,"x1":-4,"z0":-5,"z1":5},{"floor":"wood2","l":0,"n":"Library","type":"Library","x0":-4,"x1":0.5,"z0":-5,"z1":0},{"floor":"tile","l":0,"n":"Kitchen","type":"Kitchen","x0":0.5,"x1":7,"z0":-5,"z1":0},{"floor":"wood2","l":1,"n":"Loft","type":"Loft","x0":-7,"x1":-1,"z0":-5,"z1":0.5},{"floor":"wood2","l":1,"n":"Great Room","type":"Great Room","x0":-1,"x1":7,"z0":-5,"z1":-1},{"floor":"carpet3","l":1,"n":"Bedroom 1","type":"Bedroom","x0":-1,"x1":7,"z0":-1,"z1":5},{"floor":"wood","l":1,"n":"Office","type":"Office","x0":-7,"x1":-1,"z0":0.5,"z1":5}],"stairs":{"open":"x1","x0":-7,"x1":-6,"zb":-4,"zt":-0.5}},   // Cascade (Level 4, slot 1)
+};
+for(const id in PE_BUILT)LABPLANS[id]=peToLab(PE_BUILT[id]);
+LAYOUTS[4]=['k1',null,null];   // empty slots fall back to the town's promoted designs (peLayouts)
 
 /* ================= Re-furnish: lay out the furniture you own in another floor plan =================
    Each old room's set (living, left/right bedrooms, upstairs) moves to the matching new room. Within a room the big pieces go first
