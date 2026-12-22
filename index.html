@@ -214,7 +214,7 @@ body.arcOn #arc{display:block}
 .runScore small{color:#f2c14e}
 
 .brkWrap{background:radial-gradient(circle at 50% 40%,#231a52,#0b0b1a)}
-#brkCv{position:absolute;left:50%;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;border:3px solid #0b0b1a;box-shadow:5px 5px 0 #000;touch-action:none}
+#brkCv,#spcCv{position:absolute;left:50%;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;border:3px solid #0b0b1a;box-shadow:5px 5px 0 #000;touch-action:none}
 .brkWrap .runScore{flex-direction:column;align-items:flex-start;gap:2px}.brkWrap .runScore small{font-size:13px}#brkL{color:#e8494f!important;letter-spacing:.1em}
 @media (orientation:portrait){.brkWrap .runScore{flex-direction:row;align-items:baseline;gap:10px}}
 
@@ -4562,7 +4562,7 @@ function peMineFurnish(L,P,H){const plan=rfPlan(P,S.house||[]);L.mineBag=plan.ba
    First game: Trail Dash, a three-lane endless runner. Auto-run; left/right switch lanes, jump over low obstacles,
    slide under high ones. Built for landscape phones; keyboard works too (arrows / WASD / space). */
 var ARC_ON=false,ARC=null;
-const ARC_GAMES=[{id:'runner',n:'Castle Dash',d:'Run, jump and slide across the castle bridge.',ic:'🏰',f:'startRunner'},{id:'brick',n:'Brick Bash',d:'Bounce the ball and smash every brick.',ic:'🧱',f:'startBrick'},{id:'snake',n:'Caterpillar',ic:'🐛'},{id:'flap',n:'Flutter',ic:'🐦'},{id:'stack',n:'Stacker',ic:'🧊'}];
+const ARC_GAMES=[{id:'runner',n:'Castle Dash',d:'Run, jump and slide across the castle bridge.',ic:'🏰',f:'startRunner'},{id:'brick',n:'Brick Bash',d:'Bounce the ball and smash every brick.',ic:'🧱',f:'startBrick'},{id:'space',n:'Star Blaster',d:'Blast the alien fleet before it swoops down on you.',ic:'🚀',f:'startSpace'}];
 function arcNear(){const L=typeof LAB!=='undefined'&&LAB;if(!L||!L.ARC)return false;return L.ARC.some(a=>a.l===L.lv&&Math.hypot(me.x-a.x,me.z-a.z)<1.35)}
 function arcEl(){let el=$('arc');if(!el){el=document.createElement('div');el.id='arc';document.body.appendChild(el);el.onkeydown=e=>e.stopPropagation()}return el}
 function openArcade(){closeModal();ARC_ON=true;document.body.classList.add('arcOn');const el=arcEl();sfx('pop');
@@ -4801,6 +4801,113 @@ function brkDraw(G){const c=G.cx,W=BRK_W,H=BRK_H;c.save();if(G.shake>0)c.transla
 const BRK_FONT={W:'101101111111101',M:'101111111101101',S:'111100111001111','+':'000010111010000',T:'111010010010010',A:'111101111101101',P:'111101111100100',O:'111101101101111',L:'100100100100111',U:'101101101101111',N:'111101101101101',C:'111100100100111',H:'101101111101101',' ':'000000000000000'};
 function brkGlyph(c,ch,x,y){const g=BRK_FONT[ch];if(!g)return;c.fillStyle='#0e0b22';for(let i=0;i<15;i++)if(g[i]==='1')c.fillRect(x+i%3,y+Math.floor(i/3),1,1)}
 function brkText(c,s,cx,y){const w=s.length*4-1;let x=Math.round(cx-w/2);for(const ch of s){const g=BRK_FONT[ch];if(g){for(let i=0;i<15;i++)if(g[i]==='1'){c.fillStyle='#000';c.fillRect(x+i%3+1,y+Math.floor(i/3)+1,1,1);c.fillStyle='#ffe27a';c.fillRect(x+i%3,y+Math.floor(i/3),1,1)}}x+=4}}
+
+// ===== Star Blaster: classic formation space shooter (Galaga-style), drawn as real low-res pixels =====
+const SPC_W=168,SPC_H=208,SPC_PY=190;
+// sprites: one char per pixel, '.' clear; two frames for the aliens so their wings flap
+const SPC_PAL={w:'#ffffff',b:'#4aa8e8',r:'#e8494f',y:'#f2c14e',o:'#f28c38',g:'#5cc46a',p:'#9a7bf0',c:'#5ad6c8',k:'#2a2460',m:'#e86cc4'};
+const SPC_SPR={
+ ship:['.....w.....','.....w.....','....wbw....','....www....','.r..www..r.','.w.wwwww.w.','wwwwwrwwwww','ww.wwwww.ww','w...r.r...w'],
+ bee:[['...y.y...','....y....','.bbyyybb.','b.yyyyy.b','b.ybyby.b','..yyyyy..','..y...y..'],['...y.y...','....y....','..byyyb..','.byyyyyb.','b.ybyby.b','b.yyyyy.b','...y.y...']],
+ fly:[['..r...r..','...r.r...','.wrrrrrw.','wwrwrwrww','w.rrrrr.w','..r.r.r..','.r.....r.'],['..r...r..','...r.r...','w.rrrrr.w','wwrwrwrww','.wrrrrrw.','..r.r.r..','..r...r..']],
+ boss:[['...ggg...','..gyggyg.','.ggggggg.','pgpgggpgp','pp.ggg.pp','p..g.g..p','...g.g...'],['...ggg...','..gyggyg.','.ggggggg.','.pgggggp.','ppggggg pp'.replace(' ',''),'p.g...g.p','..g...g..']],
+ boss2:[['...mmm...','..mymmym.','.mmmmmmm.','pmpmmmpmp','pp.mmm.pp','p..m.m..p','...m.m...'],['...mmm...','..mymmym.','.mmmmmmm.','.pmmmmmp.','ppmmmmmpp','p.m...m.p','..m...m..']],
+};
+function spcSprite(c,rows,x,y){for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<r.length;i++){const ch=r[i];if(ch!=='.'){c.fillStyle=SPC_PAL[ch];c.fillRect(x+i,y+j,1,1)}}}}
+
+function startSpace(){runStop();const el=arcEl();
+ el.innerHTML=`<div id="runWrap" class="brkWrap"><canvas id="spcCv" width="${SPC_W}" height="${SPC_H}"></canvas>
+  <div class="runHud"><div class="runScore"><b id="spcS">0</b><small id="spcL">♥♥♥</small><small id="spcWv">WAVE 1</small></div><button class="arcX" onclick="runQuit()">✕</button></div>
+  <div id="runMsg"></div></div>`;
+ const cv=$('spcCv'),cx=cv.getContext('2d'),wrap=$('runWrap');cx.imageSmoothingEnabled=false;
+ const stars=[];for(let i=0;i<46;i++)stars.push({x:Math.random()*SPC_W,y:Math.random()*SPC_H,s:i%3});
+ const G=ARC={game:'space',cv,cx,state:'ready',score:0,lives:3,wave:0,x:SPC_W/2,shots:[],eshots:[],foes:[],parts:[],caps:[],stars,t:0,fireT:0,dblT:0,inv:0,dead:0,diveT:2,raf:0,last:0,shake:0};
+ const fit=()=>{const w=wrap.clientWidth||innerWidth,h=wrap.clientHeight||innerHeight,land=w>h;
+  const s=Math.min((w-(land?0:16))/SPC_W,(h-(land?16:96))/SPC_H);cv.style.width=Math.floor(SPC_W*s)+'px';cv.style.height=Math.floor(SPC_H*s)+'px';G.scale=s;
+  cv.style.top=(land?Math.floor((h-SPC_H*s)/2):Math.max(60,Math.floor((h-SPC_H*s)/2)))+'px'};fit();G.fit=fit;addEventListener('resize',fit);
+ // drag anywhere to steer (relative, so your finger never covers the ship); the ship fires on its own
+ let pid=null,lx=0;
+ wrap.onpointerdown=e=>{if(e.target.closest('button'))return;e.preventDefault();pid=e.pointerId;lx=e.clientX};
+ wrap.onpointermove=e=>{if(e.pointerId!==pid)return;const dx=e.clientX-lx;lx=e.clientX;G.x=Math.max(8,Math.min(SPC_W-8,G.x+dx/G.scale*1.5))};
+ wrap.onpointerup=wrap.onpointercancel=e=>{if(e.pointerId===pid)pid=null};
+ G.keys={};G.key=e=>{const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A'||k==='ArrowRight'||k==='d'||k==='D'){e.preventDefault();G.keys[k.toLowerCase().replace('arrow','')]=e.type==='keydown'}
+  else if((k===' '||k==='Enter')&&e.type==='keydown'&&(G.state==='ready'||G.state==='over')){e.preventDefault();spcGo()}};
+ addEventListener('keydown',G.key);addEventListener('keyup',G.key);
+ runMsg(`<b>Star Blaster</b><span>Drag anywhere to fly · your ship fires on its own · watch out for divers!</span><button class="b" onclick="spcGo()">Launch!</button>`);
+ G.last=performance.now();const tick=now=>{if(ARC!==G)return;G.raf=requestAnimationFrame(tick);const dt=Math.min(.033,(now-G.last)/1000);G.last=now;spcStep(G,dt);spcDraw(G)};G.raf=requestAnimationFrame(tick);spcDraw(G)}
+
+function spcGo(){const G=ARC;if(!G||G.game!=='space')return;Object.assign(G,{score:0,lives:3,wave:0,state:'play',shots:[],eshots:[],parts:[],caps:[],x:SPC_W/2,inv:1.5,dead:0,dblT:0});spcWave(G,0);spcHud(G);runMsg('');sfx('pop')}
+function spcHud(G){const s=$('spcS'),l=$('spcL'),w=$('spcWv');if(s)s.textContent=G.score.toLocaleString();if(l)l.textContent='♥'.repeat(Math.max(0,G.lives))||'—';if(w)w.textContent='WAVE '+(G.wave+1)}
+// formation: bosses on top, then butterflies, then bees; each alien flies in along a curve to its slot
+function spcWave(G,n){G.wave=n;G.foes=[];const rows=[['boss',4],['fly',8],['fly',8],['bee',10],['bee',10]];
+ rows.forEach(([k,cnt],r)=>{for(let i=0;i<cnt;i++){const sx=SPC_W/2+(i-(cnt-1)/2)*(k==='bee'?13:k==='fly'?15:18),sy=26+r*13,side=i<cnt/2?-1:1,d=r*.35+(i%(cnt/2))*.07;
+  G.foes.push({k,hp:k==='boss'?2:1,sx,sy,x:side<0?-12:SPC_W+12,y:SPC_H*.55,st:'in',t:-d,side,fx:0,fy:0,cool:1+Math.random()*3})}});
+ G.diveT=2.5;spcHud(G)}
+function spcSlot(G,f){return{x:f.sx+Math.sin(G.t*.9)*8,y:f.sy+Math.sin(G.t*1.7+f.sx*.05)*1.2}}
+
+function spcStep(G,dt){G.t+=dt;if(G.shake>0)G.shake-=dt;
+ for(const s of G.stars){s.y+=(12+s.s*14)*dt;if(s.y>SPC_H){s.y-=SPC_H;s.x=Math.random()*SPC_W}}
+ for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}G.parts=G.parts.filter(p=>p.l>0);
+ if(G.state!=='play')return;
+ const lvl=Math.min(G.wave,8);
+ // ship
+ if(!G.dead){const kd=(G.keys.left||G.keys.a?-1:0)+(G.keys.right||G.keys.d?1:0);if(kd)G.x=Math.max(8,Math.min(SPC_W-8,G.x+kd*120*dt));
+  if(G.inv>0)G.inv-=dt;if(G.dblT>0)G.dblT-=dt;
+  if((G.fireT-=dt)<=0&&G.shots.length<(G.dblT>0?6:3)){G.fireT=.3;if(G.dblT>0)G.shots.push({x:G.x-4,y:SPC_PY-2},{x:G.x+4,y:SPC_PY-2});else G.shots.push({x:G.x,y:SPC_PY-4});brkBeep(880,.03,'square')}}
+ else if((G.dead-=dt)<=0){G.dead=0;if(G.lives<=0)return spcOver(G);G.x=SPC_W/2;G.inv=2;G.eshots=[];for(const f of G.foes)if(f.st==='dive'){f.st='back';f.y=-10}}
+ for(const s of G.shots)s.y-=230*dt;G.shots=G.shots.filter(s=>s.y>-4);
+ for(const s of G.eshots){s.x+=s.vx*dt;s.y+=s.vy*dt}G.eshots=G.eshots.filter(s=>s.y<SPC_H+4);
+ // aliens
+ let inForm=0;
+ for(const f of G.foes){f.t+=dt;const slot=spcSlot(G,f);
+  if(f.st==='in'){if(f.t<0)continue;const u=Math.min(1,f.t/1.6),sx0=f.side<0?-12:SPC_W+12,cx=SPC_W/2-f.side*30,cy=SPC_H*.75;
+   // quadratic curve: enter from the side, loop low, rise into the slot
+   const a=(1-u)*(1-u),b=2*(1-u)*u,c=u*u;f.x=a*sx0+b*cx+c*slot.x;f.y=a*(SPC_H*.45)+b*cy+c*slot.y;if(u>=1){f.st='form'}}
+  else if(f.st==='form'){f.x=slot.x;f.y=slot.y;inForm++;
+   if((f.cool-=dt)<=0){f.cool=4+Math.random()*6-lvl*.3;if(Math.random()<.18+lvl*.03&&!G.dead)spcEShot(G,f)}}
+  else if(f.st==='dive'){f.dt+=dt;const sp=62+lvl*6;f.y+=sp*dt;
+   // swoop: curve toward the ship, weaving side to side
+   f.x+=(Math.sin(f.dt*3.2)*f.side*55+(G.x-f.x)*.9)*dt;f.x=Math.max(4,Math.min(SPC_W-4,f.x));
+   if(f.shotsLeft>0&&f.y>40&&f.y<SPC_PY-40&&(f.sc-=dt)<=0){f.shotsLeft--;f.sc=.45;spcEShot(G,f)}
+   if(f.y>SPC_H+10){f.st='back';f.y=-10;f.x=slot.x}}
+  else if(f.st==='back'){f.x+=(slot.x-f.x)*Math.min(1,dt*3);f.y+=(slot.y-f.y)*Math.min(1,dt*2.4);if(Math.abs(f.y-slot.y)<1&&Math.abs(f.x-slot.x)<1)f.st='form'}}
+ // send divers (more at a time on later waves)
+ if((G.diveT-=dt)<=0&&!G.dead){G.diveT=Math.max(.9,2.6-lvl*.2);const pool=G.foes.filter(f=>f.st==='form');const n=Math.min(pool.length,1+(Math.random()<.25+lvl*.06?1:0));
+  for(let i=0;i<n;i++){const f=pool.splice(Math.floor(Math.random()*pool.length),1)[0];Object.assign(f,{st:'dive',dt:0,side:f.x<G.x?1:-1,shotsLeft:1+(lvl>2?1:0)+(f.k==='boss'?1:0),sc:.3});brkBeep(300,.12,'sawtooth')}}
+ // hits on aliens
+ for(const s of G.shots)for(const f of G.foes){if(f.dead||f.t<0)continue;if(Math.abs(s.x-f.x)<5&&Math.abs(s.y-f.y)<4.5){s.y=-99;f.hp--;
+   if(f.hp>0){brkBeep(500,.05);f.hurt=1}else{f.dead=1;const base={bee:50,fly:80,boss:150}[f.k],dive=f.st==='dive'?2:1;G.score+=base*dive;spcBoom(G,f.x,f.y,f.k==='bee'?'#f2c14e':f.k==='fly'?'#e8494f':'#5cc46a');brkBeep(160+Math.random()*120,.12,'square');
+    if(f.st==='dive'&&Math.random()<.22)G.caps.push({x:f.x,y:f.y})}break}}
+ G.foes=G.foes.filter(f=>!f.dead);G.shots=G.shots.filter(s=>s.y>-4);spcHud(G);
+ // power-up capsule: double shot for 10s
+ for(const c of G.caps){c.y+=40*dt;if(!G.dead&&Math.abs(c.x-G.x)<8&&Math.abs(c.y-SPC_PY)<6){c.got=1;G.dblT=10;G.score+=100;sfx('coin')}}G.caps=G.caps.filter(c=>!c.got&&c.y<SPC_H+6);
+ // hits on the ship
+ if(!G.dead&&G.inv<=0){let hit=G.eshots.find(s=>Math.abs(s.x-G.x)<4.5&&s.y>SPC_PY-3&&s.y<SPC_PY+8);
+  const ram=G.foes.find(f=>(f.st==='dive')&&Math.abs(f.x-G.x)<8&&Math.abs(f.y-(SPC_PY+4))<7);
+  if(ram){ram.dead=1;G.foes=G.foes.filter(f=>!f.dead);spcBoom(G,ram.x,ram.y,'#f2c14e')}
+  if(hit||ram){if(hit)hit.y=SPC_H+99;spcDie(G)}}
+ if(!G.foes.length){G.state='wait';const bonus=1000+G.wave*500;G.score+=bonus;spcHud(G);sfx('yay');
+  runMsg(`<b>Wave ${G.wave+1} clear!</b><span>+${bonus.toLocaleString()} bonus</span>`);setTimeout(()=>{if(ARC!==G)return;runMsg('');G.state='play';G.eshots=[];spcWave(G,G.wave+1)},1500)}}
+function spcEShot(G,f){const dx=G.x-f.x,dy=SPC_PY-f.y,l=Math.hypot(dx,dy)||1,v=78+Math.min(G.wave,8)*6;G.eshots.push({x:f.x,y:f.y+4,vx:dx/l*v*.35,vy:Math.max(.7,dy/l)*v})}
+function spcBoom(G,x,y,col){for(let i=0;i<12;i++){const a=Math.random()*6.28,s=20+Math.random()*50;G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.35+Math.random()*.3,c:i%3?col:'#ffffff'})}}
+function spcDie(G){G.lives--;G.dead=1.6;G.shake=.4;G.dblT=0;spcHud(G);spcBoom(G,G.x,SPC_PY+4,'#4aa8e8');spcBoom(G,G.x,SPC_PY+4,'#ffffff');sfx('no');buzz&&buzz(90)}
+function spcOver(G){G.state='over';const s=G.score,prev=((S.arcTop&&S.arcTop.space)||[])[0];arcScore('space',s);const top=S.arcTop.space||[],rec=!prev||s>prev.s;
+ setTimeout(()=>{if(ARC!==G)return;runMsg(`<b>${rec&&s>0?'New high score!':'Game over'}</b><span class="runBig">${s.toLocaleString()}</span><span>Reached wave ${G.wave+1}</span>
+  <ol class="runTop">${top.map(t=>`<li><span>${esc(t.n)}</span><b>${t.s.toLocaleString()}</b></li>`).join('')}</ol>
+  <div class="runBtns"><button class="b" onclick="spcGo()">Play again</button><button class="b alt" onclick="runQuit()">Arcade menu</button></div>`)},400)}
+
+function spcDraw(G){const c=G.cx,W=SPC_W,H=SPC_H;c.save();if(G.shake>0)c.translate(Math.round((Math.random()-.5)*3),Math.round((Math.random()-.5)*3));
+ c.fillStyle='#07061a';c.fillRect(-4,-4,W+8,H+8);
+ for(const s of G.stars){c.fillStyle=['#3a3470','#7a72c0','#e8e4ff'][s.s];c.fillRect(Math.round(s.x),Math.round(s.y),1,s.s===2?2:1)}
+ const fr=Math.floor(G.t*3)%2;
+ for(const f of G.foes){if(f.t<0&&f.st==='in')continue;const spr=SPC_SPR[f.k==='boss'&&f.hp<2?'boss2':f.k][f.st==='form'?fr:1];spcSprite(c,spr,Math.round(f.x)-4,Math.round(f.y)-3)}
+ for(const s of G.shots){c.fillStyle='#ffffff';c.fillRect(Math.round(s.x),Math.round(s.y),1,4);c.fillStyle='#5ad6c8';c.fillRect(Math.round(s.x),Math.round(s.y)+3,1,2)}
+ for(const s of G.eshots){const x=Math.round(s.x),y=Math.round(s.y);c.fillStyle=(Math.floor(G.t*12)%2)?'#e8494f':'#f2c14e';c.fillRect(x,y,1,3);c.fillRect(x-1,y+1,3,1)}
+ for(const k of G.caps){const x=Math.round(k.x),y=Math.round(k.y);c.fillStyle='#9a7bf0';c.fillRect(x-5,y-3,11,6);c.fillStyle='rgba(255,255,255,.5)';c.fillRect(x-5,y-3,11,1);c.fillStyle='#0e0b22';c.fillRect(x-2,y-1,1,3);c.fillRect(x+2,y-1,1,3)}
+ if(G.state!=='ready'&&!G.dead&&!(G.inv>0&&Math.floor(G.t*12)%2)){spcSprite(c,SPC_SPR.ship,Math.round(G.x)-5,SPC_PY);if(Math.floor(G.t*16)%2){c.fillStyle='#f28c38';c.fillRect(Math.round(G.x)-1,SPC_PY+9,3,2)}}
+ for(const p of G.parts){c.fillStyle=p.c;c.fillRect(Math.round(p.x),Math.round(p.y),1,1)}
+ if(G.dblT>0){c.fillStyle='#9a7bf0';c.fillRect(4,H-3,Math.ceil(40*G.dblT/10),2)}
+ c.restore()}
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
