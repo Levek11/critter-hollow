@@ -3849,8 +3849,8 @@ function labTick(dt){const L=LAB;if(!L)return;
   if(s.lintel)s.m.visible=h>.5;else{s.h+=(h-s.h)*Math.min(1,dt*8);s.m.scale.y=s.h;s.m.position.y=s.h/2}}
  for(const w of L.WINS)w.visible=!w.userData.seg||w.userData.seg.h>1.9;
  for(const r of L.ROOMS){const tgt=r===L.cur?1:.35;for(const m of r.mats){m.color.r+=(tgt-m.color.r)*Math.min(1,dt*6);m.color.g=m.color.b=m.color.r}}}
-function labCam(dt){const L=LAB,r=L&&L.cur;if(!r)return;const P=innerWidth<innerHeight,by=(me.y>L.FH*.5?1:0)*L.FH,w=r.x1-r.x0,d=r.z1-r.z0,sz=Math.max(w*(P?1.25:.65),d)*1.05+3,
-  tT=_lb1.set(r.cx,by,r.cz+.4),tP=_lb2.set(r.cx,by+sz*.95,r.cz+sz*.95);if(!L.camOk){L.camT.copy(tT);L.camP.copy(tP);L.camOk=true}else{L.camT.lerp(tT,Math.min(1,dt*2));L.camP.lerp(tP,Math.min(1,dt*2))}camT.copy(L.camT);camP.copy(L.camP)}
+function labCam(dt){const L=LAB,r=L&&L.cur;if(!r)return;const P=innerWidth<innerHeight,by=(me.y>L.FH*.5?1:0)*L.FH,w=r.x1-r.x0,d=r.z1-r.z0,sz=Math.max(w*(P?1.25:.65),d)*1.05+(P?3:1.9),fz=r.cz+(P?.4:-.35),
+  tT=_lb1.set(r.cx,by,fz),tP=_lb2.set(r.cx,by+sz*.95,fz+sz*.95);if(!L.camOk){L.camT.copy(tT);L.camP.copy(tP);L.camOk=true}else{L.camT.lerp(tT,Math.min(1,dt*2));L.camP.lerp(tP,Math.min(1,dt*2))}camT.copy(L.camT);camP.copy(L.camP)}
 var _lb1=new THREE.Vector3(),_lb2=new THREE.Vector3();
 function labEnter(id){closeModal();fade('Test layout',()=>{if(LAB){scene.remove(LAB.g)}LAB=labBuild(id);scene.add(LAB.g);loc='lab';me.x=LAB.DX;me.z=LAB.HD-1;me.y=0;me.rot=Math.PI;LAB.lv=0;applyLoc();
   let t=$('labRoom');if(!t){t=document.createElement('div');t.id='labRoom';document.body.appendChild(t)}let b=$('labExit');if(!b){b=document.createElement('button');b.id='labExit';b.textContent='Leave test house';b.onclick=()=>labExit();document.body.appendChild(b)}document.body.classList.add('inlab')})}
