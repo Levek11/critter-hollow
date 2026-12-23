@@ -355,6 +355,49 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
+   ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
+   ch_slot<n>_room  that file's town code
+   sessionStorage chGo  = the file just picked (consumed on the next load); chSlot = the file being played */
+(function(){var K='critterHollow_v1',ls=window.localStorage,ss=window.sessionStorage;if(!ls||!ss)return;
+ var g=function(k){try{return ls.getItem(k)}catch(e){return null}},put=function(k,v){try{ls.setItem(k,v)}catch(e){}},del=function(k){try{ls.removeItem(k)}catch(e){}};
+ // first run with save files: the current game becomes File 1
+ if(!g('ch_slots')){var cur=g(K);if(cur){put('ch_slot1',cur);put('ch_slot1_room',g('ch_room')||'')}put('ch_slots','1')}
+ if(/[?&]t=/.test(location.search))return;   // automated tests skip the file screen
+ var go=null;try{go=ss.getItem('chGo');ss.removeItem('chGo')}catch(e){}
+ if(go){try{ss.setItem('chSlot',go)}catch(e){}
+  // keep the file's copy in step with every save and with its town code
+  var _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===ls){if(k===K)_set.call(this,'ch_slot'+go,v);else if(k==='ch_room')_set.call(this,'ch_slot'+go+'_room',v)}};
+  var _rm=Storage.prototype.removeItem;Storage.prototype.removeItem=function(k){_rm.call(this,k);if(this===ls&&k===K)_rm.call(this,'ch_slot'+go)};
+  return}
+ window.__CH_HOLD=1;window.__chErr=1;
+ var U=new URLSearchParams(location.search),join=(U.get('room')||'').toUpperCase();if(!/^[A-Z0-9]{4,8}$/.test(join))join='';
+ var info=function(n){var raw=g('ch_slot'+n);if(!raw)return null;try{var S=JSON.parse(raw);if(!S||!S.me)return{bad:1,room:g('ch_slot'+n+'_room')||''};return{name:S.me.name||'Critter',town:S.townName||'',day:(S.day|0)+1,bells:S.bells|0,lv:S.homeLv|0,room:g('ch_slot'+n+'_room')||''}}catch(e){return{bad:1,room:''}}};
+ var HOMES=['Cottage','Bungalow','Villa','Lodge','Mansion'];
+ for(var i=1;i<=3;i++){var f=info(i);if(join&&f&&f.room===join)join=''}
+ var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ function pick(n){var f=info(n),room=f?f.room:join;
+  if(f&&!f.bad)put(K,g('ch_slot'+n));else{del(K);del('ch_slot'+n)}
+  if(room)put('ch_room',room);else del('ch_room');
+  try{ss.setItem('chGo',String(n))}catch(e){}
+  var pid=g('ch_pid');location.href=location.pathname+(room?'?room='+room+(pid?'&me='+pid:''):'')}
+ window.chPick=pick;
+ function draw(){var el=document.getElementById('chTitle');if(!el){el=document.createElement('div');el.id='chTitle';document.body.appendChild(el)}
+  var cards='';for(var n=1;n<=3;n++){var f=info(n);
+   if(f&&!f.bad)cards+='<button class="ctFile" onclick="chPick('+n+')"><span class="ctN">'+n+'</span><span class="ctB"><b>'+esc(f.name)+'</b><small>'+(f.town?esc(f.town)+' · ':'')+'Day '+f.day+' · '+HOMES[Math.min(4,f.lv)]+'</small><small>'+f.bells.toLocaleString()+' bells'+(f.room?' · Town '+esc(f.room):'')+'</small></span></button>';
+   else cards+='<button class="ctFile ctNew" onclick="chPick('+n+')"><span class="ctN">'+n+'</span><span class="ctB"><b>New game</b><small>'+(join?'Move into town '+esc(join):'Start a brand-new town')+'</small></span></button>'}
+  el.innerHTML='<div class="ctIn"><h1>Critter Hollow</h1><p class="ctSub">Choose a file</p>'+(join?'<p class="ctJoin">You were invited to town <b>'+esc(join)+'</b>. Pick a <b>New game</b> file to move in.</p>':'')+cards+'</div>'}
+ var css=document.createElement('style');css.textContent='#chTitle{position:fixed;inset:0;z-index:200;background:linear-gradient(#bfe6f5,#e8f4d8 55%,#a9d48a);display:flex;align-items:center;justify-content:center;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow:auto}'
+  +'#chTitle .ctIn{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}#chTitle h1{margin:0;text-align:center;font-size:40px;color:#4f8a3e;text-shadow:0 3px 0 #fff6e0}#chTitle .ctSub{margin:0 0 6px;text-align:center;font-weight:600;font-size:17px;color:#6a5a44}'
+  +'#chTitle .ctJoin{margin:0 0 4px;background:#fff6e0;border-radius:14px;padding:8px 12px;font-size:14px;text-align:center}'
+  +'#chTitle .ctFile{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;background:#fff6e0;padding:12px 14px;text-align:left;font:inherit;color:inherit;box-shadow:0 4px 0 #d9c49a,0 6px 14px rgba(0,0,0,.12);cursor:pointer}'
+  +'#chTitle .ctFile:active{transform:translateY(2px);box-shadow:0 2px 0 #d9c49a}#chTitle .ctN{flex:none;width:40px;height:40px;border-radius:50%;background:#4f8a3e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}'
+  +'#chTitle .ctNew .ctN{background:#c9b48a}#chTitle .ctB{display:flex;flex-direction:column;gap:1px}#chTitle .ctB b{font-size:20px}#chTitle .ctB small{font-size:13px;color:#7a6a54;font-weight:600}'
+  +'@media (orientation:landscape) and (max-height:500px){#chTitle h1{font-size:30px}#chTitle .ctIn{max-width:640px;display:grid;grid-template-columns:1fr 1fr;gap:8px}#chTitle h1,#chTitle .ctSub,#chTitle .ctJoin{grid-column:1/-1}}';
+ document.head.appendChild(css);
+ if(document.body)draw();else document.addEventListener('DOMContentLoaded',draw);
+})();
+</script>
 <script src="vendor/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script src="characters/kit/fish-kit.js"></script><script src="characters/kit/critter-kit.js"></script>
@@ -378,6 +421,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 <script src="characters/truffle/spec.js"></script><script>ROSTER.truffle=CHARACTER</script>
 <script src="characters/fern/spec.js"></script><script>ROSTER.fern=CHARACTER</script>
 <script>
+if(window.__CH_HOLD)throw new Error('hold');
 {
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -2226,6 +2270,7 @@ function openMenu(armed){openModal('menu',`<h2>Menu</h2><p class="sub">${esc(S.m
  <button class="b big alt" data-a="clothes">My clothes</button>
  <h3>Play together</h3>${Net.on?`<p class="note">Your town code is <b style="font-size:20px;letter-spacing:2px">${esc(Net.code)}</b>. ${Object.keys(Net.partners).length?'Your partner is here!':'Send the link to your partner so they can join your town.'}</p><div class="tabs"><button class="b" data-a="share">Share link</button><button class="b alt" data-a="copylink">Copy link</button></div><label for="jc">Join a different town</label><div class="tabs"><input type="text" id="jc" maxlength="8" placeholder="Town code" style="text-transform:uppercase;margin:0"><button class="b alt" data-a="join">Join</button></div><p class="note">Joining switches this phone to that town. Your critter, bag and skills come with you.</p>`:`<p class="note">${Net.why||'Playing on two phones works once the game is on its own website.'}</p>`}
  <h3>Time (testing)</h3><div class="tabs"><button class="b alt" data-a="tmorning">Morning</button><button class="b alt" data-a="tevening">Evening</button><button class="b alt" data-a="tnight">Night</button></div>
+ <button class="b big" data-a="quitfile">Save &amp; quit to title</button>
  <button class="b big alt" data-a="${armed?'reset2':'reset'}">${armed?'Tap again to erase everything':'Start over'}</button>
  <button class="b big alt" data-a="close">Close</button>`)}
 
@@ -2423,9 +2468,10 @@ const H={
  reset:()=>openMenu(true),
  share:()=>{const u=netLink();if(navigator.share)navigator.share({title:'Critter Hollow',text:`Come live in my town in Critter Hollow! Town code ${Net.code}`,url:u}).catch(()=>{});else H.copylink()},
  copylink:()=>{const u=netLink();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied!'),()=>toast(u))},
- join:()=>{const c=($('jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Town codes are 4 to 8 letters or numbers.');return}if(c===Net.code){toast("You're already in that town.");return}save();try{localStorage.setItem('ch_room',c)}catch(e){}location.href=location.pathname+'?room='+c+'&me='+Net.pid},
+ join:()=>{const c=($('jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Town codes are 4 to 8 letters or numbers.');return}if(c===Net.code){toast("You're already in that town.");return}save();try{localStorage.setItem('ch_room',c);const n=sessionStorage.getItem('chSlot');if(n)sessionStorage.setItem('chGo',n)}catch(e){}location.href=location.pathname+'?room='+c+'&me='+Net.pid},
  tmorning:()=>setTimeOfDay(8),tevening:()=>setTimeOfDay(19.75),tnight:()=>setTimeOfDay(22),
- reset2:()=>{try{if(Net.on&&S.me&&S.me.c)Net.base.child('claims/'+S.me.c).remove()}catch(e){}try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
+ quitfile:()=>{save();try{sessionStorage.removeItem('chSlot')}catch(e){}location.href=location.pathname},
+ reset2:()=>{try{const n=sessionStorage.getItem('chSlot');if(n)sessionStorage.setItem('chGo',n)}catch(e){}try{if(Net.on&&S.me&&S.me.c)Net.base.child('claims/'+S.me.c).remove()}catch(e){}try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
 };
 $('bagPanel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(bagSel>=0&&!e.target.closest('.bgPop')){bagSel=-1;openBag()}return}H[b.dataset.a]&&H[b.dataset.a](b.dataset.v)});
 $('bagDots').addEventListener('click',()=>{if(bagOpen)closeModal()});
