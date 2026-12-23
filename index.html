@@ -274,6 +274,7 @@ body.decor #hud,body.decor #needs,body.decor #net,body.decor #joyzone,body.decor
 #bag #bagPanel .bgRow.off{margin-left:calc(var(--s)/2 + var(--pw)*.0175)}
 #bag #bagPanel .bgRow:not(.off){margin-right:calc(var(--s)/2 + var(--pw)*.0175)}
 }
+@media (orientation:portrait){html body #bag #bagPanel{top:50%;bottom:auto;transform:translate(-50%,120vh)}html body #bag.open #bagPanel{transform:translate(-50%,calc(-50% + 23px))}}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
