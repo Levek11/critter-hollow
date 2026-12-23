@@ -225,6 +225,8 @@ body.inph #labRoom{display:block;position:fixed;left:50%;transform:translateX(-5
 .phList{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}.phRow{display:flex;align-items:center;justify-content:space-between;background:#fff6e0;border-radius:12px;padding:6px 10px}.phRow .b{padding:5px 12px;font-size:13px;margin:0}
 .phGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.phGrid .phTile{margin:0;border-radius:14px}.phDia{display:flex;justify-content:center}.phDia svg{max-width:100%;height:auto}
 
+#clockP,#bellsP,#needs,#net{transition:opacity .5s ease}body.hudquiet #clockP,body.hudquiet #bellsP,body.hudquiet #needs:not(.low),body.hudquiet #net{opacity:0;pointer-events:none}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -5194,6 +5196,16 @@ function titleCam(dt){if(!window.__CH_TITLE)return;
  camera.position.copy(TTL.C);camera.lookAt(TTL.L);
  if(me&&me.crit&&me.crit.g)me.crit.g.visible=false;
  window.__chTitleReady=1}
+
+/* ===== Fading HUD: the clock, bells, food/energy and partner badge fade away while you walk, and come back when you
+   stop or tap the screen. Food/energy stay up when either one runs low. Map, Bag and Menu always stay. ===== */
+var HUDF={walk:0,still:0,tapT:0};
+function hudFadeTick(dt){if(window.__CH_TITLE)return;const b=document.body,H=HUDF;if((me.speed||0)>.15){H.walk+=dt;H.still=0}else{H.still+=dt;H.walk=0}if(H.tapT>0)H.tapT-=dt;
+ const busy=!!(typeof modalKind!=='undefined'&&modalKind)||(typeof cine!=='undefined'&&cine),quiet=!busy&&H.tapT<=0&&(H.walk>.45||(b.classList.contains('hudquiet')&&H.still<.9));
+ b.classList.toggle('hudquiet',quiet);
+ const n=$('needs');if(n&&S.needs)n.classList.toggle('low',S.needs.hunger<20||S.needs.energy<20)}
+(function(){let last=performance.now();(function f(t){requestAnimationFrame(f);const dt=Math.min(.1,(t-last)/1000);last=t;try{hudFadeTick(dt)}catch(e){}})(last);
+ const c=$('c');if(c)c.addEventListener('pointerdown',()=>{if((me.speed||0)<.15)HUDF.tapT=2.5})})();
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
