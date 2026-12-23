@@ -237,6 +237,18 @@ body.decor #hud,body.decor #needs,body.decor #net,body.decor #joyzone,body.decor
 #decTray{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 78px);width:min(92vw,520px);max-height:38vh;overflow:auto;pointer-events:auto;background:#fff6e0;border-radius:16px;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 #decTray.hide{display:none}#decTray p{margin:0 0 6px;font-weight:600;font-size:14px;color:#6a5a44}#decTray div{display:flex;flex-wrap:wrap;gap:6px}
 #decTray .decIt{border:0;border-radius:12px;background:#f2e2c0;padding:7px 11px;font:600 14px Fredoka,sans-serif;color:#4a3a2a}
+/* bag, landscape: name + bells along the top-left, big portrait top-right, 15 slots stepping down-right from the bottom-left */
+@media (orientation:landscape) and (max-height:560px){
+#bagPanel{--s:min(66px,calc((100vh - 150px)/3.4))!important;min-height:min(300px,calc(100vh - 90px))}
+#bagPanel .bgTop{display:block}
+#bagPanel .bgInfo{flex-direction:row;align-items:center;gap:14px;padding:4px 0 0 24px}
+#bagPanel .bgPort{position:absolute;right:28px;top:34px;width:156px;height:156px}
+#bagPanel .bgItems{margin:14px 0 0 6px!important;align-items:flex-start;gap:6px}
+#bagPanel .bgRow{gap:9px}
+#bagPanel .bgRow.off{margin-left:0}
+#bagPanel .bgRow:nth-child(2){margin-left:calc(var(--s)/2 + 5px)}
+#bagPanel .bgRow:nth-child(3){margin-left:calc(var(--s) + 10px)}
+}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
