@@ -259,6 +259,22 @@ body.decor #hud,body.decor #needs,body.decor #net,body.decor #joyzone,body.decor
 #bagDots{animation:bagDrift 7s linear infinite}
 @keyframes bagDrift{from{background-position:0 0,29px 29px,0 0}to{background-position:-58px -58px,-29px -29px,0 0}}
 
+/* bag, portrait: a full-height card — big portrait on top, name bubble pointing up at it, bells oval, then 12 slots in 3 rows of 4 */
+@media (orientation:portrait){
+#bag #bagPanel{--pw:min(94vw,520px);--s:calc(var(--pw)*.175)!important;width:var(--pw);top:calc(env(safe-area-inset-top) + 66px);bottom:calc(env(safe-area-inset-bottom) + 12px);height:auto;max-height:none;padding:calc(var(--pw)*.06) 0 calc(var(--pw)*.07);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
+#bag #bagPanel .bgTop{display:flex;flex-direction:column;align-items:center;gap:calc(var(--pw)*.035);width:100%}
+#bag #bagPanel .bgPort{order:-1;width:58%;height:auto;aspect-ratio:1;border-width:5px}
+#bag #bagPanel .bgInfo{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--pw)*.035)}
+#bag #bagPanel .bgName{overflow:visible;max-width:none;align-self:center;width:62%;height:calc(var(--pw)*.17);box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20228%20104%27%20preserveAspectRatio%3D%27none%27%3E%3Cg%20fill%3D%27%238a55b8%27%20transform%3D%27translate%283%205%29%27%3E%3Crect%20x%3D%274%27%20y%3D%2726%27%20width%3D%27216%27%20height%3D%2770%27%20rx%3D%2730%27%20ry%3D%2728%27/%3E%3Cpath%20d%3D%27M96%2034%20L112%202%20L128%2034Z%27/%3E%3C/g%3E%3Cg%20fill%3D%27%23fff%27%3E%3Crect%20x%3D%274%27%20y%3D%2726%27%20width%3D%27216%27%20height%3D%2770%27%20rx%3D%2730%27%20ry%3D%2728%27/%3E%3Cpath%20d%3D%27M96%2034%20L112%202%20L128%2034Z%27/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100% no-repeat;border-radius:0;box-shadow:none;padding:calc(var(--pw)*.035) 0 0;font-size:calc(var(--pw)*.075);color:#2c2424;line-height:1;margin-top:calc(var(--pw)*-.04)}
+#bag #bagPanel .bgName:after{display:none}
+#bag #bagPanel .bgBells{align-self:center;width:72%;height:calc(var(--pw)*.17);box-sizing:border-box;justify-content:center;border-radius:50%;background:#c9ecf8;box-shadow:0 calc(var(--pw)*.012) 0 #a6489a;padding:0;gap:calc(var(--pw)*.02);font-size:calc(var(--pw)*.075)}
+#bag #bagPanel .bgBells i{width:auto;height:auto;background:none;font-size:calc(var(--pw)*.08);line-height:1}
+#bag #bagPanel .bgItems{margin:0!important;align-items:center;gap:calc(var(--pw)*.04)}
+#bag #bagPanel .bgRow{gap:calc(var(--pw)*.035)}
+#bag #bagPanel .bgRow.off{margin-left:calc(var(--s)/2 + var(--pw)*.0175)}
+#bag #bagPanel .bgRow:not(.off){margin-right:calc(var(--s)/2 + var(--pw)*.0175)}
+}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -2128,7 +2144,7 @@ function dotsWipe(show,dur,cb){const el=$('bagDots'),t0=performance.now(),T=12,a
  bagAnim=requestAnimationFrame(step)}
 function openBag(){const inv=S.inv;modalKind='bag';
  const slot=i=>{const s=inv[i];return s?`<button class="bgSlot${i===bagSel?' sel':''}" data-a="slot" data-v="${i}" data-i="${i}">${icon(s.k)}${s.n>1?`<span class="n">${s.n}</span>`:''}</button>`:`<div class="bgSlot empty" data-i="${i}"></div>`};
- const rows=[];for(let r=0;r*6<MAXSLOTS;r++){const c=[];for(let i=r*6;i<Math.min(MAXSLOTS,r*6+6);i++)c.push(slot(i));rows.push(`<div class="bgRow${r%2?' off':''}">${c.join('')}</div>`)}
+ const per=innerWidth>innerHeight?6:4,rows=[];for(let r=0;r*per<MAXSLOTS;r++){const c=[];for(let i=r*per;i<Math.min(MAXSLOTS,r*per+per);i++)c.push(slot(i));rows.push(`<div class="bgRow${r%2?' off':''}">${c.join('')}</div>`)}
  let pop='';if(bagSel>=0&&inv[bagSel]){const s=inv[bagSel],it=ITEMS[s.k],canPlace=it.kind==='furn'&&loc==='home';
   pop=`<div class="bgPop" id="bgPop"><span class="tag">${esc(it.n)}${s.n>1?' ×'+s.n:''}</span>${it.fill||it.en?`<button data-a="eat">${it.kind==='drink'?'Drink':'Eat'}</button>`:''}${canPlace?'<button data-a="place">Place here</button>':''}${(it.kind==='wall'||it.kind==='floor')&&loc==='home'?'<button data-a="usedecor">Use it</button>':''}${it.kind==='tool'?'<small>Keep this in your bag to fish. Face the water and tap the button.</small>':'<button data-a="toss">Drop on ground</button>'}<button data-a="bagnever">Never mind</button>${it.kind==='furn'&&loc!=='home'?'<small>Place furniture inside your house.</small>':''}${(it.kind==='wall'||it.kind==='floor')&&loc!=='home'?'<small>Use it inside your house.</small>':''}${it.kind==='tool'?'':`<small>Hazel pays ${it.p} bells</small>`}</div>`}
  const url=bagPortrait();
@@ -5265,6 +5281,7 @@ function hudFadeTick(dt){if(window.__CH_TITLE)return;const b=document.body,H=HUD
 
 /* the fishing rod lives in your bag now: anyone who met Hazel before this gets theirs (a full bag sends its last slot to storage) */
 if(!window.__CH_TITLE&&S.me&&S.me.c&&(S.intro|0)>=1&&!hasRod()){if(!addItem('rod')){const s=S.inv.pop();if(s){S.stash=S.stash||[];for(let i=0;i<(s.n||1);i++)S.stash.push(s.k)}addItem('rod')}save()}
+addEventListener('resize',()=>{try{if(bagOpen)openBag()}catch(e){}});
 
 /* ===== Room decorating: an "Edit room" button inside your house. The camera glides up to look straight down on the
    room you're in; tap a piece to select it, drag to move (snaps to 25cm, green = fits, red = doesn't), turn it,
