@@ -243,11 +243,11 @@ body.decor #hud,body.decor #needs,body.decor #net,body.decor #joyzone,body.decor
 #bag #bagPanel{--pw:min(94vw,calc((100vh - 64px)*1.4545));--s:calc(var(--pw)*.092)!important;width:var(--pw);height:calc(var(--pw)/1.4545);max-height:none;padding:0;bottom:calc(6px + env(safe-area-inset-bottom))}
 #bag #bagPanel .bgTop{display:block}
 #bag #bagPanel .bgInfo{position:absolute;left:12.9%;top:30.7%;width:43%;height:19%;border-radius:50%;background:#c9ecf8;box-shadow:0 calc(var(--pw)*.008) 0 #a6489a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0}
-#bag #bagPanel .bgName{background:none;box-shadow:none;padding:0;font-size:calc(var(--pw)*.026);color:#5a4a7a;align-self:center;line-height:1.1}
-#bag #bagPanel .bgName:after{display:none}
+#bag #bagPanel .bgName{overflow:visible;max-width:none;position:absolute;left:-12%;top:-112%;width:84%;height:82%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:50%;padding:0 4%;box-shadow:calc(var(--pw)*.006) calc(var(--pw)*.009) 0 #8a55b8;font-size:calc(var(--pw)*.04);color:#2c2424;line-height:1}
+#bag #bagPanel .bgName:after{content:'';position:absolute;right:-6%;bottom:8%;width:0;height:0;border:0;border-top:calc(var(--pw)*.018) solid transparent;border-bottom:calc(var(--pw)*.018) solid transparent;border-left:calc(var(--pw)*.045) solid #fff;transform:rotate(28deg);filter:drop-shadow(calc(var(--pw)*.004) calc(var(--pw)*.006) 0 #8a55b8)}
 #bag #bagPanel .bgBells{background:none;box-shadow:none;padding:0;gap:calc(var(--pw)*.01);font-size:calc(var(--pw)*.046);align-self:center;line-height:1.05}
 #bag #bagPanel .bgBells i{width:calc(var(--pw)*.05);height:calc(var(--pw)*.05);font-size:calc(var(--pw)*.03)}
-#bag #bagPanel .bgPort{position:absolute;left:61.4%;top:6.25%;width:31.25%;height:auto;aspect-ratio:1;border-width:0}
+#bag #bagPanel .bgPort{position:absolute;left:63.5%;top:7%;width:27%;height:auto;aspect-ratio:1;border-width:0}
 #bag #bagPanel .bgItems{position:absolute;left:4.3%;top:53%;margin:0!important;align-items:flex-start;gap:calc(var(--pw)*.0027)}
 #bag #bagPanel .bgRow{gap:calc(var(--pw)*.035)}
 #bag #bagPanel .bgRow.off{margin-left:0}
