@@ -987,9 +987,8 @@ const TPARAM=(()=>{const t=new URLSearchParams(location.search).get('t');if(t==n
 
 if(!S||S.v!==1){S=fresh();if(TPARAM!=null)S.mins=TPARAM}
 /* title screen: a built-in showcase town that belongs to no save file (held only in memory, never saved) */
-if(window.__CH_TITLE){S=Object.assign(fresh(),{me:{name:'Guest',c:'waddle',o:0},intro:9,metMayor:1,townName:'Critter Hollow',day:24,homeLv:3,hstyle:'garden',phV:1,
- cast:{nb:['clover','bruno','maple','juniper'],nc:null},
- biz:{clothes:{own:'SHOWCASE',on:'Hazel',name:'Cozy Threads',lv:3,plv:3,earn:0,last:24,w:'fern'},bowl:{own:'SHOWCASE',on:'Hazel',name:'Strike Hollow',lv:4,plv:4,earn:0,last:24,w:'chestnut'}}})}
+if(window.__CH_TITLE){S=Object.assign(fresh(),{me:{name:'Guest',c:'waddle',o:0},intro:9,metMayor:1,townName:'Critter Hollow',day:24,homeLv:0,phV:1,biz:{},
+ cast:{nb:['clover','bruno','maple','juniper'],nc:null}})}
 S.gift=S.gift||{};S.needs=S.needs||{hunger:100,energy:100};S.sk=S.sk||{};if(!S.fr||typeof S.fr!=='object')S.fr={};S.seenFr=S.seenFr||{};if(S.pd==null)S.pd=S.day||1;S.favor=S.favor||{};S.favDay=S.favDay||{};S.knowLike=S.knowLike||{};S.talked=S.talked||{};S.gave=S.gave||{};
 S.homeLv=S.homeLv||0;S.cafe=S.cafe||{d:0,c:0};if(typeof S.newcomer==='number')S.newcomer=S.newcomer>=0?'pepper':null;if(S.newcomer===undefined)S.newcomer=null;S.wall=S.wall||0;S.floor=S.floor||0;S.hstyle=S.hstyle||'cottage';
 {let ref=0;S.inv=(S.inv||[]).filter(it=>{if(OLDFURN[it.k]){ref+=OLDFURN[it.k]*(it.n||1);return false}return true});S.house=(S.house||[]).filter(it=>FURNBY[it.k]);if(ref){S.bells=(S.bells||0)+ref;S.furnRefund=ref}}
