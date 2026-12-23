@@ -2531,7 +2531,7 @@ const H={
  toss:()=>{const s=S.inv[bagSel];if(!s)return;removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;save();openBag()},
  place:()=>{if((typeof LAB!=='undefined'&&LAB&&LAB.home&&loc==='home'))return phPlace();const s=S.inv[bagSel];if(!s)return;const f=FURNBY[s.k],t=placeTarget(s.k);if(!t.ok){sfx('no');toast('No room there. Face an open spot.');return}
   const p=tileCenter(t.rm,t.c0,t.r0,t.fw,t.fd);S.house.push({k:s.k,x:p.x,z:p.z,r:t.r,rm:t.rm});removeItem(s.k,1);bagSel=-1;renderHouse();save();closeModal();sfx('pop');toast(f.n+' placed!')},
- usedecor:()=>{const s=S.inv[bagSel];if(!s)return;const D=DECOR[s.k];if(!D)return;const isW=D.wall!=null,cur=isW?S.wall:S.floor,nv=isW?D.wall:D.floor;
+ usedecor:()=>{if((typeof LAB!=='undefined'&&LAB&&LAB.home&&loc==='home')&&typeof phUseDecor==='function')return phUseDecor();const s=S.inv[bagSel];if(!s)return;const D=DECOR[s.k];if(!D)return;const isW=D.wall!=null,cur=isW?S.wall:S.floor,nv=isW?D.wall:D.floor;
   if(cur===nv){sfx('no');toast(`You already have the ${D.n.toLowerCase()}.`);return}
   const old=(isW?'wp':'fl')+cur;removeItem(s.k,1);if(!addItem(old)){addItem(s.k);sfx('no');toast('Make room in your bag for the old one first.');return}
   if(isW)S.wall=nv;else S.floor=nv;buildRoom();bagSel=-1;save();closeModal();sfx('pop');toast(`${D.n} is up! The old one is in your bag.`)},
@@ -3087,12 +3087,12 @@ const ALNUM='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rcode=n=>Array.from({length:n},()
 const netLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'install/?room='+Net.code;
 function addBells(n){S.bells=Math.max(0,S.bells+n);if(Net.on)setTimeout(netPush,0)}  // each player has their own wallet
 function netClock(){CLK={day:S.day,mins:Math.round(S.mins*10)/10,at:Date.now(),date:(CLK&&CLK.date)||realDate()};S.clk=CLK;if(Net.on)Net.base.child('clock').set(CLK)}
-const shObj=()=>({frr:S.frr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null,homePlan:S.homePlan||'',phV:S.phV|0,stash:S.stash||[]});
+const shObj=()=>({frr:S.frr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null,homePlan:S.homePlan||'',phV:S.phV|0,stash:S.stash||[],rdec:S.rdec||{}});
 const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,seenFr:S.seenFr,favor:S.favor,favDay:S.favDay,knowLike:S.knowLike,frDay:S.frDay||0,pd:S.pd,pdLast:S.pdLast,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells,wardrobe:S.wardrobe||[],bowlPaid:S.bowlPaid||{},devB2:S.devB2||0});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
  if(S.me){const b=JSON.stringify(plObj());if(b!==Net.lastPl){Net.lastPl=b;Net.base.child('players/'+Net.pid).set(JSON.parse(b))}}}
 function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle,pl:S.homePlan};
- S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.homePlan=v.homePlan||'';S.phV=v.phV|0;S.stash=Object.values(v.stash||[]);S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.frr=v.frr|0;let frReset=false;if(S.frr<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET;frReset=true}S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
+ S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.homePlan=v.homePlan||'';S.phV=v.phV|0;S.stash=Object.values(v.stash||[]);S.rdec=v.rdec||{};S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.frr=v.frr|0;let frReset=false;if(S.frr<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET;frReset=true}S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
  Net.lastSh=frReset?'':JSON.stringify(shObj());if(frReset)setTimeout(netPush,50);
  const sb=ensureStarterBeds(); if(old.lv!==S.homeLv&&loc==='home'&&typeof standbyUpdate==='function'){standbyUpdate(()=>{buildRoom();buildMyHouse();renderHouse();goInto('home',true)})}else{if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse()}
  renderHouse();renderGround();refreshTrees();if(sb)save();if(typeof phAfterShared==='function')phAfterShared(old);const chg=ensureCast();if(chg||oc!==JSON.stringify([S.cast,S.newcomer]))buildNeighbors();if(chg)setTimeout(netPush,50);
@@ -4180,7 +4180,7 @@ function labBuild(id){const P=LABPLANS[id],FH=P.FH||2.8,WH=2.6,WT=.2,STS=P.stair
  let cur=LV[0],curL=0;const ML=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
  const box=(w,h,d,m,x,y,z,par=cur)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);par.add(o);return o};
  const cyl=(r,h,m,x,y,z,par=cur)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,18),m);o.position.set(x,y,z);par.add(o);return o};
- const floorPiece=(r,x0,x1,z0,z1)=>{const w=x1-x0,d=z1-z0,t=labTex(r.floor).clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/2,d/2);const m=new THREE.MeshLambertMaterial({map:t});
+ const floorPiece=(r,x0,x1,z0,z1)=>{const w=x1-x0,d=z1-z0,dc=LABPH&&typeof phDecOf==='function'?phDecOf(L.id,L.ROOMS.indexOf(r)):null;let m;if(dc&&dc.f!=null&&FLOORS[dc.f]){const fl=FLOORS[dc.f];m=new THREE.MeshLambertMaterial({map:fl[2]?floorImgTex(fl,w/(fl[3]||1.7),d/(fl[3]||1.7)):canvasTex(256,256,(g,ww,h)=>drawFlooring(g,ww,h,fl),[w/3.3,d/2.7])})}else{const t=labTex(r.floor).clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/2,d/2);m=new THREE.MeshLambertMaterial({map:t})}
   const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);f.rotation.x=-Math.PI/2;f.position.set((x0+x1)/2,.01,(z0+z1)/2);r.g.add(f);r.mats.push(m)};
  const HOLES=[...STS.map(S=>({x0:S.x0,x1:S.x1,z0:S.zb,z1:S.zt})),...(P.voids||[])];L.VOIDS=P.voids||[];
  for(const r of L.ROOMS){const g=new THREE.Group();LV[r.l].add(g);r.g=g;r.mats=[];r.cx=(r.x0+r.x1)/2;r.cz=(r.z0+r.z1)/2;
@@ -4201,6 +4201,7 @@ function labBuild(id){const P=LABPLANS[id],FH=P.FH||2.8,WH=2.6,WT=.2,STS=P.stair
     /* only the front/back outside walls run the full width; every other wall stops just inside the wall it meets, so no two faces ever sit in the same spot */
     xt=ext&&hor?WT/2:WT/2-.02,s=s0-(Math.abs(s0-a0)<.01?xt:0),e=e0+(Math.abs(e0-a1)<.01?xt:0),mx=hor?(s+e)/2:x0,mz=hor?z0:(s+e)/2;const gl=(P.glass||[]).find(q=>q.l===l&&!!q.hor===hor&&Math.abs(q.c-(hor?z0:x0))<.01&&s0>=q.a0-.01&&e0<=q.a1+.01),fixH=gl&&gl.low?1.05:0;
    const m=new THREE.Mesh(new THREE.BoxGeometry(hor?e-s:(gl?.08:WT),ext?1:.994,hor?(gl?.08:WT):e-s),gl?[glassM,glassM,frameM,glassM,glassM,glassM]:ext?[wallOut,wallOut,wallTop,wallOut,wallOut,wallOut]:[wallIn,wallIn,wallTop,wallIn,wallIn,wallIn]);
+   if(LABPH&&!gl&&typeof phWallDecor==='function')phWallDecor(L,m,l,hor,mx,mz,e-s);
    const h0=fixH||WH;m.position.set(mx,h0/2,mz);m.scale.y=h0;cur.add(m);if(gl){/* slim posts so the glass reads as a window wall; they're children of the wall, so they rise and lower with it */const n=Math.max(1,Math.round((e-s)/1.6));for(let k=0;k<=n;k++){const t=s+(e-s)*k/n,pst=new THREE.Mesh(new THREE.BoxGeometry(hor?.06:.1,1,hor?.1:.06),frameM);pst.position.set(hor?t-mx:0,0,hor?0:t-mz);m.add(pst)}}
    L.WSEG.push({l,m,hor,x:mx,z:mz,ext,h:h0,glass:!!gl,fixH,box:hor?{x0:s,x1:e,z0:z0-WT/2,z1:z0+WT/2}:{x0:x0-WT/2,x1:x0+WT/2,z0:s,z1:e}})}
   for(const[a,b]of gaps){if(b-a>2)continue;const lt=box(hor?b-a:WT+.04,.35,hor?WT+.04:b-a,ML('#a87a52'),hor?(a+b)/2:x0,2.1+.175,hor?z0:(a+b)/2);L.WSEG.push({l,m:lt,hor,x:lt.position.x,z:lt.position.z,lintel:1,h:1})}}
@@ -5098,7 +5099,7 @@ function phMigrate(){if((S.phV|0)>=PH_V)return false;S.phV=PH_V;S.stash=(S.stash
 function phBuild(force){const id=phPlanId();if(!id)return null;if(PHS&&PHS.id===id&&!force)return PHS;if(PHS){scene.remove(PHS.g);if(LAB===PHS)LAB=null}
  LABPH=1;let L;try{L=labBuild(id)}finally{LABPH=0}L.home=1;L.FG=[new THREE.Group(),new THREE.Group()];L.LV[0].add(L.FG[0]);L.LV[1].add(L.FG[1]);
  const pm=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:'#5fd36a',transparent:true,opacity:.45,depthWrite:false}));pm.rotation.x=-Math.PI/2;pm.renderOrder=3;pm.visible=false;L.g.add(pm);L.prev=pm;
- L.g.visible=false;scene.add(L.g);PHS=L;phRender();return L}
+ L.dk=JSON.stringify(S.rdec||{});L.g.visible=false;scene.add(L.g);PHS=L;phRender();return L}
 function phApplyLoc(){const on=loc==='home'&&phOn();if(on){const L=phBuild();if(!L)return;LAB=L;L.g.visible=true;home.visible=false;L.leaving=0;
   if(!$('labRoom')){const t=document.createElement('div');t.id='labRoom';document.body.appendChild(t)}document.body.classList.add('inph')}
  else{if(PHS){PHS.g.visible=false;if(LAB===PHS)LAB=null}document.body.classList.remove('inph');if(loc!=='lab')me.y=0}}
@@ -5152,6 +5153,7 @@ function phStore(k){if(!S.inv.some(s=>s.k===k))return;removeItem(k,1);(S.stash=S
 function phMove(newId){const oldP=LABPLANS[phPlanId()],P=LABPLANS[newId];let bedN=0;const bedIdx=new Map();
  const items=S.house.map(it=>{const rm=oldP&&labRoomAt({ROOMS:oldP.rooms},it.l|0,it.x,it.z),t=rm?RF_TYPE(rm.n):'lounge';let r='living';
   if(t==='bed'){if(!bedIdx.has(rm))bedIdx.set(rm,bedN++);r=bedIdx.get(rm)?'right':'left'}else if((it.l|0)===1)r='up';return{k:it.k,rm:r}});
+ const od=S.rdec&&S.rdec[oldP&&phPlanId()];if(od){for(const k in od){const d=od[k];if(d.w!=null)(S.stash=S.stash||[]).push('wp'+d.w);if(d.f!=null)(S.stash=S.stash||[]).push('fl'+d.f)}delete S.rdec[phPlanId()]}
  const plan=rfPlan(P,items);S.house=plan.placed.map(p=>({k:p.k,x:p.x,z:p.z,r:p.r,l:p.l}));S.stash=(S.stash||[]).concat(plan.bag);return plan.bag.length}
 function phChange(id,up){const lv=S.homeLv|0,c=up?EXPAND[lv+1]:PH_RENO[lv];if(!c||!LABPLANS[id]||bankVal()<c)return;
  bankAdd(-c).then(ok=>{if(!ok){toast('Not enough in savings.');return}const oldH=myHouse,n=phMove(id);S.homePlan=id;if(up){S.homeLv=lv+1;setBedSize(S.homeLv);buildMyHouse()}
@@ -5170,12 +5172,27 @@ openHouseUp=function(){const lv=S.homeLv|0,cur=phPlanId(),nx=SIZES[lv+1],bank=ba
   <p class="note">Paid from your town savings at the bank (${bank.toLocaleString()} saved). Your furniture is rearranged into the new rooms; anything that doesn't fit goes to storage by your front door.</p>
   <button class="b big alt" data-a="mhback">Back</button>`)};
 
+// wallpaper and flooring, per room: S.rdec[planId][roomIndex] = {w: wallpaper, f: flooring}
+function phDecOf(id,i){const a=S.rdec&&S.rdec[id];return a&&a[i]||null}
+function phWallMat(wi,len){const wl=WALLS[wi]||WALLS[0];if(wl[3]){const t=wallImgTex(wl);t.repeat.set(len/(wl[4]||1),.65);return new THREE.MeshLambertMaterial({map:t})}
+ return new THREE.MeshLambertMaterial({map:canvasTex(64,64,(g,ww,h)=>drawWallpaper(g,ww,h,wl),[Math.max(1,Math.round(len)),3])})}
+function phWallDecor(L,m,l,hor,mx,mz,len){if(!Array.isArray(m.material))return;let mats=null;
+ for(const sd of[1,-1]){const r=labRoomAt(L,l,hor?mx:mx+sd*.3,hor?mz+sd*.3:mz);if(!r)continue;const d=phDecOf(L.id,L.ROOMS.indexOf(r));if(!d||d.w==null)continue;
+  if(!mats)mats=m.material.slice();mats[hor?(sd>0?4:5):(sd>0?0:1)]=phWallMat(d.w,len)}if(mats)m.material=mats}
+function phRebuildKeep(){if(!PHS)return;const old=PHS,cp=old.camP.clone(),ct=old.camT.clone(),cur=old.cur&&old.ROOMS.indexOf(old.cur);scene.remove(old.g);PHS=null;if(LAB===old)LAB=null;
+ const L=phBuild();if(!L)return;if(loc==='home'){LAB=L;L.g.visible=true;L.lv=me.y>L.FH/2?1:0;L.camP.copy(cp);L.camT.copy(ct);L.camOk=true;if(cur>=0)L.cur=L.ROOMS[cur]}}
+function phUseDecor(){const s=S.inv[bagSel];if(!s)return;const D=DECOR[s.k];if(!D)return;const L=LAB,r=L&&L.cur;if(!r){toast('Stand in a room to put this up.');return}
+ const id=L.id,i=L.ROOMS.indexOf(r),isW=D.wall!=null,nv=isW?D.wall:D.floor;S.rdec=S.rdec||{};const all=S.rdec[id]=S.rdec[id]||{},d=all[i]=all[i]||{},cur=isW?d.w:d.f;
+ if(cur===nv){sfx('no');toast(`The ${r.n} already has the ${D.n.toLowerCase()}.`);return}
+ removeItem(s.k,1);if(cur!=null){const old=(isW?'wp':'fl')+cur;if(!addItem(old)){addItem(s.k);sfx('no');toast('Make room in your bag for the old one first.');return}}
+ if(isW)d.w=nv;else d.f=nv;bagSel=-1;save();closeModal();phRebuildKeep();sfx('pop');toast(`${D.n} is up in the ${r.n}!`+(cur!=null?' The old one is in your bag.':''))}
 // shared-state hooks
 // the bag holds 15 slots now: anything past that waits in the storage closet by the front door
 function phInvOverflow(){if(window.__CH_TITLE||!S.inv||S.inv.length<=MAXSLOTS)return;const extra=S.inv.splice(MAXSLOTS);let n=0;S.stash=S.stash||[];for(const s of extra)for(let i=0;i<(s.n||1);i++){S.stash.push(s.k);n++}
  save();setTimeout(()=>toast(n+(n>1?' items':' item')+' moved to the storage closet by your front door. Your bag holds 15 now.'),2500)}
 setTimeout(()=>{if(!Net.on)phInvOverflow()},9000);
 function phAfterShared(old){phInvOverflow();if(phMigrate()){save();setTimeout(()=>{if(typeof netPush==='function')netPush()},60)}
+ const dk=JSON.stringify(S.rdec||{});if(PHS&&PHS.id===phPlanId()&&PHS.dk!=null&&PHS.dk!==dk){PHS.dk=dk;if(loc==='home')phRebuildKeep();else{scene.remove(PHS.g);PHS=null}return}if(PHS)PHS.dk=dk;
  if(PHS&&(PHS.id!==phPlanId())){scene.remove(PHS.g);if(LAB===PHS)LAB=null;PHS=null;if(loc==='home'){phApplyLoc();phDoor()}}else if(PHS)phRender()}
 {const _rh=renderHouse;renderHouse=function(){if(phOn()){if(PHS)phRender();return}return _rh()}}
 {const _fa=fitAll;fitAll=function(){return phOn()?false:_fa()}}
