@@ -3009,9 +3009,10 @@ function update(dt,T){
  else if(INT[loc]&&INT[loc].follow){const L=innerWidth>innerHeight;camT.set(me.x,.6,me.z-(L?1:2.6));camP.set(me.x,L?7.4:8.4,me.z+(L?8.6:11))}
  else if(loc!=='town'){const k=Math.max(1,curRoom()[1]/8);camT.set(me.x*.5,.6,me.z*.3);camP.set(me.x*.5,9.5*k,me.z*.3+10*k)}
  else{const L=innerWidth>innerHeight;camT.set(me.x,1.1,me.z-(L?1.2:3.4));camP.set(me.x,L?7.2:7.8,me.z+(L?9.4:11.8))}
+ if(window.__CH_TITLE&&typeof titleCam==='function')titleCam(dt);else{
  if(!camInit){camera.position.copy(camP);camInit=true}else camera.position.lerp(camP,Math.min(1,dt*6));
  camLook.lerp(camV.subVectors(camT,camP),camInit2?Math.min(1,dt*5):1);camInit2=true;
- if(creating)camera.lookAt(camT);else camera.lookAt(camera.position.x+camLook.x,camera.position.y+camLook.y,camera.position.z+camLook.z);
+ if(creating)camera.lookAt(camT);else camera.lookAt(camera.position.x+camLook.x,camera.position.y+camLook.y,camera.position.z+camLook.z)}
  sunFollow(me.x,me.z);
  // fishing
  if(F.on){F.t+=dt;let y=WY+.05+Math.sin(T*3)*.02;
@@ -3060,7 +3061,7 @@ function addRoofSnow(root){if(!WINTER)return;if(!ROOFSNOWM)ROOFSNOWM=roofSnowMat
  for(const o of add){const d=new THREE.Mesh(o.geometry,ROOFSNOWM);d.userData.snowDup=1;d.userData.noOcc=1;d.position.copy(o.position);d.quaternion.copy(o.quaternion);d.scale.copy(o.scale);d.castShadow=false;d.receiveShadow=true;o.parent.add(d)}}
 if(WINTER){for(const c of town.children)if(c.userData&&c.userData.occ)addRoofSnow(c);bend(ROOFSNOWM)}
 let posChecked=false;
-function loop(now){requestAnimationFrame(loop);if(typeof ARC_ON!=='undefined'&&ARC_ON){last=now;return}if(!posChecked){posChecked=true;if(loc==='town'&&(blocked(me.x,me.z)||waterType(me.x,me.z))){me.x=HOUSEDOOR.x;me.z=HOUSEDOOR.z+1.2}}if(++bendT%30===0)bendAll();const dt=Math.min(.05,(now-last)/1000);last=now;update(dt,now/1000);if(window.__CH_TITLE&&typeof titleCam==='function')titleCam(dt);renderer.render(scene,camera)}
+function loop(now){requestAnimationFrame(loop);if(typeof ARC_ON!=='undefined'&&ARC_ON){last=now;return}if(!posChecked){posChecked=true;if(loc==='town'&&(blocked(me.x,me.z)||waterType(me.x,me.z))){me.x=HOUSEDOOR.x;me.z=HOUSEDOOR.z+1.2}}if(++bendT%30===0)bendAll();const dt=Math.min(.05,(now-last)/1000);last=now;update(dt,now/1000);renderer.render(scene,camera)}
 
 /* ---------------- live play (Firebase) ---------------- */
 const FB_CFG={apiKey:"AIzaSyAocYaj1DAwJwwzdPGMpoNN67vmswoIKco",authDomain:"critter-hollow-8e107.firebaseapp.com",databaseURL:"https://critter-hollow-8e107-default-rtdb.firebaseio.com",projectId:"critter-hollow-8e107",storageBucket:"critter-hollow-8e107.firebasestorage.app",messagingSenderId:"436428316832",appId:"1:436428316832:web:505e991b04bc2e9719a9c5"};
@@ -5179,9 +5180,13 @@ function titleCam(dt){if(!window.__CH_TITLE)return;
   TTL={s:0,pts,acc,len:acc[acc.length-1],L:new THREE.Vector3(),C:new THREE.Vector3()}}
  const at=d=>{const T=TTL,L=T.len;d=((d%L)+L)%L;let lo=0,hi=T.pts.length;while(hi-lo>1){const m=(lo+hi)>>1;if(T.acc[m]<=d)lo=m;else hi=m}const a=T.pts[lo],b=T.pts[(lo+1)%T.pts.length],u=(d-T.acc[lo])/((T.acc[lo+1]-T.acc[lo])||1);return{x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u}};
  CLK=null;const d=new Date();S.mins=d.getHours()*60+d.getMinutes();
- TTL.s+=dt*1.9;const p=at(TTL.s),q=at(TTL.s+7);
- // camera a little behind and above the path, looking ahead and down into the town
- const gy=x=>{try{return groundY(x.x,x.z)||0}catch(e){return 0}};TTL.C.set(p.x,gy(p)+7.2,p.z+8.5);TTL.L.set(q.x,gy(q)+.8,q.z-6);
+ TTL.s+=dt*1.9;const p=at(TTL.s),q=at(TTL.s+10);
+ // camera a little behind and above the path, looking ahead and down into the town; height and aim are eased so
+ // bumps in the ground and corners in the path never jolt the view
+ const gy=x=>{try{return groundY(x.x,x.z)||0}catch(e){return 0}},k=Math.min(1,dt*1.2);
+ if(TTL.gy==null){TTL.gy=gy(p);TTL.C.set(p.x,TTL.gy+7.2,p.z+8.5);TTL.L.set(q.x,TTL.gy+.8,q.z-6)}
+ TTL.gy+=(gy(p)-TTL.gy)*Math.min(1,dt*.8);TTL.C.set(p.x,TTL.gy+7.2,p.z+8.5);
+ TTL.L.x+=(q.x-TTL.L.x)*k;TTL.L.y+=(TTL.gy+.8-TTL.L.y)*k;TTL.L.z+=(q.z-6-TTL.L.z)*k;
  camera.position.copy(TTL.C);camera.lookAt(TTL.L);
  if(me&&me.crit&&me.crit.g)me.crit.g.visible=false;
  window.__chTitleReady=1}
