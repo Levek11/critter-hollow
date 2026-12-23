@@ -387,13 +387,45 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
   if(f&&f.room&&c&&pid&&window.firebase&&firebase.database){try{try{firebase.initializeApp({apiKey:"AIzaSyAocYaj1DAwJwwzdPGMpoNN67vmswoIKco",authDomain:"critter-hollow-8e107.firebaseapp.com",databaseURL:"https://critter-hollow-8e107-default-rtdb.firebaseio.com",projectId:"critter-hollow-8e107",storageBucket:"critter-hollow-8e107.firebasestorage.app",messagingSenderId:"436428316832",appId:"1:436428316832:web:505e991b04bc2e9719a9c5"})}catch(e){}firebase.database().ref('towns/'+f.room+'/claims/'+c).transaction(function(v){return v===pid?null:undefined})}catch(e){}}
   del('ch_slot'+n);del('ch_slot'+n+'_room');ask=0;draw()}
  window.chPick=pick;window.chAsk=function(n,e){if(e)e.stopPropagation();ask=n;draw()};window.chErase=function(n,e){if(e)e.stopPropagation();erase(n)};
- function draw(){var el=document.getElementById('chTitle');if(!el){el=document.createElement('div');el.id='chTitle';document.body.appendChild(el)}
+ var mode='splash',loaded=false,shownAt=Date.now(),pct=0;
+ var SCENE='<svg class="chtSvg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+  +'<g class="chtSun"><circle cx="530" cy="105" r="70" fill="#fff3b0" opacity=".35"/><circle cx="530" cy="105" r="42" fill="#ffe27a"/></g>'
+  +'<g class="chtCl c1"><ellipse cx="0" cy="0" rx="56" ry="20" fill="#fff"/><ellipse cx="-26" cy="-12" rx="26" ry="20" fill="#fff"/><ellipse cx="18" cy="-16" rx="30" ry="24" fill="#fff"/></g>'
+  +'<g class="chtCl c2"><ellipse cx="0" cy="0" rx="44" ry="15" fill="#fff" opacity=".9"/><ellipse cx="-14" cy="-10" rx="22" ry="16" fill="#fff" opacity=".9"/><ellipse cx="16" cy="-9" rx="20" ry="14" fill="#fff" opacity=".9"/></g>'
+  +'<g class="chtCl c3"><ellipse cx="0" cy="0" rx="62" ry="18" fill="#fff" opacity=".8"/><ellipse cx="-20" cy="-12" rx="28" ry="18" fill="#fff" opacity=".8"/><ellipse cx="22" cy="-14" rx="26" ry="18" fill="#fff" opacity=".8"/></g>'
+  +'<path d="M-400 350 Q-250 310 -100 345 T0 360 Q120 300 250 340 T520 320 T800 330 T1100 335 V700 H-400Z" fill="#bfe0a6"/>'
+  +'<path d="M-400 400 Q-220 370 -60 405 T0 410 Q160 360 330 400 T640 380 T800 395 T1100 400 V700 H-400Z" fill="#a5d38a"/>'
+  // trees on the far hill
+  +[[-160,350,24],[-90,340,18],[90,345,26],[150,335,20],[690,330,24],[740,340,18],[250,352,18],[315,350,14],[488,348,13]].map(function(t){return'<g class="chtTree" style="transform-origin:'+t[0]+'px '+(t[1]+t[2])+'px"><rect x="'+(t[0]-3)+'" y="'+(t[1]+t[2]*.6)+'" width="6" height="'+(t[2]*.7)+'" fill="#7a5532"/><circle cx="'+t[0]+'" cy="'+t[1]+'" r="'+t[2]+'" fill="#6aa955"/><circle cx="'+(t[0]-t[2]*.3)+'" cy="'+(t[1]-t[2]*.3)+'" r="'+(t[2]*.45)+'" fill="#7fbd66"/></g>'}).join('')
+  // the house
+  +'<g><rect x="345" y="330" width="110" height="78" rx="4" fill="#f4e2c0"/><path d="M332 334 L400 282 L468 334Z" fill="#c8503f"/><rect x="428" y="286" width="14" height="30" fill="#8a5a3a"/>'
+  +'<rect x="388" y="364" width="24" height="44" rx="11" fill="#7a4b2e"/><circle cx="406" cy="388" r="2" fill="#ffd76a"/>'
+  +'<rect x="356" y="348" width="22" height="20" rx="3" fill="#ffd76a"/><rect x="422" y="348" width="22" height="20" rx="3" fill="#ffd76a"/><path d="M367 348V368M356 358H378M433 348V368M422 358H444" stroke="#c9a46a" stroke-width="2"/>'
+  +'<circle class="chtSm s1" cx="435" cy="276" r="7" fill="#fff"/><circle class="chtSm s2" cx="435" cy="276" r="6" fill="#fff"/><circle class="chtSm s3" cx="435" cy="276" r="5" fill="#fff"/></g>'
+  +'<path d="M-400 455 Q-200 430 0 450 Q200 420 400 445 T800 440 T1100 445 V700 H-400Z" fill="#8cc472"/>'
+  +'<path d="M392 408 C 380 450, 440 470, 400 520 S 330 580, 360 600 L 440 600 C 410 580, 470 540, 440 505 S 410 450, 410 408Z" fill="#ead9ab"/>'
+  +'<ellipse cx="610" cy="500" rx="70" ry="22" fill="#86c9e2"/><ellipse class="chtShim" cx="595" cy="496" rx="26" ry="4" fill="#d9f2fa"/>'
+  // near trees and bushes
+  +[[-170,450,40],[-60,470,32],[150,440,46],[245,488,32],[560,492,28],[690,445,40],[760,470,30],[60,480,34]].map(function(t){return'<g class="chtTree" style="transform-origin:'+t[0]+'px '+(t[1]+t[2])+'px"><rect x="'+(t[0]-6)+'" y="'+(t[1]+t[2]*.5)+'" width="12" height="'+(t[2]*.8)+'" fill="#7a5532"/><circle cx="'+t[0]+'" cy="'+t[1]+'" r="'+t[2]+'" fill="#4f9a45"/><circle cx="'+(t[0]-t[2]*.35)+'" cy="'+(t[1]-t[2]*.3)+'" r="'+(t[2]*.5)+'" fill="#63ad55"/></g>'}).join('')
+  +[[300,520],[320,532],[505,525],[525,540],[480,548],[275,545],[560,560],[250,575]].map(function(f,i){return'<circle cx="'+f[0]+'" cy="'+f[1]+'" r="5" fill="'+['#f28cb0','#ffd34d','#ffffff','#b48cf0'][i%4]+'"/><circle cx="'+f[0]+'" cy="'+f[1]+'" r="2" fill="#f2b33b"/>'}).join('')
+  +'<g class="chtBf b1"><g class="chtW"><ellipse cx="-5" cy="0" rx="6" ry="4" fill="#f28c38"/><ellipse cx="5" cy="0" rx="6" ry="4" fill="#f28c38"/></g><rect x="-1" y="-4" width="2" height="8" rx="1" fill="#4a3a2a"/></g>'
+  +'<g class="chtBf b2"><g class="chtW"><ellipse cx="-5" cy="0" rx="6" ry="4" fill="#9a7bf0"/><ellipse cx="5" cy="0" rx="6" ry="4" fill="#9a7bf0"/></g><rect x="-1" y="-4" width="2" height="8" rx="1" fill="#4a3a2a"/></g>'
+  +'</svg>';
+ var TITLE='Critter Hollow'.split('').map(function(c,i){return c===' '?'<span class="sp"> </span>':'<span style="animation-delay:'+(i*.06)+'s">'+c+'</span>'}).join('');
+ window.chStart=function(){if(!loaded)return;mode='files';draw()};
+ function tickLoad(){if(mode!=='splash')return;var want=loaded?100:Math.min(92,pct+(92-pct)*.06+.4);pct=want;var b=document.getElementById('chtBar');if(b)b.style.width=pct.toFixed(1)+'%';
+  if(loaded&&pct>=100){var l=document.getElementById('chtLoad');if(l&&!l.classList.contains('done')){l.classList.add('done')}}else requestAnimationFrame(tickLoad)}
+ window.addEventListener('load',function(){setTimeout(function(){loaded=true},Math.max(0,1400-(Date.now()-shownAt)))});
+ function draw(){var el=document.getElementById('chTitle');if(!el){el=document.createElement('div');el.id='chTitle';el.innerHTML=SCENE+'<div id="chtUI"></div>';document.body.appendChild(el);var fitV=function(){var sv=el.querySelector('.chtSvg'),land=innerWidth>innerHeight;sv.setAttribute('viewBox',land?'-230 0 800 600':'0 -320 800 920');el.classList.toggle('land',land)};fitV();addEventListener('resize',fitV)}
+  var ui=document.getElementById('chtUI');
+  if(mode==='splash'){el.classList.add('splash');el.classList.remove('files');ui.onclick=function(){window.chStart()};ui.innerHTML='<div class="chtSplash"><h1 class="chtLogo">'+TITLE+'</h1><p class="chtTag">A cozy town for two</p><div id="chtLoad"><div class="chtTrack"><div id="chtBar"></div></div><p class="chtTap">Tap to start</p></div></div>';requestAnimationFrame(tickLoad);return}
+  el.classList.add('files');el.classList.remove('splash');ui.onclick=null;
   var cards='';for(var n=1;n<=3;n++){var f=info(n);
    if(f&&!f.bad&&ask===n)cards+='<div class="ctFile ctAsk"><span class="ctN">'+n+'</span><span class="ctB"><b>Erase '+esc(f.name)+'\'s file?</b><small>This can\'t be undone. The town stays online for anyone else who lives there.</small><span class="chtBtns"><button class="chtYes" onclick="chErase('+n+',event)">Erase</button><button class="chtCan" onclick="chAsk(0,event)">Cancel</button></span></span></div>';
    else if(f&&!f.bad)cards+='<div class="ctFile" onclick="chPick('+n+')"><span class="ctN">'+n+'</span><span class="ctB"><b>'+esc(f.name)+'</b><small>'+(f.town?esc(f.town)+' · ':'')+'Day '+f.day+' · '+HOMES[Math.min(4,f.lv)]+'</small><small>'+f.bells.toLocaleString()+' bells'+(f.room?' · Town '+esc(f.room):'')+'</small></span><button class="chtEr" onclick="chAsk('+n+',event)">Erase</button></div>';
    else cards+='<button class="ctFile ctNew" onclick="chPick('+n+')"><span class="ctN">'+n+'</span><span class="ctB"><b>New game</b><small>'+(join?'Move into town '+esc(join):'Start a brand-new town')+'</small></span></button>'}
-  el.innerHTML='<div class="ctIn"><h1>Critter Hollow</h1><p class="ctSub">Choose a file</p>'+(join?'<p class="ctJoin">You were invited to town <b>'+esc(join)+'</b>. Pick a <b>New game</b> file to move in.</p>':'')+cards+'</div>'}
- var css=document.createElement('style');css.textContent='#chTitle{position:fixed;inset:0;z-index:200;background:linear-gradient(#bfe6f5,#e8f4d8 55%,#a9d48a);display:flex;align-items:center;justify-content:center;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow:auto}'
+  ui.innerHTML='<div class="ctIn"><h1>Critter Hollow</h1><p class="ctSub">Choose a file</p>'+(join?'<p class="ctJoin">You were invited to town <b>'+esc(join)+'</b>. Pick a <b>New game</b> file to move in.</p>':'')+cards+'</div>'}
+ var css=document.createElement('style');css.textContent='#chTitle{position:fixed;inset:0;z-index:200;background:linear-gradient(#9fd6f0,#cdebf5 45%,#e8f4d8);font-family:Fredoka,Nunito,sans-serif}#chTitle .chtSvg{position:absolute;inset:0;width:100%;height:100%}#chtUI{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow:auto}'
   +'#chTitle .ctIn{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}#chTitle h1{margin:0;text-align:center;font-size:40px;color:#4f8a3e;text-shadow:0 3px 0 #fff6e0}#chTitle .ctSub{margin:0 0 6px;text-align:center;font-weight:600;font-size:17px;color:#6a5a44}'
   +'#chTitle .ctJoin{margin:0 0 4px;background:#fff6e0;border-radius:14px;padding:8px 12px;font-size:14px;text-align:center}'
   +'#chTitle .ctFile{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;background:#fff6e0;padding:12px 14px;text-align:left;font:inherit;color:inherit;box-shadow:0 4px 0 #d9c49a,0 6px 14px rgba(0,0,0,.12);cursor:pointer}'
@@ -402,6 +434,29 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
   +'#chTitle .ctAsk{background:#fde3dc;cursor:default}#chTitle .ctAsk .ctN{background:#c8503f}#chTitle .chtBtns{display:flex;gap:8px;margin-top:6px}#chTitle .chtBtns button{border:0;border-radius:12px;padding:8px 16px;font:700 15px Fredoka,sans-serif}#chTitle .chtYes{background:#c8503f;color:#fff}#chTitle .chtCan{background:#fff6e0;color:#4a3a2a}'
   +'#chTitle .ctNew .ctN{background:#c9b48a}#chTitle .ctB{display:flex;flex-direction:column;gap:1px}#chTitle .ctB b{font-size:20px}#chTitle .ctB small{font-size:13px;color:#7a6a54;font-weight:600}'
   +'@media (orientation:landscape) and (max-height:500px){#chTitle h1{font-size:30px}#chTitle .ctIn{max-width:640px;display:grid;grid-template-columns:1fr 1fr;gap:8px}#chTitle h1,#chTitle .ctSub,#chTitle .ctJoin{grid-column:1/-1}}';
+css.textContent+='#chTitle.files .chtSvg{filter:saturate(.9) brightness(1.02)}#chTitle.files #chtUI{background:rgba(255,250,235,.28);animation:chtIn .45s ease-out}'
+  +'.chtSplash{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100%;width:100%;padding-top:9vh;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+  +'#chTitle .chtLogo{margin:0;font-size:clamp(44px,13vw,84px);line-height:1;color:#fff6e0;text-shadow:0 4px 0 #4f8a3e,0 8px 0 #2f5e26,0 12px 18px rgba(0,0,0,.25);letter-spacing:1px;white-space:nowrap}'
+  +'.chtLogo span{display:inline-block;animation:chtDrop .7s cubic-bezier(.3,1.6,.5,1) both,chtBob 3.2s ease-in-out 1.2s infinite}.chtLogo .sp{width:.3em}'
+  +'#chTitle .chtTag{margin:14px 0 0;font-size:19px;font-weight:600;color:#3f6a32;background:rgba(255,246,224,.85);padding:4px 14px;border-radius:14px;animation:chtIn .8s .9s both}'
+  +'#chtLoad{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 13vh);left:50%;transform:translateX(-50%);width:min(70vw,300px);text-align:center}'
+  +'.chtTrack{height:14px;border-radius:9px;background:rgba(255,246,224,.85);box-shadow:inset 0 2px 3px rgba(0,0,0,.15);overflow:hidden;border:2px solid #fff6e0}#chtBar{height:100%;width:0;background:linear-gradient(#7fc35c,#4f8a3e);border-radius:9px}'
+  +'.chtTap{display:none;margin:0;font-size:24px;font-weight:700;color:#fff6e0;text-shadow:0 3px 0 #4f8a3e,0 5px 10px rgba(0,0,0,.25);animation:chtPulse 1.4s ease-in-out infinite}'
+  +'#chtLoad.done .chtTrack{display:none}#chtLoad.done .chtTap{display:block}'
+  +'.chtCl{animation:chtDrift linear infinite}.chtCl.c1{animation-duration:70s;animation-delay:-20s}.chtCl.c2{animation-duration:95s;animation-delay:-60s}.chtCl.c3{animation-duration:120s;animation-delay:-5s}'
+  +'.chtCl.c1{--y:90px}.chtCl.c2{--y:170px}.chtCl.c3{--y:60px}'
+  +'.chtSun{animation:chtGlow 4s ease-in-out infinite;transform-origin:530px 105px}.chtTree{animation:chtSway 5s ease-in-out infinite}.chtTree:nth-of-type(2n){animation-duration:6.5s;animation-delay:-2s}'
+  +'.chtSm{animation:chtSmoke 4s ease-out infinite;opacity:0}.chtSm.s2{animation-delay:1.3s}.chtSm.s3{animation-delay:2.6s}.chtShim{animation:chtShim 3s ease-in-out infinite}'
+  +'.chtBf{animation:chtFly1 16s ease-in-out infinite}.chtBf.b2{animation:chtFly2 21s ease-in-out infinite}.chtW{animation:chtFlap .25s ease-in-out infinite alternate}'
+  +'@keyframes chtDrop{0%{transform:translateY(-120px) scale(.6);opacity:0}100%{transform:none;opacity:1}}@keyframes chtBob{0%,100%{transform:none}50%{transform:translateY(-5px)}}'
+  +'@keyframes chtIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes chtPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.8}}'
+  +'@keyframes chtDrift{from{transform:translate(-160px,var(--y))}to{transform:translate(960px,var(--y))}}@keyframes chtGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}'
+  +'@keyframes chtSway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}@keyframes chtSmoke{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.85}100%{transform:translate(18px,-70px) scale(1.8);opacity:0}}'
+  +'@keyframes chtShim{0%,100%{opacity:.3}50%{opacity:.9}}@keyframes chtFlap{from{transform:scaleX(1)}to{transform:scaleX(.25)}}'
+  +'@keyframes chtFly1{0%{transform:translate(180px,430px)}25%{transform:translate(300px,380px)}50%{transform:translate(260px,470px)}75%{transform:translate(120px,410px)}100%{transform:translate(180px,430px)}}'
+  +'@keyframes chtFly2{0%{transform:translate(560px,440px)}30%{transform:translate(660px,390px)}60%{transform:translate(520px,400px)}100%{transform:translate(560px,440px)}}'
+  +'#chTitle.land .chtSplash{align-items:flex-start;padding:12vh 0 0 7vw}#chTitle.land .chtLogo{font-size:clamp(40px,7.5vw,72px)}#chTitle.land .chtTag{margin-left:6px}#chTitle.land #chtLoad{left:7vw;transform:none;bottom:14vh;text-align:left;width:min(36vw,280px)}'
+  +'#chTitle.land .chtCl.c1{--y:250px}#chTitle.land .chtCl.c2{--y:300px}#chTitle.land .chtCl.c3{--y:220px}#chTitle:not(.land) .chtCl.c1{--y:20px}#chTitle:not(.land) .chtCl.c2{--y:-80px}#chTitle:not(.land) .chtCl.c3{--y:-170px}';
  document.head.appendChild(css);
  if(document.body)draw();else document.addEventListener('DOMContentLoaded',draw);
 })();
