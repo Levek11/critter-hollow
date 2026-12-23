@@ -261,7 +261,7 @@ body.decor #hud,body.decor #needs,body.decor #net,body.decor #joyzone,body.decor
 
 /* bag, portrait: a full-height card — big portrait on top, name bubble pointing up at it, bells oval, then 12 slots in 3 rows of 4 */
 @media (orientation:portrait){
-#bag #bagPanel{--pw:min(94vw,520px);--s:calc(var(--pw)*.175)!important;width:var(--pw);top:calc(env(safe-area-inset-top) + 66px);bottom:calc(env(safe-area-inset-bottom) + 12px);height:auto;max-height:none;padding:calc(var(--pw)*.06) 0 calc(var(--pw)*.07);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
+#bag #bagPanel{--pw:min(94vw,520px);--s:calc(var(--pw)*.175)!important;width:var(--pw);top:auto;bottom:calc(env(safe-area-inset-bottom) + 12px);height:auto;max-height:calc(100vh - 80px - env(safe-area-inset-top));padding:calc(var(--pw)*.07) 0 calc(var(--pw)*.08);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:calc(var(--pw)*.09)}
 #bag #bagPanel .bgTop{display:flex;flex-direction:column;align-items:center;gap:calc(var(--pw)*.035);width:100%}
 #bag #bagPanel .bgPort{order:-1;width:58%;height:auto;aspect-ratio:1;border-width:5px}
 #bag #bagPanel .bgInfo{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--pw)*.035)}
