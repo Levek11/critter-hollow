@@ -255,6 +255,9 @@ body.decor #hud,body.decor #needs,body.decor #net,body.decor #joyzone,body.decor
 #bag #bagPanel .bgRow:nth-child(3){margin-left:calc(var(--pw)*.129)}
 }
 #bag .bgSlot{border-width:2px}
+/* bag backdrop: the polka dots drift slowly up and to the left */
+#bagDots{animation:bagDrift 7s linear infinite}
+@keyframes bagDrift{from{background-position:0 0,29px 29px,0 0}to{background-position:-58px -58px,-29px -29px,0 0}}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
