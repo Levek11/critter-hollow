@@ -237,17 +237,22 @@ body.decor #hud,body.decor #needs,body.decor #net,body.decor #joyzone,body.decor
 #decTray{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 78px);width:min(92vw,520px);max-height:38vh;overflow:auto;pointer-events:auto;background:#fff6e0;border-radius:16px;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 #decTray.hide{display:none}#decTray p{margin:0 0 6px;font-weight:600;font-size:14px;color:#6a5a44}#decTray div{display:flex;flex-wrap:wrap;gap:6px}
 #decTray .decIt{border:0;border-radius:12px;background:#f2e2c0;padding:7px 11px;font:600 14px Fredoka,sans-serif;color:#4a3a2a}
-/* bag, landscape: name + bells along the top-left, big portrait top-right, 15 slots stepping down-right from the bottom-left */
+/* bag, landscape: laid out from the mockup (panel 1280x880): bells oval left-center, big portrait upper-right,
+   15 slots in three rows stepping down-right from the bottom-left. Everything is a fraction of the panel width (--pw). */
 @media (orientation:landscape) and (max-height:560px){
-#bagPanel{--s:min(66px,calc((100vh - 150px)/3.4))!important;min-height:min(300px,calc(100vh - 90px))}
-#bagPanel .bgTop{display:block}
-#bagPanel .bgInfo{flex-direction:row;align-items:center;gap:14px;padding:4px 0 0 24px}
-#bagPanel .bgPort{position:absolute;right:28px;top:34px;width:156px;height:156px}
-#bagPanel .bgItems{margin:14px 0 0 6px!important;align-items:flex-start;gap:6px}
-#bagPanel .bgRow{gap:9px}
-#bagPanel .bgRow.off{margin-left:0}
-#bagPanel .bgRow:nth-child(2){margin-left:calc(var(--s)/2 + 5px)}
-#bagPanel .bgRow:nth-child(3){margin-left:calc(var(--s) + 10px)}
+#bag #bagPanel{--pw:min(94vw,calc((100vh - 64px)*1.4545));--s:calc(var(--pw)*.092)!important;width:var(--pw);height:calc(var(--pw)/1.4545);max-height:none;padding:0;bottom:calc(6px + env(safe-area-inset-bottom))}
+#bag #bagPanel .bgTop{display:block}
+#bag #bagPanel .bgInfo{position:absolute;left:12.9%;top:30.7%;width:43%;height:19%;border-radius:50%;background:#c9ecf8;box-shadow:0 calc(var(--pw)*.008) 0 #a6489a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0}
+#bag #bagPanel .bgName{background:none;box-shadow:none;padding:0;font-size:calc(var(--pw)*.026);color:#5a4a7a;align-self:center;line-height:1.1}
+#bag #bagPanel .bgName:after{display:none}
+#bag #bagPanel .bgBells{background:none;box-shadow:none;padding:0;gap:calc(var(--pw)*.01);font-size:calc(var(--pw)*.046);align-self:center;line-height:1.05}
+#bag #bagPanel .bgBells i{width:calc(var(--pw)*.05);height:calc(var(--pw)*.05);font-size:calc(var(--pw)*.03)}
+#bag #bagPanel .bgPort{position:absolute;left:61.4%;top:6.25%;width:31.25%;height:auto;aspect-ratio:1;border-width:0}
+#bag #bagPanel .bgItems{position:absolute;left:4.3%;top:53%;margin:0!important;align-items:flex-start;gap:calc(var(--pw)*.0027)}
+#bag #bagPanel .bgRow{gap:calc(var(--pw)*.035)}
+#bag #bagPanel .bgRow.off{margin-left:0}
+#bag #bagPanel .bgRow:nth-child(2){margin-left:calc(var(--pw)*.064)}
+#bag #bagPanel .bgRow:nth-child(3){margin-left:calc(var(--pw)*.129)}
 }
 
 /* café order ticket */
