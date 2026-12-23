@@ -374,8 +374,9 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
  var info=function(n){var raw=g('ch_slot'+n);if(!raw)return null;try{var S=JSON.parse(raw);if(!S||!S.me)return{bad:1,room:g('ch_slot'+n+'_room')||''};return{name:S.me.name||'Critter',town:S.townName||'',day:(S.day|0)+1,bells:S.bells|0,lv:S.homeLv|0,room:g('ch_slot'+n+'_room')||''}}catch(e){return{bad:1,room:''}}};
  var HOMES=['Cottage','Bungalow','Villa','Lodge','Mansion'];
  // behind the title, boot your most recent file's town as a live flyover (nothing is saved or sent online); with no files yet, show the painted scene
- var live=0,order=[+g('ch_last')||1,1,2,3];for(var j=0;j<order.length;j++){var fi=info(order[j]);if(fi&&!fi.bad){live=order[j];break}}
- if(live){put(K,g('ch_slot'+live));var lr=g('ch_slot'+live+'_room');if(lr)put('ch_room',lr);window.__CH_TITLE={slot:live}}else{window.__CH_HOLD=1;window.__chErr=1}
+ var live=0;
+ // the game boots behind the title with a built-in showcase town (not any save file); the painted scene covers it while it loads
+ live=1;window.__CH_TITLE={demo:1};
  // real time and a little real weather: some days rain (snow in winter), picked from the date so it holds all day
  var NOW=new Date(),HR=NOW.getHours()+NOW.getMinutes()/60,MO=NOW.getMonth(),seed=(NOW.getFullYear()*372+MO*31+NOW.getDate())*2654435761%4294967296,WX=(seed%10)<3?(MO===11||MO<2?'snow':'rain'):'';
  var TOD=HR<5||HR>=20?'night':HR<7.5?'dawn':HR>=17.5?'dusk':'day';
@@ -434,7 +435,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
   (function f(t){if(!document.getElementById('chtWx'))return;requestAnimationFrame(f);var dt=Math.min(.05,(t-last)/1000);last=t;cx.clearRect(0,0,W,H);
    if(WX==='rain'){cx.strokeStyle='rgba(220,235,255,.55)';cx.lineWidth=1.5;cx.beginPath();for(var i=0;i<P.length;i++){var p=P[i];p.y+=dt*1.6*p.s;p.x-=dt*.12*p.s;if(p.y>1.05){p.y=-.05;p.x=Math.random()*1.1}var x=p.x*W,y=p.y*H;cx.moveTo(x,y);cx.lineTo(x-4*p.s,y+18*p.s)}cx.stroke()}
    else{cx.fillStyle='rgba(255,255,255,.9)';for(var i=0;i<P.length;i++){var p=P[i];p.y+=dt*.09*p.s;p.w+=dt*1.3;if(p.y>1.03){p.y=-.03;p.x=Math.random()}var x=(p.x+Math.sin(p.w)*.015)*W,y=p.y*H;cx.beginPath();cx.arc(x,y,2+p.s*2,0,6.3);cx.fill()}}})(last)}
- function draw(){var el=document.getElementById('chTitle');if(!el){el=document.createElement('div');el.id='chTitle';el.innerHTML=(live?'<div id="chtCurtain"></div>':SCENE)+'<canvas id="chtWx"></canvas><div id="chtUI"></div>';el.className=(live?'live ':'')+TOD+(WX?' wx-'+WX:'');if(live)document.body.classList.add('chtitle');wxStart();document.body.appendChild(el);var fitV=function(){var sv=el.querySelector('.chtSvg'),land=innerWidth>innerHeight;if(sv)sv.setAttribute('viewBox',land?'-230 0 800 600':'0 -320 800 920');el.classList.toggle('land',land)};fitV();addEventListener('resize',fitV)}
+ function draw(){var el=document.getElementById('chTitle');if(!el){el=document.createElement('div');el.id='chTitle';el.innerHTML=(live?'<div id="chtCurtain">'+SCENE+'</div>':SCENE)+'<canvas id="chtWx"></canvas><div id="chtUI"></div>';el.className=(live?'live ':'')+TOD+(WX?' wx-'+WX:'');if(live)document.body.classList.add('chtitle');wxStart();document.body.appendChild(el);var fitV=function(){var sv=el.querySelector('.chtSvg'),land=innerWidth>innerHeight;if(sv)sv.setAttribute('viewBox',land?'-230 0 800 600':'0 -320 800 920');el.classList.toggle('land',land)};fitV();addEventListener('resize',fitV)}
   var ui=document.getElementById('chtUI');
   if(mode==='splash'){el.classList.add('splash');el.classList.remove('files');ui.onclick=function(){window.chStart()};ui.innerHTML='<div class="chtSplash">'+sign()+'<div id="chtLoad"><div class="chtTrack"><div id="chtBar"></div></div><p class="chtTap">Tap to start</p></div></div>';requestAnimationFrame(tickLoad);return}
   el.classList.add('files');el.classList.remove('splash');ui.onclick=null;
@@ -478,9 +479,9 @@ css.textContent+='#chTitle.files .chtSvg{filter:saturate(.9) brightness(1.02)}#c
 css.textContent+='body.chtitle>*:not(#c):not(#chTitle){visibility:hidden!important}#chTitle.live{background:none}'
   +'#chtCurtain{position:absolute;inset:0;background:linear-gradient(#9fd6f0,#cdebf5 45%,#e8f4d8);transition:opacity 1.4s ease}#chtCurtain.off{opacity:0}'
   +'#chtWx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#chTitle.wx-rain #chtWx{background:rgba(60,80,115,.2)}#chTitle.wx-snow #chtWx{background:rgba(200,215,240,.12)}'
-  +'#chTitle.night:not(.live){background:linear-gradient(#141a44,#2c3270 55%,#4a4f86)}#chTitle .chtShade,#chTitle .chtNt{display:none}#chTitle.night:not(.live) .chtShade{display:block;fill:#141c4a;opacity:.62}#chTitle.night:not(.live) .chtNt{display:block}#chTitle.night .chtSun{display:none}#chTitle .chtMoonCut{fill:#1e2656}#chTitle .chtStar{animation:chtShim 2.4s ease-in-out infinite}'
-  +'#chTitle.dusk:not(.live){background:linear-gradient(#f39a6a,#f6c79a 50%,#efdcb6)}#chTitle.dusk:not(.live) .chtShade{display:block;fill:#7a3a50;opacity:.2}'
-  +'#chTitle.dawn:not(.live){background:linear-gradient(#f2b6c6,#f7dccf 50%,#e8f0dc)}#chTitle.dawn:not(.live) .chtShade{display:block;fill:#f2a0b0;opacity:.12}'
+  +'#chTitle.night:not(.live),#chTitle.night #chtCurtain{background:linear-gradient(#141a44,#2c3270 55%,#4a4f86)}#chTitle .chtShade,#chTitle .chtNt{display:none}#chTitle.night .chtShade{display:block;fill:#141c4a;opacity:.62}#chTitle.night .chtNt{display:block}#chTitle.night .chtSun{display:none}#chTitle .chtMoonCut{fill:#1e2656}#chTitle .chtStar{animation:chtShim 2.4s ease-in-out infinite}'
+  +'#chTitle.dusk:not(.live),#chTitle.dusk #chtCurtain{background:linear-gradient(#f39a6a,#f6c79a 50%,#efdcb6)}#chTitle.dusk .chtShade{display:block;fill:#7a3a50;opacity:.2}'
+  +'#chTitle.dawn:not(.live),#chTitle.dawn #chtCurtain{background:linear-gradient(#f2b6c6,#f7dccf 50%,#e8f0dc)}#chTitle.dawn .chtShade{display:block;fill:#f2a0b0;opacity:.12}'
   +'#chTitle .chtSign{display:flex;flex-direction:column;align-items:center;animation:chtSignIn 1s cubic-bezier(.3,1.4,.5,1) both;transform-origin:50% 0}'
   +'#chTitle .chtCrest{width:84px;height:46px;background:repeating-linear-gradient(90deg,#9a663a 0 7px,#8e5d34 7px 14px);border:4px solid #5e3a1e;border-bottom:0;border-radius:46px 46px 0 0;position:relative;z-index:2;margin-bottom:-4px}'
   +'#chTitle .chtClock{position:absolute;left:50%;top:-20px;width:58px;height:58px;transform:translateX(-50%);filter:drop-shadow(0 3px 0 rgba(74,44,20,.6))}#chTitle .chtClock svg{width:100%;height:100%;display:block}'
@@ -985,6 +986,10 @@ let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const TPARAM=(()=>{const t=new URLSearchParams(location.search).get('t');if(t==null)return null;const h=t==='evening'?19.75:t==='night'?22:t==='morning'?8:parseFloat(t);return isFinite(h)&&h>=0&&h<24?Math.round(h*60):null})();
 
 if(!S||S.v!==1){S=fresh();if(TPARAM!=null)S.mins=TPARAM}
+/* title screen: a built-in showcase town that belongs to no save file (held only in memory, never saved) */
+if(window.__CH_TITLE){S=Object.assign(fresh(),{me:{name:'Guest',c:'waddle',o:0},intro:9,metMayor:1,townName:'Critter Hollow',day:24,homeLv:3,hstyle:'garden',phV:1,
+ cast:{nb:['clover','bruno','maple','juniper'],nc:null},
+ biz:{clothes:{own:'SHOWCASE',on:'Hazel',name:'Cozy Threads',lv:3,plv:3,earn:0,last:24,w:'fern'},bowl:{own:'SHOWCASE',on:'Hazel',name:'Strike Hollow',lv:4,plv:4,earn:0,last:24,w:'chestnut'}}})}
 S.gift=S.gift||{};S.needs=S.needs||{hunger:100,energy:100};S.sk=S.sk||{};if(!S.fr||typeof S.fr!=='object')S.fr={};S.seenFr=S.seenFr||{};if(S.pd==null)S.pd=S.day||1;S.favor=S.favor||{};S.favDay=S.favDay||{};S.knowLike=S.knowLike||{};S.talked=S.talked||{};S.gave=S.gave||{};
 S.homeLv=S.homeLv||0;S.cafe=S.cafe||{d:0,c:0};if(typeof S.newcomer==='number')S.newcomer=S.newcomer>=0?'pepper':null;if(S.newcomer===undefined)S.newcomer=null;S.wall=S.wall||0;S.floor=S.floor||0;S.hstyle=S.hstyle||'cottage';
 {let ref=0;S.inv=(S.inv||[]).filter(it=>{if(OLDFURN[it.k]){ref+=OLDFURN[it.k]*(it.n||1);return false}return true});S.house=(S.house||[]).filter(it=>FURNBY[it.k]);if(ref){S.bells=(S.bells||0)+ref;S.furnRefund=ref}}
@@ -5172,7 +5177,7 @@ window.__PHE=s=>eval(s);
    through your real town at the real time of day, your own critter stays hidden, and nothing is saved or sent online. */
 var TTL=null;
 function titleCam(dt){if(!window.__CH_TITLE)return;
- if(!TTL){const W=[[34,-13],[12,-14],[-10,-14],[-30,-15],[-37,0],[-24,6],[-2,8],[18,7],[36,4]],n=W.length,pts=[];
+ if(!TTL){const W=[[34,-13],[12,-14],[-10,-14],[-30,-15],[-31,-1],[-22,6],[-2,8],[18,7],[36,4]],n=W.length,pts=[];
   // closed Catmull-Rom, sampled finely, then walked by distance so the glide speed stays even
   const cr=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)};
   for(let i=0;i<n;i++)for(let k=0;k<40;k++){const P=j=>W[(j+n)%n],t=k/40;pts.push([cr(P(i-1)[0],P(i)[0],P(i+1)[0],P(i+2)[0],t),cr(P(i-1)[1],P(i)[1],P(i+1)[1],P(i+2)[1],t)])}
