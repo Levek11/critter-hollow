@@ -227,6 +227,17 @@ body.inph #labRoom{display:block;position:fixed;left:50%;transform:translateX(-5
 
 #clockP,#bellsP,#needs,#net,#mapBtn,#bagBtn,#menuBtn{transition:opacity .5s ease}body.hudquiet #clockP,body.hudquiet #bellsP,body.hudquiet #needs:not(.low),body.hudquiet #net,body.hudquiet #mapBtn,body.hudquiet #bagBtn,body.hudquiet #menuBtn{opacity:0;pointer-events:none}
 
+#decBtn{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 26px);z-index:6;font:700 16px Fredoka,sans-serif;padding:9px 18px;transition:opacity .5s ease}#decBtn.on{display:block}body.hudquiet #decBtn{opacity:0;pointer-events:none}
+body.decor #hud,body.decor #needs,body.decor #net,body.decor #joyzone,body.decor #joy,body.decor #acts,body.decor #decBtn,body.decor #labRoom{display:none!important}
+#decUI{position:fixed;inset:0;pointer-events:none;z-index:7;font-family:Fredoka,sans-serif}
+#decUI .decTop{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);background:rgba(255,246,224,.95);border-radius:16px;padding:6px 16px;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.2);color:#4a3a2a}
+#decUI .decTop b{display:block;font-size:18px}#decUI .decTop span{font-size:12px;color:#7a6a54;font-weight:600}
+#decUI .decBar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:8px;pointer-events:auto;background:rgba(255,246,224,.92);padding:8px;border-radius:18px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+#decUI .decBar .b{margin:0;padding:9px 13px;font-size:15px;white-space:nowrap}#decUI .decBar .b:disabled{opacity:.4}
+#decTray{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 78px);width:min(92vw,520px);max-height:38vh;overflow:auto;pointer-events:auto;background:#fff6e0;border-radius:16px;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#decTray.hide{display:none}#decTray p{margin:0 0 6px;font-weight:600;font-size:14px;color:#6a5a44}#decTray div{display:flex;flex-wrap:wrap;gap:6px}
+#decTray .decIt{border:0;border-radius:12px;background:#f2e2c0;padding:7px 11px;font:600 14px Fredoka,sans-serif;color:#4a3a2a}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -1832,7 +1843,7 @@ function upstairsDecor(G,W,D){const BZ=-D/2,a=o=>{G.add(o);return o},rail=M('#2e
  for(const sx of[-1,1]){const x=sx*W*.15;a(mesh(box(.2,.3,.12),M('#b08a3e'),x,2.5,BZ+.08,false));a(mesh(box(.12,.18,.12),new THREE.MeshBasicMaterial({color:'#ffe2a0'}),x,2.52,BZ+.14,false))}}
 function showHomeRoom(){for(const g of roomG.children)g.visible=g.name===homeRoom;furnG.visible=true;if(typeof houseObjs!=='undefined')S.house.forEach((it,i)=>{if(houseObjs[i])houseObjs[i].visible=(it.rm||'living')===homeRoom})}
 const roomDims=rm=>rm&&rm!=='living'&&rm!=='up'?[BEDR.w,BEDR.d]:room();
-function ensureStarterBeds(){let ch=false;for(const rm of['left','right'])if(!S.house.some(it=>it.rm===rm&&FURNBY[it.k]&&FURNBY[it.k].bed)){{const[C]=roomTiles(rm),c0=rm==='left'?0:C-1,p=tileCenter(rm,c0,0,1,2);S.house.push({k:'bed_classic',x:p.x,z:p.z,r:0,rm})}ch=true}return ch}
+function ensureStarterBeds(){if((S.phV|0)>=1)return false;let ch=false;for(const rm of['left','right'])if(!S.house.some(it=>it.rm===rm&&FURNBY[it.k]&&FURNBY[it.k].bed)){{const[C]=roomTiles(rm),c0=rm==='left'?0:C-1,p=tileCenter(rm,c0,0,1,2);S.house.push({k:'bed_classic',x:p.x,z:p.z,r:0,rm})}ch=true}return ch}
 function goHomeRoom(to,fromSide){fade('',()=>{const prev=homeRoom;homeRoom=to;showHomeRoom();
   if(to==='living'){const[W,D]=room(),sx=prev==='left'?-1:1;me.x=sx*(W/2-.7);me.z=DOORZ(D);me.rot=sx<0?Math.PI/2:-Math.PI/2}
   else{const sx=to==='left'?-1:1;me.x=-sx*(BEDR.w/2-.7);me.z=DOORZ(BEDR.d);me.rot=sx<0?-Math.PI/2:Math.PI/2}camInit=false;save()})}
@@ -1862,7 +1873,7 @@ function itemTiles(it){const[C,R]=roomTiles(it.rm),[fw,fd]=fpOf(it.k,it.r),[W,D]
 function tileFree(rm,c0,r0,fw,fd,skip){const[C,R]=roomTiles(rm),res=reservedTiles(rm),occ=new Set();S.house.forEach((it,i)=>{if(i===skip||(it.rm||'living')!==(rm||'living')||!FURNBY[it.k])return;for(const[c,r]of itemTiles(it))occ.add(c+','+r)});
  for(let c=c0;c<c0+fw;c++)for(let r=r0;r<r0+fd;r++){if(c<0||r<0||c>=C||r>=R||res.has(c+','+r)||occ.has(c+','+r))return false}return true}
 const tileCenter=(rm,c0,r0,fw,fd)=>{const[W,D]=roomDims(rm);return{x:-W/2+(c0+fw/2)*TS,z:-D/2+(r0+fd/2)*TS}};
-function fitAll(){let ch=false;const keep=[];const orig=S.house;S.house=[];
+function fitAll(){if((S.phV|0)>=1)return false;let ch=false;const keep=[];const orig=S.house;S.house=[];
  for(const it of orig){if(!FURNBY[it.k]){ch=true;continue}const rm=it.rm||'living',[fw,fd]=fpOf(it.k,it.r),[W,D]=roomDims(rm),[C,R]=roomTiles(rm);const pc=Math.round((it.x-fw*TS/2+W/2)/TS),pr=Math.round((it.z-fd*TS/2+D/2)/TS);let spot=null;
   for(let rad=0;rad<14&&!spot;rad++)for(let dc=-rad;dc<=rad&&!spot;dc++)for(let dr=-rad;dr<=rad&&!spot;dr++){if(Math.max(Math.abs(dc),Math.abs(dr))!==rad)continue;if(tileFree(rm,pc+dc,pr+dr,fw,fd))spot=[pc+dc,pr+dr]}
   if(spot){const p=tileCenter(rm,spot[0],spot[1],fw,fd);if(Math.abs(p.x-it.x)>.01||Math.abs(p.z-it.z)>.01)ch=true;S.house.push(Object.assign({},it,{x:p.x,z:p.z,rm}))}else{ch=true;S.inv.push({k:it.k,n:1})}}
@@ -4265,17 +4276,18 @@ function labRoomAt(L,l,x,z){return L.ROOMS.find(r=>r.l===l&&x>=r.x0&&x<r.x1&&z>=
 function labTick(dt){const L=LAB;if(!L)return;
  const SB=labStairAt(L,me.x,me.z);if(SB){me.y=labRamp(L,me.x,me.z,SB);L.lv=me.y>L.FH/2?1:0}else me.y=L.lv*L.FH;
  if(L.lv===0&&me.z>L.HD+.35&&!L.leaving){L.leaving=1;if(L.home){if(!cine)doorExit()}else labExit();return}
- const showL=me.y>L.FH*.5?1:0;
+ const dec=typeof DEC!=='undefined'&&DEC&&DEC.L===L,showL=dec?DEC.l:me.y>L.FH*.5?1:0;
  const rm=SB?(L.ROOMS.find(r=>r.l===showL&&(SB.x0+SB.x1)/2>r.x0&&(SB.x0+SB.x1)/2<r.x1&&(SB.zb+SB.zt)/2>r.z0&&(SB.zb+SB.zt)/2<r.z1)||labRoomAt(L,showL,me.x,me.z)):labRoomAt(L,showL,me.x,me.z);
- if(rm&&rm!==L.cur){L.cur=rm;const t=$('labRoom');if(t){t.textContent=rm.n;t.classList.add('on')}}
+ if(rm&&rm!==L.cur&&!dec){L.cur=rm;const t=$('labRoom');if(t){t.textContent=rm.n;t.classList.add('on')}}
  L.upOp+=((showL===1?1:0)-L.upOp)*Math.min(1,dt*4.8);if(Math.abs(L.upOp-showL)<.004)L.upOp=showL;labUpOpacity(L,L.upOp);
  for(const s of L.WSEG){let h=s.lintel?1:(s.fixH||L.WH);const r=L.cur;
-  if(s.l===0&&showL===1)h=s.lintel?0:L.WH;
+  if(dec){if(s.l===DEC.l)h=s.lintel?0:.3}
+  else if(s.l===0&&showL===1)h=s.lintel?0:L.WH;
   else if(r){const onEdge=s.l===r.l&&(s.hor?(Math.abs(s.z-r.z0)<.15||Math.abs(s.z-r.z1)<.15)&&s.x>r.x0-.05&&s.x<r.x1+.05:(Math.abs(s.x-r.x0)<.15||Math.abs(s.x-r.x1)<.15)&&s.z>r.z0-.05&&s.z<r.z1+.05),front=s.hor&&Math.abs(s.z-r.z1)<.15;if(onEdge&&front)h=s.lintel?0:Math.min(.75,s.fixH||.75)}
   if(s.lintel)s.m.visible=h>.5;else{s.h+=(h-s.h)*Math.min(1,dt*8);s.m.scale.y=s.h;s.m.position.y=s.h/2}}
  for(const w of L.WINS)w.visible=!w.userData.seg||w.userData.seg.h>1.9;
  for(const r of L.ROOMS){const tgt=r===L.cur?1:.35;for(const m of r.mats){m.color.r+=(tgt-m.color.r)*Math.min(1,dt*6);m.color.g=m.color.b=m.color.r}}}
-function labCam(dt){const L=LAB,r=L&&L.cur;if(!r)return;const P=innerWidth<innerHeight,by=(me.y>L.FH*.5?1:0)*L.FH,w=r.x1-r.x0,d=r.z1-r.z0,sz=Math.max(w*(P?1.25:.65),d)*1.05+(P?3:1.9),fz=r.cz+(P?.4:-.35),
+function labCam(dt){if(typeof DEC!=='undefined'&&DEC&&DEC.L===LAB){decCam(dt);return}const L=LAB,r=L&&L.cur;if(!r)return;const P=innerWidth<innerHeight,by=(me.y>L.FH*.5?1:0)*L.FH,w=r.x1-r.x0,d=r.z1-r.z0,sz=Math.max(w*(P?1.25:.65),d)*1.05+(P?3:1.9),fz=r.cz+(P?.4:-.35),
   tT=_lb1.set(r.cx,by,fz),tP=_lb2.set(r.cx,by+sz*.95,fz+sz*.95);if(!L.camOk){L.camT.copy(tT);L.camP.copy(tP);L.camOk=true}else{L.camT.lerp(tT,Math.min(1,dt*2));L.camP.lerp(tP,Math.min(1,dt*2))}camT.copy(L.camT);camP.copy(L.camP)}
 var _lb1=new THREE.Vector3(),_lb2=new THREE.Vector3();
 function labEnter(id){closeModal();if(loc!=='lab')LABFROM={loc,x:me.x,z:me.z,rot:me.rot};fade('Test layout',()=>{if(LAB){scene.remove(LAB.g)}LAB=labBuild(id);scene.add(LAB.g);loc='lab';me.x=LAB.DX;me.z=LAB.HD-1;me.y=0;me.rot=Math.PI;LAB.lv=0;applyLoc();if(LAB.mineBag)setTimeout(()=>toast(LAB.mineBag+(LAB.mineBag>1?' pieces':' piece')+" wouldn't fit here and would go to your bag."),1200);
@@ -5097,7 +5109,7 @@ const phDim=(k,r)=>{const F=FURNBY[k]||{w:.9,d:.9};return r%2?[F.d,F.w]:[F.w,F.d
 const phRect=(k,r,x,z)=>{const[w,d]=phDim(k,r);return{x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2}};
 function phRender(){if(typeof houseObjs!=='undefined')houseObjs=[];while(furnG.children.length)furnG.remove(furnG.children[0]);const L=PHS;if(!L)return;
  for(const G of L.FG)while(G.children.length)G.remove(G.children[0]);
- for(const it of S.house){const g=makeFurn(it.k);g.position.set(it.x,0,it.z);g.rotation.y=(it.r|0)*Math.PI/2;L.FG[it.l?1:0].add(g)}}
+ L.objs=[];for(const it of S.house){const g=makeFurn(it.k);g.position.set(it.x,0,it.z);g.rotation.y=(it.r|0)*Math.PI/2;L.FG[it.l?1:0].add(g);L.objs.push(g)}}
 function phFits(k,r,l,x,z,skip){const P=PHS.P,f=phRect(k,r,x,z),m=.06,rm=labRoomAt(PHS,l,x,z);if(!rm)return false;
  if(f.x0<rm.x0+m||f.x1>rm.x1-m||f.z0<rm.z0+m||f.z1>rm.z1-m)return false;
  if(rfObst(P,l).some(o=>peOv(f,o)))return false;const flat=!!(FURNBY[k]&&FURNBY[k].flat);
@@ -5109,7 +5121,7 @@ function phTarget(k){const q=((Math.round(me.rot/(Math.PI/2))%4)+4)%4,r=(q+2)%4,
  const x=sn(me.x+dir[0]*gap),z=sn(me.z+dir[1]*gap);let ok=phFits(k,r,l,x,z,-1),bx=x,bz=z;
  if(!ok)out:for(const al of[0,.25,.5])for(const o of[0,.25,-.25,.5,-.5,.75,-.75]){const nx=x+dir[0]*al+(q%2?0:o),nz=z+dir[1]*al+(q%2?o:0);if(phFits(k,r,l,nx,nz,-1)){ok=true;bx=nx;bz=nz;break out}}
  return{k,r,l,x:bx,z:bz,ok}}
-function phPreview(){const L=PHS;if(!L||!L.prev)return;const s=modalKind==='bag'&&bagSel>=0&&phHere()&&S.inv[bagSel],on=!!(s&&FURNBY[s.k]);L.prev.visible=on;if(!on)return;
+function phPreview(){const L=PHS;if(!L||!L.prev||(typeof DEC!=='undefined'&&DEC))return;const s=modalKind==='bag'&&bagSel>=0&&phHere()&&S.inv[bagSel],on=!!(s&&FURNBY[s.k]);L.prev.visible=on;if(!on)return;
  const t=phTarget(s.k),[w,d]=phDim(s.k,t.r);L.prev.scale.set(w,d,1);L.prev.position.set(t.x,t.l*L.FH+.03,t.z);L.prev.material.color.set(t.ok?'#5fd36a':'#e5534b')}
 function phPlace(){const s=S.inv[bagSel];if(!s)return;const f=FURNBY[s.k];if(!f)return;const t=phTarget(s.k);if(!t.ok){sfx('no');toast('No room there. Face an open spot.');return}
  S.house.push({k:s.k,x:t.x,z:t.z,r:t.r,l:t.l});removeItem(s.k,1);bagSel=-1;phRender();save();closeModal();sfx('pop');toast(f.n+' placed!')}
@@ -5210,6 +5222,61 @@ function hudFadeTick(dt){if(window.__CH_TITLE)return;const b=document.body,H=HUD
  const n=$('needs');if(n&&S.needs)n.classList.toggle('low',S.needs.hunger<20||S.needs.energy<20)}
 (function(){let last=performance.now();(function f(t){requestAnimationFrame(f);const dt=Math.min(.1,(t-last)/1000);last=t;try{hudFadeTick(dt)}catch(e){}})(last);
  const c=$('c');if(c)c.addEventListener('pointerdown',()=>{if((me.speed||0)<.15)HUDF.tapT=2.5})})();
+
+/* ===== Room decorating: an "Edit room" button inside your house. The camera glides up to look straight down on the
+   room you're in; tap a piece to select it, drag to move (snaps to 25cm, green = fits, red = doesn't), turn it,
+   put it in your bag, or add something from your bag. Done glides the camera back down. ===== */
+var DEC=null;
+function decCanEdit(){return phHere()&&LAB.cur&&!busy()&&!DEC}
+function decOpen(){if(!decCanEdit())return;const L=LAB,room=L.cur;
+ DEC={L,room,l:room.l,sel:-1,drag:null,camP:camera.position.clone(),camT:camera.position.clone().add(camLook),t:0};
+ modalKind='decor';document.body.classList.add('decor');me.speed=0;
+ const ui=document.createElement('div');ui.id='decUI';ui.innerHTML=`<div class="decTop"><b>${esc(room.n)}</b><span>Tap a piece to select it, then drag to move it</span></div>
+  <div class="decBar"><button class="b alt" id="decRot" disabled>↻ Turn</button><button class="b alt" id="decUp" disabled>Pick up</button><button class="b alt" id="decAdd">+ Add</button><button class="b" id="decDone">Done</button></div><div id="decTray" class="hide"></div>`;
+ document.body.appendChild(ui);$('decRot').onclick=()=>decTurn();$('decUp').onclick=()=>decPick();$('decAdd').onclick=()=>decTray();$('decDone').onclick=()=>decClose();
+ const c=$('c');c.addEventListener('pointerdown',decDown);c.addEventListener('pointermove',decMove);c.addEventListener('pointerup',decUp);c.addEventListener('pointercancel',decUp);
+ sfx('pop');decMark()}
+function decClose(){if(!DEC)return;const L=DEC.L,c=$('c');c.removeEventListener('pointerdown',decDown);c.removeEventListener('pointermove',decMove);c.removeEventListener('pointerup',decUp);c.removeEventListener('pointercancel',decUp);
+ // hand the camera back from exactly where it is, so labCam eases it down instead of snapping
+ L.camP.copy(camera.position);L.camT.copy(camera.position).add(camLook);L.camOk=true;
+ if(L.prev)L.prev.visible=false;const u=$('decUI');if(u)u.remove();document.body.classList.remove('decor');if(modalKind==='decor')modalKind=null;DEC=null;save();sfx('pop')}
+// camera: straight down over the room (a hair of tilt keeps "up" on screen pointing to the back wall)
+function decCam(dt){const D=DEC,r=D.room,L=D.L,asp=innerWidth/innerHeight,t=Math.tan(camera.fov*Math.PI/360),w=r.x1-r.x0,d=r.z1-r.z0,by=D.l*L.FH;
+ const h=Math.max((d/2*1.25+.9)/t,(w/2*1.12)/(t*asp))+.5,cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2+(innerWidth<innerHeight?.35:.2)*d/2*0;
+ const tp=_dc1.set(cx,by+h,cz+h*.02),tt=_dc2.set(cx,by,cz);D.t=Math.min(1,D.t+dt*.9);const k=Math.min(1,dt*(1.2+D.t*3));
+ L.camP.lerp(tp,k);L.camT.lerp(tt,k);camT.copy(L.camT);camP.copy(L.camP)}
+var _dc1=new THREE.Vector3(),_dc2=new THREE.Vector3(),_dRay=new THREE.Raycaster(),_dPl=new THREE.Plane(new THREE.Vector3(0,1,0),0),_dV=new THREE.Vector2(),_dHit=new THREE.Vector3();
+function decPt(e){const r=$('c').getBoundingClientRect();_dV.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);_dRay.setFromCamera(_dV,camera);_dPl.constant=-DEC.l*DEC.L.FH;return _dRay.ray.intersectPlane(_dPl,_dHit)?{x:_dHit.x,z:_dHit.z}:null}
+function decInRoom(it){return(it.l|0)===DEC.l&&labRoomAt(DEC.L,DEC.l,it.x,it.z)===DEC.room}
+function decFits(k,r,x,z,skip){return phFits(k,r,DEC.l,x,z,skip)&&labRoomAt(DEC.L,DEC.l,x,z)===DEC.room}
+function decDown(e){const p=decPt(e);if(!p)return;let best=-1,flatBest=-1;
+ S.house.forEach((it,i)=>{if(!decInRoom(it))return;const f=phRect(it.k,it.r|0,it.x,it.z),pad=.12;if(p.x>f.x0-pad&&p.x<f.x1+pad&&p.z>f.z0-pad&&p.z<f.z1+pad){if(FURNBY[it.k]&&FURNBY[it.k].flat)flatBest=i;else best=i}});
+ const i=best>=0?best:flatBest;if(i<0){DEC.sel=-1;decMark();return}
+ if(i!==DEC.sel)sfx('pop');DEC.sel=i;const it=S.house[i];DEC.drag={id:e.pointerId,dx:it.x-p.x,dz:it.z-p.z,ox:it.x,oz:it.z,ok:true,moved:false};try{$('c').setPointerCapture(e.pointerId)}catch(_){}decMark()}
+function decMove(e){const D=DEC;if(!D||!D.drag||D.drag.id!==e.pointerId)return;const p=decPt(e);if(!p)return;const it=S.house[D.sel],sn=v=>Math.round(v*4)/4;
+ const x=sn(p.x+D.drag.dx),z=sn(p.z+D.drag.dz);if(x===it.x&&z===it.z)return;it.x=x;it.z=z;D.drag.moved=true;D.drag.ok=decFits(it.k,it.r|0,x,z,D.sel);decPlace(D.sel);decMark()}
+function decUp(e){const D=DEC;if(!D||!D.drag||D.drag.id!==e.pointerId)return;const it=S.house[D.sel],g=D.drag;D.drag=null;
+ if(g.moved){if(!g.ok){it.x=g.ox;it.z=g.oz;sfx('no');toast("It doesn't fit there.")}else{sfx('pop');save()}decPlace(D.sel)}decMark()}
+function decPlace(i){const L=DEC.L,o=L.objs&&L.objs[i],it=S.house[i];if(o){o.position.set(it.x,0,it.z);o.rotation.y=(it.r|0)*Math.PI/2}}
+// highlight under the selected piece: yellow when picked, green/red while dragging
+function decMark(){const D=DEC,L=D.L,m=L.prev;const on=D.sel>=0&&S.house[D.sel];$('decRot').disabled=$('decUp').disabled=!on;if(!m)return;m.visible=!!on;if(!on)return;
+ const it=S.house[D.sel],[w,d]=phDim(it.k,it.r|0);m.scale.set(w+.12,d+.12,1);m.position.set(it.x,D.l*L.FH+.03,it.z);m.material.color.set(D.drag&&D.drag.moved?(D.drag.ok?'#5fd36a':'#e5534b'):'#ffd34d')}
+function decTurn(){const D=DEC;if(!D||D.sel<0)return;const it=S.house[D.sel],nr=((it.r|0)+1)%4;
+ for(const[dx,dz]of[[0,0],[.25,0],[-.25,0],[0,.25],[0,-.25],[.25,.25],[-.25,-.25],[.25,-.25],[-.25,.25],[.5,0],[-.5,0],[0,.5],[0,-.5]])if(decFits(it.k,nr,it.x+dx,it.z+dz,D.sel)){it.r=nr;it.x+=dx;it.z+=dz;decPlace(D.sel);decMark();save();sfx('pop');return}
+ sfx('no');toast("There's no room to turn it here.")}
+function decPick(){const D=DEC;if(!D||D.sel<0)return;const it=S.house[D.sel];if(!addItem(it.k)){toast('Your bag is full!');sfx('no');return}
+ S.house.splice(D.sel,1);D.sel=-1;phRender();decMark();save();sfx('pop');toast(ITEMS[it.k].n+' put in your bag.')}
+function decTray(){const t=$('decTray'),list=S.inv.map((s,i)=>FURNBY[s.k]?`<button class="decIt" data-i="${i}">${esc(ITEMS[s.k].n)}${s.n>1?` <small>×${s.n}</small>`:''}</button>`:'').join('');
+ if(!t.classList.contains('hide')){t.classList.add('hide');return}
+ t.innerHTML=list?`<p>Add from your bag</p><div>${list}</div>`:`<p>No furniture in your bag. Pick some up, or grab pieces from the storage closet by your front door.</p>`;t.classList.remove('hide');
+ t.querySelectorAll('.decIt').forEach(b=>b.onclick=()=>decAdd(+b.dataset.i))}
+function decAdd(si){const D=DEC,s=S.inv[si];if(!D||!s)return;const k=s.k,r=D.room,cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2,sn=v=>Math.round(v*4)/4;
+ for(let rad=0;rad<12;rad+=.25)for(const rot of[0,1])for(let a=0;a<(rad?16:1);a++){const x=sn(cx+Math.cos(a/16*6.283)*rad),z=sn(cz+Math.sin(a/16*6.283)*rad);
+  if(decFits(k,rot,x,z,-1)){S.house.push({k,x,z,r:rot,l:D.l});removeItem(k,1);phRender();D.sel=S.house.length-1;$('decTray').classList.add('hide');decMark();save();sfx('pop');toast(ITEMS[k].n+' added. Drag it where you like.');return}}
+ sfx('no');toast("There's no open space for that in this room.")}
+// the Edit room button: shows when you're standing in a room of your house
+(function(){const b=document.createElement('button');b.id='decBtn';b.className='pill btn';b.textContent='Edit room';b.onclick=()=>decOpen();document.body.appendChild(b);
+ let last=0;(function f(t){requestAnimationFrame(f);if(t-last<250)return;last=t;let on=false;try{on=!window.__CH_TITLE&&phHere()&&!!LAB.cur&&!DEC&&!busy()}catch(e){}b.classList.toggle('on',on)})(0)})();
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
