@@ -741,7 +741,7 @@ function panelTex(kind,col){const k=kind+col;if(bedTexC[k])return bedTexC[k];con
 });return bedTexC[k]=t}
 function archPanel(w,h,arch,mat,th=.08,uvTile=false){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h-arch);s.quadraticCurveTo(0,h+arch,-w/2,h-arch);s.closePath();
  const g=new THREE.ExtrudeGeometry(s,{depth:th,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:1,curveSegments:14});g.translate(0,0,-th/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/w+.5,uv.getY(i)/(h+arch*.5));return new THREE.Mesh(g,mat)}
-function makeBed(sid,dbl){const st=BEDSTYLES.find(s=>s.id===sid)||BEDSTYLES[0],G=new THREE.Group(),W=dbl?2.2:1.2,L=2.2,wood=M(st.wood),wdk=M(shade(st.wood,.8)),wh=M('#fbf7ef');
+function makeBed(sid,dbl){const st=BEDSTYLES.find(s=>s.id===sid)||BEDSTYLES[0],G=new THREE.Group(),W=dbl?1.88:.92,L=1.9,wood=M(st.wood),wdk=M(shade(st.wood,.8)),wh=M('#fbf7ef');
  const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);G.add(o);return o};
  const low=sid==='modern'||sid==='midcentury',mY=low?.32:.46,hz=-L/2,fz=L/2;
  // base frame + mattress + blanket + pillows
@@ -6003,7 +6003,7 @@ function decAdd(si){const D=DEC,s=S.inv[si];if(!D||!s)return;const k=s.k,r=D.roo
 
 /* ================= Furniture grid: whole-square footprints, snapping, grid lines while editing ================= */
 // footprint (squares) and model scale per kind; models sit a little inside their squares so neighbours show a small gap
-const GRIDFP=F=>F.bed?[2,2,.84]:F.seat?(F.n2===2?[2,1,.82]:[1,1,.82]):F.dress?[2,1,.93]:F.ward?[2,1,1]:F.nst?[1,1,.95]:F.ctab?[2,1,.9]:F.dtab?(F.dlong?[2,1,.82]:[1,1,.8]):F.dch?[1,1,1]:
+const GRIDFP=F=>F.bed?(F.dbl?[2,2,1]:[1,2,1]):F.seat?(F.n2===2?[2,1,.82]:[1,1,.82]):F.dress?[2,1,.93]:F.ward?[2,1,1]:F.nst?[1,1,.95]:F.ctab?[2,1,.9]:F.dtab?(F.dlong?[2,1,.82]:[1,1,.8]):F.dch?[1,1,1]:
  F.fridge?[1,1,1]:F.tvs?[2,1,.93]:F.flamp?[1,1,1]:F.stab?[1,1,1]:F.bks?[2,1,1.1]:F.arcf?[1,1,1.1]:F.pool?[3,2,1.1]:F.putt?[3,1,1.1]:F.foos?[2,1,1]:F.plant?[1,1,1]:null;
 const GRIDK=new Set();
 for(const F of FURN){if(F.gw)continue;const g=GRIDFP(F)||[Math.max(1,Math.round(F.w)),Math.max(1,Math.round(F.d)),Math.min(1,(Math.max(1,Math.round(F.w))-.08)/F.w,(Math.max(1,Math.round(F.d))-.08)/F.d)];
@@ -6029,7 +6029,7 @@ function gridSettle(){if(!PHS)return 0;const keep=[],out=[],order=S.house.map((i
  S.house=all.filter(it=>ok.has(it));
  for(const it of out){(S.stash=S.stash||[]).push(it.k);if(it.st)for(const s of Object.values(it.st))for(let j=0;j<(s.n|0);j++)S.stash.push(s.k)}return out.length}
 phMove=(o=>function(id){const n=o.apply(this,arguments);S.gridV=0;return n})(phMove);
-function gridCheck(){if(!PHS||loc!=='home'||!phOn())return;if((S.gridV|0)>=1)return;const n=gridSettle();S.gridV=1;phRender();save();if(n)toast(`Your furniture now snaps to a grid. ${n} piece${n>1?'s':''} went to storage.`)}
+function gridCheck(){if(!PHS||loc!=='home'||!phOn())return;if((S.gridV|0)>=2)return;const n=gridSettle();S.gridV=2;phRender();save();if(n)toast(`Your furniture now snaps to a grid. ${n} piece${n>1?'s':''} went to storage.`)}
 phApplyLoc=(o=>function(){const r=o.apply(this,arguments);try{gridCheck()}catch(e){}return r})(phApplyLoc);
 // ---- Edit room: grid lines + whole-square moves ----
 decMove=function(e){const D=DEC;if(!D||!D.drag||D.drag.id!==e.pointerId)return;const p=decPt(e);if(!p)return;const it=S.house[D.sel],[w,d]=phDim(it.k,it.r|0);
