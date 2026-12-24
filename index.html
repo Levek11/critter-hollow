@@ -6041,7 +6041,7 @@ decAdd=function(si){const D=DEC,s=S.inv[si];if(!D||!s)return;const k=s.k,r=D.roo
  const sp=gridSpot(k,0,D.l,(r.x0+r.x1)/2,(r.z0+r.z1)/2,-1,true);if(sp&&decFits(k,sp.r,sp.x,sp.z,-1)){S.house.push({k,x:sp.x,z:sp.z,r:sp.r,l:D.l});removeItem(k,1);phRender();D.sel=S.house.length-1;$('decTray').classList.add('hide');decMark();save();sfx('pop');toast(ITEMS[k].n+' added. Drag it where you like.');return}
  sfx('no');toast("There's no open space for that in this room.")};
 let GRIDLN=null;
-decOpen=(o=>function(){const was=!!DEC;o.apply(this,arguments);if(!DEC||was)return;const r=DEC.room,y=DEC.l*DEC.L.FH+.03,m=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.4,depthWrite:false});GRIDLN=new THREE.Group();
+decOpen=(o=>function(){const before=DEC;o.apply(this,arguments);if(!DEC||DEC===before)return;if(GRIDLN&&GRIDLN.parent)GRIDLN.parent.remove(GRIDLN);const r=DEC.room,y=DEC.l*DEC.L.FH+.03,m=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.4,depthWrite:false});GRIDLN=new THREE.Group();
  const bar=(x,z,w,d)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);p.rotation.x=-Math.PI/2;p.position.set(x,y,z);p.renderOrder=5;GRIDLN.add(p)};
  for(let x=Math.ceil(r.x0)+1;x<r.x1;x++)bar(x,(r.z0+r.z1)/2,.035,r.z1-r.z0);for(let z=Math.ceil(r.z0)+1;z<r.z1;z++)bar((r.x0+r.x1)/2,z,r.x1-r.x0,.035);
  (DEC.L.g||scene).add(GRIDLN)})(decOpen);
