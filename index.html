@@ -3765,12 +3765,12 @@ const ALNUM='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rcode=n=>Array.from({length:n},()
 const netLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'install/?room='+Net.code;
 function addBells(n){S.bells=Math.max(0,S.bells+n);if(Net.on)setTimeout(netPush,0)}  // each player has their own wallet
 function netClock(){CLK={day:S.day,mins:Math.round(S.mins*10)/10,at:Date.now(),date:(CLK&&CLK.date)||realDate()};S.clk=CLK;if(Net.on)Net.base.child('clock').set(CLK)}
-const shObj=()=>({frr:S.frr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null,homePlan:S.homePlan||'',phV:S.phV|0,stash:S.stash||[],rdec:S.rdec||{}});
+const shObj=()=>({frr:S.frr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null,homePlan:S.homePlan||'',phV:S.phV|0,gridV:S.gridV|0,stash:S.stash||[],rdec:S.rdec||{}});
 const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,seenFr:S.seenFr,favor:S.favor,favDay:S.favDay,knowLike:S.knowLike,frDay:S.frDay||0,pd:S.pd,pdLast:S.pdLast,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells,wardrobe:S.wardrobe||[],bowlPaid:S.bowlPaid||{},devB2:S.devB2||0});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
  if(S.me){const b=JSON.stringify(plObj());if(b!==Net.lastPl){Net.lastPl=b;Net.base.child('players/'+Net.pid).set(JSON.parse(b))}}}
 function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle,pl:S.homePlan};
- S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.homePlan=v.homePlan||'';S.phV=v.phV|0;S.stash=Object.values(v.stash||[]);S.rdec=v.rdec||{};S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.frr=v.frr|0;let frReset=false;if(S.frr<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET;frReset=true}S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
+ S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.homePlan=v.homePlan||'';S.phV=v.phV|0;if(v.gridV!=null)S.gridV=v.gridV|0;S.stash=Object.values(v.stash||[]);S.rdec=v.rdec||{};S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.frr=v.frr|0;let frReset=false;if(S.frr<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET;frReset=true}S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
  Net.lastSh=frReset?'':JSON.stringify(shObj());if(frReset)setTimeout(netPush,50);
  const sb=ensureStarterBeds(); if(old.lv!==S.homeLv&&loc==='home'&&typeof standbyUpdate==='function'){standbyUpdate(()=>{buildRoom();buildMyHouse();renderHouse();goInto('home',true)})}else{if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse()}
  renderHouse();renderGround();refreshTrees();if(sb)save();if(typeof phAfterShared==='function')phAfterShared(old);const chg=ensureCast();if(chg||oc!==JSON.stringify([S.cast,S.newcomer]))buildNeighbors();if(chg)setTimeout(netPush,50);
@@ -5352,6 +5352,28 @@ L5.m7={"D":16,"W":22,"door":[-0.8,0.8],"doors":[{"a":0.25,"c":-3,"hor":0,"l":0,"
 for(const id in L5)LABPLANS[id]=Object.assign(peToLab(L5[id]),{mine:0});
 LAYOUTS[5]=['m1','m3','m4','m7'];
 
+/* ================= Floor-plan grid: every plan is snapped to whole 1-unit squares so furniture lines up =================
+   Plans are scaled so the outer walls land on whole numbers, then every wall, door gap, room edge, stair and void is
+   rounded to the nearest grid line. Junctions stay joined because equal values round the same way. */
+const GS=1;
+function gridPlan(P){if(!P||P.__grid)return P;const W2=Math.max(2,Math.round(P.W/2)),D2=Math.max(2,Math.round(P.D/2)),kx=W2*2/P.W,kz=D2*2/P.D;
+ const sx=v=>Math.round(v*kx+1e-9),sz=v=>Math.round(v*kz+1e-9),gap=(a,b,f)=>{let A=f(a),B=f(b);if(B-A<1){const c=Math.round((a+b)/2*(f===sx?kx:kz)-.5);A=c;B=c+1}return[A,B]};
+ const box=o=>{if(!o||typeof o!=='object')return o;const r=Object.assign({},o);for(const k in r){if(typeof r[k]!=='number')continue;if(/^x/.test(k))r[k]=sx(r[k]);else if(/^z/.test(k))r[k]=sz(r[k])}
+  if('x0'in r&&'x1'in r&&r.x1-r.x0<1)r.x1=r.x0+1;if('zb'in r&&'zt'in r&&Math.abs(r.zt-r.zb)<1)r.zt=r.zb+(r.zt>=r.zb?1:-1);if('z0'in r&&'z1'in r&&r.z1-r.z0<1)r.z1=r.z0+1;return r};
+ const line=o=>{if(!o)return o;const r=Object.assign({},o),fa=r.hor?sx:sz,fc=r.hor?sz:sx;if(typeof r.a0==='number'){const[a,b]=gap(r.a0,r.a1,fa);r.a0=a;r.a1=b}if(typeof r.c==='number')r.c=fc(r.c);return r};
+ const Q=Object.assign({},P,{__grid:1,W:W2*2,D:D2*2});
+ if(P.door)Q.door=gap(P.door[0],P.door[1],sx);
+ if(P.rooms)Q.rooms=P.rooms.map(box).filter(r=>r.x1>r.x0&&r.z1>r.z0);
+ if(P.walls)Q.walls=P.walls.map(([l,x0,z0,x1,z1,g])=>{const hor=Math.abs(z0-z1)<.01,X0=sx(x0),X1=sx(x1),Z0=sz(z0),Z1=sz(z1),f=hor?sx:sz,lo=hor?Math.min(X0,X1):Math.min(Z0,Z1),hi=hor?Math.max(X0,X1):Math.max(Z0,Z1);
+  return[l,X0,Z0,X1,Z1,(g||[]).map(([a,b])=>gap(a,b,f)).map(([a,b])=>[Math.max(lo,a),Math.min(hi,b)]).filter(([a,b])=>b-a>=1)]}).filter(w=>w[1]!==w[3]||w[2]!==w[4]);
+ if(P.stairs)Q.stairs=box(P.stairs);if(P.stairsAll)Q.stairsAll=P.stairsAll.map(box);
+ for(const k of['voids','pools'])if(Array.isArray(P[k]))Q[k]=P[k].map(box);
+ for(const k of['rails','glass'])if(Array.isArray(P[k]))Q[k]=P[k].map(line);
+ return Q}
+function gridPlanAll(){if(typeof LABPLANS==='undefined')return;for(const id in LABPLANS)LABPLANS[id]=gridPlan(LABPLANS[id])}
+gridPlanAll();
+if(typeof peToLab==='function')peToLab=(o=>function(){return gridPlan(o.apply(this,arguments))})(peToLab);
+
 /* ================= Re-furnish: lay out the furniture you own in another floor plan =================
    Each old room's set (living, left/right bedrooms, upstairs) moves to the matching new room. Within a room the big pieces go first
    (bed on a wall with nightstands beside it, sofa facing a coffee table with chairs alongside), the rest go along free walls, and
@@ -5978,6 +6000,56 @@ function decAdd(si){const D=DEC,s=S.inv[si];if(!D||!s)return;const k=s.k,r=D.roo
 // the Edit room button: shows when you're standing in a room of your house
 (function(){const b=document.createElement('button');b.id='decBtn';b.className='pill btn';b.textContent='Edit room';b.onclick=()=>decOpen();document.body.appendChild(b);
  let last=0;(function f(t){requestAnimationFrame(f);if(t-last<250)return;last=t;let on=false;try{on=!window.__CH_TITLE&&phHere()&&!!LAB.cur&&!DEC&&!busy()}catch(e){}b.classList.toggle('on',on)})(0)})();
+
+/* ================= Furniture grid: whole-square footprints, snapping, grid lines while editing ================= */
+// footprint (squares) and model scale per kind; models sit a little inside their squares so neighbours show a small gap
+const GRIDFP=F=>F.bed?[2,2,.84]:F.seat?(F.n2===2?[2,1,.82]:[1,1,.82]):F.dress?[2,1,.93]:F.ward?[2,1,1]:F.nst?[1,1,.95]:F.ctab?[2,1,.9]:F.dtab?(F.dlong?[2,1,.82]:[1,1,.8]):F.dch?[1,1,1]:
+ F.fridge?[1,1,1]:F.tvs?[2,1,.93]:F.flamp?[1,1,1]:F.stab?[1,1,1]:F.bks?[2,1,1.1]:F.arcf?[1,1,1.1]:F.pool?[3,2,1.1]:F.putt?[3,1,1.1]:F.foos?[2,1,1]:F.plant?[1,1,1]:null;
+const GRIDK=new Set();
+for(const F of FURN){if(F.gw)continue;const g=GRIDFP(F)||[Math.max(1,Math.round(F.w)),Math.max(1,Math.round(F.d)),Math.min(1,(Math.max(1,Math.round(F.w))-.08)/F.w,(Math.max(1,Math.round(F.d))-.08)/F.d)];
+ F.w0=F.w;F.d0=F.d;F.gw=g[0];F.gd=g[1];F.gs=g[2];F.w=g[0]*GS;F.d=g[1]*GS;GRIDK.add(F.k)}
+makeFurn=(o=>function(k){const g=o.apply(this,arguments),F=FURNBY[k];if(g&&F&&GRIDK.has(k)){if(F.dch)for(const c of g.children)c.position.z+=.16;if(F.gs&&F.gs!==1)g.scale.multiplyScalar(F.gs)}return g})(makeFurn);
+const gSnap=(v,s)=>Math.round(v-s/2)+s/2;   // centre of an s-square-wide piece snapped to the grid
+// fitting: whole squares inside the room, touching neighbours is fine, never overlapping
+phFits=function(k,r,l,x,z,skip){const P=PHS.P,f=phRect(k,r,x,z),e=.001,rm=labRoomAt(PHS,l,x,z);if(!rm)return false;
+ if(f.x0<rm.x0-e||f.x1>rm.x1+e||f.z0<rm.z0-e||f.z1>rm.z1+e)return false;
+ if(rfObst(P,l).some(o=>peOv(f,o,-.01)))return false;const flat=!!(FURNBY[k]&&FURNBY[k].flat);
+ for(let i=0;i<S.house.length;i++){if(i===skip)continue;const it=S.house[i];if((it.l|0)!==l)continue;if(flat||(FURNBY[it.k]&&FURNBY[it.k].flat))continue;if(peOv(f,phRect(it.k,it.r|0,it.x,it.z),-.01))return false}
+ return true};
+phTarget=function(k){const q=((Math.round(me.rot/(Math.PI/2))%4)+4)%4,r=(q+2)%4,[w,d]=phDim(k,r),l=phLv(),dir=[[0,1],[1,0],[0,-1],[-1,0]][q],gap=.45+(q%2?w:d)/2;
+ const x=gSnap(me.x+dir[0]*gap,w),z=gSnap(me.z+dir[1]*gap,d);let ok=phFits(k,r,l,x,z,-1),bx=x,bz=z;
+ if(!ok)out:for(const al of[0,1])for(const o of[0,1,-1,2,-2]){const nx=x+dir[0]*al+(q%2?0:o),nz=z+dir[1]*al+(q%2?o:0);if(phFits(k,r,l,nx,nz,-1)){ok=true;bx=nx;bz=nz;break out}}
+ return{k,r,l,x:bx,z:bz,ok}};
+// nearest open grid spot for a piece (same turn first, then turned), searching outward square by square
+function gridSpot(k,r,l,x,z,skip,turns){for(const rr of turns?[r,(r+1)%4]:[r]){const[w,d]=phDim(k,rr),cx=gSnap(x,w),cz=gSnap(z,d);
+  for(let rad=0;rad<=6;rad++)for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++){if(Math.max(Math.abs(i),Math.abs(j))!==rad)continue;if(phFits(k,rr,l,cx+i,cz+j,skip))return{r:rr,x:cx+i,z:cz+j}}}return null}
+// settle every piece onto the grid; anything with no room goes to the storage closet
+function gridSettle(){if(!PHS)return 0;const keep=[],out=[],order=S.house.map((it,i)=>i).sort((a,b)=>(FURNBY[S.house[b].k]?FURNBY[S.house[b].k].w*FURNBY[S.house[b].k].d:0)-(FURNBY[S.house[a].k]?FURNBY[S.house[a].k].w*FURNBY[S.house[a].k].d:0));
+ const all=S.house,ok=new Set();S.house=[];for(const i of order){const it=all[i];if(!FURNBY[it.k])continue;const s=gridSpot(it.k,it.r|0,it.l|0,it.x,it.z,-1,true);if(s){Object.assign(it,s);S.house.push(it);ok.add(it)}else out.push(it)}
+ S.house=all.filter(it=>ok.has(it));
+ for(const it of out){(S.stash=S.stash||[]).push(it.k);if(it.st)for(const s of Object.values(it.st))for(let j=0;j<(s.n|0);j++)S.stash.push(s.k)}return out.length}
+phMove=(o=>function(id){const n=o.apply(this,arguments);S.gridV=0;return n})(phMove);
+function gridCheck(){if(!PHS||loc!=='home'||!phOn())return;if((S.gridV|0)>=1)return;const n=gridSettle();S.gridV=1;phRender();save();if(n)toast(`Your furniture now snaps to a grid. ${n} piece${n>1?'s':''} went to storage.`)}
+phApplyLoc=(o=>function(){const r=o.apply(this,arguments);try{gridCheck()}catch(e){}return r})(phApplyLoc);
+// ---- Edit room: grid lines + whole-square moves ----
+decMove=function(e){const D=DEC;if(!D||!D.drag||D.drag.id!==e.pointerId)return;const p=decPt(e);if(!p)return;const it=S.house[D.sel],[w,d]=phDim(it.k,it.r|0);
+ const x=gSnap(p.x+D.drag.dx,w),z=gSnap(p.z+D.drag.dz,d);if(x===it.x&&z===it.z)return;it.x=x;it.z=z;D.drag.moved=true;D.drag.ok=decFits(it.k,it.r|0,x,z,D.sel);decPlace(D.sel);decMark()};
+decTurn=function(){const D=DEC;if(!D||D.sel<0)return;const it=S.house[D.sel],nr=((it.r|0)+1)%4,[w,d]=phDim(it.k,nr),bx=gSnap(it.x,w),bz=gSnap(it.z,d);
+ for(const[dx,dz]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])if(decFits(it.k,nr,bx+dx,bz+dz,D.sel)){it.r=nr;it.x=bx+dx;it.z=bz+dz;decPlace(D.sel);decMark();save();sfx('pop');return}
+ sfx('no');toast("There's no room to turn it here.")};
+decAdd=function(si){const D=DEC,s=S.inv[si];if(!D||!s)return;const k=s.k,r=D.room;
+ const sp=gridSpot(k,0,D.l,(r.x0+r.x1)/2,(r.z0+r.z1)/2,-1,true);if(sp&&decFits(k,sp.r,sp.x,sp.z,-1)){S.house.push({k,x:sp.x,z:sp.z,r:sp.r,l:D.l});removeItem(k,1);phRender();D.sel=S.house.length-1;$('decTray').classList.add('hide');decMark();save();sfx('pop');toast(ITEMS[k].n+' added. Drag it where you like.');return}
+ sfx('no');toast("There's no open space for that in this room.")};
+let GRIDLN=null;
+decOpen=(o=>function(){const was=!!DEC;o.apply(this,arguments);if(!DEC||was)return;const r=DEC.room,y=DEC.l*DEC.L.FH+.03,m=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.4,depthWrite:false});GRIDLN=new THREE.Group();
+ const bar=(x,z,w,d)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);p.rotation.x=-Math.PI/2;p.position.set(x,y,z);p.renderOrder=5;GRIDLN.add(p)};
+ for(let x=Math.ceil(r.x0)+1;x<r.x1;x++)bar(x,(r.z0+r.z1)/2,.035,r.z1-r.z0);for(let z=Math.ceil(r.z0)+1;z<r.z1;z++)bar((r.x0+r.x1)/2,z,r.x1-r.x0,.035);
+ (DEC.L.g||scene).add(GRIDLN)})(decOpen);
+decClose=(o=>function(){if(GRIDLN){if(GRIDLN.parent)GRIDLN.parent.remove(GRIDLN);GRIDLN=null}return o.apply(this,arguments)})(decClose);
+// highlight shows the exact squares
+decMark=(o=>function(){o.apply(this,arguments);const D=DEC;if(!D||D.sel<0||!S.house[D.sel]||!D.L.prev)return;const it=S.house[D.sel],[w,d]=phDim(it.k,it.r|0);D.L.prev.scale.set(w,d,1)})(decMark);
+// if the house was built before this ran, rebuild it on the grid
+if(typeof PHS!=='undefined'&&PHS&&typeof scene!=='undefined'){scene.remove(PHS.g);if(LAB===PHS)LAB=null;PHS=null;if(loc==='home'){phApplyLoc();phDoor()}}
 
 /* ===== Bag binder: three tabs along the top-right of the bag — Bag (blue), Map (green), Menu (purple).
    The map and the menu render inside the bag card instead of their own sheets. Tap the open tab (or the
