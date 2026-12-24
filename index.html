@@ -303,7 +303,7 @@ body.decor #hud,body.decor #needs,body.decor #net,body.decor #joyzone,body.decor
 #invBtn{position:fixed;z-index:6;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:62px;height:46px;border-radius:12px;background:#7fe07c;border:4px solid #3f9e57;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 3px 0 rgba(0,0,0,.18);display:grid;place-items:center;padding:0;cursor:pointer}
 #invBtn:active{transform:translateY(2px)}
 body.decor #invBtn,body.chtitle #invBtn{display:none}
-#bellsP,#net{display:none!important}
+#net{display:none!important}body:not(.showbells) #bellsP{display:none!important}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
@@ -5169,7 +5169,9 @@ function phBuild(force){const id=phPlanId();if(!id)return null;if(PHS&&PHS.id===
  LABPH=1;let L;try{L=labBuild(id)}finally{LABPH=0}L.home=1;L.FG=[new THREE.Group(),new THREE.Group()];L.LV[0].add(L.FG[0]);L.LV[1].add(L.FG[1]);
  const pm=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:'#5fd36a',transparent:true,opacity:.45,depthWrite:false}));pm.rotation.x=-Math.PI/2;pm.renderOrder=3;pm.visible=false;L.g.add(pm);L.prev=pm;
  L.dk=JSON.stringify(S.rdec||{});L.g.visible=false;scene.add(L.g);PHS=L;phRender();return L}
-function phApplyLoc(){const on=loc==='home'&&phOn();if(on){const L=phBuild();if(!L)return;LAB=L;L.g.visible=true;home.visible=false;L.leaving=0;
+// bells show in the HUD only inside places where you spend them
+var PH_SPEND=['shop','cafe','clothes','bowl','bank','hall'];
+function phApplyLoc(){document.body.classList.toggle('showbells',['shop','cafe','clothes','bowl','bank','hall'].includes(loc));const on=loc==='home'&&phOn();if(on){const L=phBuild();if(!L)return;LAB=L;L.g.visible=true;home.visible=false;L.leaving=0;
   if(!$('labRoom')){const t=document.createElement('div');t.id='labRoom';document.body.appendChild(t)}document.body.classList.add('inph')}
  else{if(PHS){PHS.g.visible=false;if(LAB===PHS)LAB=null}document.body.classList.remove('inph');if(loc!=='lab')me.y=0}}
 function phDoor(){const L=LAB;me.x=L.DX;me.z=L.HD-1.2;me.y=0;L.lv=0;L.leaving=0;L.cur=null;L.camOk=false;camInit=false}
