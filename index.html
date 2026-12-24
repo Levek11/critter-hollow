@@ -334,11 +334,22 @@ html body #bag.ward #bagPanel .bgSlot{width:var(--s)!important;height:var(--s)!i
 .plVs{font-weight:800;opacity:.6;font-size:12px}
 #plMsg{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 6px);transform:translateX(-50%);text-align:center;pointer-events:none;width:90%}
 #plMsg span{display:block;font-weight:700;font-size:14px;text-shadow:0 1px 2px #000}#plMsg small{display:block;opacity:.75;font-size:12px}
-#plPow{position:absolute;left:calc(env(safe-area-inset-left) + 22px);top:50%;transform:translateY(-50%);width:44px;height:58%;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.25);border-radius:22px;overflow:hidden;touch-action:none}
-#plPowF{position:absolute;left:0;right:0;top:0;height:0;background:linear-gradient(#f6d64a,#e8602c)}
-#plPow span{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:700;opacity:.8;pointer-events:none}
-#plPow.h{left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 54px);transform:translateX(-50%);width:70%;height:40px}
-#plPow.h #plPowF{top:0;bottom:0;height:auto!important;width:0;background:linear-gradient(90deg,#f6d64a,#e8602c)}#plPow.h span{bottom:auto;top:11px}
+#plPow{position:absolute;left:calc(env(safe-area-inset-left) + 18px);top:50%;transform:translateY(-50%);width:46px;height:74%;border-radius:23px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.18);overflow:hidden;touch-action:none}
+#plPowF{position:absolute;left:3px;width:5px;top:0;height:0;border-radius:3px;background:linear-gradient(#7ad85a,#f6d64a 50%,#e8402c)}
+#plCue{position:absolute;left:50%;top:4%;width:14px;margin-left:-7px;height:150%;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(1px 2px 2px rgba(0,0,0,.5));pointer-events:none}
+#plCue i{display:block;width:100%;flex:none}
+#plCue .tip{height:7px;width:9px;background:#4a8ad8;border-radius:4px 4px 1px 1px}
+#plCue .fer{height:10px;width:10px;background:#f6f2ea}
+#plCue .sh{flex:1 1 auto;width:11px;background:linear-gradient(90deg,#c8964a,#f0d4a0 45%,#c8964a)}
+#plCue .wrap{height:22%;width:14px;background:repeating-linear-gradient(0deg,#2a1a10 0 3px,#4a2e1a 3px 5px)}
+#plCue .butt{height:12%;width:14px;background:linear-gradient(90deg,#3a1e10,#8a4a22 45%,#3a1e10);border-radius:0 0 6px 6px}
+#plPow span{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:10px;font-weight:700;opacity:.85;pointer-events:none;text-shadow:0 1px 2px #000}
+#plPow.h{left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 54px);transform:translateX(-50%);width:82%;height:46px}
+#plPow.h #plPowF{left:auto;right:0;top:3px;height:5px!important;width:0;background:linear-gradient(270deg,#7ad85a,#f6d64a 50%,#e8402c)}
+#plPow.h #plCue{flex-direction:row-reverse;left:auto;right:4%;top:50%;margin:-7px 0 0;width:150%;height:14px}
+#plPow.h #plCue i{height:100%}#plPow.h #plCue .tip{width:7px;height:9px;border-radius:4px 1px 1px 4px}#plPow.h #plCue .fer{width:10px;height:10px}
+#plPow.h #plCue .sh{height:11px;width:auto;background:linear-gradient(#c8964a,#f0d4a0 45%,#c8964a)}#plPow.h #plCue .wrap{width:22%;height:14px;background:repeating-linear-gradient(90deg,#2a1a10 0 3px,#4a2e1a 3px 5px)}#plPow.h #plCue .butt{width:12%;height:14px;background:linear-gradient(#3a1e10,#8a4a22 45%,#3a1e10);border-radius:6px 0 0 6px}
+#plPow.h span{bottom:auto;top:auto;left:8px;right:auto;bottom:4px}
 #plX{position:absolute;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 10px);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:18px}
 #plEnd{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45)}#plEnd.hide{display:none}
 #plEnd>div{background:#fff6e0;color:#5a3a1a;border-radius:22px;padding:20px 26px;text-align:center;max-width:80vw}#plEnd h2{margin:0 0 6px}#plEnd button{margin:10px 6px 0;border:0;border-radius:999px;padding:10px 22px;font:700 16px Fredoka,sans-serif;background:#f29a2e;color:#fff}#plEnd button.alt{background:#c8b89a}
@@ -6037,7 +6048,7 @@ function plRules(P){const ev=P.ev,t=P.turn,o=1-t,g=P.groups[t],pot=ev.pot,cue=po
  else{P.turn=o;P.msg=`${N[o]}'s turn`}}
 function plFree(P){const c=P.b[0];for(let tries=0;tries<60;tries++){if(!P.b.some((x,i)=>i&&!x.in&&Math.hypot(x.x-c.x,x.y-c.y)<2*PLR+.002))return;c.x=-.5+(tries%6)*.06;c.y=((tries/6|0)-5)*.06}}
 // ---- view ----
-function plEl(){let el=$('poolG');if(!el){el=document.createElement('div');el.id='poolG';el.innerHTML=`<canvas id="plC"></canvas><div id="plTop"></div><div id="plMsg"></div><div id="plPow"><div id="plPowF"></div><span>Power</span></div><button id="plX">✕</button><div id="plEnd" class="hide"></div>`;document.body.appendChild(el);
+function plEl(){let el=$('poolG');if(!el){el=document.createElement('div');el.id='poolG';el.innerHTML=`<canvas id="plC"></canvas><div id="plTop"></div><div id="plMsg"></div><div id="plPow"><div id="plPowF"></div><div id="plCue"><i class="tip"></i><i class="fer"></i><i class="sh"></i><i class="wrap"></i><i class="butt"></i></div><span>Pull</span></div><button id="plX">✕</button><div id="plEnd" class="hide"></div>`;document.body.appendChild(el);
   const cv=el.querySelector('#plC');cv.addEventListener('pointerdown',plDown);cv.addEventListener('pointermove',plMove);cv.addEventListener('pointerup',plUp);cv.addEventListener('pointercancel',plUp);
   const pw=el.querySelector('#plPow');pw.addEventListener('pointerdown',plPDown);pw.addEventListener('pointermove',plPMove);pw.addEventListener('pointerup',plPUp);pw.addEventListener('pointercancel',plPUp);
   el.querySelector('#plX').onclick=()=>poolClose(true)}return el}
@@ -6093,7 +6104,7 @@ function plLoop(now){if(!PL)return;const dt=Math.min(.05,(now-(PLV.last||now))/1
  plDraw();PLV.raf=requestAnimationFrame(plLoop)}
 function plAfter(){const P=PL;const pc=P.ev.pot.length;plRules(P);if(pc)sfx(P.over?'yay':'pop');P.seq++;
  if(P.mode==='net'){if(P.shooter===Net.pid)plPush('st',plSnap(P));else if(P.pendSt&&P.pendSt.seq===P.seq){plApply(P.pendSt);P.pendSt=null}}
- P.pw=0;plHud()}
+ P.pw=0;plCueShow();plHud()}
 // ---- input ----
 function plPt(e){const r=$('plC').getBoundingClientRect();return plFrom(e.clientX-r.left,e.clientY-r.top)}
 function plDown(e){const P=PL;if(!P||P.moving||!plMine())return;const[x,y]=plPt(e),c=P.b[0];$('plC').setPointerCapture(e.pointerId);
@@ -6103,9 +6114,10 @@ function plMove(e){const P=PL;if(!P||!P.drag)return;const[x,y]=plPt(e);
 function plUp(){if(PL)PL.drag=null}
 function plAimAt(x,y){const c=PL.b[0];if(Math.hypot(x-c.x,y-c.y)>.01)PL.aim=Math.atan2(y-c.y,x-c.x)}
 let plPd=null;
-function plPDown(e){if(!PL||PL.moving||!plMine())return;const el=$('plPow');el.setPointerCapture(e.pointerId);plPd=el.getBoundingClientRect();plPMove(e)}
-function plPMove(e){if(!plPd)return;const r=plPd,u=PLV.rot?(e.clientX-r.left)/r.width:(e.clientY-r.top)/r.height;PL.pw=Math.max(0,Math.min(1,u));$('plPowF').style[PLV.rot?'width':'height']=(PL.pw*100)+'%'}
-function plPUp(){if(!plPd)return;plPd=null;const P=PL;$('plPowF').style.width=$('plPowF').style.height='0';if(P.pw<.04){P.pw=0;return}plShoot(P.aim,P.pw)}
+function plPDown(e){if(!PL||PL.moving||!plMine())return;const el=$('plPow');el.setPointerCapture(e.pointerId);const r=el.getBoundingClientRect();plPd={x:e.clientX,y:e.clientY,len:(PLV.rot?r.width:r.height)*.62}}
+function plPMove(e){if(!plPd)return;const d=PLV.rot?plPd.x-e.clientX:e.clientY-plPd.y;PL.pw=Math.max(0,Math.min(1,d/plPd.len));plCueShow()}
+function plCueShow(){const p=PL?PL.pw:0,c=$('plCue'),f=$('plPowF');if(!c)return;c.style.transform=PLV.rot?`translateX(${-p*40}%)`:`translateY(${p*40}%)`;f.style[PLV.rot?'width':'height']=(p*100)+'%';f.style[PLV.rot?'height':'width']=''}
+function plPUp(){if(!plPd)return;plPd=null;const P=PL;if(P.pw<.04){P.pw=0;plCueShow();return}const pw=P.pw;P.pw=0;plCueShow();P.pw=pw;plShoot(P.aim,pw);P.pw=0}
 function plShoot(a,pw){const P=PL;if(P.mode==='net'){P.shooter=Net.pid;plPush('shot',{seq:P.seq,a,pw,pre:plSnap(P),by:Net.pid})}plFire(P,a,pw);sfx('pop');plHud()}
 // ---- two phones ----
 const plSnap=P=>({seq:P.seq,b:P.b.map(o=>[+o.x.toFixed(5),+o.y.toFixed(5),o.in]),turn:P.turn,groups:P.groups.map(x=>x||''),bih:P.bih?1:0,brk:P.brk?1:0,over:P.over?1:0,win:P.win,msg:P.msg});
