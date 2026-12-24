@@ -371,6 +371,15 @@ html body #bag.ward #bagPanel .bgSlot{width:var(--s)!important;height:var(--s)!i
 #gfCardOv td.u{color:#2f8a3a;font-weight:800}#gfCardOv td.o{color:#c8402c}
 #gfCardOv button{margin:10px 6px 0;border:0;border-radius:999px;padding:10px 22px;font:700 16px Fredoka,sans-serif;background:#6aa81e;color:#fff}#gfCardOv button.alt{background:#c8b89a}
 @media (orientation:portrait){#gfCard{top:calc(env(safe-area-inset-top) + 76px)}#gfWho{top:calc(env(safe-area-inset-top) + 14px)}}
+/* catalog page in the bag */
+#bag .bgPage .ctHead{display:flex;flex-direction:column;align-items:center;margin-bottom:6px}#bag .bgPage .ctHead b{font-size:20px;color:#6b4a2a}#bag .bgPage .ctHead small{font-size:12px;color:#8a6a4a;text-align:center}
+#bag .bgPage .ctPend{background:#fff3d6;border-radius:10px;padding:6px 10px;font-size:13px;color:#6b4a2a;margin:4px 0}
+#bag .bgPage .ctChips{display:flex;gap:5px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}#bag .bgPage .ctChips .b{flex:none;padding:5px 11px;font-size:13px}
+#bag .bgPage .ctList{display:flex;flex-direction:column;gap:5px;max-height:52vh;overflow-y:auto}
+#bag .bgPage .ctRow{display:flex;align-items:center;gap:8px;background:#fffaf0;border-radius:12px;padding:5px 8px}
+#bag .bgPage .ctRow .ico{width:34px;height:34px;flex:none}#bag .bgPage .ctRow .ico svg{width:100%;height:100%}#bag .bgPage .ctRow .nm{flex:1;min-width:0;display:flex;flex-direction:column}#bag .bgPage .ctRow .nm b{font-size:14px;color:#4a3a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bag .bgPage .ctRow .own{color:#2f8a3a;font-weight:700;font-size:11px}#bag .bgPage .ctRow .pr{font-weight:700;color:#6b4a2a;font-size:14px}#bag .bgPage .ctRow .b{padding:6px 12px;font-size:13px}
+#bag .bgPage .ctBells{text-align:center;font-weight:700;color:#6b4a2a;margin:6px 0 0;font-size:13px}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
@@ -3153,7 +3162,10 @@ const hazel=INT.shop.npc;
 setTimeout(()=>{if(loc==='shop'){INT.shop.g.visible=true;showShopFloor();stockShop()}},0);
 const SHOPSLOTS=[[[-4.6,.2],[-1.2,-2.4],[1.9,-2.4],[-4.6,3.4],[2.3,1.1],[5.1,3.2]],[[-4.8,-2.6],[-1.5,-2.6],[1.7,-2.4],[-4.8,1.2],[-1.4,1.6],[1.9,1.6]]];
 function shopRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-function todaysStock(){const r=shopRng(S.day*7919+101),keys=FURN.map(f=>f.k);for(let i=keys.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]]}
+// rarity: everyday pieces show up often; big/fancy ones less; game-room pieces are rare in small houses and get commoner as the house grows
+function stockTier(F){return F.arcf||F.pool||F.putt||F.piano?2:F.sect||F.cdesk||F.tvs||F.bks||F.ward?1:0}
+function stockWeight(F){const lv=Math.max(0,Math.min(4,S.homeLv|0)),t=stockTier(F);return t===2?[.07,.15,.3,.5,.7][lv]:t===1?[.35,.5,.65,.8,1][lv]:1}
+function todaysStock(){const r=shopRng(S.day*7919+101),keys=FURN.map(f=>[f.k,Math.pow(r(),1/stockWeight(f))]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
  const n1=4+Math.floor(r()*3),n2=4+Math.floor(r()*3);return[keys.slice(0,n1),keys.slice(n1,n1+n2),todaysDecor()]}
 function todaysDecor(){const r=shopRng(S.day*104729+7),pick=(n,pre)=>{const a=[...Array(n).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,2).map(i=>pre+i)};const fp=FLOORS.map((f,i)=>i).filter(i=>FLOORS[i][2]);const wp=WALLS.map((w,i)=>i).filter(i=>WALLS[i][3]);return pick(wp.length,'wp').map(k=>'wp'+wp[+k.slice(2)]).concat(pick(fp.length,'fl').map(k=>'fl'+fp[+k.slice(2)]))}
 /* decor corner on the 2nd floor: wallpaper stands on the right wall, flooring mats in front of them */
@@ -4000,12 +4012,12 @@ const ALNUM='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rcode=n=>Array.from({length:n},()
 const netLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'install/?room='+Net.code;
 function addBells(n){S.bells=Math.max(0,S.bells+n);if(Net.on)setTimeout(netPush,0)}  // each player has their own wallet
 function netClock(){CLK={day:S.day,mins:Math.round(S.mins*10)/10,at:Date.now(),date:(CLK&&CLK.date)||realDate()};S.clk=CLK;if(Net.on)Net.base.child('clock').set(CLK)}
-const shObj=()=>({frr:S.frr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null,homePlan:S.homePlan||'',phV:S.phV|0,gridV:S.gridV|0,stash:S.stash||[],rdec:S.rdec||{}});
+const shObj=()=>({frr:S.frr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null,homePlan:S.homePlan||'',phV:S.phV|0,gridV:S.gridV|0,stash:S.stash||[],rdec:S.rdec||{},cat:S.cat||{},owned:S.owned||{},orders:S.orders||[]});
 const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,seenFr:S.seenFr,favor:S.favor,favDay:S.favDay,knowLike:S.knowLike,frDay:S.frDay||0,pd:S.pd,pdLast:S.pdLast,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells,wardrobe:S.wardrobe||[],bowlPaid:S.bowlPaid||{},devB2:S.devB2||0});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
  if(S.me){const b=JSON.stringify(plObj());if(b!==Net.lastPl){Net.lastPl=b;Net.base.child('players/'+Net.pid).set(JSON.parse(b))}}}
 function applyShared(v){if(!v)return;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle,pl:S.homePlan};
- S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.homePlan=v.homePlan||'';S.phV=v.phV|0;if(v.gridV!=null)S.gridV=v.gridV|0;S.stash=Object.values(v.stash||[]);S.rdec=v.rdec||{};S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.frr=v.frr|0;let frReset=false;if(S.frr<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET;frReset=true}S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
+ S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.homePlan=v.homePlan||'';S.phV=v.phV|0;if(v.gridV!=null)S.gridV=v.gridV|0;if(v.cat)S.cat=v.cat;if(v.owned)S.owned=v.owned;if(v.orders||v.cat)S.orders=Object.values(v.orders||[]);S.stash=Object.values(v.stash||[]);S.rdec=v.rdec||{};S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.frr=v.frr|0;let frReset=false;if(S.frr<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET;frReset=true}S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
  Net.lastSh=frReset?'':JSON.stringify(shObj());if(frReset)setTimeout(netPush,50);
  const sb=ensureStarterBeds(); if(old.lv!==S.homeLv&&loc==='home'&&typeof standbyUpdate==='function'){standbyUpdate(()=>{buildRoom();buildMyHouse();renderHouse();goInto('home',true)})}else{if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse()}
  renderHouse();renderGround();refreshTrees();if(sb)save();if(typeof phAfterShared==='function')phAfterShared(old);const chg=ensureCast();if(chg||oc!==JSON.stringify([S.cast,S.newcomer]))buildNeighbors();if(chg)setTimeout(netPush,50);
@@ -6318,15 +6330,16 @@ decDown=function(e){const p=decPt(e);if(!p)return;let best=-1,flatBest=-1;
 var BAGTAB='bag',BAGCAP=null,BAGCAPHTML='';
 const BAGTABS=[['bag','#3fa7e0','<svg viewBox="0 0 24 24" width="24" height="24"><path d="M7.9 8.5V7a4.1 3.7 0 0 1 8.2 0v1.5" fill="none" stroke="#fff6e0" stroke-width="2.2" stroke-linecap="round"/><path d="M2.4 8.6h19.2l-1.3 11.2a1.6 1.6 0 0 1-1.6 1.4H5.3a1.6 1.6 0 0 1-1.6-1.4z" fill="#fff6e0"/></svg>'],
  ['map','#5bb04a','<svg viewBox="0 0 24 24" width="24" height="24"><g fill="#fff6e0"><path d="M2.5 6.2 8.3 4.2v14.5l-5.8 2z"/><path d="M9.3 4.2l5.4 2v14.5l-5.4-2z"/><path d="M15.7 6.2l5.8-2v14.5l-5.8 2z"/></g></svg>'],
+ ['cat','#e8902e','<svg viewBox="0 0 24 24" width="24" height="24"><path fill="#fff6e0" d="M3 4.5c2.6-.9 5.6-.9 8.2.6v15c-2.6-1.4-5.6-1.4-8.2-.5zM12.8 5.1c2.6-1.5 5.6-1.5 8.2-.6v15c-2.6-.9-5.6-.9-8.2.5z"/></svg>'],
  ['menu','#9a6bd0','<svg viewBox="0 0 24 24" width="24" height="24"><path fill="#fff6e0" fill-rule="evenodd" d="M19.07 9.81 L22.25 10.24 L22.25 13.76 L19.07 14.19 L18.55 15.45 L20.49 18.00 L18.00 20.49 L15.45 18.55 L14.19 19.07 L13.76 22.25 L10.24 22.25 L9.81 19.07 L8.55 18.55 L6.00 20.49 L3.51 18.00 L5.45 15.45 L4.93 14.19 L1.75 13.76 L1.75 10.24 L4.93 9.81 L5.45 8.55 L3.51 6.00 L6.00 3.51 L8.55 5.45 L9.81 4.93 L10.24 1.75 L13.76 1.75 L14.19 4.93 L15.45 5.45 L18.00 3.51 L20.49 6.00 L18.55 8.55Z M15.2 12a3.2 3.2 0 1 0-6.4 0a3.2 3.2 0 1 0 6.4 0Z"/></svg>']];
 function bagTabsHTML(){return BAGTABS.map(([k,c,ic])=>`<span class="bgTab bt${k}${BAGTAB===k?' on':''}" data-a="bagtab" data-v="${k}" style="background:${c}">${ic}</span>`).join('')}
 {const _ob=openBag;openBag=function(){_ob();const P=$('bagPanel');if(!P)return;const tb=P.querySelector('.bgTabs');if(tb)tb.innerHTML='<span class="bgTabSp"></span>'+bagTabsHTML();
   P.classList.toggle('pg',BAGTAB!=='bag');P.dataset.tab=BAGTAB;
-  if(BAGTAB!=='bag'){BAGCAP=BAGTAB;BAGCAPHTML='';try{BAGTAB==='map'?openMap():openMenu(false)}finally{BAGCAP=null}bagSetPage(BAGCAPHTML)}}}
+  if(BAGTAB!=='bag'){BAGCAP=BAGTAB;BAGCAPHTML='';try{BAGTAB==='map'?openMap():BAGTAB==='cat'?openCatalog():openMenu(false)}finally{BAGCAP=null}bagSetPage(BAGCAPHTML)}}}
 function bagSetPage(html){const P=$('bagPanel');if(!P)return;let pg=P.querySelector('.bgPage');if(!pg){pg=document.createElement('div');pg.className='bgPage';P.appendChild(pg)}pg.innerHTML=html}
 {const _om=openModal;openModal=function(kind,html,clear){
   if(BAGCAP&&BAGCAP===kind){BAGCAPHTML=html;return}
-  if(bagOpen&&(kind==='map'||kind==='menu')&&BAGTAB===kind){bagSetPage(html);return}
+  if(bagOpen&&(kind==='map'||kind==='menu'||kind==='cat')&&BAGTAB===kind){bagSetPage(html);return}
   if(bagOpen&&kind!=='bag'){bagOpen=false;bagSel=-1;const b=$('bag');b.classList.remove('open');b.classList.add('hide');$('bagPanel').innerHTML='';cancelAnimationFrame(bagAnim)}
   return _om(kind,html,clear)}}
 Object.assign(H,{bagtab:v=>{if(v===BAGTAB){closeModal();return}BAGTAB=v;bagSel=-1;sfx('pop');openBag()}});
@@ -6339,6 +6352,34 @@ $('bagDots').addEventListener('click',()=>{if(bagOpen)closeModal()});
 (function(){const b=document.createElement('button');b.id='invBtn';b.setAttribute('aria-label','Open bag');
  b.innerHTML='<svg viewBox="0 0 40 30" width="40" height="30"><path d="M20 3 33 15H25.5V27H14.5V15H7Z" fill="#2c6f9c" stroke="#1d4f72" stroke-width="1.6" stroke-linejoin="round"/></svg>';
  b.onclick=()=>bagOpenTab('bag');document.body.appendChild(b)})();
+
+/* ================= Catalog: everything you've seen for sale at Hazel's, ordered from the bag; arrives tomorrow ================= */
+const CATNAMES=[['bed','Beds'],['sofa','Couches'],['sect','Sectionals'],['chair','Chairs'],['bench','Benches'],['dresser','Dressers'],['wardrobe','Wardrobes'],['nstand','Nightstands'],['stable','Side Tables'],['ctable','Tables'],['dining','Dining'],['desk','Desks'],['cdesk','Corner Desks'],['bshelf','Bookshelves'],['tv','TV Stands'],['fridge','Fridges'],['flamp','Lamps'],['plant','Plants'],['arcade','Arcade'],['pool','Pool Tables'],['putt','Putting Mats'],['piano','Pianos'],['wp','Wallpaper'],['fl','Flooring']];
+let CATF='all';
+const catGroup=k=>/^wp\d/.test(k)?'wp':/^fl\d/.test(k)?'fl':(CATNAMES.find(([p])=>k.startsWith(p+'_'))||['other'])[0];
+const catBase=k=>{const F=shopDef(k);return F?F.p:0};
+const catPrice=k=>Math.round(catBase(k)*((S.owned||{})[k]?.8:1.2)/10)*10;
+function catInit(){if(S.catV)return;S.cat=S.cat||{};S.owned=S.owned||{};S.orders=S.orders||[];
+ const mark=k=>{if(k&&shopDef(k)){S.owned[k]=1;S.cat[k]=1}};(S.house||[]).forEach(it=>mark(it.k));(S.inv||[]).forEach(it=>mark(it.k));(S.stash||[]).forEach(mark);S.catV=1}
+// seen: whatever is on display (not sold out) on the floor you're standing on; anything sold counts as bought by the town
+function catSee(){if(!S.me||loc!=='shop'||typeof INT==='undefined'||!INT.shop||!INT.shop.disp)return;catInit();let ch=0;S.cat=S.cat||{};S.owned=S.owned||{};
+ for(const d of INT.shop.disp)if(d.fl===shopFloor&&!d.sold&&!S.cat[d.k]){S.cat[d.k]=1;ch=1}
+ for(const k of soldToday())if(!S.owned[k]){S.owned[k]=1;S.cat[k]=1;ch=1}
+ if(ch){save();if(Net.on)setTimeout(netPush,0)}}
+function catDeliver(){if(!S.me||!S.orders||!S.orders.length)return;const due=S.orders.filter(o=>o.d<S.day);if(!due.length)return;
+ S.orders=S.orders.filter(o=>o.d>=S.day);S.stash=S.stash||[];for(const o of due)S.stash.push(o.k);save();if(Net.on)setTimeout(netPush,0);
+ toast(due.length>1?`${due.length} catalog orders arrived! They're in your storage closet at home.`:`Your ${shopDef(due[0].k).n} arrived! It's in your storage closet at home.`)}
+setInterval(()=>{try{catSee();catDeliver()}catch(e){}},1500);
+function openCatalog(){catInit();const ks=Object.keys(S.cat||{}).filter(k=>shopDef(k)),groups=[...new Set(ks.map(catGroup))],ord=CATNAMES.map(c=>c[0]);groups.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
+ if(CATF!=='all'&&!groups.includes(CATF))CATF='all';const list=ks.filter(k=>CATF==='all'||catGroup(k)===CATF).sort((a,b)=>ord.indexOf(catGroup(a))-ord.indexOf(catGroup(b))||shopDef(a).n.localeCompare(shopDef(b).n));
+ const pend=(S.orders||[]);
+ const rows=list.map(k=>{const F=shopDef(k),p=catPrice(k),own=(S.owned||{})[k];return`<div class="ctRow"><div class="ico">${icon(k)}</div><div class="nm"><b>${esc(F.n)}</b>${own?'<small class="own">Bought before</small>':''}</div><span class="pr">${p.toLocaleString()}</span><button class="b" data-a="catbuy" data-v="${k}" ${S.bells<p?'disabled':''}>Order</button></div>`}).join('');
+ openModal('cat',`<div class="ctHead"><b>Catalog</b><small>Things you've seen at Hazel's · orders arrive tomorrow in your storage closet</small></div>
+  ${pend.length?`<div class="ctPend">📦 Arriving tomorrow: ${pend.map(o=>esc(shopDef(o.k)?shopDef(o.k).n:o.k)).join(', ')}</div>`:''}
+  ${ks.length?`<div class="ctChips"><button class="b ${CATF==='all'?'':'alt'}" data-a="catf" data-v="all">All</button>${groups.map(g=>`<button class="b ${CATF===g?'':'alt'}" data-a="catf" data-v="${g}">${(CATNAMES.find(c=>c[0]===g)||[g,'Other'])[1]}</button>`).join('')}</div>
+  <div class="ctList">${rows}</div>`:`<p class="note">Nothing here yet. Visit Hazel's shop — everything you see for sale gets added to your catalog.</p>`}
+  <p class="ctBells">You have ${S.bells.toLocaleString()} bells</p>`)}
+Object.assign(H,{catf:v=>{CATF=v;openCatalog()},catbuy:v=>{const p=catPrice(v);if(!shopDef(v)||S.bells<p){sfx('no');return}addBells(-p);S.orders=S.orders||[];S.orders.push({k:v,d:S.day});S.owned=S.owned||{};S.owned[v]=1;sfx('coin');save();if(Net.on)setTimeout(netPush,0);toast(`Ordered! ${shopDef(v).n} arrives tomorrow.`);openCatalog()}});
 
 /* ---- wardrobe storage: walk up, the doors swing open, and a pocket-style screen opens with the wardrobe's slots ---- */
 const WARD_SLOTS=16;let WARD=null;
