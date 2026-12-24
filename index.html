@@ -1015,6 +1015,64 @@ function makeFridge(sid){const c=FRIDGECFG[sid]||FRIDGECFG.classic,G=new THREE.G
  G.userData.doors=doors;return G}
 const FRIDGEFURN=SERIES.map(s=>({k:'fridge_'+s.id,n:FRIDGECFG[s.id].n+' Fridge',p:Math.round(s.p*.95/50)*50,w:.95,d:.78,tw:1,td:1,fridge:s.id}));
 
+/* ---- TV stands (same 10 series, from the TV stand sheet): console + TV on top + a little decor ---- */
+const TVCFG={
+ classic:{n:'Classic',body:'#8f4a22',door:'raised',h:'knob',hc:'#d9a441',feet:'bun',l:'ivy',r:'books'},
+ country:{n:'Country',body:'#f3e6c8',top:'#c07a3a',door:'x',h:'knob',hc:'#3a2a20',feet:'plinth',l:'lavender',r:'lantern'},
+ modern:{n:'Modern',body:'#ece6dc',door:'flat',feet:'angle',fc:'#4a3a32',l:'snake',r:'lamp'},
+ vintage:{n:'Vintage',body:'#8a9a4a',door:'raised',h:'knob',hc:'#e0b046',feet:'cabriole',apron:1,l:'lavender',r:'books'},
+ coastal:{n:'Coastal',body:'#f4f1ea',top:'#6f9ccf',base:'#6f9ccf',door:'louver',h:'knob',hc:'#a8b0b8',feet:'plinth',l:'succulent',r:'lighthouse'},
+ cabin:{n:'Cabin',body:'#d19442',door:'plank',h:'bar',hc:'#3a2a20',feet:'plinth',logs:1,l:'pinecone',r:'lantern'},
+ garden:{n:'Floral',body:'#f4e8cc',door:'floral',h:'knob',hc:'#a0603a',feet:'bun',l:'lavender',r:'ivy'},
+ midcentury:{n:'Mid-Century',body:'#a65a2a',door:'flat',h:'slim',hc:'#e0b046',feet:'angle',l:'sun',r:'ivy'},
+ patchwork:{n:'Patchwork',body:'#b0622e',door:'patch',feet:'plinth',l:'lamp',r:'pilea'},
+ rattan:{n:'Rattan',body:'#d9a24c',door:'woven',h:'none',feet:'plinth',woven:1,l:'ivy',r:'lantern'}};
+function makeTvStand(sid){const c=TVCFG[sid]||TVCFG.classic,G=new THREE.Group(),W=1.95,D=.55,H=.5,y0=c.feet==='angle'?.16:c.feet==='cabriole'?.14:c.feet==='bun'?.08:.06;
+ const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);G.add(o);return o},tm=t=>new THREE.MeshLambertMaterial({map:t});
+ const bodyM=c.woven?tm(panelTex('woven',c.body)):c.logs?tm(panelTex('wood',c.body)):M(c.body),dk=M(shade(c.body,.7)),lt=M(lighten(c.body,.07)),hM=M(c.hc||'#555');
+ {const cw=W*.32+.1,mw=W-2*cw;for(const a of[-1,1])add(box(cw,H,D),bodyM,a*(W/2-cw/2),y0+H/2,0);add(box(mw,H,.04),dk,0,y0+H/2,-D/2+.02);add(box(mw,.05,D),bodyM,0,y0+.025,0)}
+ add(box(W+.08,.05,D+.06),c.top?M(c.top):c.woven?bodyM:M(shade(c.body,.92)),0,y0+H+.025,0);
+ const corners=[[-1,-1],[1,-1],[-1,1],[1,1]];
+ if(c.feet==='bun')for(const[a,b]of corners)add(sph(.06,8,6),dk,a*(W/2-.1),y0-.03,b*(D/2-.08));
+ else if(c.feet==='plinth')add(box(W,y0,D-.04),c.base?M(c.base):dk,0,y0/2,0);
+ else if(c.feet==='angle')for(const[a,b]of corners){const l=add(cyl(.03,.02,y0+.06,8),M(c.fc||shade(c.body,.6)),a*(W/2-.16),y0/2,b*(D/2-.1));l.rotation.set(b*.25,0,-a*.25)}
+ else if(c.feet==='cabriole')for(const[a,b]of corners){const l=add(box(.08,y0+.06,.08),bodyM,a*(W/2-.08),y0/2,b*(D/2-.08));l.rotation.set(b*-.25,0,a*.25)}
+ if(c.base&&c.feet==='plinth'){}
+ if(c.apron){const sh=new THREE.Shape();sh.moveTo(-W/2,0);sh.lineTo(W/2,0);sh.lineTo(W/2,-.05);for(let i=6;i>=0;i--){const x=-W/2+W*i/6;sh.quadraticCurveTo(x+W/12,-.12,x,-.05)}sh.closePath();add(new THREE.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:false}),bodyM,0,y0+.01,D/2-.02)}
+ if(c.logs)for(const a of[-1,1])for(const b of[-1,1])add(cyl(.09,.09,H+y0+.06,10),tm(panelTex('wood',shade(c.body,.92))),a*(W/2+.02),(H+y0)/2+.02,b*(D/2-.06));
+ // front: door | open shelf | door
+ const z=D/2+.012,dw=W*.32,dh=H-.1,cy=y0+H/2,mid=W-2*dw-.12;
+ add(box(W-2*(W*.32+.1)+.02,.03,D-.04),bodyM,0,cy,0);
+ // shelf contents: a basket or a player box below, books on top
+ if(c.door==='flat'&&c.feet==='angle'&&!c.h)add(box(.42,.07,.3),M('#2e2e32'),0,cy+.05,0);else add(box(.4,.14,.28),tm(panelTex('woven','#c8964a')),0,y0+.12,.02);
+ for(let i=0;i<3;i++)add(box(.36-i*.04,.035,.24),M(['#b8443a','#5b8fcf','#e8d8b0'][i]),0,cy+.035+i*.035,0);
+ for(const s of[-1,1]){const x=s*(W/2-dw/2-.05);
+  if(c.door==='patch'){for(let i=0;i<2;i++)for(let j=0;j<2;j++)add(box(dw/2-.01,dh/2-.01,.03),tm(patchTex((s>0?4:0)+i+j*2)),x-dw/4+i*dw/2,cy-dh/4+j*dh/2,z)}
+  else add(box(dw,dh,.03),c.door==='floral'?tm(floralTex(c.body)):c.door==='plank'?tm(panelTex('plank',lighten(c.body,.04))):c.door==='woven'?tm(panelTex('woven',lighten(c.body,.05))):M(c.body),x,cy,z);
+  if(c.door==='raised')add(box(dw-.14,dh-.14,.02),lt,x,cy,z+.022);
+  if(c.door==='woven'){const t=add(new THREE.TorusGeometry(dw*.36,.02,6,16,Math.PI),M(shade(c.body,.75)),x,cy+.02,z+.02)}
+  if(c.door==='x'){add(box(dw-.06,dh-.06,.01),lt,x,cy,z+.018);for(const r of[-1,1])add(box(.035,Math.hypot(dw,dh)-.12,.02),M(shade(c.body,.82)),x,cy,z+.025,0,0,r*Math.atan2(dw,dh))}
+  if(c.door==='louver')for(let i=0;i<5;i++)add(box(dw-.08,.03,.02),M(shade(c.body,.88)),x,cy-dh*.36+i*dh*.18,z+.022,-.5);
+  const hx=x-s*(dw/2-.07);
+  if(c.h==='knob')add(sph(.03,8,6),hM,hx,cy,z+.04);else if(c.h==='bar')add(box(.025,.16,.03),hM,hx,cy,z+.04);else if(c.h==='slim')add(box(.02,.2,.02),hM,hx,cy,z+.035)}
+ // the TV
+ const ty=y0+H+.05,tv=new THREE.Group();tv.position.set(0,ty,-.04);G.add(tv);
+ const blk=M('#1e1f24');tv.add(mesh(box(.5,.03,.2),blk,0,.015,0),mesh(box(.08,.12,.05),blk,0,.08,0),mesh(box(1.25,.74,.06),blk,0,.52,0));
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.17,.66),new THREE.MeshLambertMaterial({color:'#2a2e3a',emissive:'#141824'}));scr.position.set(0,.52,.031);tv.add(scr);
+ // decor on each end
+ const deco=(k,x)=>{const y=ty;let o=null;
+  if(PLANTS.some(p=>p.id===k)){o=makePlant(k);o.scale.setScalar(.75)}
+  else if(k==='books'){o=new THREE.Group();['#7a2a1e','#e8d8b0','#4a6a3a'].forEach((cl,i)=>o.add(mesh(box(.3-i*.03,.05,.2),M(cl),0,.025+i*.05,0)))}
+  else if(k==='lantern'){o=new THREE.Group();const bm=M('#2e2a26');o.add(mesh(box(.16,.03,.16),bm,0,.015,0),mesh(box(.12,.18,.12),new THREE.MeshLambertMaterial({color:'#ffd98a',emissive:'#b87a20'}),0,.12,0),mesh(new THREE.ConeGeometry(.11,.08,4),bm,0,.25,0),mesh(box(.16,.02,.16),bm,0,.215,0));o.children[3].rotation.y=Math.PI/4}
+  else if(k==='lamp'){o=new THREE.Group();o.add(mesh(cyl(.06,.07,.03,12),M('#b8893c'),0,.015,0),mesh(cyl(.012,.012,.2,6),M('#b8893c'),0,.12,0),mesh(cyl(.06,.12,.12,14),new THREE.MeshLambertMaterial({color:'#f6d68a',emissive:'#8a6a20'}),0,.26,0))}
+  else if(k==='lighthouse'){o=new THREE.Group();for(let i=0;i<4;i++)o.add(mesh(cyl(.05-i*.006,.055-i*.006,.06,10),M(i%2?'#d24a3c':'#f6f4ee'),0,.03+i*.06,0));o.add(mesh(new THREE.ConeGeometry(.05,.06,10),M('#d24a3c'),0,.28,0))}
+  else if(k==='pinecone'){o=new THREE.Group();const cm=M('#7a4a26');for(let i=0;i<4;i++)o.add(mesh(new THREE.ConeGeometry(.07-i*.014,.05,8),cm,0,.03+i*.035,0))}
+  else if(k==='sun'){o=new THREE.Group();const g=M('#d9a441');o.add(mesh(cyl(.05,.05,.02,10),g,0,.01,0),mesh(cyl(.01,.01,.18,6),g,0,.1,0),mesh(sph(.035,8,6),g,0,.22,0));for(let i=0;i<8;i++){const r=mesh(box(.012,.16,.012),g,0,.22,0);r.rotation.z=i*Math.PI/8;o.add(r)}}
+  if(o){o.position.set(x,y,0);G.add(o)}};
+ deco(c.l,-(W/2-.22));deco(c.r,W/2-.22);
+ return G}
+const TVFURN=SERIES.map(s=>({k:'tv_'+s.id,n:TVCFG[s.id].n+' TV Stand',p:Math.round(s.p*1.3/50)*50,w:2.1,d:.7,tw:2,td:1,tvs:s.id}));
+
 /* ---- nightstands (same 10 series) ---- */
 const NSCFG={
  classic:{n:'Classic',body:'#b0602a',open:1,dr:1,h:'knob',hc:'#d9a441',feet:'post'},
@@ -1159,7 +1217,7 @@ function makePlant(id){const P=PLANTS.find(x=>x.id===id)||PLANTS[0],g=new THREE.
  else if(id==='lavender'){for(let i=0;i<14;i++){const a=i*2.4,r=.03+rnd2()*.09,h=.2+rnd2()*.14,x=Math.sin(a)*r,z=Math.cos(a)*r,tx=x*1.8,tz=z*1.8;stem(x,z,tx,top+h,tz,'#7a9a6a',.006);for(let j=0;j<4;j++)g.add(mesh(sph(.017,5,4),M(j%2?'#9a7ac8':'#8a68b8'),tx,top+h+j*.025,tz))}for(let i=0;i<8;i++){const a=i*.8;leaf('frond',Math.sin(a)*.05,top,Math.cos(a)*.05,a,-.6,.12,'#8aa87a')}}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 const PLANTFURN=PLANTS.map(P=>({k:'plant_'+P.id,n:P.n,p:P.p,w:.9,d:.9,tw:1,td:1,plant:P.id}));
-const FURN=BEDFURN.concat(SEATFURN,DRESSFURN,WARDFURN,NSFURN,CTFURN,DINEFURN,FRIDGEFURN,PLANTFURN);
+const FURN=BEDFURN.concat(SEATFURN,DRESSFURN,WARDFURN,NSFURN,CTFURN,DINEFURN,FRIDGEFURN,TVFURN,PLANTFURN);
 const OLDFURN={chair:300,table:600,rug:400,fern:350,lamp:500,radio:700,shelf:900,tank:1200,stove:1200,bed:1500,sofa:1800};
 const WORKERS=['barnaby','hazel','waddle'];
 const PLAYABLE=['gus','clover','bruno','juniper','maple','pepper','daisy','ziggy','coco','pearl','biscuit','chestnut','truffle','fern'];
@@ -1185,7 +1243,7 @@ const SLOTS=[{x:23.25,z:9.25},{x:-21.75,z:17.75},{x:2.5,z:15.25},{x:-35.75,z:-27
 const NB=[];
 const ITEMS={};
 FISH.forEach(f=>ITEMS[f.k]={n:f.n,p:f.p,kind:f.junk?'junk':'fish',c:f.c});
-FURN.forEach(f=>ITEMS[f.k]={n:f.n,p:Math.round(f.p/2),kind:'furn',c:f.plant?({round:'#ede2cf',basket:'#c8964a',ribbed:'#eadcc2',twotone:'#b07a48',pattern:'#efe0c4',terra:'#c8673a'})[PLANTS.find(x=>x.id===f.plant).pot]:f.ctab?(CTCFG[f.ctab].topc||CTCFG[f.ctab].body):f.nst?(NSCFG[f.nst].df||NSCFG[f.nst].body):f.dress?DRESSCFG[f.dress].body:f.ward?WARDCFG[f.ward].body:f.fridge?FRIDGECFG[f.fridge].body:f.dtab?(DINECFG[f.dtab].topc||DINECFG[f.dtab].body):f.dch?(DINECFG[f.dch].chc||DINECFG[f.dch].cush||DINECFG[f.dch].body):f.bed?BEDSTYLES.find(x=>x.id===f.bed).c:(SEATCFG[f.seat].fc[1]&&SEATCFG[f.seat].fab!=='floral'?SEATCFG[f.seat].fc[1]:SEATCFG[f.seat].fc[0]==='#f7ecd6'?'#ef8a7a':SEATCFG[f.seat].fc[0])});
+FURN.forEach(f=>ITEMS[f.k]={n:f.n,p:Math.round(f.p/2),kind:'furn',c:f.plant?({round:'#ede2cf',basket:'#c8964a',ribbed:'#eadcc2',twotone:'#b07a48',pattern:'#efe0c4',terra:'#c8673a'})[PLANTS.find(x=>x.id===f.plant).pot]:f.ctab?(CTCFG[f.ctab].topc||CTCFG[f.ctab].body):f.nst?(NSCFG[f.nst].df||NSCFG[f.nst].body):f.dress?DRESSCFG[f.dress].body:f.ward?WARDCFG[f.ward].body:f.fridge?FRIDGECFG[f.fridge].body:f.tvs?TVCFG[f.tvs].body:f.dtab?(DINECFG[f.dtab].topc||DINECFG[f.dtab].body):f.dch?(DINECFG[f.dch].chc||DINECFG[f.dch].cush||DINECFG[f.dch].body):f.bed?BEDSTYLES.find(x=>x.id===f.bed).c:(SEATCFG[f.seat].fc[1]&&SEATCFG[f.seat].fab!=='floral'?SEATCFG[f.seat].fc[1]:SEATCFG[f.seat].fc[0]==='#f7ecd6'?'#ef8a7a':SEATCFG[f.seat].fc[0])});
 ITEMS.rod={n:'Fishing Rod',p:0,kind:'tool',c:'#b0763a'};const hasRod=()=>S.inv.some(s=>s.k==='rod');
 ITEMS.apple={n:'Apple',p:100,kind:'fruit',c:'#e0453a',fill:15};ITEMS.orange={n:'Orange',p:100,kind:'fruit',c:'#f08a24',fill:15};ITEMS.lemon={n:'Lemon',p:100,kind:'fruit',c:'#f2d33a',fill:12};
 const FURNBY=Object.fromEntries(FURN.map(f=>[f.k,f]));
@@ -1256,6 +1314,7 @@ function icon(k){const it=ITEMS[k],c=it.c;
  if(FURNBY[k]&&FURNBY[k].nst)return`<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="13" rx="1.5" fill="${c}" stroke="#4a3a2a" stroke-width="1.4"/><path d="M6 11h12" stroke="#4a3a2a" stroke-width="1.1"/><circle cx="12" cy="8" r="1.1" fill="#4a3a2a"/><path d="M6.5 18v2.5M17.5 18v2.5" stroke="#4a3a2a" stroke-width="1.6" stroke-linecap="round"/></svg>`;
  if(FURNBY[k]&&FURNBY[k].dtab)return FURNBY[k].dlong?`<svg viewBox="0 0 24 24"><path d="M1.5 9h21v2.6h-21z" fill="${c}" stroke="#4a3a2a" stroke-width="1.3" stroke-linejoin="round"/><path d="M3.5 11.6V20M20.5 11.6V20M6.5 11.6V17.5M17.5 11.6V17.5" stroke="#4a3a2a" stroke-width="1.8" stroke-linecap="round"/></svg>`:`<svg viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="9" ry="3" fill="${c}" stroke="#4a3a2a" stroke-width="1.3"/><path d="M12 12v7M8 20.5h8" stroke="#4a3a2a" stroke-width="2" stroke-linecap="round"/></svg>`;
  if(FURNBY[k]&&FURNBY[k].dch)return`<svg viewBox="0 0 24 24"><path d="M7 3.5h10v9H7z" fill="${c}" stroke="#4a3a2a" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.5 12.5h13v2.6h-13z" fill="${c}" stroke="#4a3a2a" stroke-width="1.3" stroke-linejoin="round"/><path d="M7 15v6M17 15v6" stroke="#4a3a2a" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+ if(FURNBY[k]&&FURNBY[k].tvs)return`<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="9" rx="1" fill="#2a2c34" stroke="#4a3a2a" stroke-width="1.2"/><path d="M12 11.5v2" stroke="#2a2c34" stroke-width="2"/><rect x="2" y="13.5" width="20" height="6.5" rx="1" fill="${c}" stroke="#4a3a2a" stroke-width="1.3"/><path d="M8.5 13.5v6.5M15.5 13.5v6.5M4 20v1.5M20 20v1.5" stroke="#4a3a2a" stroke-width="1.1"/></svg>`;
  if(FURNBY[k]&&FURNBY[k].fridge)return`<svg viewBox="0 0 24 24"><path d="M6 21V5.5Q6 2.5 9 2.5h6q3 0 3 3V21z" fill="${c}" stroke="#4a3a2a" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 9.5h12" stroke="#4a3a2a" stroke-width="1.2"/><path d="M8.5 5v2.5M8.5 12v4" stroke="#4a3a2a" stroke-width="1.6" stroke-linecap="round"/></svg>`;
  if(FURNBY[k]&&FURNBY[k].ward)return`<svg viewBox="0 0 24 24"><path d="M5 5.5Q12 1.5 19 5.5V20H5Z" fill="${c}" stroke="#4a3a2a" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 6.5V19.5M7 7.5h3.6v11H7zM13.4 7.5H17v11h-3.6z" fill="none" stroke="#4a3a2a" stroke-width="1"/><circle cx="11" cy="13" r=".9" fill="#4a3a2a"/><circle cx="13" cy="13" r=".9" fill="#4a3a2a"/><path d="M6 20v1.5M18 20v1.5" stroke="#4a3a2a" stroke-width="1.6"/></svg>`;
  if(FURNBY[k]&&FURNBY[k].dress)return`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="15" rx="1.5" fill="${c}" stroke="#4a3a2a" stroke-width="1.4"/><path d="M4.5 9h15M4.5 14h15M12 4.5V9" stroke="#4a3a2a" stroke-width="1.1"/><path d="M5 19v2M19 19v2" stroke="#4a3a2a" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="6.8" r="1" fill="#4a3a2a"/><circle cx="16" cy="6.8" r="1" fill="#4a3a2a"/><circle cx="12" cy="11.5" r="1" fill="#4a3a2a"/><circle cx="12" cy="16.5" r="1" fill="#4a3a2a"/></svg>`;
@@ -2160,7 +2219,7 @@ function placeTarget(k){const r=((Math.round(me.rot/(Math.PI/2))+2)%4+4)%4,[fw,f
 const homeLight=new THREE.PointLight(0xffd9a0,.35,17);homeLight.position.set(0,3.6,.5);home.add(homeLight);
 const furnG=new THREE.Group();home.add(furnG);
 
-function makeFurn(k){{const F0=FURNBY[k];if(F0&&(F0.bed||F0.seat||F0.dress||F0.ward||F0.fridge||F0.dtab||F0.dch||F0.nst||F0.ctab||F0.plant)){const g=F0.fridge?makeFridge(F0.fridge):F0.dtab?makeDineTable(F0.dtab,F0.dlong):F0.dch?makeDineChair(F0.dch):F0.ward?makeWardrobe(F0.ward):F0.plant?makePlant(F0.plant):F0.ctab?makeCoffee(F0.ctab):F0.nst?makeNightstand(F0.nst):F0.dress?makeDresser(F0.dress):F0.bed?makeBed(F0.bed,F0.dbl):makeSeat(F0.seat,F0.n2);addBlob(g,F0.w*1.2,F0.d*1.15,.012,true);g.traverse(o=>{if(o.isMesh&&o.material!==blobMat)o.castShadow=false});return g}}const g=new THREE.Group(),wood=M('#b5835a'),dk=M('#8a5a3b'),wh=M('#fbf7ef');
+function makeFurn(k){{const F0=FURNBY[k];if(F0&&(F0.bed||F0.seat||F0.dress||F0.ward||F0.fridge||F0.tvs||F0.dtab||F0.dch||F0.nst||F0.ctab||F0.plant)){const g=F0.tvs?makeTvStand(F0.tvs):F0.fridge?makeFridge(F0.fridge):F0.dtab?makeDineTable(F0.dtab,F0.dlong):F0.dch?makeDineChair(F0.dch):F0.ward?makeWardrobe(F0.ward):F0.plant?makePlant(F0.plant):F0.ctab?makeCoffee(F0.ctab):F0.nst?makeNightstand(F0.nst):F0.dress?makeDresser(F0.dress):F0.bed?makeBed(F0.bed,F0.dbl):makeSeat(F0.seat,F0.n2);addBlob(g,F0.w*1.2,F0.d*1.15,.012,true);g.traverse(o=>{if(o.isMesh&&o.material!==blobMat)o.castShadow=false});return g}}const g=new THREE.Group(),wood=M('#b5835a'),dk=M('#8a5a3b'),wh=M('#fbf7ef');
  const add=(geo,m,x,y,z)=>{g.add(mesh(geo,m,x,y,z));};
  if(k==='chair'){add(box(.7,.1,.7),wood,0,.45,0);for(const[a,b]of[[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]])add(box(.08,.45,.08),dk,a,.22,b);add(box(.7,.7,.1),wood,0,.85,-.3)}
  if(k==='table'){add(cyl(.62,.62,.08,20),wood,0,.76,0);add(cyl(.07,.07,.74,8),dk,0,.37,0);add(cyl(.32,.32,.05,14),dk,0,.03,0)}
@@ -2602,7 +2661,7 @@ function openShop(){if(shopTab==='house')shopTab='sell';const sellable=S.inv.map
  if(shopTab==='sell')body=(sellable.length?`<button class="b big" data-a="sellq" ${quick?'':'disabled'}>Sell all fruit &amp; food · ${quick.toLocaleString()} bells</button>`+sellable.map(({s,i,it})=>`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(it.n)}</b>${s.n>1?' ×'+s.n:''}</div><span class="pr">${it.p}</span><button class="b" data-a="sell1" data-v="${i}">Sell</button></div>`).join(''):`<p class="note">${hasFish?'Nothing I can buy today, dear.':'Your bag is empty. Go shake a fruit tree!'}</p>`)+(hasFish?'<p class="note">Got fish? Waddle at the café buys those now. He needs them for his fish and chips!</p>':'');
  else if(shopTab==='work'){const L=lvl('work'),h=S.mins/60,done=S.shiftDay===S.day?S.shiftN:0,why=h<8||h>=17?'Hazel only needs help from 8 AM to 5 PM.':done>=2?"You've worked two shifts today. Come back tomorrow!":S.needs.energy<25?"You're too tired to work. Get some sleep first.":'';
   body=`<p>You're Hazel's <b>${TITLES[L-1]}</b>${L<5?` · next promotion at work level ${L+1}`:''}.</p><div class="stat"><div class="top"><span>One shift</span><b>${pay().toLocaleString()} bells</b></div><small>Takes 3 hours · uses 25 energy and 15 food · up to 2 shifts a day</small></div>${why?`<p class="note">${why}</p>`:''}<button class="b big" data-a="shift" ${why?'disabled':''}>Work a shift</button>`}
- else body=`<div class="tabs">${[['bed','Beds'],['sofa','Couches'],['chair','Chairs'],['dresser','Dressers'],['wardrobe','Wardrobes'],['nstand','Nightstands'],['ctable','Tables'],['dining','Dining'],['fridge','Fridges'],['plant_','Plants']].map(([k,n])=>`<button class="b ${buyCat===k?'':'alt'}" data-a="bcat" data-v="${k}">${n}</button>`).join('')}</div>`+FURN.filter(f=>f.k.startsWith(buyCat+'_')).map(f=>`<div class="row"><div class="ico">${icon(f.k)}</div><div class="nm"><b>${esc(f.n)}</b></div><span class="pr">${f.p.toLocaleString()}</span><button class="b" data-a="buy" data-v="${f.k}" ${S.bells<f.p||(S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===f.k&&x.n<10))?'disabled':''}>Buy</button></div>`).join('');
+ else body=`<div class="tabs">${[['bed','Beds'],['sofa','Couches'],['chair','Chairs'],['dresser','Dressers'],['wardrobe','Wardrobes'],['nstand','Nightstands'],['ctable','Tables'],['dining','Dining'],['fridge','Fridges'],['tv','TV Stands'],['plant_','Plants']].map(([k,n])=>`<button class="b ${buyCat===k?'':'alt'}" data-a="bcat" data-v="${k}">${n}</button>`).join('')}</div>`+FURN.filter(f=>f.k.startsWith(buyCat+'_')).map(f=>`<div class="row"><div class="ico">${icon(f.k)}</div><div class="nm"><b>${esc(f.n)}</b></div><span class="pr">${f.p.toLocaleString()}</span><button class="b" data-a="buy" data-v="${f.k}" ${S.bells<f.p||(S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===f.k&&x.n<10))?'disabled':''}>Buy</button></div>`).join('');
  openModal('shop',`<h2>Hazel's Goods</h2><p class="sub">You have ${S.bells.toLocaleString()} bells</p><div class="tabs">${[['sell','Sell'],['work','Work']].map(([k,n])=>`<button class="b ${shopTab===k?'':'alt'}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</div>${body}<button class="b big alt" data-a="close">Leave</button>`)}
 
 /* ---------------- town map (Wild World style) ---------------- */
@@ -4950,7 +5009,7 @@ LAYOUTS[5]=['m1','m3','m4','m7'];
    the layout is tried against each of the room's four walls to keep the one that fits the most. Doors, the front door and the
    stairs stay clear. Whatever can't fit anywhere would go to the bag. Used by Test layouts → "My furniture". */
 var LABMINE=false;
-const RF_KIND=k=>{const F=FURNBY[k];if(!F)return'other';return F.bed?'bed':F.seat?(F.n2===2?'sofa':'chair'):F.dress||F.ward||F.fridge?'dresser':F.nst?'nstand':F.ctab?'ctable':F.dtab?'ctable':F.dch?'chair':F.plant?'plant':'other'};
+const RF_KIND=k=>{const F=FURNBY[k];if(!F)return'other';return F.bed?'bed':F.seat?(F.n2===2?'sofa':'chair'):F.dress||F.ward||F.fridge||F.tvs?'dresser':F.nst?'nstand':F.ctab?'ctable':F.dtab?'ctable':F.dch?'chair':F.plant?'plant':'other'};
 const RF_ORDER={bed:0,sofa:1,ctable:2,nstand:3,dresser:4,chair:5,other:6,plant:7};
 const RF_TYPE=n=>{n=(n||'').toLowerCase();if(/bed|suite|primary/.test(n))return'bed';if(/kitchen|dining|pantry/.test(n))return'kitchen';if(/hall|entry|landing|foyer|stair|mud/.test(n))return'pass';if(/office|study|library|studio|craft|hobby|nook/.test(n))return'office';return'lounge'};
 const RF_HR=[0,3,2,1],RF_BACK=[0,3,2,1];   // home rotation r (r*90°) ↔ editor rotation index; the mapping is its own inverse
