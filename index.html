@@ -1280,17 +1280,10 @@ const ARCFURN=ARCFCFG.map(c=>({k:'arcade_'+c.id,n:c.n+' Arcade Cabinet',p:3200,w
 
 /* ---- pool table (from the pool table sheet): 10 styles, green felt, racked balls and cues ---- */
 const POOLCFG={
- classic:{n:'Classic',body:'#8a4a22',rail:'#9a5428',legs:'block'},
- country:{n:'Country',body:'#f3e6c8',rail:'#b8762e',legs:'block'},
- modern:{n:'Modern',body:'#26262a',rail:'#2e2e34',caps:'#c8ccd0',legs:'block'},
- vintage:{n:'Vintage',body:'#7f8f3a',rail:'#8a9a42',legs:'cabriole'},
- coastal:{n:'Coastal',body:'#f6f3ec',rail:'#4f86c0',legs:'block',foot:'#4f86c0'},
- cabin:{n:'Cabin',body:'#d19442',rail:'#c8863a',legs:'log'},
- garden:{n:'Floral',body:'#f4e8cc',rail:'#a0603a',legs:'block',apron:'floral'},
- midcentury:{n:'Mid-Century',body:'#a65a2a',rail:'#b0622e',legs:'angle'},
- patchwork:{n:'Patchwork',body:'#a0603a',rail:'#a0603a',legs:'block',apron:'patch'},
- rattan:{n:'Rattan',body:'#d9a24c',rail:'#c8903e',legs:'block',apron:'woven'}};
-function makePoolTable(sid){const c=POOLCFG[sid]||POOLCFG.classic,G=new THREE.Group(),W=2.3,D=1.28,H=.74,tm=t=>new THREE.MeshLambertMaterial({map:t});
+ wood:{n:'Wood',body:'#8a4a22',rail:'#9a5428',legs:'block'},
+ black:{n:'Black',body:'#232326',rail:'#2c2c31',caps:'#c8ccd0',legs:'block'},
+ white:{n:'White',body:'#f4f2ec',rail:'#eceae4',caps:'#c8ccd0',legs:'block'}};
+function makePoolTable(sid){const c=POOLCFG[sid]||POOLCFG.wood,G=new THREE.Group(),W=2.3,D=1.28,H=.74,tm=t=>new THREE.MeshLambertMaterial({map:t});
  const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);G.add(o);return o};
  const bodyM=c.legs==='log'?tm(panelTex('wood',c.body)):M(c.body),railM=M(c.rail),dk=M(shade(c.body,.75)),felt=M('#2f7a3a'),feltD=M('#256a30'),hole=M('#141414'),net=M('#efe0c0');
  const ay=H-.2;
@@ -1320,7 +1313,7 @@ function makePoolTable(sid){const c=POOLCFG[sid]||POOLCFG.classic,G=new THREE.Gr
  add(sph(br,10,8),M('#fbf8f0'),.45,fy,0);
  for(const z of[-.1,.04]){const q=add(cyl(.008,.014,1.3,8),M('#e0b874'),.4,H+.008,z+.25,0,0,Math.PI/2);q.rotation.y=.08;add(cyl(.0145,.0145,.18,8),M('#3a2a1e'),1.0,H+.008,z+.25+.05,0,.08,Math.PI/2)}
  return G}
-const POOLFURN=SERIES.map(s=>({k:'pool_'+s.id,n:POOLCFG[s.id].n+' Pool Table',p:Math.round(s.p*2.5/100)*100,w:2.4,d:1.35,tw:2,td:1,pool:s.id}));
+const POOLFURN=['wood','black','white'].map(id=>({k:'pool_'+id,n:POOLCFG[id].n+' Pool Table',p:3000,w:2.4,d:1.35,tw:2,td:1,pool:id}));
 
 /* ---- nightstands (same 10 series) ---- */
 const NSCFG={
