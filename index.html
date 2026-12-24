@@ -304,19 +304,24 @@ body.decor #hud,body.decor #needs,body.decor #net,body.decor #joyzone,body.decor
 #invBtn:active{transform:translateY(2px)}
 body.decor #invBtn,body.chtitle #invBtn{display:none}
 #net{display:none!important}body:not(.showbells) #bellsP{display:none!important}
-/* wardrobe storage screen (reuses the pocket screen) */
-html body #bag.ward #bagPanel{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:calc(var(--pw)*.03);row-gap:calc(var(--pw)*.02);padding:2% 1.5%;box-sizing:border-box;--s:calc(var(--pw)*.088)!important}
-#bag.ward .wdCol{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+/* wardrobe storage screen: muted blue dots, a blue card for the wardrobe beside the orange bag card */
+#bag.ward #bagDots{background:radial-gradient(circle,#d3dfea 15px,transparent 16px) 0 0/58px 58px,radial-gradient(circle,#d3dfea 15px,transparent 16px) 29px 29px/58px 58px,#8ea8c2}
+html body #bag.ward #bagPanel{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:calc(var(--pw)*.025);row-gap:calc(var(--pw)*.02);padding:0;box-sizing:border-box;--s:min(calc((94vw - 140px)/10.6),calc((100vh - 150px)/5.4))!important;width:94vw!important;background:transparent;border:0;box-shadow:none}
+#bag.ward .wdCol{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:#f29a2e;border:5px solid #fff0c2;border-radius:26px;padding:calc(var(--pw)*.022) calc(var(--pw)*.024) calc(var(--pw)*.028);box-shadow:0 5px 0 rgba(120,60,10,.25)}
+#bag.ward .wdW{background:#5d7c9c;border-color:#e4edf5;box-shadow:0 5px 0 rgba(30,50,80,.28)}
+#bag.ward .wdW .bgSlot.empty{background:#7e9bb9;border-color:#4b6886}
 #bag.ward .wdHead{background:#fffaf0;color:#6b4a2a;font-weight:800;border-radius:14px;padding:.35em 1em;margin-bottom:calc(var(--pw)*.018);font-size:calc(var(--pw)*.03);display:flex;gap:.6em;align-items:baseline;box-shadow:0 2px 0 rgba(0,0,0,.12);white-space:nowrap}
+#bag.ward .wdW .wdHead{color:#3e5873}
 #bag.ward .wdHead small{font-weight:700;opacity:.6;font-size:.8em}
 #bag.ward .wdGrid{display:flex;flex-direction:column;gap:calc(var(--s)*.18)}
 html body #bag.ward #bagPanel .bgRow{display:flex;gap:calc(var(--s)*.2);margin:0!important;padding-right:calc(var(--s)*.55)}
 html body #bag.ward #bagPanel .bgRow.off{padding-right:0;padding-left:calc(var(--s)*.55)}
 html body #bag.ward #bagPanel .bgSlot{width:var(--s)!important;height:var(--s)!important;min-width:0!important}
-#bag.ward .wdTip{grid-column:1/-1;text-align:center;margin:0;color:#fff7e6;font-weight:700;font-size:calc(var(--pw)*.022);text-shadow:0 1px 0 rgba(0,0,0,.25)}
-#bag.ward .wdDone{position:absolute;right:3%;bottom:4%;background:#fffaf0;color:#6b4a2a;border:0;border-radius:999px;font-weight:800;padding:.5em 1.3em;font-size:calc(var(--pw)*.03);box-shadow:0 3px 0 rgba(0,0,0,.18)}
-@media (orientation:portrait){html body #bag.ward #bagPanel{grid-template-columns:auto;row-gap:calc(var(--s)*.35);padding:22px 12px 84px;--s:min(64px,calc((94vw - 90px)/5))!important;height:auto!important}
- #bag.ward .wdHead{font-size:17px}#bag.ward .wdTip{font-size:13px;margin-top:4px}#bag.ward .wdDone{font-size:17px;right:50%;transform:translateX(50%);bottom:22px}}
+#bag.ward .wdFoot{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:1.2em}
+#bag.ward .wdTip{margin:0;color:#fff;font-weight:700;font-size:calc(var(--pw)*.024);text-shadow:0 1px 2px rgba(30,50,80,.55)}
+#bag.ward .wdDone{background:#fffaf0;color:#3e5873;border:0;border-radius:999px;font-weight:800;padding:.45em 1.4em;font-size:calc(var(--pw)*.03);box-shadow:0 3px 0 rgba(30,50,80,.25)}
+@media (orientation:portrait){html body #bag.ward #bagPanel{width:var(--pw)!important;grid-template-columns:auto;row-gap:14px;--s:min(60px,calc((94vw - 110px)/5))!important;height:auto!important}
+ #bag.ward .wdCol{padding:14px 16px 18px}#bag.ward .wdHead{font-size:17px;margin-bottom:12px}#bag.ward .wdFoot{flex-direction:column;gap:10px}#bag.ward .wdTip{font-size:14px}#bag.ward .wdDone{font-size:17px}}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
@@ -5492,7 +5497,7 @@ function wardRender(){if(!WARD)return;const it=S.house[WARD.i];if(!it){wardEnd()
  $('bagPanel').classList.add('wardP');
  $('bagPanel').innerHTML=`<div class="wdCol wdW"><div class="wdHead">${esc(nm)}<small>${used}/${WARD_SLOTS}</small></div><div class="wdGrid">${grid(st,WARD_SLOTS,'w')}</div></div>
   <div class="wdCol wdB"><div class="wdHead">Your bag<small>${inv.length}/${MAXSLOTS}</small></div><div class="wdGrid">${grid(inv,MAXSLOTS,'b')}</div></div>
-  <p class="wdTip">Tap an item to move it across.</p><button class="wdDone" data-a="wardclose">Done</button>`;
+  <div class="wdFoot"><p class="wdTip">Tap an item to move it across.</p><button class="wdDone" data-a="wardclose">Done</button></div>`;
  modalKind='bag';if(!bagOpen){bagOpen=true;const b=$('bag');b.classList.remove('hide','open');b.classList.add('ward');dotsWipe(true,320,()=>{b.classList.add('open')})}}
 function wardMove(v){if(!WARD)return;const it=S.house[WARD.i];if(!it)return;const st=wardSt(it),side=v[0],i=+v.slice(1);
  if(side==='b'){const s=S.inv[i];if(!s)return;const it2=ITEMS[s.k];if(it2&&it2.kind==='tool'){toast('Keep your rod in your bag.');sfx('no');return}
