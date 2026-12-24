@@ -299,6 +299,10 @@ body.decor #hud,body.decor #needs,body.decor #net,body.decor #joyzone,body.decor
  #bag #bagPanel.pg{height:calc(100vh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
  #bag .bgPage .mapbox{width:100%}
 }
+#mapBtn,#bagBtn,#menuBtn{display:none!important}
+#invBtn{position:fixed;z-index:6;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:62px;height:46px;border-radius:12px;background:#7fe07c;border:4px solid #3f9e57;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 3px 0 rgba(0,0,0,.18);display:grid;place-items:center;padding:0;cursor:pointer}
+#invBtn:active{transform:translateY(2px)}
+body.decor #invBtn,body.chtitle #invBtn{display:none}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
@@ -5387,6 +5391,10 @@ $('mapBtn').onclick=()=>bagOpenTab('map');$('bagBtn').onclick=()=>bagOpenTab('ba
 // map icons on the map page, and tapping the dotted backdrop closes the bag
 $('bagPanel').addEventListener('click',e=>{const mi=e.target.closest('.mi');if(mi&&BAGTAB==='map'&&H.mapsel){e.stopPropagation();H.mapsel(mi.dataset.k)}},true);
 $('bagDots').addEventListener('click',()=>{if(bagOpen)closeModal()});
+// one always-on button, top-right: a green tab with a blue up-arrow that opens the bag
+(function(){const b=document.createElement('button');b.id='invBtn';b.setAttribute('aria-label','Open bag');
+ b.innerHTML='<svg viewBox="0 0 40 30" width="40" height="30"><path d="M20 3 33 15H25.5V27H14.5V15H7Z" fill="#2c6f9c" stroke="#1d4f72" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+ b.onclick=()=>bagOpenTab('bag');document.body.appendChild(b)})();
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
