@@ -371,15 +371,13 @@ html body #bag.ward #bagPanel .bgSlot{width:var(--s)!important;height:var(--s)!i
 #gfCardOv td.u{color:#2f8a3a;font-weight:800}#gfCardOv td.o{color:#c8402c}
 #gfCardOv button{margin:10px 6px 0;border:0;border-radius:999px;padding:10px 22px;font:700 16px Fredoka,sans-serif;background:#6aa81e;color:#fff}#gfCardOv button.alt{background:#c8b89a}
 @media (orientation:portrait){#gfCard{top:calc(env(safe-area-inset-top) + 76px)}#gfWho{top:calc(env(safe-area-inset-top) + 14px)}}
-/* catalog page in the bag */
-#bag .bgPage .ctHead{display:flex;flex-direction:column;align-items:center;margin-bottom:6px}#bag .bgPage .ctHead b{font-size:20px;color:#6b4a2a}#bag .bgPage .ctHead small{font-size:12px;color:#8a6a4a;text-align:center}
-#bag .bgPage .ctPend{background:#fff3d6;border-radius:10px;padding:6px 10px;font-size:13px;color:#6b4a2a;margin:4px 0}
-#bag .bgPage .ctChips{display:flex;gap:5px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}#bag .bgPage .ctChips .b{flex:none;padding:5px 11px;font-size:13px}
-#bag .bgPage .ctList{display:flex;flex-direction:column;gap:5px;max-height:52vh;overflow-y:auto}
-#bag .bgPage .ctRow{display:flex;align-items:center;gap:8px;background:#fffaf0;border-radius:12px;padding:5px 8px}
-#bag .bgPage .ctRow .ico{width:34px;height:34px;flex:none}#bag .bgPage .ctRow .ico svg{width:100%;height:100%}#bag .bgPage .ctRow .nm{flex:1;min-width:0;display:flex;flex-direction:column}#bag .bgPage .ctRow .nm b{font-size:14px;color:#4a3a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bag .bgPage .ctRow .own{color:#2f8a3a;font-weight:700;font-size:11px}#bag .bgPage .ctRow .pr{font-weight:700;color:#6b4a2a;font-size:14px}#bag .bgPage .ctRow .b{padding:6px 12px;font-size:13px}
-#bag .bgPage .ctBells{text-align:center;font-weight:700;color:#6b4a2a;margin:6px 0 0;font-size:13px}
+/* catalog tab at Hazel's counter */
+.ctWrap .ctNote{font-size:13px;margin:2px 0 6px;opacity:.85}.ctWrap .ctPend{background:#fff3d6;border-radius:10px;padding:6px 10px;font-size:13px;color:#6b4a2a;margin:4px 0}
+.ctWrap .ctChips{display:flex;gap:5px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}.ctWrap .ctChips .b{flex:none;padding:5px 11px;font-size:13px}
+.ctWrap .ctList{display:flex;flex-direction:column;gap:5px;max-height:46vh;overflow-y:auto}
+.ctWrap .ctRow{display:flex;align-items:center;gap:8px;background:#fffaf0;border-radius:12px;padding:5px 8px;color:#4a3a2a}
+.ctWrap .ctRow .ico{width:34px;height:34px;flex:none}.ctWrap .ctRow .ico svg{width:100%;height:100%}.ctWrap .ctRow .nm{flex:1;min-width:0;display:flex;flex-direction:column}.ctWrap .ctRow .nm b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctWrap .ctRow .own{color:#2f8a3a;font-weight:700;font-size:11px}.ctWrap .ctRow .pr{font-weight:700;font-size:14px}.ctWrap .ctRow .b{padding:6px 12px;font-size:13px}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
@@ -3255,10 +3253,11 @@ function openShop(){if(shopTab==='house')shopTab='sell';const sellable=S.inv.map
  const quick=S.inv.filter(s=>['fruit','junk','dish'].includes(ITEMS[s.k].kind)).reduce((a,s)=>a+ITEMS[s.k].p*s.n,0);
  let body='';
  if(shopTab==='sell')body=(sellable.length?`<button class="b big" data-a="sellq" ${quick?'':'disabled'}>Sell all fruit &amp; food · ${quick.toLocaleString()} bells</button>`+sellable.map(({s,i,it})=>`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(it.n)}</b>${s.n>1?' ×'+s.n:''}</div><span class="pr">${it.p}</span><button class="b" data-a="sell1" data-v="${i}">Sell</button></div>`).join(''):`<p class="note">${hasFish?'Nothing I can buy today, dear.':'Your bag is empty. Go shake a fruit tree!'}</p>`)+(hasFish?'<p class="note">Got fish? Waddle at the café buys those now. He needs them for his fish and chips!</p>':'');
+ else if(shopTab==='cat')body=catBody();
  else if(shopTab==='work'){const L=lvl('work'),h=S.mins/60,done=S.shiftDay===S.day?S.shiftN:0,why=h<8||h>=17?'Hazel only needs help from 8 AM to 5 PM.':done>=2?"You've worked two shifts today. Come back tomorrow!":S.needs.energy<25?"You're too tired to work. Get some sleep first.":'';
   body=`<p>You're Hazel's <b>${TITLES[L-1]}</b>${L<5?` · next promotion at work level ${L+1}`:''}.</p><div class="stat"><div class="top"><span>One shift</span><b>${pay().toLocaleString()} bells</b></div><small>Takes 3 hours · uses 25 energy and 15 food · up to 2 shifts a day</small></div>${why?`<p class="note">${why}</p>`:''}<button class="b big" data-a="shift" ${why?'disabled':''}>Work a shift</button>`}
  else body=`<div class="tabs">${[['bed','Beds'],['sofa','Couches'],['chair','Chairs'],['dresser','Dressers'],['wardrobe','Wardrobes'],['nstand','Nightstands'],['ctable','Tables'],['dining','Dining'],['fridge','Fridges'],['tv','TV Stands'],['flamp','Lamps'],['stable','Side Tables'],['bshelf','Bookshelves'],['arcade','Arcade'],['pool','Pool Tables'],['putt','Putting Mats'],['piano','Pianos'],['bench','Benches'],['desk','Desks'],['cdesk','Corner Desks'],['sect','Sectionals'],['plant_','Plants']].map(([k,n])=>`<button class="b ${buyCat===k?'':'alt'}" data-a="bcat" data-v="${k}">${n}</button>`).join('')}</div>`+FURN.filter(f=>f.k.startsWith(buyCat+'_')).map(f=>`<div class="row"><div class="ico">${icon(f.k)}</div><div class="nm"><b>${esc(f.n)}</b></div><span class="pr">${f.p.toLocaleString()}</span><button class="b" data-a="buy" data-v="${f.k}" ${S.bells<f.p||(S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===f.k&&x.n<10))?'disabled':''}>Buy</button></div>`).join('');
- openModal('shop',`<h2>Hazel's Goods</h2><p class="sub">You have ${S.bells.toLocaleString()} bells</p><div class="tabs">${[['sell','Sell'],['work','Work']].map(([k,n])=>`<button class="b ${shopTab===k?'':'alt'}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</div>${body}<button class="b big alt" data-a="close">Leave</button>`)}
+ openModal('shop',`<h2>Hazel's Goods</h2><p class="sub">You have ${S.bells.toLocaleString()} bells</p><div class="tabs">${[['sell','Sell'],['cat','Catalog'],['work','Work']].map(([k,n])=>`<button class="b ${shopTab===k?'':'alt'}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</div>${body}<button class="b big alt" data-a="close">Leave</button>`)}
 
 /* ---------------- town map (Wild World style) ---------------- */
 const MAPB={x0:-CLW-2.2,x1:CLW+2.2,z0:-CLX-2.2,z1:SHORE+3.4},MAPN=120;let mapTerrain=null,mapSel=null;
@@ -6330,16 +6329,15 @@ decDown=function(e){const p=decPt(e);if(!p)return;let best=-1,flatBest=-1;
 var BAGTAB='bag',BAGCAP=null,BAGCAPHTML='';
 const BAGTABS=[['bag','#3fa7e0','<svg viewBox="0 0 24 24" width="24" height="24"><path d="M7.9 8.5V7a4.1 3.7 0 0 1 8.2 0v1.5" fill="none" stroke="#fff6e0" stroke-width="2.2" stroke-linecap="round"/><path d="M2.4 8.6h19.2l-1.3 11.2a1.6 1.6 0 0 1-1.6 1.4H5.3a1.6 1.6 0 0 1-1.6-1.4z" fill="#fff6e0"/></svg>'],
  ['map','#5bb04a','<svg viewBox="0 0 24 24" width="24" height="24"><g fill="#fff6e0"><path d="M2.5 6.2 8.3 4.2v14.5l-5.8 2z"/><path d="M9.3 4.2l5.4 2v14.5l-5.4-2z"/><path d="M15.7 6.2l5.8-2v14.5l-5.8 2z"/></g></svg>'],
- ['cat','#e8902e','<svg viewBox="0 0 24 24" width="24" height="24"><path fill="#fff6e0" d="M3 4.5c2.6-.9 5.6-.9 8.2.6v15c-2.6-1.4-5.6-1.4-8.2-.5zM12.8 5.1c2.6-1.5 5.6-1.5 8.2-.6v15c-2.6-.9-5.6-.9-8.2.5z"/></svg>'],
  ['menu','#9a6bd0','<svg viewBox="0 0 24 24" width="24" height="24"><path fill="#fff6e0" fill-rule="evenodd" d="M19.07 9.81 L22.25 10.24 L22.25 13.76 L19.07 14.19 L18.55 15.45 L20.49 18.00 L18.00 20.49 L15.45 18.55 L14.19 19.07 L13.76 22.25 L10.24 22.25 L9.81 19.07 L8.55 18.55 L6.00 20.49 L3.51 18.00 L5.45 15.45 L4.93 14.19 L1.75 13.76 L1.75 10.24 L4.93 9.81 L5.45 8.55 L3.51 6.00 L6.00 3.51 L8.55 5.45 L9.81 4.93 L10.24 1.75 L13.76 1.75 L14.19 4.93 L15.45 5.45 L18.00 3.51 L20.49 6.00 L18.55 8.55Z M15.2 12a3.2 3.2 0 1 0-6.4 0a3.2 3.2 0 1 0 6.4 0Z"/></svg>']];
 function bagTabsHTML(){return BAGTABS.map(([k,c,ic])=>`<span class="bgTab bt${k}${BAGTAB===k?' on':''}" data-a="bagtab" data-v="${k}" style="background:${c}">${ic}</span>`).join('')}
 {const _ob=openBag;openBag=function(){_ob();const P=$('bagPanel');if(!P)return;const tb=P.querySelector('.bgTabs');if(tb)tb.innerHTML='<span class="bgTabSp"></span>'+bagTabsHTML();
   P.classList.toggle('pg',BAGTAB!=='bag');P.dataset.tab=BAGTAB;
-  if(BAGTAB!=='bag'){BAGCAP=BAGTAB;BAGCAPHTML='';try{BAGTAB==='map'?openMap():BAGTAB==='cat'?openCatalog():openMenu(false)}finally{BAGCAP=null}bagSetPage(BAGCAPHTML)}}}
+  if(BAGTAB!=='bag'){BAGCAP=BAGTAB;BAGCAPHTML='';try{BAGTAB==='map'?openMap():openMenu(false)}finally{BAGCAP=null}bagSetPage(BAGCAPHTML)}}}
 function bagSetPage(html){const P=$('bagPanel');if(!P)return;let pg=P.querySelector('.bgPage');if(!pg){pg=document.createElement('div');pg.className='bgPage';P.appendChild(pg)}pg.innerHTML=html}
 {const _om=openModal;openModal=function(kind,html,clear){
   if(BAGCAP&&BAGCAP===kind){BAGCAPHTML=html;return}
-  if(bagOpen&&(kind==='map'||kind==='menu'||kind==='cat')&&BAGTAB===kind){bagSetPage(html);return}
+  if(bagOpen&&(kind==='map'||kind==='menu')&&BAGTAB===kind){bagSetPage(html);return}
   if(bagOpen&&kind!=='bag'){bagOpen=false;bagSel=-1;const b=$('bag');b.classList.remove('open');b.classList.add('hide');$('bagPanel').innerHTML='';cancelAnimationFrame(bagAnim)}
   return _om(kind,html,clear)}}
 Object.assign(H,{bagtab:v=>{if(v===BAGTAB){closeModal();return}BAGTAB=v;bagSel=-1;sfx('pop');openBag()}});
@@ -6370,15 +6368,15 @@ function catDeliver(){if(!S.me||!S.orders||!S.orders.length)return;const due=S.o
  S.orders=S.orders.filter(o=>o.d>=S.day);S.stash=S.stash||[];for(const o of due)S.stash.push(o.k);save();if(Net.on)setTimeout(netPush,0);
  toast(due.length>1?`${due.length} catalog orders arrived! They're in your storage closet at home.`:`Your ${shopDef(due[0].k).n} arrived! It's in your storage closet at home.`)}
 setInterval(()=>{try{catSee();catDeliver()}catch(e){}},1500);
-function openCatalog(){catInit();const ks=Object.keys(S.cat||{}).filter(k=>shopDef(k)),groups=[...new Set(ks.map(catGroup))],ord=CATNAMES.map(c=>c[0]);groups.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
+function catBody(){catInit();const ks=Object.keys(S.cat||{}).filter(k=>shopDef(k)),groups=[...new Set(ks.map(catGroup))],ord=CATNAMES.map(c=>c[0]);groups.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
  if(CATF!=='all'&&!groups.includes(CATF))CATF='all';const list=ks.filter(k=>CATF==='all'||catGroup(k)===CATF).sort((a,b)=>ord.indexOf(catGroup(a))-ord.indexOf(catGroup(b))||shopDef(a).n.localeCompare(shopDef(b).n));
  const pend=(S.orders||[]);
  const rows=list.map(k=>{const F=shopDef(k),p=catPrice(k),own=(S.owned||{})[k];return`<div class="ctRow"><div class="ico">${icon(k)}</div><div class="nm"><b>${esc(F.n)}</b>${own?'<small class="own">Bought before</small>':''}</div><span class="pr">${p.toLocaleString()}</span><button class="b" data-a="catbuy" data-v="${k}" ${S.bells<p?'disabled':''}>Order</button></div>`}).join('');
- openModal('cat',`<div class="ctHead"><b>Catalog</b><small>Things you've seen at Hazel's · orders arrive tomorrow in your storage closet</small></div>
+ return `<div class="ctWrap"><p class="ctNote">Anything you've seen in my shop, I can order for you. It'll arrive tomorrow in your storage closet.</p>
   ${pend.length?`<div class="ctPend">📦 Arriving tomorrow: ${pend.map(o=>esc(shopDef(o.k)?shopDef(o.k).n:o.k)).join(', ')}</div>`:''}
   ${ks.length?`<div class="ctChips"><button class="b ${CATF==='all'?'':'alt'}" data-a="catf" data-v="all">All</button>${groups.map(g=>`<button class="b ${CATF===g?'':'alt'}" data-a="catf" data-v="${g}">${(CATNAMES.find(c=>c[0]===g)||[g,'Other'])[1]}</button>`).join('')}</div>
-  <div class="ctList">${rows}</div>`:`<p class="note">Nothing here yet. Visit Hazel's shop — everything you see for sale gets added to your catalog.</p>`}
-  <p class="ctBells">You have ${S.bells.toLocaleString()} bells</p>`)}
+  <div class="ctList">${rows}</div>`:`<p class="note">Nothing in the catalog yet. Everything you see for sale in my shop gets added.</p>`}</div>`}
+const openCatalog=()=>{shopTab='cat';openShop()};
 Object.assign(H,{catf:v=>{CATF=v;openCatalog()},catbuy:v=>{const p=catPrice(v);if(!shopDef(v)||S.bells<p){sfx('no');return}addBells(-p);S.orders=S.orders||[];S.orders.push({k:v,d:S.day});S.owned=S.owned||{};S.owned[v]=1;sfx('coin');save();if(Net.on)setTimeout(netPush,0);toast(`Ordered! ${shopDef(v).n} arrives tomorrow.`);openCatalog()}});
 
 /* ---- wardrobe storage: walk up, the doors swing open, and a pocket-style screen opens with the wardrobe's slots ---- */
