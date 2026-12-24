@@ -1198,7 +1198,7 @@ function makeBookshelf(sid){const c=BKCFG[sid]||BKCFG.classic,G=new THREE.Group(
  else if(c.feet==='angle')for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const l=add(cyl(.03,.018,fy+.05,8),dk,a*(W/2-.12),fy/2,b*(D/2-.08));l.rotation.set(b*.25,0,-a*.25)}
  // carcass
  const sideM=c.open?M(c.post):bodyM;
- if(c.open){for(const a of[-1,1])for(const b of[-1,1])add(box(.04,top,.04),sideM,a*(W/2-.02),top/2,b*(D/2-.02))}
+ if(c.open){for(const a of[-1,1])for(const b of[-1,1])add(box(.04,top,.04),sideM,a*(W/2-.02),top/2,b*(D/2-.02));add(box(W-.04,top-.04,.02),M('#1e1c1b'),0,top/2,-D/2+.01)}
  else if(c.logs){for(const a of[-1,1])add(cyl(.07,.07,top+.04,10),bodyM,a*(W/2-.04),top/2,0);add(cyl(.06,.06,W+.08,10),bodyM,0,top-.02,0,0,0,Math.PI/2);add(box(W-.14,top-fy,.03),inM,0,(top+fy)/2,-D/2+.02)}
  else{for(const a of[-1,1])add(box(T,top-fy,D),bodyM,a*(W/2-T/2),(top+fy)/2,0);add(box(W-2*T,top-fy,.03),inM,0,(top+fy)/2,-D/2+.015)}
  // top / crown
