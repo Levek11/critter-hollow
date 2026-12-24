@@ -6254,6 +6254,25 @@ if(typeof PHS!=='undefined'&&PHS&&typeof scene!=='undefined'){scene.remove(PHS.g
  for(const it of S.house||[])if(it.k&&it.k.startsWith('recl_')){it.k=sw(it.k);ch=1}
  for(const it of S.inv||[])if(it.k&&it.k.startsWith('recl_')){it.k=sw(it.k);ch=1}
  if(S.stash&&S.stash.some(k=>String(k).startsWith('recl_'))){S.stash=S.stash.map(sw);ch=1}if(ch){S.gridV=0;save()}})();
+// ---- pieces that don't fill their whole box (the L-shaped corner desk uses 3 of its 4 squares) ----
+function pieceRects(k,r,x,z){const F=FURNBY[k];if(!F||!F.cdesk)return[phRect(k,r,x,z)];const th=(r|0)*Math.PI/2,c=Math.round(Math.cos(th)),s=Math.round(Math.sin(th));
+ const rot=(x0,z0,x1,z1)=>{const pts=[[x0,z0],[x1,z0],[x0,z1],[x1,z1]].map(([a,b])=>[a*c+b*s,-a*s+b*c]);return{x0:x+Math.min(...pts.map(p=>p[0])),x1:x+Math.max(...pts.map(p=>p[0])),z0:z+Math.min(...pts.map(p=>p[1])),z1:z+Math.max(...pts.map(p=>p[1]))}};
+ return[rot(-1,-1,1,0),rot(-1,0,0,1)]}
+const rectsHit=(A,B,m)=>A.some(a=>B.some(b=>peOv(a,b,m)));
+phFits=function(k,r,l,x,z,skip){const P=PHS.P,f=phRect(k,r,x,z),e=.001,rm=labRoomAt(PHS,l,x,z);if(!rm)return false;
+ if(f.x0<rm.x0-e||f.x1>rm.x1+e||f.z0<rm.z0-e||f.z1>rm.z1+e)return false;const mine=pieceRects(k,r,x,z);
+ if(rfObst(P,l).some(o=>mine.some(a=>peOv(a,o,-.01))))return false;const flat=!!(FURNBY[k]&&FURNBY[k].flat);
+ for(let i=0;i<S.house.length;i++){if(i===skip)continue;const it=S.house[i];if((it.l|0)!==l)continue;if(flat||(FURNBY[it.k]&&FURNBY[it.k].flat))continue;if(rectsHit(mine,pieceRects(it.k,it.r|0,it.x,it.z),-.01))return false}
+ return true};
+phBlocked=function(x,z){if(labBlocked(x,z))return true;if(labStairAt(LAB,x,z))return false;const l=LAB.lv,r=.26;
+ for(const it of S.house){if((it.l|0)!==l)continue;const F=FURNBY[it.k];if(!F||F.flat)continue;for(const f of pieceRects(it.k,it.r|0,it.x,it.z))
+  if(x>f.x0-r&&x<f.x1+r&&z>f.z0-r&&z<f.z1+r&&!(me.x>f.x0-r&&me.x<f.x1+r&&me.z>f.z0-r&&me.z<f.z1+r))return true}return false};
+phNear=function(){const l=phLv(),p=fwd(.9);let best=-1,bd=1e9;S.house.forEach((it,i)=>{if((it.l|0)!==l)return;const F=FURNBY[it.k];if(!F)return;
+ let d=1e9;for(const f of pieceRects(it.k,it.r|0,it.x,it.z))d=Math.min(d,Math.max(0,f.x0-p.x,p.x-f.x1)+Math.max(0,f.z0-p.z,p.z-f.z1));if(d<.45&&d<bd&&!(F.flat&&best>=0)){bd=d;best=i}});return best};
+decDown=function(e){const p=decPt(e);if(!p)return;let best=-1,flatBest=-1;
+ S.house.forEach((it,i)=>{if(!decInRoom(it))return;const pad=.12;if(pieceRects(it.k,it.r|0,it.x,it.z).some(f=>p.x>f.x0-pad&&p.x<f.x1+pad&&p.z>f.z0-pad&&p.z<f.z1+pad)){if(FURNBY[it.k]&&FURNBY[it.k].flat)flatBest=i;else best=i}});
+ const i=best>=0?best:flatBest;if(i<0){DEC.sel=-1;decMark();return}
+ if(i!==DEC.sel)sfx('pop');DEC.sel=i;const it=S.house[i];DEC.drag={id:e.pointerId,dx:it.x-p.x,dz:it.z-p.z,ox:it.x,oz:it.z,ok:true,moved:false};try{$('c').setPointerCapture(e.pointerId)}catch(_){}decMark()};
 
 /* ===== Bag binder: three tabs along the top-right of the bag — Bag (blue), Map (green), Menu (purple).
    The map and the menu render inside the bag card instead of their own sheets. Tap the open tab (or the
