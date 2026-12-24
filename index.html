@@ -5304,7 +5304,7 @@ function titleCam(dt){if(!window.__CH_TITLE)return;
 var HUDF={walk:0,still:0,tapT:0};
 function hudFadeTick(dt){if(window.__CH_TITLE)return;const b=document.body,H=HUDF;if((me.speed||0)>.15){H.walk+=dt;H.still=0}else{H.still+=dt;H.walk=0}if(H.tapT>0)H.tapT-=dt;
  const busy=!!(typeof modalKind!=='undefined'&&modalKind)||(typeof cine!=='undefined'&&cine),quiet=!busy&&H.tapT<=0&&(H.walk>.45||(b.classList.contains('hudquiet')&&H.still<.9));
- b.classList.toggle('hudquiet',quiet);
+ b.classList.remove('hudquiet');   // fading turned off: the HUD stays up (quiet is still worked out in case we want it back)
  const n=$('needs');if(n&&S.needs)n.classList.toggle('low',S.needs.hunger<20||S.needs.energy<20)}
 (function(){let last=performance.now();(function f(t){requestAnimationFrame(f);const dt=Math.min(.1,(t-last)/1000);last=t;try{hudFadeTick(dt)}catch(e){}})(last);
  const c=$('c');if(c)c.addEventListener('pointerdown',()=>{if((me.speed||0)<.15)HUDF.tapT=2.5})})();
