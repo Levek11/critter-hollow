@@ -3366,6 +3366,14 @@ let cart=[];const CARTMAX=4,cartCost=()=>cart.reduce((a,k)=>a+CAFE.find(d=>d.k==
 let ctSel=null;
 function cafeChoice(){if(!S.inv.some(s=>['fish','fruit'].includes(ITEMS[s.k].kind)))return openCafe();
  openModal('wchoice',`<h2>Waddles Café</h2><p class="sub">What can I do for you?</p><div class="obtn" style="flex-direction:column;align-items:stretch"><button class="b" data-a="worder">Order food</button><button class="b" data-a="wsell">Sell fish &amp; fruit</button><button class="b alt" data-a="close">Never mind</button></div>`)}
+let WSOLD={fish:0,fruit:0,b:0};
+function wThanks(){const f=WSOLD.fish,r=WSOLD.fruit,b=WSOLD.b,pick=a=>a[Math.floor(Math.random()*a.length)];WSOLD={fish:0,fruit:0,b:0};
+ if(!f&&!r)return[pick(['No worries! Bring me fish or fruit anytime.','Alright! My kitchen is always hungry for fresh ingredients.'])];
+ const what=f&&r?'fish and fruit':f?(f>1?'fish':'fish'):'fruit';
+ return[`Wonderful! That's ${b.toLocaleString()} bells for the ${what}.`,
+  pick(f&&r?['Fresh fish AND fresh fruit? My customers are going to be so happy today!','This is perfect. Fish and chips for the dinner rush, and fruit pie for dessert!','Thanks for keeping my kitchen stocked with fresh ingredients. The café wouldn\'t be the same without you!']
+   :f?['These will be perfect for tonight\'s fish and chips. My customers love it when the catch is fresh!','Ooh, what a catch! These are going straight onto the café menu.','Thank you! Nothing beats fresh fish from our own river. The customers can taste the difference!']
+   :['Ooh, these are so fresh! They\'ll be perfect for my smoothies and fruit pies.','Thank you! My customers love anything made with local fruit. This will really brighten up the menu.','Fresh from the trees! I\'m thinking fruit tarts for the afternoon crowd. Thanks for the fresh ingredients!'])]}
 function openWaddleSell(){const fish=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]})).filter(o=>o.it.kind==='fish'||o.it.kind==='fruit'),tot=fish.reduce((a,o)=>a+o.it.p*o.s.n,0);
  openModal('wsell',`<h2>Sell to Waddle</h2><p class="sub">You have ${S.bells.toLocaleString()} bells</p>`+(fish.length?`<button class="b big" data-a="wsellall">Sell all fish &amp; fruit · ${tot.toLocaleString()} bells</button>`+fish.map(({s,i,it})=>`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(it.n)}</b>${s.n>1?' ×'+s.n:''}</div><span class="pr">${it.p}</span><button class="b" data-a="wsell1" data-v="${i}">Sell</button></div>`).join(''):`<p class="note">That's everything! It'll all be on the menu tonight.</p>`)+`<div class="obtn"><button class="b alt" data-a="wdone">Done</button></div>`)}
 function openCafe(){modalKind='cafe';const tot=cartCost(),left=S.bells-tot,cof=cart.filter(k=>k==='coffee').length,el=$('cafeT');
@@ -3440,10 +3448,10 @@ function openNews(){const rows=[[`Hazel's Goods`,`Hazel sells furniture and hire
 const H={
  cadd:v=>{const d=CAFE.find(x=>x.k===v);if(!d||cart.length>=CARTMAX||S.bells-cartCost()<d.cost)return;cart.push(v);ctSel=v;sfx('pop');openCafe()},
  crem:v=>{cart.splice(+v,1);sfx('pop');openCafe()},
- worder:()=>{closeModal();openCafe()},wsell:()=>{closeModal();openWaddleSell()},
- wsell1:v=>{const s=S.inv[+v];if(!s||!['fish','fruit'].includes(ITEMS[s.k].kind))return;addBells(ITEMS[s.k].p);removeItem(s.k,1);sfx('coin');save();hud();openWaddleSell()},
- wsellall:()=>{let t=0;S.inv=S.inv.filter(s=>{const it=ITEMS[s.k];if(it.kind==='fish'||it.kind==='fruit'){t+=it.p*s.n;return false}return true});addBells(t);sfx('coin');save();hud();closeModal();say(BARISTA,[`Wonderful! That's ${t.toLocaleString()} bells for the lot.`,'Straight into the kitchen! Fish and chips and fruit pie for everyone!'])},
- wdone:()=>{closeModal();say(BARISTA,[['Thanks! Come back when you catch more.','Pleasure doing business! Fish and chips tonight!'][Math.floor(Math.random()*2)]])},
+ worder:()=>{closeModal();openCafe()},wsell:()=>{closeModal();WSOLD={fish:0,fruit:0,b:0};openWaddleSell()},
+ wsell1:v=>{const s=S.inv[+v];if(!s||!['fish','fruit'].includes(ITEMS[s.k].kind))return;addBells(ITEMS[s.k].p);WSOLD[ITEMS[s.k].kind]++;WSOLD.b+=ITEMS[s.k].p;removeItem(s.k,1);sfx('coin');save();hud();openWaddleSell()},
+ wsellall:()=>{let t=0;S.inv=S.inv.filter(s=>{const it=ITEMS[s.k];if(it.kind==='fish'||it.kind==='fruit'){t+=it.p*s.n;WSOLD[it.kind]+=s.n;WSOLD.b+=it.p*s.n;return false}return true});addBells(t);sfx('coin');save();hud();closeModal();say(BARISTA,wThanks())},
+ wdone:()=>{closeModal();say(BARISTA,wThanks())},
  cclose:()=>{cart=[];ctSel=null;closeCafeT();say(BARISTA,[['No problem! Come back anytime.','Maybe next time! Have a cozy day.','Alright! I\'ll be right here.'][Math.floor(Math.random()*3)]])},
  cgo:()=>{if(!cart.length)return;const tot0=cartCost();if(S.bells<tot0)return;const items=cart.slice();closeCafeT();ctSel=null;
   say(BARISTA,[`${orderWords(items)}, to go!`.replace(/^./,c=>c.toUpperCase()),`That comes to ${tot0.toLocaleString()} bells. Here you go, enjoy!`],()=>H.cgo2())},
