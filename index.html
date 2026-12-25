@@ -2885,6 +2885,7 @@ const INT={},CAFE_TABLES=[[-4.0,1.0],[-1.9,1.0],[1.9,1.0],[4.0,1.0]];
  mayor.g.position.set(0,0,-D/2+.8);g.add(mayor.g);
  INT.hall={g,W,D,obs,circ,door:HALLDOOR,npc:mayor,board:{x:-W/2+.9,z:2.4},benchSeats:[[-4.0,1.25,0],[-2.8,1.25,0],[2.8,1.25,0],[4.0,1.25,0]]}}
 /* Mayor Barnaby strolls the town every other 2-hour block (6-8, 10-12, 2-4, 6-8) and is at his desk otherwise */
+let INTROHALL=false;
 const MT={n:MAYOR,c:makeKit('barnaby',0),x:HALLDOOR.x,z:HALLDOOR.z+.6,rot:0,wait:1,tx:HALLDOOR.x,tz:HALLDOOR.z+.6,talk:false,home:true};
 MT.c.g.visible=false;town.add(MT.c.g);
 const MTSPOTS=[[6,4.5],[11,-1.5],[16,-1.5],[3,7.5],[10,-5.5],[17,3]].map(([dx,dz])=>({x:HALLP.x+dx,z:HALLP.z+dz}));  // strolling spots around Town Hall
@@ -2896,7 +2897,7 @@ function mtLockEnd(){const L=MT.lock;if(!L)return;MT.lock=null;MT.talk=false;if(
 function mtLockTick(dt){const L=MT.lock;if(!L)return;const engaged=busy()||(typeof PE!=='undefined'&&!!PE)||loc==='lab';L.idle=engaged?0:L.idle+dt;
  const away=L.out?(loc==='town'&&Math.hypot(me.x-MT.x,me.z-MT.z)>4):(loc!=='hall'&&loc!=='lab');
  if(L.idle>1.2||away){mtLockEnd();return}if(Net.on&&Net.base&&Date.now()-L.t>5000){L.t=Date.now();Net.base.child('mlock').set({out:L.out,t:L.t,by:Net.pid})}}
-const mayorOutHours=()=>{const L=mtLock();if(L)return!!L.out;if(MT.wb)return true;return!asleep()&&Math.floor(S.mins/120)%2===1};
+const mayorOutHours=()=>{if(INTROHALL)return false;const L=mtLock();if(L)return!!L.out;if(MT.wb)return true;return!asleep()&&Math.floor(S.mins/120)%2===1};
 const mayorOut=()=>mayorOutHours()&&!MT.home;
 const mayorHeadingBack=()=>!mtLock()&&(MT.wb||S.mins%120>=100);
 let houseObjs=[];
@@ -3571,8 +3572,21 @@ function turnFurn(i){const it=S.house[i];if(!it)return;const nr=(it.r+1)%4,[fw,f
  sfx('no');toast("There's no room to turn it here.")}
 function pickFurn(i){const it=S.house[i];if(!it)return;if(!addItem(it.k)){toast('Your bag is full!');return}S.house.splice(i,1);renderHouse();save();sfx('pop');toast(ITEMS[it.k].n+' put in your bag.')}
 function openEdit(i){const it=S.house[i];openModal('edit',`<h2>${esc(ITEMS[it.k].n)}</h2><div class="tabs"><button class="b" data-a="turn" data-v="${i}">Turn</button><button class="b alt" data-a="pickup" data-v="${i}">Pick up</button></div><button class="b big alt" data-a="close">Done</button>`)}
-function intro(){S.intro=1;if(!hasRod())addItem('rod');save();const n=S.me.name;
- say('Hazel',[`Hoo! You must be ${n}. Welcome to *Critter Hollow*!`,"I'm Hazel. I run the shop up the path. Bring me fruit, and I'll pay you in bells.","Here's a fishing rod to get you started. Face the water and tap the big button to cast. When the bobber dips, tap fast!","Fruit trees drop apples if you give them a shake. Your house is across the bridge to the east. Buy furniture from me and place it inside.",`Oh, and say hi to your neighbors ${NB.map(x=>x.n).slice(0,-1).join(", ")} and ${NB.length?NB[NB.length-1].n:""}. They're a lovely bunch!`,"When you're hungry, Waddles Café is right next door. Waddle buys fish for his fish and chips, so bring him your catches! And do stop by Town Hall to meet Mayor Barnaby. He loves visitors.","One more thing: keep an eye on your food and energy. Eat apples, cook at home, and sleep in a bed at night. And if you want steady work, I'm always hiring!"])}
+/* first day: a short cutscene — you walk into Town Hall, where Mayor Barnaby is waiting in front of his desk to welcome you */
+function intro(){S.intro=1;save();const n=S.me.name;INTROHALL=true;
+ const nbs=NB.map(x=>x.n),nbl=nbs.length>1?nbs.slice(0,-1).join(', ')+' and '+nbs[nbs.length-1]:(nbs[0]||'everyone');
+ fade('',()=>{goInto('hall',true);const H0=INT.hall,npc=H0.npc;MT.home=true;MT.c.g.visible=false;npc.g.visible=true;npc.g.position.set(0,0,-1.7);npc.g.rotation.y=0;
+  me.x=0;me.z=H0.D/2-.9;me.rot=Math.PI;camInit=false;camInit2=false;holdCine(1.1,()=>{
+   cine={pts:[[0,1.4],[0,-.85]],sp:1.5,cb:()=>{holdCine(.35,()=>{sfx('pop');
+    say(MAYOR,[`Ah, there you are! You must be ${n}. I'm ${MAYOR}, mayor of *Critter Hollow*. Welcome to town!`,
+     "Your new house is just across the bridge to the east. If you ever have questions about your house, want to renovate, or dream of opening a business, come see me here at Town Hall.",
+     "For anything else, pay a visit to Hazel's shop up the path. She sells furniture, buys your fruit, and she might even have a job for you.",
+     "Now, about those two bars at the top of your screen. *Food* goes down as you go about your day, so stop by Waddle's Café next door for a good meal.",
+     "*Energy* runs down too. Get it back by sleeping in your own bed at night. Keep both bars topped up and you'll feel your best!",
+     "Saving up for something big? The bank keeps a town savings account that everyone shares. It's how house upgrades get paid for.",
+     `And do say hello to your neighbors, ${nbl}! Walk up to them to chat, and bring them gifts now and then. They make wonderful friends.`,
+     "Oh! One more thing. Here's a fishing rod to get you started. Face the water and tap the big button to cast.",
+     "Now go on and make yourself at home. My door is always open!"],()=>{if(!hasRod())addItem('rod');S.metMayor=1;INTROHALL=false;npc.g.position.set(0,0,-H0.D/2+.8);save();hud();toast('You got a Fishing Rod!')})},Math.PI)}}},Math.PI)})}
 
 /* ---------------- input ---------------- */
 const keys={};
