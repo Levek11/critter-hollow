@@ -3004,12 +3004,14 @@ function hud(){$('bells').textContent=S.bells.toLocaleString();const nh=$('nh'),
 let draft=null;
 function openCreator(){draft=Object.assign({},DEF,S.me||{});if(S.me&&!S.me.c)draft.c=LEG[S.me.sp]||null;if(!draft.c||!ROSTER[draft.c]||takenChars().has(draft.c)&&!(S.me&&S.me.c===draft.c))draft.c=null;draft.o=draft.o|0;cStep=0;drawCreator()}
 let cStep=0;
-const CSTEPS=[['c','Choose your critter',''],['o','Pick an outfit','Some outfits change your fur color too.'],['name',"What's your name?",'This is what your neighbors will call you.']];
+const STYLEN={"clover":["Sunday Best","Mossy Meadow","Firecracker","Snow Day","Cocoa Sunshine","Professor Hops"],"bruno":["Lumberjack","Beach Day","Silver Streak","Golden Boy","Pine Trail","Hot Cocoa","Patchwork Pal"],"juniper":["Library Hours","Pumpkin Spice","Midnight Sun","Lavender Dream","Patchwork Cozy","Cherry Blossom","Violet Hour"],"maple":["Forest Ranger","Classic Foxy","Frosted Lilac","Golden Hour","Silver Fox","Autumn Leaf","Plum Royale"],"pepper":["Cozy Cream","Weekend Denim","Cookie Dough","Sailor Squeak","Strawberry Mustard","Picnic Plaid","First Snow","Caramel Crunch"],"daisy":["Buttercup","Bluebell","Rose Garden","Sage Tea","Misty Morning","Pumpkin Patch","Lavender Field","Oatmeal Cookie"],"ziggy":["Rock Star","Field Trip","Pumpkin Pop","Oat Milk","Safari","Midnight Run","Honey Mustard","Lilac Groove"],"coco":["Cinnamon Swirl","Blueberry Jam","Jungle Gym","Banana Split","Vanilla Bean","Plum Crazy"],"pearl":["Rosy Cheeks","Cloud Nine","Blossom Tea","Fern Gully","Honeycomb","Forest Cabin","Cocoa Puff","Peach Cobbler"],"biscuit":["Mossy Nook","Rainy Day","Candy Cane","Oatmeal Snack","Night Owl","Golden Crunch","Berry Smoothie"],"chestnut":["Captain Acorn","Cranberry","Plum Pudding","Treetop","Sky High","Smoky Campfire","Lilac Sunset"],"truffle":["Garden Party","Farmer's Market","Olive Branch","Golden Harvest","Wild Boar","Polka Dot","Rosy Posy"],"fern":["Mossy Glen","Morning Mist","Winterberry","Oat Field","Dusk Wanderer","Goldenrod","Wildflower"]};
+const styleN=(id,i)=>(STYLEN[id]&&STYLEN[id][i])||ROSTER[id].outfits[i].n;
+const CSTEPS=[['c','Choose your critter',''],['o','Choose your style',''],['name',"What's your name?",'This is what your neighbors will call you.']];
 function drawCreator(){const first=!S.me||!S.me.c,legacy=S.me&&!S.me.c,[k,q,sub]=CSTEPS[cStep],last=cStep===CSTEPS.length-1;
  const dots=CSTEPS.map((_,i)=>`<i class="${i<=cStep?'on':''}"></i>`).join('');const taken=takenChars();if(S.me&&S.me.c)taken.delete(S.me.c);
  let body='';
  if(k==='c')body=`<div class="cgrid">${PLAYABLE.map(id=>{const t=taken.has(id);return`<button class="cpick${draft.c===id?' on':''}${t?' taken':''}" data-a="pickc" data-v="${id}" ${t?'disabled':''} aria-label="${SPN[id]}"><img src="characters/${id}/portrait.png" alt=""><span>${t?'Taken':SPN[id][0].toUpperCase()+SPN[id].slice(1)}</span></button>`}).join('')}</div>`;
- if(k==='o'){const sp=ROSTER[draft.c];body=`<div class="chips big">${sp.outfits.map((o,i)=>`<button class="chip${draft.o===i?' on':''}" data-a="pickO" data-v="${i}"><span class="dot" style="background:linear-gradient(135deg,${o.fur||sp.colors.fur} 50%,${o.a} 50%)"></span>${esc(o.n)}</button>`).join('')}</div>`}
+ if(k==='o'){const sp=ROSTER[draft.c];body=`<div class="chips big">${sp.outfits.map((o,i)=>`<button class="chip${draft.o===i?' on':''}" data-a="pickO" data-v="${i}"><span class="dot" style="background:linear-gradient(135deg,${o.fur||sp.colors.fur} 50%,${o.a} 50%)"></span>${esc(styleN(draft.c,i))}</button>`).join('')}</div>`}
  if(k==='name')body=`<input type="text" id="nm" maxlength="14" placeholder="Your name" value="${esc(draft.name)}" autocomplete="off">`;
  openModal('creator',`
  <h2>${q}</h2>${body}
@@ -4646,7 +4648,7 @@ function buyCloth(k){if(clothBuying)return;const pr=clothPrice(k);if(S.bells<pr|
  else done()}
 /* wardrobe: the critter's own outfits plus everything bought */
 function openWardrobe(){const sp=ROSTER[S.me.c]||ROSTER.gus,cur=S.me.cl||null;
- const own=sp.outfits.map((o,i)=>`<button class="chip${!cur&&(S.me.o|0)===i?' on':''}" data-a="wearo" data-v="${i}"><span class="dot" style="background:${o.a}"></span>${esc(o.n)}</button>`).join('');
+ const own=sp.outfits.map((o,i)=>`<button class="chip${!cur&&(S.me.o|0)===i?' on':''}" data-a="wearo" data-v="${i}"><span class="dot" style="background:${o.a}"></span>${esc(styleN(S.me.c,i))}</button>`).join('');
  const uniq=[...new Set(S.wardrobe)].filter(k=>CLOTHBY[k]);const bought=uniq.length?uniq.map(k=>`<button class="chip${cur===k?' on':''}" data-a="wearcl" data-v="${k}"><span class="dot" style="background:${CLOTHBY[k].a}"></span>${esc(CLOTHBY[k].n)}</button>`).join(''):`<p class="note">Clothes you buy${bizOf('clothes')?` at ${esc(bizName('clothes'))}`:' at the clothing store'} show up here.</p>`;
  openModal('wardrobe',`<h2>My clothes</h2><h3>Your outfits</h3><div class="chips">${own}</div><h3>From the store</h3><div class="chips">${bought}</div><button class="b big alt" data-a="close">Done</button>`)}
 function wearOutfit(o,cl){S.me.o=o==null?S.me.o:o;S.me.cl=cl||null;rebuildMe(S.me);portCache={k:''};save();sfx('pop')}
