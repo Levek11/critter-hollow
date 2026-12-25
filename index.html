@@ -6792,7 +6792,7 @@ const NIB=new Map();
 function niBub(nb){let b=NIB.get(nb.n);if(!b){const o=niBubble();b=new THREE.Sprite(o.material);b.renderOrder=999;b.visible=false;scene.add(b);NIB.set(nb.n,b)}return b}
 function niBubTick(){const now=performance.now()/160;for(const nb of NB){const w=niWant(nb),show=!!w&&nb.c.g.visible&&!nb.talk&&NI.nb!==nb&&!asleep();const b=show||NIB.has(nb.n)?niBub(nb):null;if(!b)continue;b.visible=show;
   if(show){nb.c.g.updateMatrixWorld(true);(nb.c.head||nb.c.g).getWorldPosition(_niv);b.position.set(_niv.x,_niv.y+.75+Math.sin(now+nb.hx)*.04,_niv.z);b.scale.set(.8,.8,1)}}}
-function niBusy(){return !S.me||!S.me.c||loc!=='town'||asleep()||modalKind||!$('dlg').classList.contains('hide')||cine||F.on||(typeof BG!=='undefined'&&BG)||(S.introShop===0)||document.body.classList.contains('creating')}
+function niBusy(){return !S.me||!S.me.c||loc!=='town'||asleep()||busy()||doorFx||doorCam||picking||SHOW||NI.grace>0||modalKind||!$('dlg').classList.contains('hide')||cine||F.on||(typeof BG!=='undefined'&&BG)||(S.introShop===0)||document.body.classList.contains('creating')}
 function niCanStart(nb){return !S.met[nb.n]&&(nb.loc||'town')==='town'&&!nb.v&&!nb.dr&&!nb.talk&&nb.c.g.visible}
 const NIL={
  clover:["Oh! Oh! A new face! Hi hi, I'm Clover! Welcome to Critter Hollow, {n}!","I live in the yellow house with the… well, they were supposed to be daisies. They're sticks.","If you ever make something yummy at home, I'll happily taste-test it. That's what friends are for!","Hop on by anytime, okay? I just know we're gonna be best buds!"],
@@ -6817,7 +6817,7 @@ function niTalk(nb){if(S.met[nb.n]){NI.ph='';cine=null;nb.pose=null;nb.hy=null;i
  say(nb.n,niLines(nb),()=>{S.met[nb.n]=1;S.knowLike[nb.n]=1;addFr(nb,3);S.talked[nb.n]=S.day;save();nb.talk=false;nb.wait=1.5;NI.nb=null;NI.ph='';NI.cool=4})}
 function niEnd(){const nb=NI.nb;if(nb){nb.pose=null;nb.hy=null}if(NI.bub)NI.bub.visible=false;if(NI.ph!=='talk')cine=null;NI.nb=null;NI.ph='';NI.cool=2}
 function niShopGuard(){if(!introShopBusy())return;for(const nb of NB){if(nb.loc==='shop'){nb.talk=false;nb.pose=null;nb.hy=null;leaveBuilding(nb)}else if(nb.v&&nb.v.k==='shop'&&!nb.dr){nb.v=null;nb.path=null;nb.tx=nb.x;nb.tz=nb.z}else if(nb.dr&&nb.dr.phase==='in'&&nb.dr.k==='shop'){nb.dr=null;rigSet(doorRigOf('shop'),false);nb.wait=.3;nb.v=null;nb.path=null;nb.tx=nb.x;nb.tz=nb.z}}}
-function niTick(dt){if(!S.met){if(S.me&&S.me.c&&NB.length)niInit();return}
+function niTick(dt){if(NI.lastLoc!==loc){NI.lastLoc=loc;NI.grace=3}if(doorFx||doorCam||$('fade').classList.contains('on'))NI.grace=Math.max(NI.grace||0,2);if(NI.grace>0)NI.grace-=dt;if(!S.met){if(S.me&&S.me.c&&NB.length)niInit();return}
  if(!NI.nb){if(NI.cool>0){NI.cool-=dt;return}if(niBusy())return;
   let best=null,bd=6.5;for(const nb of NB){if(!niCanStart(nb))continue;const d=Math.hypot(nb.x-me.x,nb.z-me.z);if(d<bd&&lineClear(nb.x,nb.z,nb.x+(me.x-nb.x)*.7,nb.z+(me.z-nb.z)*.7,nb)){bd=d;best=nb}}
   if(best){niStart(best);return}
