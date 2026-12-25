@@ -3585,8 +3585,19 @@ function intro(){S.intro=1;save();const n=S.me.name;INTROHALL=true;
      "*Energy* runs down too. Get it back by sleeping in your own bed at night. Keep both bars topped up and you'll feel your best!",
      "Saving up for something big? The bank keeps a town savings account that everyone shares. It's how house upgrades get paid for.",
      `And do say hello to your neighbors, ${nbl}! Walk up to them to chat, and bring them gifts now and then. They make wonderful friends.`,
-     "Oh! One more thing. Here's a fishing rod to get you started. Face the water and tap the big button to cast.",
-     "Now go on and make yourself at home. My door is always open!"],()=>{if(!hasRod())addItem('rod');S.metMayor=1;INTROHALL=false;npc.g.position.set(0,0,-H0.D/2+.8);save();hud();toast('You got a Fishing Rod!')})},Math.PI)}}},Math.PI)})}
+     "Now go on and explore the town! And be sure to visit Hazel at her shop up the path. I hear she has a welcome gift for you.",
+     "My door is always open. Welcome home!"],()=>{S.metMayor=1;S.introShop=1;INTROHALL=false;npc.g.position.set(0,0,-H0.D/2+.8);save();hud()})},Math.PI)}}},Math.PI)})}
+/* first visit to Hazel's: she's waiting just inside the door with a welcome gift */
+function shopIntro(){if(S.introShop!==1||loc!=='shop'||shopFloor!==1||cine||modalKind||!$('dlg').classList.contains('hide'))return;S.introShop=2;save();const n=S.me.name,I=INT.shop;
+ if(hazel.g.parent!==I.f1){hazel.g.parent&&hazel.g.parent.remove(hazel.g);I.f1.add(hazel.g)}HZ.st='intro';HZ.pts=[];hazel.g.position.set(me.x,0,Math.max(-I.D/2+1,me.z-2.3));hazel.g.rotation.y=0;hazel.set('idle');
+ holdCine(.5,()=>{cine={pts:[[me.x,hazel.g.position.z+.95]],sp:1.4,cb:()=>{holdCine(.3,()=>{sfx('pop');
+  say('Hazel',[`Hoo! A new face! You must be ${n}. I'm Hazel, and this is my shop. Welcome!`,
+   "I sell furniture, wallpaper and flooring. What's on display changes every day, so do pop in often.",
+   "If you spot something you like but it's gone the next day, just ask me. I can order anything you've seen here from my catalog.",
+   "I buy fruit too, so bring me whatever you shake out of the trees. And if you ever need bells, I'm always hiring. Come see me between 8 and 5 for a shift.",
+   "Now, Mayor Barnaby told me you were coming, so I have a little welcome gift. Here's your very own fishing rod!",
+   "Face the water and tap the big button to cast. When the bobber dips, tap fast to reel it in!",
+   "And Waddle at the café next door buys fish for his fish and chips, so bring him your catches. Happy fishing, dear!"],()=>{if(!hasRod())addItem('rod');S.introShop=3;save();hzHome();sfx('yay');toast('You got a Fishing Rod!')})},Math.PI)}}},Math.PI)}
 
 /* ---------------- input ---------------- */
 const keys={};
@@ -3752,7 +3763,7 @@ function doorExit(){if(cine)return;const PHx=(typeof LAB!=='undefined'&&LAB&&LAB
 let pulling=false;
 function goInto(k,quiet){if(k==='home'){homeRoom='living';showHomeRoom()}if(k==='shop'){shopFloor=1;showShopFloor();stockShop()}loc=k;me.x=0;me.z=curRoom()[1]/2-1.2;me.rot=Math.PI;if(!quiet)sfx('pop');applyLoc();save()}
 function goOut(quiet){const d=INT[loc]?INT[loc].door:HOUSEDOOR;loc='town';me.x=d.x;me.z=d.z+.6;me.rot=0;if(!quiet)sfx('pop');applyLoc();save()}
-function applyLoc(){if(loc!=='bowl'&&typeof BG!=='undefined'&&BG)bowlClose();if(loc!=='shop'&&typeof endTry==='function')endTry(true);blobIn=loc!=='town';sun.castShadow=loc==='town';for(const b of blobs)b.visible=blobIn;town.visible=loc==='town';home.visible=loc==='home';for(const k in INT)INT[k].g.visible=loc===k;if(loc==='shop'&&INT.shop&&!INT.shop.disp.length){showShopFloor();stockShop()}endFish();camInit=false;if(typeof phApplyLoc==='function')phApplyLoc()}
+function applyLoc(){if(loc!=='bowl'&&typeof BG!=='undefined'&&BG)bowlClose();if(loc==='shop'&&S.introShop===1)setTimeout(shopIntro,1300);if(loc!=='shop'&&typeof endTry==='function')endTry(true);blobIn=loc!=='town';sun.castShadow=loc==='town';for(const b of blobs)b.visible=blobIn;town.visible=loc==='town';home.visible=loc==='home';for(const k in INT)INT[k].g.visible=loc===k;if(loc==='shop'&&INT.shop&&!INT.shop.disp.length){showShopFloor();stockShop()}endFish();camInit=false;if(typeof phApplyLoc==='function')phApplyLoc()}
 let cur=null;
 function doAct(n){if(BG&&!cine&&!modalKind){if(n===1)bowlConfirm();return}if(busy())return;const a=getAct();if(!a)return;if(n===2){a.f2&&a.f2()}else a.f()}
 
