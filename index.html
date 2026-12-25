@@ -1822,7 +1822,7 @@ const NBD={
  fern:{likes:'fish',wall:'#eef3e2',roof:'#c27a3c',lines:["The meadow's so pretty in the morning. Want to go for a walk?","I like fishing by the river. It's so peaceful.","My antlers catch leaves sometimes. I call it fashion.","Have you seen the stars from the beach? Lovely.","I read that deer can run really fast. I prefer strolling."],am:"Good morning, {n}. The dew is sparkly today.",pm:"Evening already? The sunset was beautiful."}};
 /* town tile grid: 1 tile = TT units (same as indoor tiles) */
 const TT=1.25,tc=v=>(Math.floor(v/TT)+.5)*TT,tl=v=>Math.round(v/TT)*TT;
-const SLOTS=[{x:23.25,z:9.25},{x:-21.75,z:17.75},{x:2.5,z:15.25},{x:-35.75,z:-27.75}];
+const SLOTS=[{x:23.25,z:9.25},{x:-21.75,z:17.75},{x:2.5,z:15.25},{x:-35.75,z:-27.75},{x:21,z:14.3}];
 const NB=[];
 const ITEMS={};
 FISH.forEach(f=>ITEMS[f.k]={n:f.n,p:f.p,kind:f.junk?'junk':'fish',c:f.c});
@@ -2668,10 +2668,11 @@ function buildNeighbors(){clearNeighbors();if(!S.cast)return;S.cast.nb.forEach((
 function moveIn(id){return;if(movedIn>=0||!ROSTER[id])return;movedIn=1;const nb=nbFrom(id,LOT.x,LOT.z);addNbHouse(nb);town.remove(lotSign);spawnCrit(nb);NB.push(nb);bendAll()}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function takenChars(){const t=new Set();if(S.me&&S.me.c)t.add(S.me.c);for(const k in Net.claims)if(Net.claims[k]&&Net.claims[k]!==Net.pid)t.add(k);for(const id in Net.partners){const c=Net.partners[id].c;if(c)t.add(c)}return t}
-function makeCast(legacy){const t=takenChars(),pool=PLAYABLE.filter(c=>!t.has(c));const order=legacy?['clover','bruno','maple','juniper','pepper'].filter(c=>pool.includes(c)).concat(shuffle(pool.filter(c=>!['clover','bruno','maple','juniper','pepper'].includes(c)))):shuffle(pool);S.cast={nb:order.slice(0,4),nc:order[4]||null}}
+function makeCast(legacy){const t=takenChars(),pool=PLAYABLE.filter(c=>!t.has(c));const order=legacy?['clover','bruno','maple','juniper','pepper'].filter(c=>pool.includes(c)).concat(shuffle(pool.filter(c=>!['clover','bruno','maple','juniper','pepper'].includes(c)))):shuffle(pool);S.cast={nb:order.slice(0,5),nc:order[5]||null}}
 function ensureCast(){if(!S.cast){makeCast(!!S.me);return true}const t=takenChars(),used=new Set(S.cast.nb.concat([S.cast.nc,S.newcomer]).filter(Boolean));let ch=false;
  const pick=()=>{const free=shuffle(PLAYABLE.filter(c=>!t.has(c)&&!used.has(c)));const c=free[0]||null;if(c)used.add(c);return c};
- S.cast.nb=S.cast.nb.map(id=>{if(id&&!t.has(id)&&PLAYABLE.includes(id))return id;ch=true;return pick()});
+ while(S.cast.nb.length<SLOTS.length){ch=true;const c=S.cast.nc&&!t.has(S.cast.nc)&&PLAYABLE.includes(S.cast.nc)&&!S.cast.nb.includes(S.cast.nc)?S.cast.nc:pick();if(c===S.cast.nc)S.cast.nc=null;S.cast.nb.push(c)}
+  S.cast.nb=S.cast.nb.map(id=>{if(id&&!t.has(id)&&PLAYABLE.includes(id))return id;ch=true;return pick()});
  if(S.newcomer&&(t.has(S.newcomer)||!PLAYABLE.includes(S.newcomer))){ch=true;S.newcomer=pick();S.cast.nc=S.newcomer}
  if(S.cast.nc&&(t.has(S.cast.nc)||!PLAYABLE.includes(S.cast.nc))){ch=true;S.cast.nc=pick()}return ch}
 function refreshCast(){if(ensureCast()){buildNeighbors();save()}}
