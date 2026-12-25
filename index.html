@@ -381,6 +381,7 @@ html body #bag.ward #bagPanel .bgSlot{width:var(--s)!important;height:var(--s)!i
 
 /* character creator: just the critter and the picker */
 body.creating #hud,body.creating #needs,body.creating #joy,body.creating #joyzone,body.creating #acts,body.creating #invBtn,body.creating #decBtn,body.creating #bellsP{display:none!important}
+#crNext{position:fixed;z-index:120;padding:12px 26px;font-size:20px;border-radius:999px;box-shadow:0 5px 0 rgba(40,90,30,.35),0 8px 18px rgba(0,0,0,.18)}#crNext span{font-size:24px;margin-left:4px}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
@@ -2989,7 +2990,7 @@ function say(name,lines,done){dlgQ=lines.slice();dlgDone=done||null;$('dlgN').te
 $('dlg').addEventListener('pointerdown',e=>{e.preventDefault();if(!typeDone()){typeFinish();return}if(dlgQ.length){const t=dlgQ.shift();typeLine(t);lip($('dlgN').textContent,t);sfx('pop')}else{$('dlg').classList.add('hide');unlip();const d=dlgDone;dlgDone=null;d&&d()}});
 let modalKind=null;
 function openModal(kind,html,clear){modalKind=kind;document.body.classList.toggle('creating',kind==='creator');$('sheet').className='sheet'+(kind==='map'?' mapsheet':'');$('sheet').innerHTML=html;$('modal').classList.toggle('clear',!!clear);$('modal').classList.remove('hide')}
-function closeModal(){if(modalKind==='cafe'){closeCafeT();return}NB.forEach(n=>n.talk=false);MT.talk=false;if(modalKind==='bag')bagClose();modalKind=null;document.body.classList.remove('creating');$('modal').classList.add('hide');$('sheet').innerHTML=''}
+function closeModal(){if(modalKind==='cafe'){closeCafeT();return}NB.forEach(n=>n.talk=false);MT.talk=false;if(modalKind==='bag')bagClose();modalKind=null;document.body.classList.remove('creating');if($('crNext'))$('crNext').style.display='none';$('modal').classList.add('hide');$('sheet').innerHTML=''}
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal')&&modalKind&&modalKind!=='creator')closeModal()});
 const busy=()=>!!BG||!!cine||!!meal||!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
 function fade(text,mid){$('fadeT').textContent=text;$('fade').classList.remove('hide');requestAnimationFrame(()=>$('fade').classList.add('on'));setTimeout(()=>{mid&&mid();hud()},900);setTimeout(()=>{$('fade').classList.remove('on')},1700)}
@@ -3008,8 +3009,12 @@ function drawCreator(){const first=!S.me||!S.me.c,legacy=S.me&&!S.me.c,[k,q,sub]
  if(k==='name')body=`<input type="text" id="nm" maxlength="14" placeholder="Your name" value="${esc(draft.name)}" autocomplete="off">`;
  openModal('creator',`${k==='c'?'':`<div class="steps"><span class="dots">${dots}</span><small>${legacy?'New critters have arrived · ':first?'Welcome to Critter Hollow · ':''}Step ${cStep+1} of ${CSTEPS.length}</small></div>`}
  <h2>${q}</h2>${sub?`<p class="sub">${sub}</p>`:''}${body}
- <div class="tabs nav">${cStep>0?'<button class="b alt" data-a="cback">Back</button>':''}<button class="b" data-a="${last?'movein':'cnext'}" ${k==='c'&&!draft.c?'disabled':''}>${last?(first?'Move in':'Done'):'Next'}</button></div>`,true);
- rebuildMe(draft.c?draft:DEF);me.crit.set('wave')}
+ ${k==='c'?'':`<div class="tabs nav">${cStep>0?'<button class="b alt" data-a="cback">Back</button>':''}<button class="b" data-a="${last?'movein':'cnext'}">${last?(first?'Move in':'Done'):'Next'}</button></div>`}`,true);
+ rebuildMe(draft.c?draft:DEF);me.crit.set('wave');crFloat(k==='c'&&!!draft.c)}
+// on the critter step, Next floats in the bottom-right corner of the preview (beside the picker)
+function crFloat(on){let b=$('crNext');if(!b){b=document.createElement('button');b.id='crNext';b.className='b';b.innerHTML='Next <span>›</span>';b.onclick=e=>{e.stopPropagation();sfx('pop');H.cnext()};document.body.appendChild(b)}
+ b.style.display=on?'':'none';if(!on)return;const r=$('sheet').getBoundingClientRect();if(r.left>innerWidth*.25){b.style.right=(innerWidth-r.left+18)+'px';b.style.bottom='18px'}else{b.style.right='18px';b.style.bottom=(innerHeight-r.top+18)+'px'}}
+addEventListener('resize',()=>{if(modalKind==='creator')crFloat(cStep===0&&!!(draft&&draft.c))});
 
 /* bag */
 let bagSel=-1;
