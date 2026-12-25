@@ -6853,11 +6853,15 @@ talk=(o=>function(nb){if(S.met&&!S.met[nb.n]&&!NI.nb){NI.nb=nb;niTalk(nb);return
  return r})(talk);
 
 // ---- Every player starts with a Classic bed in the house (placed in a bedroom the first time they're home) ----
+function sbedRoom(){const R=LAB.ROOMS;return R.find(r=>/bed/i.test(r.n)&&!(/kid/i.test(r.n))&&(r.l|0)===0)||R.find(r=>/bed/i.test(r.n))||R.find(r=>/living/i.test(r.n))||R[0]}
+function sbedMove(){if(S.sbMv||!S.sbeds||!S.sbeds.length)return;S.sbMv=1;const rm=sbedRoom();if(!rm)return;const cx=gSnap((rm.x0+rm.x1)/2,phDim('bed_classic',0)[0]),cz=gSnap(rm.z0+1.05,phDim('bed_classic',0)[1]);
+ const i=S.house.findIndex(it=>it.k==='bed_classic'&&(it.r|0)===0&&(it.l|0)===(rm.l|0)&&Math.abs(it.x-cx)<.01&&Math.abs(it.z-cz)<.01);if(i<0)return;
+ const sp=gridSpot('bed_classic',0,rm.l|0,rm.x0+.55,rm.z0+1.05,i,false);if(sp&&sp.r===0){S.house[i].x=sp.x;S.house[i].z=sp.z;phRender();save()}}
 function sbedCheck(){if(loc!=='home'||!phHere()||!LAB||!LAB.ROOMS||!S.me||!S.me.c||!FURNBY.bed_classic)return;
- const pid=Net.on?Net.pid:'solo';S.sbeds=S.sbeds||[];if(S.sbeds.includes(pid))return;
+ const pid=Net.on?Net.pid:'solo';S.sbeds=S.sbeds||[];if(S.sbeds.includes(pid)){sbedMove();return}S.sbMv=1;
  const beds=S.house.filter(it=>FURNBY[it.k]&&FURNBY[it.k].bed).length;S.sbeds.push(pid);
- if(beds<=S.sbeds.length-1){const R=LAB.ROOMS,rm=R.find(r=>/bed/i.test(r.n)&&!(/kid/i.test(r.n))&&(r.l|0)===0)||R.find(r=>/bed/i.test(r.n))||R.find(r=>/living/i.test(r.n))||R[0];
-  if(rm){const sp=gridSpot('bed_classic',0,rm.l|0,(rm.x0+rm.x1)/2,rm.z0+1.05,-1,true);if(sp){S.house.push({k:'bed_classic',x:sp.x,z:sp.z,r:sp.r,l:rm.l|0});phRender()}else S.inv.push({k:'bed_classic',n:1})}}
+ if(beds<=S.sbeds.length-1){const rm=sbedRoom();
+  if(rm){const sp=gridSpot('bed_classic',0,rm.l|0,rm.x0+.55,rm.z0+1.05,-1,false);if(sp){S.house.push({k:'bed_classic',x:sp.x,z:sp.z,r:sp.r,l:rm.l|0});phRender()}else S.inv.push({k:'bed_classic',n:1})}}
  save()}
 phApplyLoc=(o=>function(){const r=o.apply(this,arguments);try{sbedCheck()}catch(e){console.error(e)}return r})(phApplyLoc);
 
