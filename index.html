@@ -2770,7 +2770,7 @@ function upstairsDecor(G,W,D){const BZ=-D/2,a=o=>{G.add(o);return o},rail=M('#2e
  for(const sx of[-1,1]){const x=sx*W*.15;a(mesh(box(.2,.3,.12),M('#b08a3e'),x,2.5,BZ+.08,false));a(mesh(box(.12,.18,.12),new THREE.MeshBasicMaterial({color:'#ffe2a0'}),x,2.52,BZ+.14,false))}}
 function showHomeRoom(){for(const g of roomG.children)g.visible=g.name===homeRoom;furnG.visible=true;if(typeof houseObjs!=='undefined')S.house.forEach((it,i)=>{if(houseObjs[i])houseObjs[i].visible=(it.rm||'living')===homeRoom})}
 const roomDims=rm=>rm&&rm!=='living'&&rm!=='up'?[BEDR.w,BEDR.d]:room();
-function ensureStarterBeds(){if((S.phV|0)>=1)return false;let ch=false;for(const rm of['left','right'])if(!S.house.some(it=>it.rm===rm&&FURNBY[it.k]&&FURNBY[it.k].bed)){{const[C]=roomTiles(rm),c0=rm==='left'?0:C-1,p=tileCenter(rm,c0,0,1,2);S.house.push({k:'bed_classic',x:p.x,z:p.z,r:0,rm})}ch=true}return ch}
+function ensureStarterBeds(){return false;let ch=false;for(const rm of['left','right'])if(!S.house.some(it=>it.rm===rm&&FURNBY[it.k]&&FURNBY[it.k].bed)){{const[C]=roomTiles(rm),c0=rm==='left'?0:C-1,p=tileCenter(rm,c0,0,1,2);S.house.push({k:'bed_classic',x:p.x,z:p.z,r:0,rm})}ch=true}return ch}
 function goHomeRoom(to,fromSide){fade('',()=>{const prev=homeRoom;homeRoom=to;showHomeRoom();
   if(to==='living'){const[W,D]=room(),sx=prev==='left'?-1:1;me.x=sx*(W/2-.7);me.z=DOORZ(D);me.rot=sx<0?Math.PI/2:-Math.PI/2}
   else{const sx=to==='left'?-1:1;me.x=-sx*(BEDR.w/2-.7);me.z=DOORZ(BEDR.d);me.rot=sx<0?-Math.PI/2:Math.PI/2}camInit=false;save()})}
@@ -6168,7 +6168,7 @@ openHouseUp=function(){const lv=S.homeLv|0,cur=phPlanId(),nx=SIZES[lv+1],bank=ba
   <div class="phCur">${cur?labDiagram(cur,120):''}<div><b>${esc(SIZES[lv][2])}</b><span>${cur?esc(LABPLANS[cur].n):''}</span><small>Home level ${lv+1}</small></div></div>
   ${reno?`<p class="note" style="margin:12px 0 4px">Renovate: same size, new layout</p><div class="phGrid">${reno}</div>`:''}
   ${upg?`<p class="note" style="margin:12px 0 4px">Upgrade to a ${esc(nx[2])}</p><div class="phGrid">${upg}</div>`:'<p class="note" style="margin-top:12px">This is the biggest house in Critter Hollow. Fancy!</p>'}
-  <p class="note">Paid from your town savings at the bank (${bank.toLocaleString()} saved). Your furniture is rearranged into the new rooms; anything that doesn't fit goes to storage by your front door.</p>
+  <p class="note">Paid from your town savings at the bank (${bank.toLocaleString()} saved). Your furniture is rearranged into the new rooms; anything that doesn't fit goes to your storage.</p>
   <button class="b big alt" data-a="mhback">Back</button>`)};
 
 // wallpaper and flooring, per room: S.rdec[planId][roomIndex] = {w: wallpaper, f: flooring}
@@ -6188,7 +6188,7 @@ function phUseDecor(){const s=S.inv[bagSel];if(!s)return;const D=DECOR[s.k];if(!
 // shared-state hooks
 // the bag holds 15 slots now: anything past that waits in the storage closet by the front door
 function phInvOverflow(){if(window.__CH_TITLE||!S.inv||S.inv.length<=MAXSLOTS)return;const extra=S.inv.splice(MAXSLOTS);let n=0;S.stash=S.stash||[];for(const s of extra)for(let i=0;i<(s.n||1);i++){S.stash.push(s.k);n++}
- save();setTimeout(()=>toast(n+(n>1?' items':' item')+' moved to the storage closet by your front door. Your bag holds '+MAXSLOTS+' now.'),2500)}
+ save();setTimeout(()=>toast(n+(n>1?' items':' item')+' moved to your storage (open a wardrobe or fridge). Your bag holds '+MAXSLOTS+' now.'),2500)}
 setTimeout(()=>{if(!Net.on)phInvOverflow()},9000);
 function phAfterShared(old){phInvOverflow();if(phMigrate()){save();setTimeout(()=>{if(typeof netPush==='function')netPush()},60)}
  const dk=JSON.stringify(S.rdec||{});if(PHS&&PHS.id===phPlanId()&&PHS.dk!=null&&PHS.dk!==dk){PHS.dk=dk;if(loc==='home')phRebuildKeep();else{scene.remove(PHS.g);PHS=null}return}if(PHS)PHS.dk=dk;
@@ -6288,7 +6288,7 @@ function decPick(){const D=DEC;if(!D||D.sel<0)return;const it=S.house[D.sel];if(
  S.house.splice(D.sel,1);D.sel=-1;phRender();decMark();save();sfx('pop');toast(ITEMS[it.k].n+' put in your bag.')}
 function decTray(){const t=$('decTray'),list=S.inv.map((s,i)=>FURNBY[s.k]?`<button class="decIt" data-i="${i}">${esc(ITEMS[s.k].n)}${s.n>1?` <small>×${s.n}</small>`:''}</button>`:'').join('');
  if(!t.classList.contains('hide')){t.classList.add('hide');return}
- t.innerHTML=list?`<p>Add from your bag</p><div>${list}</div>`:`<p>No furniture in your bag. Pick some up, or grab pieces from the storage closet by your front door.</p>`;t.classList.remove('hide');
+ t.innerHTML=list?`<p>Add from your bag</p><div>${list}</div>`:`<p>No furniture in your bag. Pick some up, or grab pieces from storage (open a wardrobe or fridge).</p>`;t.classList.remove('hide');
  t.querySelectorAll('.decIt').forEach(b=>b.onclick=()=>decAdd(+b.dataset.i))}
 function decAdd(si){const D=DEC,s=S.inv[si];if(!D||!s)return;const k=s.k,r=D.room,cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2,sn=v=>Math.round(v*4)/4;
  for(let rad=0;rad<12;rad+=.25)for(const rot of[0,1])for(let a=0;a<(rad?16:1);a++){const x=sn(cx+Math.cos(a/16*6.283)*rad),z=sn(cz+Math.sin(a/16*6.283)*rad);
@@ -6417,13 +6417,13 @@ function catSee(){if(!S.me||loc!=='shop'||typeof INT==='undefined'||!INT.shop||!
  if(ch){save();if(Net.on)setTimeout(netPush,0)}}
 function catDeliver(){if(!S.me||!S.orders||!S.orders.length)return;const due=S.orders.filter(o=>o.d<S.day);if(!due.length)return;
  S.orders=S.orders.filter(o=>o.d>=S.day);S.stash=S.stash||[];for(const o of due)S.stash.push(o.k);save();if(Net.on)setTimeout(netPush,0);
- toast(due.length>1?`${due.length} catalog orders arrived! They're in your storage closet at home.`:`Your ${shopDef(due[0].k).n} arrived! It's in your storage closet at home.`)}
+ toast(due.length>1?`${due.length} catalog orders arrived! They're in your storage at home. Open any wardrobe or fridge.`:`Your ${shopDef(due[0].k).n} arrived! It's in your storage at home. Open any wardrobe or fridge.`)}
 setInterval(()=>{try{catSee();catDeliver()}catch(e){}},1500);
 function catBody(){catInit();const ks=Object.keys(S.cat||{}).filter(k=>shopDef(k)),groups=[...new Set(ks.map(catGroup))],ord=CATNAMES.map(c=>c[0]);groups.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
  if(CATF!=='all'&&!groups.includes(CATF))CATF='all';const list=ks.filter(k=>CATF==='all'||catGroup(k)===CATF).sort((a,b)=>ord.indexOf(catGroup(a))-ord.indexOf(catGroup(b))||shopDef(a).n.localeCompare(shopDef(b).n));
  const pend=(S.orders||[]);
  const rows=list.map(k=>{const F=shopDef(k),p=catPrice(k),own=(S.owned||{})[k];return`<div class="ctRow"><div class="ico">${icon(k)}</div><div class="nm"><b>${esc(F.n)}</b>${own?'<small class="own">Bought before</small>':''}</div><span class="pr">${p.toLocaleString()}</span><button class="b" data-a="catbuy" data-v="${k}" ${S.bells<p?'disabled':''}>Order</button></div>`}).join('');
- return `<div class="ctWrap"><p class="ctNote">Anything you've seen in my shop, I can order for you. It'll arrive tomorrow in your storage closet.</p>
+ return `<div class="ctWrap"><p class="ctNote">Anything you've seen in my shop, I can order for you. It'll arrive tomorrow in your storage.</p>
   ${pend.length?`<div class="ctPend">📦 Arriving tomorrow: ${pend.map(o=>esc(shopDef(o.k)?shopDef(o.k).n:o.k)).join(', ')}</div>`:''}
   ${ks.length?`<div class="ctChips"><button class="b ${CATF==='all'?'':'alt'}" data-a="catf" data-v="all">All</button>${groups.map(g=>`<button class="b ${CATF===g?'':'alt'}" data-a="catf" data-v="${g}">${(CATNAMES.find(c=>c[0]===g)||[g,'Other'])[1]}</button>`).join('')}</div>
   <div class="ctList">${rows}</div>`:`<p class="note">Nothing in the catalog yet. Everything you see for sale in my shop gets added.</p>`}</div>`}
@@ -6433,34 +6433,38 @@ Object.assign(H,{catf:v=>{CATF=v;openCatalog()},catbuy:v=>{const p=catPrice(v);i
 /* ---- wardrobe storage: walk up, the doors swing open, and a pocket-style screen opens with the wardrobe's slots ---- */
 const WARD_SLOTS=16;let WARD=null;
 const wardSt=it=>{const a=Object.values(it.st||[]).filter(s=>s&&ITEMS[s.k]&&s.n>0);it.st=a;return a};
+// one shared storage for the whole house: every wardrobe and fridge opens it (kept as S.stash, a flat list)
+function stSlots(){const out=[],at={};for(const k of (S.stash||[])){if(!ITEMS[k])continue;const j=at[k];if(j!=null&&out[j].n<10)out[j].n++;else{at[k]=out.length;out.push({k,n:1})}}return out}
+function stSet(sl){S.stash=[];for(const t of sl)for(let j=0;j<t.n;j++)S.stash.push(t.k)}
+function stMigrate(){let ch=false;for(const it of S.house||[]){if(it.st){for(const t of Object.values(it.st))if(t&&ITEMS[t.k])for(let j=0;j<(t.n|0);j++)(S.stash=S.stash||[]).push(t.k);delete it.st;ch=true}}if(ch){save();if(Net.on)setTimeout(netPush,0)}}
 function wardAnim(i,open,cb){const g=PHS&&PHS.objs&&PHS.objs[i],d=g&&g.userData.doors;if(!d){cb&&cb();return}
  const t0=performance.now(),dur=open?420:320,a0=open?0:1.75,a1=open?1.75:0;
  const step=now=>{let u=Math.min(1,(now-t0)/dur);u=u*u*(3-2*u);const a=a0+(a1-a0)*u;for(const[pv,s]of d)pv.rotation.y=s*a;if(u<1)requestAnimationFrame(step);else cb&&cb()};requestAnimationFrame(step)}
 function wardOpen(i){const it=S.house[i];if(!it||!FURNBY[it.k]||!(FURNBY[it.k].ward||FURNBY[it.k].fridge))return;
  const want=Math.atan2(it.x-me.x,it.z-me.z);
  holdCine(.25,()=>{pulling=true;sfx('pop');wardAnim(i,true);holdCine(.45,()=>{pulling=false;WARD={i,sel:null};wardRender()},want)},want)}
-function wardRender(){if(!WARD)return;const it=S.house[WARD.i];if(!it){wardEnd();return}const st=wardSt(it),inv=S.inv,port=innerWidth<=innerHeight,cols=4;
+function wardRender(){if(!WARD)return;const it=S.house[WARD.i];if(!it){wardEnd();return}stMigrate();const st=stSlots(),inv=S.inv,port=innerWidth<=innerHeight,cols=4;
  const slot=(arr,i,side)=>{const s=arr[i];return s&&ITEMS[s.k]?`<button class="bgSlot" data-a="wardmv" data-v="${side}${i}">${icon(s.k)}${s.n>1?`<span class="n">${s.n}</span>`:''}</button>`:`<div class="bgSlot empty"></div>`};
  const grid=(arr,n,side)=>{const rows=[];for(let r=0;r*cols<n;r++){const c=[];for(let i=r*cols;i<Math.min(n,r*cols+cols);i++)c.push(slot(arr,i,side));rows.push(`<div class="bgRow${r%2?' off':''}">${c.join('')}</div>`)}return rows.join('')};
- const nm=ITEMS[it.k].n,used=st.length;
+ const nm='Storage',used=st.length;
  $('bagPanel').classList.add('wardP');
- $('bagPanel').innerHTML=`<div class="wdCol wdW"><div class="wdHead">${esc(nm)}<small>${used}/${WARD_SLOTS}</small></div><div class="wdGrid">${grid(st,WARD_SLOTS,'w')}</div></div>
+ $('bagPanel').innerHTML=`<div class="wdCol wdW"><div class="wdHead">${esc(nm)}<small>${used}/${WARD_SLOTS}</small></div><div class="wdGrid">${grid(st,Math.max(WARD_SLOTS,st.length),'w')}</div></div>
   <div class="wdCol wdB"><div class="wdHead">Your bag<small>${inv.length}/${MAXSLOTS}</small></div><div class="wdGrid">${grid(inv,MAXSLOTS,'b')}</div></div>
   <div class="wdFoot"><p class="wdTip">Tap an item to move it across.</p><button class="wdDone" data-a="wardclose">Done</button></div>`;
  modalKind='bag';if(!bagOpen){bagOpen=true;const b=$('bag');b.classList.remove('hide','open');b.classList.add('ward');dotsWipe(true,320,()=>{b.classList.add('open')})}}
-function wardMove(v){if(!WARD)return;const it=S.house[WARD.i];if(!it)return;const st=wardSt(it),side=v[0],i=+v.slice(1);
+function wardMove(v){if(!WARD)return;const it=S.house[WARD.i];if(!it)return;const st=stSlots(),side=v[0],i=+v.slice(1);
  if(side==='b'){const s=S.inv[i];if(!s)return;const it2=ITEMS[s.k];if(it2&&it2.kind==='tool'){toast('Keep your rod in your bag.');sfx('no');return}
   let n=s.n;for(const t of st){if(!n)break;if(t.k===s.k&&t.n<10){const m=Math.min(n,10-t.n);t.n+=m;n-=m}}
   while(n>0&&st.length<WARD_SLOTS){const m=Math.min(n,10);st.push({k:s.k,n:m});n-=m}
   if(n===s.n){toast('It\'s full!');sfx('no');return}s.n=n;if(!s.n)S.inv.splice(i,1)}
  else{const s=st[i];if(!s)return;let moved=0;while(s.n>0&&addItem(s.k)){s.n--;moved++}if(!moved){toast('Your bag is full!');sfx('no');return}if(!s.n)st.splice(i,1)}
- it.st=st;sfx('pop');save();wardRender()}
+ stSet(st);sfx('pop');save();if(Net.on)setTimeout(netPush,0);wardRender()}
 function wardEnd(){const w=WARD;WARD=null;const b=$('bag');b.classList.remove('ward');$('bagPanel').classList.remove('wardP');if(w)wardAnim(w.i,false)}
 H.wardmv=wardMove;H.wardclose=()=>closeModal();
 bagClose=(o=>function(){const w=WARD;o.apply(this,arguments);if(w)setTimeout(wardEnd,550)})(bagClose);
 openBag=(o=>function(){if(WARD){wardRender();return}return o.apply(this,arguments)})(openBag);
 // keep wardrobe contents safe: can't pick one up while it holds things
-const wardFull=i=>{const it=S.house[i];return it&&FURNBY[it.k]&&(FURNBY[it.k].ward||FURNBY[it.k].fridge)&&wardSt(it).length>0};
+const wardFull=i=>{const it=S.house[i];return !!(it&&it.st&&wardSt(it).length>0)};
 pickFurn=(o=>function(i){if(wardFull(i)){toast('Empty it out first.');sfx('no');return}return o.apply(this,arguments)})(pickFurn);
 if(typeof decPick==='function')decPick=(o=>function(){if(DEC&&DEC.sel>=0&&wardFull(DEC.sel)){toast('Empty it out first.');sfx('no');return}return o.apply(this,arguments)})(decPick);
 phAct=(o=>function(){const a=o.apply(this,arguments);if(a&&a.l==='Pick up'){const i=phNear();if(i>=0&&FURNBY[S.house[i].k].arcf)return{l:'Play',f:()=>{if(typeof openArcade==='function')openArcade()},l2:'Edit',f2:()=>openEdit(i)};if(i>=0&&(FURNBY[S.house[i].k].ward||FURNBY[S.house[i].k].fridge))return{l:'Open',f:()=>wardOpen(i),l2:'Edit',f2:()=>openEdit(i)}}return a})(phAct);
@@ -6468,6 +6472,9 @@ phAct=(o=>function(){const a=o.apply(this,arguments);if(a&&a.l==='Pick up'){cons
 phMove=(o=>function(id){const q={};for(const it of S.house)if(FURNBY[it.k]&&(FURNBY[it.k].ward||FURNBY[it.k].fridge)){(q[it.k]=q[it.k]||[]).push(wardSt(it))}
  const n=o.apply(this,arguments);for(const it of S.house)if(q[it.k]&&q[it.k].length){const st=q[it.k].shift();if(st.length)it.st=st}
  for(const k in q)for(const st of q[k])for(const s of st)for(let j=0;j<s.n;j++)(S.stash=S.stash||[]).push(s.k);return n})(phMove);
+
+const hasStorFurn=()=>(S.house||[]).some(it=>FURNBY[it.k]&&(FURNBY[it.k].ward||FURNBY[it.k].fridge));
+phAct=(o=>function(){const a=o.apply(this,arguments);if(a&&a.l==='Go outside'&&hasStorFurn()){delete a.l2;delete a.f2}return a})(phAct);
 
 /* ================= Pool (8-ball) — top-down, two players: pass & play on one phone, or with your partner on two phones ================= */
 let PL=null;const PLR=.026,PLW=1,PLH=.5,PLPK=[[-1.01,-.51,.06],[1.01,-.51,.06],[-1.01,.51,.06],[1.01,.51,.06],[0,-.54,.052],[0,.54,.052]];
@@ -6857,12 +6864,15 @@ function sbedRoom(){const R=LAB.ROOMS;return R.find(r=>/bed/i.test(r.n)&&!(/kid/
 function sbedMove(){if(S.sbMv||!S.sbeds||!S.sbeds.length)return;S.sbMv=1;const rm=sbedRoom();if(!rm)return;const cx=gSnap((rm.x0+rm.x1)/2,phDim('bed_classic',0)[0]),cz=gSnap(rm.z0+1.05,phDim('bed_classic',0)[1]);
  const i=S.house.findIndex(it=>it.k==='bed_classic'&&(it.r|0)===0&&(it.l|0)===(rm.l|0)&&Math.abs(it.x-cx)<.01&&Math.abs(it.z-cz)<.01);if(i<0)return;
  const sp=gridSpot('bed_classic',0,rm.l|0,rm.x0+.55,rm.z0+1.05,i,false);if(sp&&sp.r===0){S.house[i].x=sp.x;S.house[i].z=sp.z;phRender();save()}}
+function swardCheck(){if(S.sbeds.includes('ward'))return;S.sbeds.push('ward');if(!FURNBY.wardrobe_classic||(S.house||[]).some(it=>FURNBY[it.k]&&FURNBY[it.k].ward))return;
+ const rm=sbedRoom();if(!rm)return;const sp=gridSpot('wardrobe_classic',0,rm.l|0,rm.x1-1.05,rm.z0+.55,-1,false);
+ if(sp){S.house.push({k:'wardrobe_classic',x:sp.x,z:sp.z,r:sp.r,l:rm.l|0});phRender()}else (S.stash=S.stash||[]).push('wardrobe_classic')}
 function sbedCheck(){if(loc!=='home'||!phHere()||!LAB||!LAB.ROOMS||!S.me||!S.me.c||!FURNBY.bed_classic)return;
- const pid=Net.on?Net.pid:'solo';S.sbeds=S.sbeds||[];if(S.sbeds.includes(pid)){sbedMove();return}S.sbMv=1;
+ const pid=Net.on?Net.pid:'solo';S.sbeds=S.sbeds||[];if(S.sbeds.includes(pid)){sbedMove();swardCheck();save();return}S.sbMv=1;
  const beds=S.house.filter(it=>FURNBY[it.k]&&FURNBY[it.k].bed).length;S.sbeds.push(pid);
- if(beds<=S.sbeds.length-1){const rm=sbedRoom();
+ if(beds<=S.sbeds.filter(x=>x!=='ward').length-1){const rm=sbedRoom();
   if(rm){const sp=gridSpot('bed_classic',0,rm.l|0,rm.x0+.55,rm.z0+1.05,-1,false);if(sp){S.house.push({k:'bed_classic',x:sp.x,z:sp.z,r:sp.r,l:rm.l|0});phRender()}else S.inv.push({k:'bed_classic',n:1})}}
- save()}
+ swardCheck();save()}
 phApplyLoc=(o=>function(){const r=o.apply(this,arguments);try{sbedCheck()}catch(e){console.error(e)}return r})(phApplyLoc);
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
