@@ -3928,7 +3928,7 @@ function update(dt,T){
  talkOcclude(dt,!!(talkCam&&talkCam.g&&talkCam.g.parent&&camInit));
  if(CUTS){cutCam()}
  else if(BG&&!BG.hold&&BG.step!=='wait'&&loc==='bowl'&&INT.bowl){const Ln=INT.bowl.lanes[BG.lane],P=innerWidth<innerHeight,bv=BG.anim?BG.anim.res.st[Math.min(BG.anim.res.st.length-1,Math.floor(BG.anim.t*60))].b[1]:0,f=clamp((bv-2)/7,0,1);camT.set(Ln.x,0,Ln.zF-(P?7.5:8)-f*2.5);camP.set(Ln.x,(P?4.4:3.7)-f*1.5,Ln.zF+(P?6.4:4.3)-f*6.5)}
- else if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L+(L?.02:0),L?.8:-.9,me.z);camP.set(me.x+L+(L?.02:0),L?2.4:2.6,me.z+(L?5.2:6.8))}
+ else if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L*.82+(L?.12:0),L?.82:-.9,me.z);camP.set(me.x+L*.82+(L?.12:0),L?2.2:2.6,me.z+(L?4.2:6.8))}
  else if(SHOW&&SHOW.phase!=='fly'){const P=innerWidth<innerHeight,gy=loc==='town'?groundY(me.x,me.z):0;camT.set(me.x,gy+(P?.35:.25),me.z);camP.set(me.x,gy+(P?1.9:1.25),me.z+(P?7.4:4.6))}
  else if(talkCam&&talkCam.g&&talkCam.g.parent&&(!$('dlg').classList.contains('hide')||['talk','bag','shopitem'].includes(modalKind))&&!meal&&!doorFx){
   // conversation camera: ease in and swing to the side so both faces are framed
