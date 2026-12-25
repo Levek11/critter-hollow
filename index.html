@@ -3265,10 +3265,10 @@ function endTry(silent,keepNet){if(!tryD)return;const{k,saved,mat,t,remote}=tryD
 function openShopItem(k){const F=shopDef(k),full=S.inv.length>=MAXSLOTS&&!S.inv.some(x=>x.k===k&&x.n<10);
  openModal('shopitem',`<h2>${esc(F.n)}</h2><div class="row" style="border:0"><div class="ico" style="width:64px;height:64px">${icon(k)}</div><div class="nm"><b class="pr">${F.p.toLocaleString()} bells</b></div></div>
  ${full?'<p class="note">Your bag is full.</p>':S.bells<F.p?"<p class=\"note\">You don't have enough bells.</p>":''}<div class="obtn"><button class="b" data-a="sbuy" data-v="${k}" ${S.bells<F.p||full?'disabled':''}>Buy it</button>${DECOR[k]?`<button class="b alt" data-a="trydecor" data-v="${k}">Try it</button>`:''}<button class="b alt" data-a="close">Not now</button></div>`)}
-function openShop(){if(shopTab==='house')shopTab='sell';const sellable=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]})).filter(o=>o.it.kind!=='fish'&&o.it.kind!=='tool'),hasFish=S.inv.some(s=>ITEMS[s.k].kind==='fish');
- const quick=S.inv.filter(s=>['fruit','junk','dish'].includes(ITEMS[s.k].kind)).reduce((a,s)=>a+ITEMS[s.k].p*s.n,0);
+function openShop(){if(shopTab==='house')shopTab='sell';const sellable=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]})).filter(o=>o.it.kind!=='fish'&&o.it.kind!=='tool'&&o.it.kind!=='fruit'),hasFish=S.inv.some(s=>['fish','fruit'].includes(ITEMS[s.k].kind));
+ const quick=S.inv.filter(s=>['junk','dish'].includes(ITEMS[s.k].kind)).reduce((a,s)=>a+ITEMS[s.k].p*s.n,0);
  let body='';
- if(shopTab==='sell')body=(sellable.length?`<button class="b big" data-a="sellq" ${quick?'':'disabled'}>Sell all fruit &amp; food · ${quick.toLocaleString()} bells</button>`+sellable.map(({s,i,it})=>`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(it.n)}</b>${s.n>1?' ×'+s.n:''}</div><span class="pr">${it.p}</span><button class="b" data-a="sell1" data-v="${i}">Sell</button></div>`).join(''):`<p class="note">${hasFish?'Nothing I can buy today, dear.':'Your bag is empty. Go shake a fruit tree!'}</p>`)+(hasFish?'<p class="note">Got fish? Waddle at the café buys those now. He needs them for his fish and chips!</p>':'');
+ if(shopTab==='sell')body=(sellable.length?`<button class="b big" data-a="sellq" ${quick?'':'disabled'}>Sell all food &amp; odds and ends · ${quick.toLocaleString()} bells</button>`+sellable.map(({s,i,it})=>`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(it.n)}</b>${s.n>1?' ×'+s.n:''}</div><span class="pr">${it.p}</span><button class="b" data-a="sell1" data-v="${i}">Sell</button></div>`).join(''):`<p class="note">${hasFish?'Nothing I can buy today, dear.':'Nothing to sell right now, dear.'}</p>`)+(hasFish?'<p class="note">Got fish or fruit? Waddle at the café buys those now!</p>':'');
  else if(shopTab==='cat')body=catBody();
  else if(shopTab==='work'){const L=lvl('work'),h=S.mins/60,done=S.shiftDay===S.day?S.shiftN:0,why=h<8||h>=17?'Hazel only needs help from 8 AM to 5 PM.':done>=2?"You've worked two shifts today. Come back tomorrow!":S.needs.energy<25?"You're too tired to work. Get some sleep first.":'';
   body=`<p>You're Hazel's <b>${TITLES[L-1]}</b>${L<5?` · next promotion at work level ${L+1}`:''}.</p><div class="stat"><div class="top"><span>One shift</span><b>${pay().toLocaleString()} bells</b></div><small>Takes 3 hours · uses 25 energy and 15 food · up to 2 shifts a day</small></div>${why?`<p class="note">${why}</p>`:''}<button class="b big" data-a="shift" ${why?'disabled':''}>Work a shift</button>`}
@@ -3364,10 +3364,10 @@ const coffeeLeft=()=>S.cafe.d===S.day?Math.max(0,2-S.cafe.c):2;
 function cafeHello(){const h=S.mins/60,n=S.me.name;if(h<10)return`Good morning, ${n}! The coffee's fresh.`;if(h>=19)return`Evening, ${n}! We close at 10, so order up.`;return[`Welcome to the café, ${n}! What can I get you?`,`Back again? The pancakes are extra fluffy today.`,`Hi ${n}! Take a seat anywhere. Well, after you order.`][Math.floor(Math.random()*3)]}
 let cart=[];const CARTMAX=4,cartCost=()=>cart.reduce((a,k)=>a+CAFE.find(d=>d.k===k).cost,0);
 let ctSel=null;
-function cafeChoice(){if(!S.inv.some(s=>ITEMS[s.k].kind==='fish'))return openCafe();
- openModal('wchoice',`<h2>Waddles Café</h2><p class="sub">What can I do for you?</p><div class="obtn" style="flex-direction:column;align-items:stretch"><button class="b" data-a="worder">Order food</button><button class="b" data-a="wsell">Sell fish</button><button class="b alt" data-a="close">Never mind</button></div>`)}
-function openWaddleSell(){const fish=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]})).filter(o=>o.it.kind==='fish'),tot=fish.reduce((a,o)=>a+o.it.p*o.s.n,0);
- openModal('wsell',`<h2>Sell fish to Waddle</h2><p class="sub">You have ${S.bells.toLocaleString()} bells</p>`+(fish.length?`<button class="b big" data-a="wsellall">Sell all fish · ${tot.toLocaleString()} bells</button>`+fish.map(({s,i,it})=>`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(it.n)}</b>${s.n>1?' ×'+s.n:''}</div><span class="pr">${it.p}</span><button class="b" data-a="wsell1" data-v="${i}">Sell</button></div>`).join(''):`<p class="note">That's every fish! They'll be on the menu tonight.</p>`)+`<div class="obtn"><button class="b alt" data-a="wdone">Done</button></div>`)}
+function cafeChoice(){if(!S.inv.some(s=>['fish','fruit'].includes(ITEMS[s.k].kind)))return openCafe();
+ openModal('wchoice',`<h2>Waddles Café</h2><p class="sub">What can I do for you?</p><div class="obtn" style="flex-direction:column;align-items:stretch"><button class="b" data-a="worder">Order food</button><button class="b" data-a="wsell">Sell fish &amp; fruit</button><button class="b alt" data-a="close">Never mind</button></div>`)}
+function openWaddleSell(){const fish=S.inv.map((s,i)=>({s,i,it:ITEMS[s.k]})).filter(o=>o.it.kind==='fish'||o.it.kind==='fruit'),tot=fish.reduce((a,o)=>a+o.it.p*o.s.n,0);
+ openModal('wsell',`<h2>Sell to Waddle</h2><p class="sub">You have ${S.bells.toLocaleString()} bells</p>`+(fish.length?`<button class="b big" data-a="wsellall">Sell all fish &amp; fruit · ${tot.toLocaleString()} bells</button>`+fish.map(({s,i,it})=>`<div class="row"><div class="ico">${icon(s.k)}</div><div class="nm"><b>${esc(it.n)}</b>${s.n>1?' ×'+s.n:''}</div><span class="pr">${it.p}</span><button class="b" data-a="wsell1" data-v="${i}">Sell</button></div>`).join(''):`<p class="note">That's everything! It'll all be on the menu tonight.</p>`)+`<div class="obtn"><button class="b alt" data-a="wdone">Done</button></div>`)}
 function openCafe(){modalKind='cafe';const tot=cartCost(),left=S.bells-tot,cof=cart.filter(k=>k==='coffee').length,el=$('cafeT');
  const tiles=CAFE.map(d=>{const n=cart.filter(k=>k===d.k).length,cant=left<d.cost||cart.length>=CARTMAX||(d.k==='coffee'&&cof>=coffeeLeft());
   return`<button class="ctTile${ctSel===d.k?' sel':''}" data-a="cadd" data-v="${d.k}" ${cant?'disabled':''} aria-label="${esc(d.n)}, ${d.cost} bells">${n?`<span class="q">×${n}</span>`:''}<span class="ci">${icon(d.k)}</span><b>${esc(d.n)}</b><small>${d.cost} bells</small></button>`}).join('');
@@ -3434,15 +3434,15 @@ function openHouseUp(){let body='';const lv=S.homeLv,nx=SIZES[lv+1];
   body=`<p>Your home is a <b>${SIZES[lv][2]}</b> (${SIZES[lv][0]}×${SIZES[lv][1]}). Each upgrade gives it a whole new look, inside and out. Your furniture stays where it is.</p>${nx?`<button class="b big" data-a="expand" ${bankVal()<EXPAND[lv+1]?'disabled':''}>Upgrade to a ${nx[2]} (${nx[0]}×${nx[1]}) · ${EXPAND[lv+1].toLocaleString()} bells</button><p class="note">Paid from your town savings at the bank (${bankVal().toLocaleString()} saved).</p>`:'<p class="note">This is the biggest house in Critter Hollow. Fancy!</p>'}<p class="note">Change wallpaper and floors anytime from Menu → Walls &amp; floor.</p>`
  openModal('mhouse',`<h2>Your House</h2><p class="sub">Home improvements through Town Hall</p>${body}<button class="b big alt" data-a="mhback">Back</button>`)}
 function mayorMenu(){openModal('talk',`<h2>${esc(MAYOR)}</h2><p class="sub">Mayor of Critter Hollow</p><button class="b big" data-a="mchat">Keep chatting</button><button class="b big alt" data-a="mhouse">Upgrade my house</button><button class="b big alt" data-a="mnews">Town news</button>${myBizTypes().length?'<button class="b big alt" data-a="mbizup">Upgrade my business</button>':''}${(BIZ_CFG.multiOwn?BIZ_KEYS.some(t=>!bizOf(t)):!myBizType())?'<button class="b big alt" data-a="mbizopen">Open a business</button>':''}<button class="b big alt" data-a="close">Bye!</button>`)}
-function openNews(){const rows=[[`Hazel's Goods`,`Hazel buys fruit, sells furniture, and hires helpers 8 AM–5 PM.`],[`Waddles Café`,`Open 6 AM–10 PM. Coffee, fish and chips, pancakes and more. Waddle buys your fish, too!`],[`Town Hall`,`${MAYOR} is at his desk every other couple of hours, and out strolling around town the rest of the day.`]];
+function openNews(){const rows=[[`Hazel's Goods`,`Hazel sells furniture and hires helpers 8 AM–5 PM.`],[`Waddles Café`,`Open 6 AM–10 PM. Coffee, fish and chips, pancakes and more. Waddle buys your fish and fruit, too!`],[`Town Hall`,`${MAYOR} is at his desk every other couple of hours, and out strolling around town the rest of the day.`]];
  const res=NB.map(n=>`${esc(n.n)} the ${n.sp}`).join(', ');const lot=movedIn<0?'<p class="note">Someone is moving into the empty lot soon!</p>':'';
  openModal('news',`<h2>Notice board</h2><p class="sub">Critter Hollow</p>${rows.map(([a,b])=>`<div class="stat"><b>${a}</b><br><small>${b}</small></div>`).join('')}<h3>Neighbors</h3><p>${res}.</p>${lot}<button class="b big alt" data-a="close">Close</button>`)}
 const H={
  cadd:v=>{const d=CAFE.find(x=>x.k===v);if(!d||cart.length>=CARTMAX||S.bells-cartCost()<d.cost)return;cart.push(v);ctSel=v;sfx('pop');openCafe()},
  crem:v=>{cart.splice(+v,1);sfx('pop');openCafe()},
  worder:()=>{closeModal();openCafe()},wsell:()=>{closeModal();openWaddleSell()},
- wsell1:v=>{const s=S.inv[+v];if(!s||ITEMS[s.k].kind!=='fish')return;addBells(ITEMS[s.k].p);removeItem(s.k,1);sfx('coin');save();hud();openWaddleSell()},
- wsellall:()=>{let t=0;S.inv=S.inv.filter(s=>{const it=ITEMS[s.k];if(it.kind==='fish'){t+=it.p*s.n;return false}return true});addBells(t);sfx('coin');save();hud();closeModal();say(BARISTA,[`Wonderful! That's ${t.toLocaleString()} bells for the lot.`,'These are going straight into the fryer. Fish and chips for everyone!'])},
+ wsell1:v=>{const s=S.inv[+v];if(!s||!['fish','fruit'].includes(ITEMS[s.k].kind))return;addBells(ITEMS[s.k].p);removeItem(s.k,1);sfx('coin');save();hud();openWaddleSell()},
+ wsellall:()=>{let t=0;S.inv=S.inv.filter(s=>{const it=ITEMS[s.k];if(it.kind==='fish'||it.kind==='fruit'){t+=it.p*s.n;return false}return true});addBells(t);sfx('coin');save();hud();closeModal();say(BARISTA,[`Wonderful! That's ${t.toLocaleString()} bells for the lot.`,'Straight into the kitchen! Fish and chips and fruit pie for everyone!'])},
  wdone:()=>{closeModal();say(BARISTA,[['Thanks! Come back when you catch more.','Pleasure doing business! Fish and chips tonight!'][Math.floor(Math.random()*2)]])},
  cclose:()=>{cart=[];ctSel=null;closeCafeT();say(BARISTA,[['No problem! Come back anytime.','Maybe next time! Have a cozy day.','Alright! I\'ll be right here.'][Math.floor(Math.random()*3)]])},
  cgo:()=>{if(!cart.length)return;const tot0=cartCost();if(S.bells<tot0)return;const items=cart.slice();closeCafeT();ctSel=null;
@@ -3508,7 +3508,7 @@ const H={
  turn:v=>{turnFurn(+v)},
  pickup:v=>{closeModal();pickFurn(+v)},
  sell1:v=>{const s=S.inv[+v];if(!s)return;addBells(ITEMS[s.k].p);removeItem(s.k,1);sfx('coin');save();hud();openShop()},
- sellq:()=>{let t=0;S.inv=S.inv.filter(s=>{const it=ITEMS[s.k];if(['fruit','junk'].includes(it.kind)){t+=it.p*s.n;return false}return true});addBells(t);sfx('coin');save();hud();openShop();toast(`Sold for ${t.toLocaleString()} bells!`)},
+ sellq:()=>{let t=0;S.inv=S.inv.filter(s=>{const it=ITEMS[s.k];if(['junk','dish'].includes(it.kind)){t+=it.p*s.n;return false}return true});addBells(t);sfx('coin');save();hud();openShop();toast(`Sold for ${t.toLocaleString()} bells!`)},
  bamt:v=>{bankAmt=clamp(bankAmt+(+v),100,999900);sfx('pop');openBank()},
  bdep:()=>{const a=Math.min(bankAmt,S.bells);if(a<1)return;S.bells-=a;hud();bankAdd(a).then(ok=>{if(!ok){S.bells+=a;toast("Couldn't reach the bank. Try again.")}else{sfx('coin');toast(`Deposited ${a.toLocaleString()} bells.`)}save();hud();modalKind==='bank'&&openBank()})},
  bdepall:()=>{const a=S.bells;if(a<1)return;S.bells=0;hud();bankAdd(a).then(ok=>{if(!ok){S.bells+=a;toast("Couldn't reach the bank. Try again.")}else{sfx('coin');toast(`Deposited ${a.toLocaleString()} bells.`)}save();hud();modalKind==='bank'&&openBank()})},
@@ -3585,8 +3585,8 @@ function intro(){S.intro=1;S.introShop=0;save();const n=S.me.name;INTROHALL=true
    cine={pts:[[0,1.4],[0,-.85]],sp:1.5,cb:()=>{holdCine(.35,()=>{sfx('pop');
     say(MAYOR,[`Ah, there you are! You must be ${n}. I'm ${MAYOR}, mayor of *Critter Hollow*. Welcome to town!`,
      "Your new house is just across the bridge to the east. If you ever have questions about your house, want to renovate, or dream of opening a business, come see me here at Town Hall.",
-     "For anything else, pay a visit to Hazel's shop up the path. She sells furniture, buys your fruit, and she might even have a job for you.",
-     "Now, about those two bars at the top of your screen. *Food* goes down as you go about your day, so stop by Waddle's Café next door for a good meal.",
+     "For anything else, pay a visit to Hazel's shop up the path. She sells furniture, and she might even have a job for you.",
+     "Now, about those two bars at the top of your screen. *Food* goes down as you go about your day, so stop by Waddle's Café next door for a good meal. Waddle buys fresh fruit and fish too, if you're ever short on bells.",
      "*Energy* runs down too. Get it back by sleeping in your own bed at night. Keep both bars topped up and you'll feel your best!",
      "Saving up for something big? The bank keeps a town savings account that everyone shares. It's how house upgrades get paid for.",
      `And do say hello to your neighbors, ${nbl}! Walk up to them to chat, and bring them gifts now and then. They make wonderful friends.`,
@@ -3599,10 +3599,10 @@ function shopIntro(){if(S.introShop!==1||loc!=='shop'||shopFloor!==1||cine||moda
   say('Hazel',[`Hoo! A new face! You must be ${n}. I'm Hazel, and this is my shop. Welcome!`,
    "I sell furniture, wallpaper and flooring. What's on display changes every day, so do pop in often.",
    "If you spot something you like but it's gone the next day, just ask me. I can order anything you've seen here from my catalog.",
-   "I buy fruit too, so bring me whatever you shake out of the trees. And if you ever need bells, I'm always hiring. Come see me between 8 and 5 for a shift.",
+   "And if you ever need bells, I'm always hiring. Come see me between 8 and 5 for a shift.",
    "Now, Mayor Barnaby told me you were coming, so I have a little welcome gift. Here's your very own fishing rod!",
    "Face the water and tap the big button to cast. When the bobber dips, tap fast to reel it in!",
-   "And Waddle at the café next door buys fish for his fish and chips, so bring him your catches. Happy fishing, dear!"],()=>{if(!hasRod())addItem('rod');S.introShop=3;save();hzHome();sfx('yay');toast('You got a Fishing Rod!')})},Math.PI)}}},Math.PI)}
+   "Waddle at the café next door buys fish for his fish and chips, and fruit for his pies and smoothies. Bring him your catches and whatever you shake out of the trees. Happy fishing, dear!"],()=>{if(!hasRod())addItem('rod');S.introShop=3;save();hzHome();sfx('yay');toast('You got a Fishing Rod!')})},Math.PI)}}},Math.PI)}
 
 /* ---------------- input ---------------- */
 const keys={};
