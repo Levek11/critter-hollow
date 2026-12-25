@@ -650,6 +650,7 @@ css.textContent+='body.chtitle>*:not(#c):not(#chTitle){visibility:hidden!importa
   +'#chTitle .chtName span{display:inline-block;animation:chtDrop .7s cubic-bezier(.3,1.6,.5,1) .35s both,chtBob 3.4s ease-in-out 1.6s infinite}#chTitle .chtName .sp{width:.28em}'
   +'#chTitle .chtSign.sm{transform:scale(.62);margin:-14px 0 -22px;animation:none}#chTitle .chtSign.sm .chtName span{animation:none}'
   +'#chTitle.land .chtName{font-size:clamp(36px,6.4vw,62px)}#chTitle.land .chtSplash .chtSign{align-items:center}'
+  +'#chTitle.land .chtSplash{align-items:center!important;padding:10vh 0 0 0!important}#chTitle.land #chtLoad{left:50%!important;transform:translateX(-50%)!important;text-align:center!important}#chTitle.land .chtTap{margin:0 auto}'
   +'@keyframes chtSignIn{0%{transform:translateY(-60vh) rotate(-6deg)}70%{transform:translateY(8px) rotate(2deg)}100%{transform:none}}';
  document.head.appendChild(css);
  if(document.body)draw();else document.addEventListener('DOMContentLoaded',draw);
