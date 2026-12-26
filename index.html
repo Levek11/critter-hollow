@@ -7111,6 +7111,40 @@ function bankInterest(){if(!S.me||!S.me.c||!S.day)return;
 setInterval(()=>{try{bankInterest()}catch(e){}},5000);
 openBank=(o=>function(){const r=o.apply(this,arguments);try{const n=document.querySelector('#modal .note');if(n&&!document.getElementById('bkInt')){const p=document.createElement('p');p.id='bkInt';p.className='note';p.innerHTML=`<b>Interest:</b> savings grow by 5% every morning.`;n.after(p)}}catch(e){}return r})(openBank);
 
+// ---- sit on anything sittable: couches, armchairs, dining chairs, benches, sectionals, island stools ----
+const SIT={on:false,anim:false,yy:null,pose:null};
+const _sr=new THREE.Raycaster(),_sv=new THREE.Vector3(),_sd=new THREE.Vector3(0,-1,0);
+function seatPts(F){if(F.isl)return[{x:-.45,z:.36,f:Math.PI},{x:.45,z:.36,f:Math.PI}];
+ if(F.sect)return[{x:0,z:-.98,f:0},{x:.95,z:-.98,f:0},{x:-.98,z:-.98,f:Math.PI/4},{x:-.98,z:0,f:Math.PI/2},{x:-.98,z:.95,f:Math.PI/2}];
+ if(F.bench)return[{x:-.45,z:0,f:0},{x:.45,z:0,f:0}];
+ if(F.seat)return F.n2===2?[{x:-.45,z:.06,f:0},{x:.45,z:.06,f:0}]:[{x:0,z:.06,f:0}];
+ if(F.dch)return[{x:0,z:null,f:0}];return null}
+function sitSpots(i){const it=S.house[i],F=it&&FURNBY[it.k],P=F&&seatPts(F),g=LAB&&LAB.objs&&LAB.objs[i];if(!P||!g)return[];
+ g.updateMatrixWorld(true);const th=g.rotation.y,cs=Math.cos(th),sn=Math.sin(th),out=[];let cz=0;
+ if(P[0].z==null){const b=new THREE.Box3().setFromObject(g);const c=b.getCenter(new THREE.Vector3());cz=(c.z-g.position.z)*cs-(c.x-g.position.x)*sn;}// dining chair: model sits a bit off-centre
+ for(const p of P){const lz=p.z==null?cz:p.z,wx=it.x+p.x*cs+lz*sn,wz=it.z-p.x*sn+lz*cs;
+  _sv.set(wx,5,wz);_sr.set(_sv,_sd);const hit=_sr.intersectObject(g,true).find(h=>h.object.visible&&!(h.object.material&&h.object.material.transparent));
+  const top=hit?hit.point.y-(g.parent?g.parent.getWorldPosition(new THREE.Vector3()).y:0):.45;out.push({x:wx,z:wz,y:Math.min(.95,top),f:th+p.f,i})}return out}
+function sitFree(s){if(!Net.on)return true;return!Object.values(Net.partners).some(p=>p.loc===loc&&Math.hypot(p.x-s.x,p.z-s.z)<.35)}
+function sitDown(i){if(SIT.on)return;const sp=sitSpots(i).filter(sitFree).sort((a,b)=>Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z))[0];if(!sp){toast('No room to sit here.');return}
+ SIT.on=true;SIT.sp=sp;SIT.from={x:me.x,z:me.z};const lvY=(LAB&&LAB.lv&&LAB.FH?LAB.lv*LAB.FH:0);SIT.base=lvY;cine={pts:[],wait:1e9,cb:null,face:sp.f};sfx('pop');
+ const sx=me.x,sz=me.z,r0=me.rot,y1=lvY+sp.y-.14;let dr=sp.f-r0;dr=Math.atan2(Math.sin(dr),Math.cos(dr));SIT.anim=true;
+ const t0=performance.now();(function st(){const k=Math.min(1,(performance.now()-t0)/550),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  me.x=sx+(sp.x-sx)*e;me.z=sz+(sp.z-sz)*e;me.rot=r0+dr*e;cine.face=me.rot;SIT.yy=lvY+(y1-lvY)*e+Math.sin(k*Math.PI)*.35;SIT.pose=k>.55?'sit':null;
+  if(k<1)requestAnimationFrame(st);else{SIT.anim=false;SIT.yy=y1;SIT.pose='sit'}})()}
+function sitUp(){if(!SIT.on||SIT.anim)return;const sp=SIT.sp,fx=Math.sin(sp.f),fz=Math.cos(sp.f);let tx=sp.x+fx*.75,tz=sp.z+fz*.75;
+ if(typeof phBlocked==='function'&&phBlocked(tx,tz)){tx=SIT.from.x;tz=SIT.from.z}
+ const sx=me.x,sz=me.z,y0=SIT.yy,yb=SIT.base;SIT.anim=true;sfx('pop');const t0=performance.now();
+ (function st(){const k=Math.min(1,(performance.now()-t0)/500),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;me.x=sx+(tx-sx)*e;me.z=sz+(tz-sz)*e;SIT.yy=y0+(yb-y0)*e+Math.sin(k*Math.PI)*.3;SIT.pose=k<.4?'sit':null;
+  if(k<1)requestAnimationFrame(st);else{SIT.anim=false;SIT.on=false;SIT.yy=null;SIT.pose=null;cine=null}})()}
+phAct=(o=>function(){if(SIT.on)return SIT.anim?null:{l:'Stand up',f:sitUp};const a=o.apply(this,arguments);
+ if(a&&a.l==='Pick up'){const i=phNear();if(i>=0){const F=FURNBY[S.house[i].k];if(F&&seatPts(F))return{l:'Sit',f:()=>sitDown(i),l2:'Pick up',f2:a.f}}}return a})(phAct);
+getAct=(o=>function(){if(SIT.on)return SIT.anim?null:{l:'Stand up',f:sitUp};return o.apply(this,arguments)})(getAct);
+netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(!SIT.on)return;const c=me.crit;if(!c)return;
+ if(!c.set.__sit){const os=c.set;c.set=function(p){return os.call(this,SIT.on&&SIT.pose?SIT.pose:p)};c.set.__sit=1}
+ if(SIT.pose)c.set(SIT.pose);if(SIT.yy!=null){c.g.position.set(me.x,SIT.yy,me.z);c.g.rotation.y=me.rot}
+ if(loc!=='home'){SIT.on=false;SIT.yy=null;SIT.pose=null}})(netUpdate);
+
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
 </script>
