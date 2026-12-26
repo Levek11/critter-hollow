@@ -3599,8 +3599,8 @@ const H={
  chat:v=>{const nb=NB.find(n=>n.n===v);closeModal();nb.talk=true;const p=nb.lines[Math.floor(Math.random()*nb.lines.length)];say(nb.n,[p.replace(/\{n\}/g,S.me.name)],()=>talkMenu(nb))},
  giftpick:v=>giftPick(NB.find(n=>n.n===v)),
  favdo:v=>{const nb=NB.find(n=>n.n===v),f=nb&&S.favor[nb.n];if(!f||favHave(f)<f.q)return;closeModal();nb.talk=true;
-  if(f.k==='fish'){for(let j=0;j<f.q;j++){const st=S.inv.filter(x=>ITEMS[x.k].kind==='fish').sort((a,b)=>ITEMS[a.k].p-ITEMS[b.k].p)[0];if(st)removeItem(st.k,1)}}else removeItem(f.k,f.q);
-  delete S.favor[nb.n];const pay=120*f.q+40*frLv(nb.n);addBells(pay);addFr(nb,5);xp('charm',3);save();hud();sfx('yay');
+  let worth=0;if(f.k==='fish'){for(let j=0;j<f.q;j++){const st=S.inv.filter(x=>ITEMS[x.k].kind==='fish').sort((a,b)=>ITEMS[a.k].p-ITEMS[b.k].p)[0];if(st){worth+=ITEMS[st.k].p;removeItem(st.k,1)}}}else{worth=(ITEMS[f.k]?ITEMS[f.k].p:0)*f.q;removeItem(f.k,f.q)}
+  delete S.favor[nb.n];const pay=Math.max(2*(120*f.q+40*frLv(nb.n)),2*worth);addBells(pay);addFr(nb,5);xp('charm',3);save();hud();sfx('yay');
   say(nb.n,[`You remembered! Thank you so much, ${S.me.name}!`,`Here, take this for your trouble. *${pay.toLocaleString()} bells*!`],()=>talkMenu(nb))},
  give:v=>{const[n,i]=v.split('|');const nb=NB.find(x=>x.n===n),s=S.inv[+i];if(!s)return;const it=ITEMS[s.k],nm=S.me.name;closeModal();nb.talk=true;
   if(S.gave[nb.n]===S.day){say(nb.n,["You already gave me something today! Save it for tomorrow."],()=>talkMenu(nb));return}
