@@ -395,6 +395,8 @@ body.creating #hud,body.creating #needs,body.creating #joy,body.creating #joyzon
 
 #fadeT .zzz{font-size:28px;opacity:.85;animation:chtPulse 2s ease-in-out infinite}#fadeT .zzClock{margin-top:10px;font:800 34px/1 var(--fh,inherit);color:#ffe9b0;letter-spacing:1px}
 
+#fadeT .zzRing{position:relative;width:min(62vw,230px);aspect-ratio:1;margin:0 auto}#fadeT .zzRing svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}#fadeT .zzTrk{fill:none;stroke:rgba(255,233,176,.18);stroke-width:9}#fadeT .zzBar{fill:none;stroke:#ffe9b0;stroke-width:9;stroke-linecap:round}#fadeT .zzIn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -7170,7 +7172,7 @@ function hopOut(B,cb){const sx=me.x,sz=me.z;sfx('pop');ZZ.anim=true;
 function zzSleep(night,others){const f=$('fade'),T=$('fadeT');f.style.transition='opacity 1.8s';T.textContent='';f.classList.remove('hide');requestAnimationFrame(()=>f.classList.add('on'));
  const from=S.mins,toN=night?(S.mins>=1200?1440+420:420):S.mins+120;const span=(others&&!night)?0:toN-from;
  setTimeout(()=>{f.style.transition='';if(night&&others){T.textContent='Zzz…';zzWaitPartner();return}
-  const t0=performance.now(),D=15000;(function tick(){if(!ZZ.on)return;const k=Math.min(1,(performance.now()-t0)/D);T.innerHTML=`<div class="zzz">Zzz…</div><div class="zzClock">${zzClock(from+span*k)}</div>`;if(k<1){setTimeout(tick,250);return}
+  const t0=performance.now(),D=15000,C=2*Math.PI*70;T.innerHTML=`<div class="zzRing"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" class="zzTrk"/><circle cx="80" cy="80" r="70" class="zzBar" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div class="zzIn"><div class="zzz">Zzz…</div><div class="zzClock"></div></div></div>`;const bar=T.querySelector('.zzBar'),clk=T.querySelector('.zzClock');(function tick(){if(!ZZ.on)return;const k=Math.min(1,(performance.now()-t0)/D);bar.setAttribute('stroke-dashoffset',C*(1-k));clk.textContent=zzClock(from+span*k);if(k<1){requestAnimationFrame(tick);return}
    if(night){if(from>=1200)newDay();S.mins=420;S.needs.energy=100;S.needs.hunger=Math.max(0,S.needs.hunger-15)}else{if(!others)S.mins=Math.min(S.mins+120,1439);S.needs.energy=Math.min(100,S.needs.energy+35)}
    if(!others||night)netClock();save();hud();zzWake(night?'Good morning!':'What a nice nap!')})()},1900)}
 // night with someone still up: lie there until everyone's in bed (existing shared-sleep logic), then wake together
