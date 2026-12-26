@@ -7104,10 +7104,12 @@ function niTick(dt){if(NI.lastLoc!==loc){NI.lastLoc=loc;NI.grace=3}if(doorFx||do
  const nb=NI.nb;if(NI.ph==='talk')return;
  if(loc!=='town'||asleep()||!nb.c.g.visible||nb.loc!=='town'){niEnd();return}
  NI.t+=dt;nb.wait=1;nb.x=nb.ix;nb.z=nb.iz;const dx=me.x-nb.x,dz=me.z-nb.z,d=Math.hypot(dx,dz),want=Math.atan2(dx,dz);
- let r=want-nb.rot;r=Math.atan2(Math.sin(r),Math.cos(r));nb.rot+=r*Math.min(1,dt*10);
+ if(NI.ph!=='run'){let r=want-nb.rot;r=Math.atan2(Math.sin(r),Math.cos(r));nb.rot+=r*Math.min(1,dt*10)}
  if(NI.ph==='alert'){nb.pose='idle';if(NI.t>1.0){NI.ph='run';NI.t=0}}
- else if(NI.ph==='run'){nb.pose='run';if(d<1.25||NI.t>8){niTalk(nb);if(!NI.nb)return}else{const st=Math.min(d-1.2,3.4*dt),nx=nb.x+dx/d*st,nz=nb.z+dz/d*st;
-   if(!blocked(nx,nz,nb)){nb.x=nx;nb.z=nz}else if(!blocked(nx,nb.z,nb))nb.x=nx;else if(!blocked(nb.x,nz,nb))nb.z=nz;else if(NI.t>2.5){nb.x=nx;nb.z=nz}}}
+ else if(NI.ph==='run'){nb.pose='run';if(d<1.25||NI.t>8){niTalk(nb);if(!NI.nb)return}else{const st=Math.min(d-1.2,3.4*dt);let mv=null;
+   for(const o of [0,.35,-.35,.7,-.7,1.05,-1.05,1.4,-1.4]){const a2=want+o,nx=nb.x+Math.sin(a2)*st,nz=nb.z+Math.cos(a2)*st;if(!blocked(nx,nz,nb)){mv=a2;nb.x=nx;nb.z=nz;break}}
+   if(mv==null&&NI.t>2.5){mv=want;nb.x+=Math.sin(want)*st;nb.z+=Math.cos(want)*st}
+   const fw=mv==null?want:mv;let r2=fw-nb.rot;r2=Math.atan2(Math.sin(r2),Math.cos(r2));nb.rot+=r2*Math.min(1,dt*14)}}
  nb.ix=nb.x;nb.iz=nb.z;
  if(NI.ph!=='talk'){nb.hy=groundY(nb.x,nb.z);nb.c.g.position.set(nb.x,nb.hy,nb.z);nb.c.g.rotation.y=nb.rot;
   const b=niBubble();nb.c.g.updateMatrixWorld(true);(nb.c.head||nb.c.g).getWorldPosition(_niv);const pop=Math.min(1,NI.t*6+(NI.ph==='run'?1:0));
