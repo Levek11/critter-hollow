@@ -7001,6 +7001,18 @@ talk=(o=>function(nb){if(S.met&&!S.met[nb.n]&&!NI.nb){NI.nb=nb;niTalk(nb);return
    const d=dlgDone;dlgDone=()=>{addItem(f.k);S.gift[nb.n]=S.day;save();sfx('yay');toast(f.n+' is in your bag.');if(d)d()}}}
  return r})(talk);
 addFr=(o=>function(nb,n){const a=frLv(nb.n);o.apply(this,arguments);const b=frLv(nb.n);if(b>a&&S.met&&S.met[nb.n]){S.mgift=S.mgift||{};S.mgift[nb.n]=Math.max(S.mgift[nb.n]||0,b);save()}})(addFr);
+// ---- running on empty: with BOTH food and energy at zero you pass out, and wake up at home a little lighter in the pocket ----
+const PO={busy:false,t:0};
+function poCheck(dt){if(PO.busy||!S.me||!S.me.c||SLP.on)return;if(S.needs.hunger>0||S.needs.energy>0){PO.t=0;return}
+ if(cine||SHOW||F.on||(typeof BG!=='undefined'&&BG)||doorFx||doorCam||document.body.classList.contains('creating'))return;
+ if(modalKind||!$('dlg').classList.contains('hide')){PO.t=0;return}
+ PO.t+=dt;if(PO.t<1.2)return;passOut()}
+function passOut(){PO.busy=true;sfx('no');holdCine(1.4,null,me.rot);toast('So hungry… so sleepy…');
+ setTimeout(()=>fade('You passed out…',()=>{const lost=Math.min(5000,Math.round(S.bells*.1/10)*10);if(lost>0)addBells(-lost);
+  if(loc!=='home')goInto('home',true);const b=(S.house||[]).find(it=>FURNBY[it.k]&&FURNBY[it.k].bed&&(it.l|0)===0);if(b&&typeof phHere==='function'&&phHere()){me.x=b.x;me.z=b.z+1.6;me.rot=0}camInit=false;
+  S.mins=Math.min(1439,S.mins+180);S.needs.hunger=25;S.needs.energy=50;if(typeof netClock==='function')netClock();save();hud();
+  setTimeout(()=>{PO.busy=false;say(S.me.name,['Ugh… where am I? Home?',lost>0?`I must have passed out… and I think I dropped ${lost.toLocaleString()} bells on the way.`:'I must have passed out from hunger and exhaustion…','I should eat at the café and get some sleep before that happens again.'])},1400)}),1300)}
+netUpdate=(o=>function(dt,T){o.apply(this,arguments);try{poCheck(dt)}catch(e){console.error(e)}})(netUpdate);
 
 // ---- Every player starts with a Classic bed in the house (placed in a bedroom the first time they're home) ----
 function sbedRoom(){const R=LAB.ROOMS;return R.find(r=>/bed/i.test(r.n)&&!(/kid/i.test(r.n))&&(r.l|0)===0)||R.find(r=>/bed/i.test(r.n))||R.find(r=>/living/i.test(r.n))||R[0]}
