@@ -3863,8 +3863,9 @@ function getAct(){
  if(!S.me||BG)return null;
  if(loc==='lab')return typeof arcNear==='function'&&arcNear()?{l:'Play',f:openArcade}:null;
  if(F.on)return{l:F.state==='bite'?'Reel in!':'Reel in',f:reel,hot:F.state==='bite'};
+ var DEV_BELLS=false; // flip to true to turn the test pickup back on
  /* TESTING ONLY: hidden 80,000-bell pickup in the far top-right corner behind the bank, respawns every 2 in-game hours, and missed piles stack up */
- if(loc==='town'&&me.x>CLW-6&&me.z<-CLX+6){const cur=S.day*12+Math.floor(S.mins/120),n=S.devB2?cur-S.devB2:1;if(n>0)return{l:'Pick up',f:()=>{S.devB2=cur;const amt=80000*n;addBells(amt);sfx('coin');buzz(30);save();hud();toast(`You found ${amt.toLocaleString()} bells!`)}}}
+ if(DEV_BELLS&&loc==='town'&&me.x>CLW-6&&me.z<-CLX+6){const cur=S.day*12+Math.floor(S.mins/120),n=S.devB2?cur-S.devB2:1;if(n>0)return{l:'Pick up',f:()=>{S.devB2=cur;const amt=80000*n;addBells(amt);sfx('coin');buzz(30);save();hud();toast(`You found ${amt.toLocaleString()} bells!`)}}}
  if((typeof LAB!=='undefined'&&LAB&&LAB.home&&loc==='home'))return phAct();
  if(loc==='home'){
   if(homeRoom==='living'&&me.z>room()[1]/2-.9&&Math.abs(me.x)<1.4)return{l:'Go outside',f:doorExit};
