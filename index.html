@@ -6183,7 +6183,7 @@ function spcDraw(G){const c=G.cx,W=SPC_W,H=SPC_H;c.save();if(G.shake>0)c.transla
    Level 1 starts as The Nook. The mayor sells renovations (another plan at the same size) and upgrades
    (a plan at the next size). Furniture is free-placed in plan coordinates: {k,x,z,r,l}. Extra pieces wait in storage. */
 var PHS=null;
-const PH_RENO=[2500,4000,8000,15000,25000],PH_V=1;
+const PH_RENO=[2000,4000,8000,15000,40000],PH_V=1;
 function phIds(lv){if(!LAYOUTS||!LABPLANS)return[];return(LAYOUTS[lv]||[]).filter(id=>id&&LABPLANS[id])}
 function phPlanId(){const ids=phIds((S.homeLv|0)+1);return ids.includes(S.homePlan)?S.homePlan:ids[0]||null}
 function phOn(){return!!phPlanId()}
