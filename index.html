@@ -6312,7 +6312,17 @@ const GRIDFP=F=>F.bed?(F.dbl?[2,2,1]:[1,2,1]):F.seat?(F.n2===2?[2,1,.82]:[1,1,.8
 const GRIDK=new Set();
 for(const F of FURN){if(F.gw)continue;const g=GRIDFP(F)||[Math.max(1,Math.round(F.w)),Math.max(1,Math.round(F.d)),Math.min(1,(Math.max(1,Math.round(F.w))-.08)/F.w,(Math.max(1,Math.round(F.d))-.08)/F.d)];
  F.w0=F.w;F.d0=F.d;F.gw=g[0];F.gd=g[1];F.gs=g[2];F.w=g[0]*GS;F.d=g[1]*GS;GRIDK.add(F.k)}
-makeFurn=(o=>function(k){const g=o.apply(this,arguments),F=FURNBY[k];if(g&&F&&GRIDK.has(k)){if(F.dch)for(const c of g.children)c.position.z+=.16;if(F.gs&&F.gs!==1)g.scale.multiplyScalar(F.gs)}return g})(makeFurn);
+// keep every model a hair inside its squares so nothing pokes into a wall or the next square
+const GRID_PAD=.035,_gfb=new THREE.Box3(),_gfo=new THREE.Box3();
+const gfBox=g=>{_gfb.makeEmpty();g.traverse(o=>{if(!o.isMesh||!o.visible)return;if(o.geometry&&o.geometry.type==='PlaneGeometry'&&o.material&&o.material.transparent)return;_gfo.setFromObject(o);_gfb.union(_gfo)});return _gfb};
+function gridFitBox(g,F){if(F.flat||F.putt||/^plant/.test(F.k))return;const p=g.position.clone(),r=g.rotation.y;g.position.set(0,0,0);g.rotation.y=0;g.updateMatrixWorld(true);gfBox(g);if(_gfb.isEmpty()){g.position.copy(p);g.rotation.y=r;return}
+ const w=_gfb.max.x-_gfb.min.x,d=_gfb.max.z-_gfb.min.z,mw=F.w-GRID_PAD*2,md=F.d-GRID_PAD*2;const kx=w>mw?Math.max(.8,mw/w):1,kz=d>md?Math.max(.8,md/d):1;
+ if(kx<1||kz<1){g.scale.x*=kx;g.scale.z*=kz;g.updateMatrixWorld(true);gfBox(g)}
+ // and keep it inside its footprint (shift back if the model sits off-centre past an edge)
+ let dx=0,dz=0;if(_gfb.max.x>F.w/2-GRID_PAD)dx=F.w/2-GRID_PAD-_gfb.max.x;if(_gfb.min.x<-F.w/2+GRID_PAD)dx=-F.w/2+GRID_PAD-_gfb.min.x;if(_gfb.max.z>F.d/2-GRID_PAD)dz=F.d/2-GRID_PAD-_gfb.max.z;if(_gfb.min.z<-F.d/2+GRID_PAD)dz=-F.d/2+GRID_PAD-_gfb.min.z;
+ if(dx||dz)for(const c of g.children){c.position.x+=dx/g.scale.x;c.position.z+=dz/g.scale.z}
+ g.position.copy(p);g.rotation.y=r}
+makeFurn=(o=>function(k){const g=o.apply(this,arguments),F=FURNBY[k];if(g&&F&&GRIDK.has(k)){if(F.dch)for(const c of g.children)c.position.z+=.16;if(F.gs&&F.gs!==1)g.scale.multiplyScalar(F.gs);if(!window.__NOFIT)gridFitBox(g,F)}return g})(makeFurn);
 const gSnap=(v,s)=>Math.round(v-s/2)+s/2;   // centre of an s-square-wide piece snapped to the grid
 // fitting: whole squares inside the room, touching neighbours is fine, never overlapping
 phFits=function(k,r,l,x,z,skip){const P=PHS.P,f=phRect(k,r,x,z),e=.001,rm=labRoomAt(PHS,l,x,z);if(!rm)return false;
