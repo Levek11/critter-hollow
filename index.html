@@ -7063,13 +7063,13 @@ function zzWake(msg){const f=$('fade');f.style.transition='opacity 1.2s';$('fade
 phAct=(o=>function(){const a=o.apply(this,arguments);if(a&&a.l==='Sleep'){const i=phNear();if(i>=0)return Object.assign({},a,{f:()=>bedSleep(i)})}return a})(phAct);
 netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(ZZ.on&&ZZ.yy!=null){const g=me.crit.g;g.position.y=ZZ.yy;g.position.x=me.x;g.position.z=me.z;g.rotation.y=me.rot}})(netUpdate);
 
-// ---- savings interest: every new day the town savings grow by 5% (rounded to the nearest 10) ----
+// ---- savings interest (one payment per day someone actually plays; days nobody plays earn nothing): every new day the town savings grow by 5% (rounded to the nearest 10) ----
 const BANK_RATE=.05;
 function bankInterest(){if(!S.me||!S.me.c||!S.day)return;
  const pay=(days)=>{const v0=bankVal();let v=v0;for(let i=0;i<Math.min(days,7);i++)v=Math.round(v*(1+BANK_RATE)/10)*10;return Math.max(0,v-v0)};
- if(!Net.on){const last=S.bankI|0;if(!last){S.bankI=S.day;save();return}if(S.day<=last)return;const n=pay(S.day-last);S.bankI=S.day;if(n>0){S.bank=(S.bank|0)+n;toast(`The bank paid ${n.toLocaleString()} bells of interest on your savings!`)}save();return}
+ if(!Net.on){const last=S.bankI|0;if(!last){S.bankI=S.day;save();return}if(S.day<=last)return;const n=pay(1);S.bankI=S.day;if(n>0){S.bank=(S.bank|0)+n;toast(`The bank paid ${n.toLocaleString()} bells of interest on your savings!`)}save();return}
  if(!Net.base||Net.bank==null)return;let prev=0;
- Net.base.child('bankI').transaction(v=>{v=v|0;prev=v;if(v>=S.day)return;return S.day}).then(r=>{if(!r.committed||!prev)return;const n=pay(S.day-prev);if(n>0)bankAdd(n).then(ok=>{if(ok)toast(`The bank paid ${n.toLocaleString()} bells of interest on your savings!`)})}).catch(()=>{})}
+ Net.base.child('bankI').transaction(v=>{v=v|0;prev=v;if(v>=S.day)return;return S.day}).then(r=>{if(!r.committed||!prev)return;const n=pay(1);if(n>0)bankAdd(n).then(ok=>{if(ok)toast(`The bank paid ${n.toLocaleString()} bells of interest on your savings!`)})}).catch(()=>{})}
 setInterval(()=>{try{bankInterest()}catch(e){}},5000);
 openBank=(o=>function(){const r=o.apply(this,arguments);try{const n=document.querySelector('#modal .note');if(n&&!document.getElementById('bkInt')){const p=document.createElement('p');p.id='bkInt';p.className='note';p.innerHTML=`<b>Interest:</b> savings grow by 5% every morning.`;n.after(p)}}catch(e){}return r})(openBank);
 
