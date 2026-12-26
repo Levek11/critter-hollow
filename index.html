@@ -7010,7 +7010,7 @@ function poCheck(dt){if(PO.busy||!S.me||!S.me.c||SLP.on)return;if(S.needs.hunger
 function passOut(){PO.busy=true;sfx('no');holdCine(1.4,null,me.rot);toast('So hungry… so sleepy…');
  setTimeout(()=>fade('You passed out…',()=>{const lost=Math.min(5000,Math.round(S.bells*.1/10)*10);if(lost>0)addBells(-lost);
   if(loc!=='home')goInto('home',true);const b=(S.house||[]).find(it=>FURNBY[it.k]&&FURNBY[it.k].bed&&(it.l|0)===0);if(b&&typeof phHere==='function'&&phHere()){me.x=b.x;me.z=b.z+1.6;me.rot=0}camInit=false;
-  S.mins=Math.min(1439,S.mins+180);S.needs.hunger=25;S.needs.energy=50;if(typeof netClock==='function')netClock();save();hud();
+  const alone=!Net.on||!Object.keys(Net.partners||{}).length;if(alone){S.mins=Math.min(1439,S.mins+180);if(typeof netClock==='function')netClock()}S.needs.hunger=25;S.needs.energy=50;save();hud();
   setTimeout(()=>{PO.busy=false;say(S.me.name,['Ugh… where am I? Home?',lost>0?`I must have passed out… and I think I dropped ${lost.toLocaleString()} bells on the way.`:'I must have passed out from hunger and exhaustion…','I should eat at the café and get some sleep before that happens again.'])},1400)}),1300)}
 netUpdate=(o=>function(dt,T){o.apply(this,arguments);try{poCheck(dt)}catch(e){console.error(e)}})(netUpdate);
 
