@@ -393,6 +393,8 @@ body.creating #hud,body.creating #needs,body.creating #joy,body.creating #joyzon
 .wdMv,.wdKp{border:0;border-radius:999px;padding:7px 14px;font:800 14px/1 var(--fh,inherit)}
 .wdMv{background:#4caf50;color:#fff;box-shadow:0 3px 0 #2f7d32}.wdKp{background:#efe2c8;color:#5a4030;box-shadow:0 3px 0 #cbb48c}
 
+#fadeT .zzz{font-size:28px;opacity:.85;animation:chtPulse 2s ease-in-out infinite}#fadeT .zzClock{margin-top:10px;font:800 34px/1 var(--fh,inherit);color:#ffe9b0;letter-spacing:1px}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -7029,6 +7031,37 @@ function sbedCheck(){if(loc!=='home'||!phHere()||!LAB||!LAB.ROOMS||!S.me||!S.me.
   if(rm){const sp=gridSpot('bed_classic',0,rm.l|0,rm.x0+.55,rm.z0+1.05,-1,false);if(sp){S.house.push({k:'bed_classic',x:sp.x,z:sp.z,r:sp.r,l:rm.l|0});phRender()}else S.inv.push({k:'bed_classic',n:1})}}
  swardCheck();save()}
 phApplyLoc=(o=>function(){const r=o.apply(this,arguments);try{sbedCheck()}catch(e){console.error(e)}return r})(phApplyLoc);
+
+// ---- bedtime: hop into bed onto your back, slow fade, ~15 real seconds of passing time, wake and hop out ----
+const ZZ={on:false};
+function bedFrame(it){const th=(it.r|0)*Math.PI/2,fx=Math.sin(th),fz=Math.cos(th),F=FURNBY[it.k],low=/modern|midcentury/.test(it.k);
+ const lv=(it.l|0),y0=lv&&typeof LAB!=='undefined'&&LAB?LAB.FH*lv:0;
+ return{th,fx,fz,stand:{x:it.x+fx*1.55,z:it.z+fz*1.55},lie:{x:it.x+fx*.86,z:it.z+fz*.86},top:(low?.5:.64)+.26,y0,side:F&&F.dbl?.42:0}}
+function zzClock(m){const h=Math.floor(m/60)%24,mm=Math.floor(m%60/10)*10;return`${(h%12)||12}:${String(mm).padStart(2,'0')} ${h<12?'a.m.':'p.m.'}`}
+function zzAnim(dur,fn,done){const t0=performance.now();(function st(){if(!ZZ.on&&!ZZ.anim)return;const k=Math.min(1,(performance.now()-t0)/dur/1000);fn(k);if(k<1)requestAnimationFrame(st);else done&&done()})()}
+function bedSleep(i){const it=S.house[i];if(!it||ZZ.on)return;const h=S.mins/60,night=h>=20||h<5;
+ if(!night&&S.needs.energy>85){toast("You're not sleepy. Beds work best after 8 PM.");return}
+ const B=bedFrame(it),others=partnersAwake().length>0;ZZ.on=true;ZZ.B=B;ZZ.i=i;ZZ.yy=null;
+ const ox=B.side?B.side*Math.cos(B.th):0,oz=B.side?-B.side*Math.sin(B.th):0;B.lie.x+=ox;B.lie.z+=oz;B.stand.x+=ox;B.stand.z+=oz;
+ cine={pts:[[B.stand.x,B.stand.z]],sp:1.6,cb:()=>{cine={pts:[],wait:1e9,cb:null,face:B.th+Math.PI};hopIn(B,()=>zzSleep(night,others))}}}
+function hopIn(B,cb){const sx=me.x,sz=me.z,sy=me.y||0,r0=me.rot,r1=B.th+Math.PI*2*(Math.abs(B.th+Math.PI-r0)<Math.PI?1:1);sfx('pop');ZZ.anim=true;
+ zzAnim(.75,k=>{const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;me.x=sx+(B.lie.x-sx)*e;me.z=sz+(B.lie.z-sz)*e;ZZ.yy=B.y0+(B.top)*e+Math.sin(k*Math.PI)*.55;me.rot=B.th+Math.PI*(1-e);if(cine)cine.face=me.rot;me.crit.g.rotation.x=-Math.PI/2*Math.min(1,Math.max(0,(k-.35)/.5))},()=>{ZZ.anim=false;cb&&cb()})}
+function hopOut(B,cb){const sx=me.x,sz=me.z;sfx('pop');ZZ.anim=true;
+ zzAnim(.7,k=>{const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;me.x=sx+(B.stand.x-sx)*e;me.z=sz+(B.stand.z-sz)*e;ZZ.yy=B.y0+B.top*(1-e)+Math.sin(k*Math.PI)*.5;me.rot=B.th;if(cine)cine.face=me.rot;me.crit.g.rotation.x=-Math.PI/2*(1-Math.min(1,k/.6))},()=>{ZZ.anim=false;ZZ.yy=null;me.crit.g.rotation.x=0;cb&&cb()})}
+function zzSleep(night,others){const f=$('fade'),T=$('fadeT');f.style.transition='opacity 1.8s';T.textContent='';f.classList.remove('hide');requestAnimationFrame(()=>f.classList.add('on'));
+ const from=S.mins,toN=night?(S.mins>=1200?1440+420:420):S.mins+120;const span=(others&&!night)?0:toN-from;
+ setTimeout(()=>{f.style.transition='';if(night&&others){T.textContent='Zzz…';zzWaitPartner();return}
+  const t0=performance.now(),D=15000;(function tick(){if(!ZZ.on)return;const k=Math.min(1,(performance.now()-t0)/D);T.innerHTML=`<div class="zzz">Zzz…</div><div class="zzClock">${zzClock(from+span*k)}</div>`;if(k<1){setTimeout(tick,250);return}
+   if(night){if(from>=1200)newDay();S.mins=420;S.needs.energy=100;S.needs.hunger=Math.max(0,S.needs.hunger-15)}else{if(!others)S.mins=Math.min(S.mins+120,1439);S.needs.energy=Math.min(100,S.needs.energy+35)}
+   if(!others||night)netClock();save();hud();zzWake(night?'Good morning!':'What a nice nap!')})()},1900)}
+// night with someone still up: lie there until everyone's in bed (existing shared-sleep logic), then wake together
+function zzWaitPartner(){SLP.on=true;SLP.t=0;SLP.since=performance.now();$('wakeB').classList.remove('hide');save()}
+sleepWake=(o=>function(woke){if(!ZZ.on)return o.apply(this,arguments);if(!SLP.on)return;SLP.on=false;$('wakeB').classList.add('hide');
+ if(!woke){S.needs.energy=100;S.needs.hunger=Math.max(0,S.needs.hunger-15);save();hud()}zzWake(woke?'You got out of bed.':'Good morning!')})(sleepWake);
+function zzWake(msg){const f=$('fade');f.style.transition='opacity 1.2s';$('fadeT').textContent='';f.classList.remove('on');
+ setTimeout(()=>{f.style.transition='';hopOut(ZZ.B,()=>{ZZ.on=false;cine=null;toast(msg)})},1300)}
+phAct=(o=>function(){const a=o.apply(this,arguments);if(a&&a.l==='Sleep'){const i=phNear();if(i>=0)return Object.assign({},a,{f:()=>bedSleep(i)})}return a})(phAct);
+netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(ZZ.on&&ZZ.yy!=null){const g=me.crit.g;g.position.y=ZZ.yy;g.position.x=me.x;g.position.z=me.z;g.rotation.y=me.rot}})(netUpdate);
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
