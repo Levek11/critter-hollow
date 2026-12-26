@@ -3186,7 +3186,7 @@ let modalKind=null;
 function openModal(kind,html,clear){modalKind=kind;document.body.classList.toggle('creating',kind==='creator');$('sheet').className='sheet'+(kind==='map'?' mapsheet':'');$('sheet').innerHTML=html;$('modal').classList.toggle('clear',!!clear);$('modal').classList.remove('hide')}
 function closeModal(){if(modalKind==='cafe'){closeCafeT();return}NB.forEach(n=>n.talk=false);MT.talk=false;if(modalKind==='bag')bagClose();modalKind=null;document.body.classList.remove('creating');if($('crNav'))$('crNav').style.display='none';$('modal').classList.add('hide');$('sheet').innerHTML=''}
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal')&&modalKind&&modalKind!=='creator')closeModal()});
-const busy=()=>!!BG||!!cine||!!meal||!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
+const busy=()=>!!BG||(!!cine&&!window.__SITHOLD)||!!meal||!!modalKind||!$('dlg').classList.contains('hide')||$('fade').classList.contains('on');
 function fade(text,mid){$('fadeT').textContent=text;$('fade').classList.remove('hide');requestAnimationFrame(()=>$('fade').classList.add('on'));setTimeout(()=>{mid&&mid();hud()},900);setTimeout(()=>{$('fade').classList.remove('on')},1700)}
 function hud(){$('bells').textContent=S.bells.toLocaleString();const nh=$('nh'),ne=$('ne');nh.style.width=S.needs.hunger+'%';ne.style.width=S.needs.energy+'%';nh.classList.toggle('low',S.needs.hunger<25);ne.classList.toggle('low',S.needs.energy<25);const h=Math.floor(S.mins/60),m=Math.floor(S.mins%60/10)*10;$('clock').textContent=`${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'a.m.':'p.m.'}`;const nt=h>=19||h<6;$('wk').textContent=nt?'☾':'☀';$('wk').classList.toggle('night',nt)}
 
@@ -7212,8 +7212,8 @@ function sitDown(i){if(SIT.on)return;const sp=sitSpots(i).filter(sitFree).sort((
  const sx=me.x,sz=me.z,r0=me.rot,y1=lvY+sp.y-.14;let dr=sp.f-r0;dr=Math.atan2(Math.sin(dr),Math.cos(dr));SIT.anim=true;
  const t0=performance.now();(function st(){const k=Math.min(1,(performance.now()-t0)/550),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
   me.x=sx+(sp.x-sx)*e;me.z=sz+(sp.z-sz)*e;me.rot=r0+dr*e;cine.face=me.rot;SIT.yy=lvY+(y1-lvY)*e+Math.sin(k*Math.PI)*.35;SIT.pose=k>.55?'sit':null;
-  if(k<1)requestAnimationFrame(st);else{SIT.anim=false;SIT.yy=y1;SIT.pose='sit'}})()}
-function sitUp(){if(!SIT.on||SIT.anim)return;const sp=SIT.sp,fx=Math.sin(sp.f),fz=Math.cos(sp.f);let tx=sp.x+fx*.75,tz=sp.z+fz*.75;
+  if(k<1)requestAnimationFrame(st);else{SIT.anim=false;SIT.yy=y1;SIT.pose='sit';window.__SITHOLD=true}})()}
+function sitUp(){if(!SIT.on||SIT.anim)return;window.__SITHOLD=false;const sp=SIT.sp,fx=Math.sin(sp.f),fz=Math.cos(sp.f);let tx=sp.x+fx*.75,tz=sp.z+fz*.75;
  if(typeof phBlocked==='function'&&phBlocked(tx,tz)){tx=SIT.from.x;tz=SIT.from.z}
  const sx=me.x,sz=me.z,y0=SIT.yy,yb=SIT.base;SIT.anim=true;sfx('pop');const t0=performance.now();
  (function st(){const k=Math.min(1,(performance.now()-t0)/500),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;me.x=sx+(tx-sx)*e;me.z=sz+(tz-sz)*e;SIT.yy=y0+(yb-y0)*e+Math.sin(k*Math.PI)*.3;SIT.pose=k<.4?'sit':null;
@@ -7224,7 +7224,7 @@ getAct=(o=>function(){if(SIT.on)return SIT.anim?null:{l:'Stand up',f:sitUp};retu
 netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(!SIT.on)return;const c=me.crit;if(!c)return;
  if(!c.set.__sit){const os=c.set;c.set=function(p){return os.call(this,SIT.on&&SIT.pose?SIT.pose:p)};c.set.__sit=1}
  if(SIT.pose)c.set(SIT.pose);if(SIT.yy!=null){c.g.position.set(me.x,SIT.yy,me.z);c.g.rotation.y=me.rot}
- if(loc!=='home'){SIT.on=false;SIT.yy=null;SIT.pose=null}})(netUpdate);
+ if(loc!=='home'){SIT.on=false;SIT.yy=null;SIT.pose=null;window.__SITHOLD=false}})(netUpdate);
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
