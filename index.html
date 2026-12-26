@@ -6816,11 +6816,20 @@ function niBubble(){if(NI.bub)return NI.bub;const c=document.createElement('canv
  x.fillStyle='#e4483a';x.font='bold 70px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('!',64,58);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.renderOrder=999;sp.scale.set(.55,.55,1);sp.visible=false;scene.add(sp);return NI.bub=sp}
 const _niv=new THREE.Vector3();
-function niWant(nb){if(!S.met||!S.met[nb.n])return null;if(!S.want||S.want.d!==S.day)S.want={d:S.day,m:{}};const m=S.want.m,n=nb.n;
+function niWant(nb){if(!S.met||!S.met[nb.n])return null;if(S.mgift&&S.mgift[nb.n])return 'mile';if(!S.want||S.want.d!==S.day)S.want={d:S.day,m:{}};const m=S.want.m,n=nb.n;
  if(!(n in m)){let w=null;if(!S.favor[n]&&frLv(n)>=2&&S.favDay[n]!==S.day&&Math.random()<.4)w='favor';
   else if(frLv(n)>=1&&S.gift[n]!==S.day&&Math.random()<.25+.05*(lvl('charm')-1))w='gift';
   if(w==='favor')S.favDay[n]=S.day;if(w!=='gift')S.gift[n]=S.day;m[n]=w;save()}
  return m[n]}
+// friendship milestones: each new level earns a furniture gift, rarer the closer you are
+const MILEN=['','Acquaintance','Friend','Good friend','Best friend'];
+function mileGift(lv){const own=new Set([...(S.house||[]).map(i=>i.k),...(S.inv||[]).map(i=>i.k),...(S.stash||[]),...Object.keys(S.owned||{})]);
+ const byP=t=>FURN.filter(f=>stockTier(f)===t).sort((a,b)=>a.p-b.p);let pool;
+ if(lv<=1){const a=byP(0);pool=a.slice(0,Math.ceil(a.length/2))}else if(lv===2){const a=byP(0);pool=a.slice(Math.floor(a.length/2))}else if(lv===3)pool=byP(1);else pool=byP(2);
+ const fresh=pool.filter(f=>!own.has(f.k));const P=fresh.length?fresh:pool;return P[Math.floor(Math.random()*P.length)]}
+function mileLines(nb,lv,f){const nm=S.me.name;return[
+ [``,`We're officially acquainted now, ${nm}! I'd like you to have a little something.`,`We're real friends now, ${nm}! That calls for a present.`,`You've become such a good friend, ${nm}. I've been saving something special for you.`,`${nm}… you're my best friend in the whole town. I want you to have my most treasured piece.`][lv],
+ `Here, it's a *${f.n}*! I hope it looks lovely in your home.`]}
 const NIB=new Map();
 function niBub(nb){let b=NIB.get(nb.n);if(!b){const o=niBubble();b=new THREE.Sprite(o.material);b.renderOrder=999;b.visible=false;scene.add(b);NIB.set(nb.n,b)}return b}
 function niBubTick(){const now=performance.now()/160;for(const nb of NB){const w=niWant(nb),show=!!w&&nb.c.g.visible&&!nb.talk&&NI.nb!==nb&&!asleep();const b=show||NIB.has(nb.n)?niBub(nb):null;if(!b)continue;b.visible=show;
@@ -6847,7 +6856,7 @@ function niStart(nb){NI.nb=nb;NI.ph='alert';NI.t=0;nb.fish=null;nb.path=null;nb.
  cine={pts:[],wait:1e9,cb:null,face:Math.atan2(nb.x-me.x,nb.z-me.z)}}
 function niTalk(nb){if(S.met[nb.n]){NI.ph='';cine=null;nb.pose=null;nb.hy=null;if(NI.bub)NI.bub.visible=false;NI.nb=null;NI.cool=3;me.rot=Math.atan2(nb.x-me.x,nb.z-me.z);talk(nb);return}NI.ph='talk';cine=null;nb.pose=null;nb.hy=null;nb.talk=true;if(NI.bub)NI.bub.visible=false;
  me.rot=Math.atan2(nb.x-me.x,nb.z-me.z);
- say(nb.n,niLines(nb),()=>{S.met[nb.n]=1;S.knowLike[nb.n]=1;addFr(nb,3);S.talked[nb.n]=S.day;save();nb.talk=false;nb.wait=1.5;NI.nb=null;NI.ph='';NI.cool=4})}
+ say(nb.n,niLines(nb),()=>{S.met[nb.n]=1;S.knowLike[nb.n]=1;addFr(nb,3);if(S.mgift&&S.mgift[nb.n]){if(!S.want||S.want.d!==S.day)S.want={d:S.day,m:{}};S.want.came=S.want.came||{};S.want.came[nb.n+'m'+S.mgift[nb.n]]=1}S.talked[nb.n]=S.day;save();nb.talk=false;nb.wait=1.5;NI.nb=null;NI.ph='';NI.cool=4})}
 function niEnd(){const nb=NI.nb;if(nb){nb.pose=null;nb.hy=null}if(NI.bub)NI.bub.visible=false;if(NI.ph!=='talk')cine=null;NI.nb=null;NI.ph='';NI.cool=2}
 function niHallGuard(){if(!INTROHALL)return;
  if(INTROHALL==='after'&&loc!=='hall'){INTROHALL=false;MT.home=true;MT.wb=false;MT.x=HALLDOOR.x;MT.z=HALLDOOR.z+.6;MT.tx=MT.x;MT.tz=MT.z;MT.wait=1;const n2=INT.hall&&INT.hall.npc;if(n2)n2.g.position.set(0,0,-INT.hall.D/2+.8);return}
@@ -6859,8 +6868,8 @@ function niTick(dt){if(NI.lastLoc!==loc){NI.lastLoc=loc;NI.grace=3}if(doorFx||do
  if(!NI.nb){if(NI.cool>0){NI.cool-=dt;return}if(niBusy())return;
   let best=null,bd=6.5;for(const nb of NB){if(!niCanStart(nb))continue;const d=Math.hypot(nb.x-me.x,nb.z-me.z);if(d<bd&&lineClear(nb.x,nb.z,nb.x+(me.x-nb.x)*.7,nb.z+(me.z-nb.z)*.7,nb)){bd=d;best=nb}}
   if(best){niStart(best);return}
-  bd=5;for(const nb of NB){if(!S.met[nb.n]||!niWant(nb)||(nb.loc||'town')!=='town'||nb.v||nb.dr||nb.talk||!nb.c.g.visible||(S.want.came||{})[nb.n])continue;const d=Math.hypot(nb.x-me.x,nb.z-me.z);if(d<bd&&lineClear(nb.x,nb.z,nb.x+(me.x-nb.x)*.7,nb.z+(me.z-nb.z)*.7,nb)){bd=d;best=nb}}
-  if(best){S.want.came=S.want.came||{};S.want.came[best.n]=1;niStart(best)}return}
+  bd=5;for(const nb of NB){if(!S.met[nb.n]||!niWant(nb)||(nb.loc||'town')!=='town'||nb.v||nb.dr||nb.talk||!nb.c.g.visible||(S.want.came||{})[nb.n+(niWant(nb)==='mile'?'m'+S.mgift[nb.n]:'')])continue;const d=Math.hypot(nb.x-me.x,nb.z-me.z);if(d<bd&&lineClear(nb.x,nb.z,nb.x+(me.x-nb.x)*.7,nb.z+(me.z-nb.z)*.7,nb)){bd=d;best=nb}}
+  if(best){S.want.came=S.want.came||{};S.want.came[best.n+(niWant(best)==='mile'?'m'+S.mgift[best.n]:'')]=1;niStart(best)}return}
  const nb=NI.nb;if(NI.ph==='talk')return;
  if(loc!=='town'||asleep()||!nb.c.g.visible||nb.loc!=='town'){niEnd();return}
  NI.t+=dt;nb.wait=1;nb.x=nb.ix;nb.z=nb.iz;const dx=me.x-nb.x,dz=me.z-nb.z,d=Math.hypot(dx,dz),want=Math.atan2(dx,dz);
@@ -6874,13 +6883,16 @@ function niTick(dt){if(NI.lastLoc!==loc){NI.lastLoc=loc;NI.grace=3}if(doorFx||do
   b.position.set(_niv.x,_niv.y+.75+Math.sin(performance.now()/160)*.04,_niv.z);b.scale.set(.8*pop,.8*pop,1);b.visible=true}}
 netUpdate=(o=>function(dt,T){o.apply(this,arguments);try{niShopGuard();niTick(dt);if(S.met)niBubTick()}catch(e){console.error(e)}})(netUpdate);
 talk=(o=>function(nb){if(S.met&&!S.met[nb.n]&&!NI.nb){NI.nb=nb;niTalk(nb);return}
- const w=S.met?niWant(nb):null,nm=S.me.name;if(w)S.want.m[nb.n]=null;
+ const w=S.met?niWant(nb):null,nm=S.me.name;if(w&&w!=='mile')S.want.m[nb.n]=null;
  const r=o.apply(this,arguments);
  if(w==='favor'&&!S.favor[nb.n]){const P=WINTER?FAVOR.fish:(FAVOR[nb.likes]||FAVOR.fruit),[k,q]=P[Math.floor(Math.random()*P.length)];S.favor[nb.n]={k,q,day:S.pd};dlgQ.push(`Oh! ${nm}, I was hoping I'd run into you! Could you do me a favor? I'd love ${favName(k,q)}. No rush!`);save()}
+ if(w==='mile'){const lv=S.mgift[nb.n];if(S.inv.length>=MAXSLOTS){dlgQ.push(`I have a special present for you, but your pockets are full! Come find me when you have room.`)}
+  else{const f=mileGift(lv);delete S.mgift[nb.n];for(const t of mileLines(nb,lv,f))dlgQ.push(t);const d=dlgDone;dlgDone=()=>{addItem(f.k);save();sfx('yay');toast(f.n+' is in your bag.');if(d)d()};save()}}
  if(w==='gift'){if(S.inv.length>=MAXSLOTS){dlgQ.push(`I have a little something for you, but your pockets look full! Come find me when you have room.`);S.want.m[nb.n]='gift'}
   else{const pool=FURN.slice().sort((a,b)=>a.p-b.p),top=[4,6,10,16,20][frLv(nb.n)]||4,f=pool[Math.floor(Math.random()*Math.min(top,pool.length))];dlgQ.push(`Oh! ${nm}, there you are! I saw this and thought of you. Here, it's a *${f.n}*!`);
    const d=dlgDone;dlgDone=()=>{addItem(f.k);S.gift[nb.n]=S.day;save();sfx('yay');toast(f.n+' is in your bag.');if(d)d()}}}
  return r})(talk);
+addFr=(o=>function(nb,n){const a=frLv(nb.n);o.apply(this,arguments);const b=frLv(nb.n);if(b>a&&S.met&&S.met[nb.n]){S.mgift=S.mgift||{};S.mgift[nb.n]=Math.max(S.mgift[nb.n]||0,b);save()}})(addFr);
 
 // ---- Every player starts with a Classic bed in the house (placed in a bedroom the first time they're home) ----
 function sbedRoom(){const R=LAB.ROOMS;return R.find(r=>/bed/i.test(r.n)&&!(/kid/i.test(r.n))&&(r.l|0)===0)||R.find(r=>/bed/i.test(r.n))||R.find(r=>/living/i.test(r.n))||R[0]}
