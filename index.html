@@ -6384,7 +6384,7 @@ function decTurn(){const D=DEC;if(!D||D.sel<0)return;const it=S.house[D.sel],nr=
  sfx('no');toast("There's no room to turn it here.")}
 function decPick(){const D=DEC;if(!D||D.sel<0)return;const it=S.house[D.sel];if(!addItem(it.k)){toast('Your bag is full!');sfx('no');return}
  S.house.splice(D.sel,1);D.sel=-1;phRender();decMark();save();sfx('pop');toast(ITEMS[it.k].n+' put in your bag.')}
-function decTray(){const t=$('decTray'),list=S.inv.map((s,i)=>FURNBY[s.k]?`<button class="decIt" data-i="${i}">${esc(ITEMS[s.k].n)}${s.n>1?` <small>×${s.n}</small>`:''}</button>`:'').join('');
+function decTray(){const t=$('decTray');t.dataset.m='add';const list=S.inv.map((s,i)=>FURNBY[s.k]?`<button class="decIt" data-i="${i}">${esc(ITEMS[s.k].n)}${s.n>1?` <small>×${s.n}</small>`:''}</button>`:'').join('');
  if(!t.classList.contains('hide')){t.classList.add('hide');return}
  t.innerHTML=list?`<p>Add from your bag</p><div>${list}</div>`:`<p>No furniture in your bag. Pick some up, or grab pieces from storage (open a wardrobe, dresser or fridge).</p>`;t.classList.remove('hide');
  t.querySelectorAll('.decIt').forEach(b=>b.onclick=()=>decAdd(+b.dataset.i))}
@@ -6395,6 +6395,22 @@ function decAdd(si){const D=DEC,s=S.inv[si];if(!D||!s)return;const k=s.k,r=D.roo
 // the Edit room button: shows when you're standing in a room of your house
 (function(){const b=document.createElement('button');b.id='decBtn';b.className='pill btn';b.textContent='Edit room';b.onclick=()=>decOpen();document.body.appendChild(b);
  let last=0;(function f(t){requestAnimationFrame(f);if(t-last<250)return;last=t;let on=false;try{on=!window.__CH_TITLE&&phHere()&&!!LAB.cur&&!DEC&&!busy()}catch(e){}b.classList.toggle('on',on)})(0)})();
+
+// take down this room's wallpaper / pull up its flooring (they go back to your bag, or storage if the bag is full)
+function decDecorBtn(){const b=$('decDeco');if(!b||!DEC)return;const d=phDecOf(DEC.L.id,DEC.L.ROOMS.indexOf(DEC.room));b.style.display=d&&(d.f!=null||d.w!=null)?'':'none'}
+function decDecoTray(){const t=$('decTray');if(!DEC)return;if(!t.classList.contains('hide')&&t.dataset.m==='deco'){t.classList.add('hide');return}
+ const d=phDecOf(DEC.L.id,DEC.L.ROOMS.indexOf(DEC.room))||{},row=[];
+ if(d.f!=null&&DECOR['fl'+d.f])row.push(`<button class="decIt" data-x="f">Remove ${esc(DECOR['fl'+d.f].n)}</button>`);
+ if(d.w!=null&&DECOR['wp'+d.w])row.push(`<button class="decIt" data-x="w">Remove ${esc(DECOR['wp'+d.w].n)}</button>`);
+ t.dataset.m='deco';t.innerHTML=row.length?row.join(''):'<p class="decEmpty">This room has the original floor and walls.</p>';t.classList.remove('hide');
+ t.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>decUndeco(b.dataset.x))}
+function decUndeco(x){if(!DEC)return;const L=DEC.L,idx=L.ROOMS.indexOf(DEC.room),all=S.rdec&&S.rdec[L.id],d=all&&all[idx];if(!d)return;const v=x==='f'?d.f:d.w;if(v==null)return;
+ const k=(x==='f'?'fl':'wp')+v,toBag=addItem(k);if(!toBag)(S.stash=S.stash||[]).push(k);
+ if(x==='f')delete d.f;else delete d.w;if(d.f==null&&d.w==null)delete all[idx];
+ save();if(Net.on)setTimeout(netPush,0);$('decTray').classList.add('hide');
+ const g=GRIDLN;phRebuildKeep();DEC.L=LAB;DEC.room=LAB.ROOMS[idx]||LAB.cur;if(g&&LAB)LAB.g.add(g);if(typeof decMark==='function')decMark();decDecorBtn();
+ sfx('pop');toast(`${DECOR[k].n} is ${toBag?'back in your bag':'in your storage'}.`)}
+decOpen=(o=>function(){const r=o.apply(this,arguments);if(DEC&&!$('decDeco')){const b=document.createElement('button');b.className='b alt';b.id='decDeco';b.textContent='Floor & walls';$('decAdd').after(b);b.onclick=()=>decDecoTray();decDecorBtn()}return r})(decOpen);
 
 /* ================= Furniture grid: whole-square footprints, snapping, grid lines while editing ================= */
 // footprint (squares) and model scale per kind; models sit a little inside their squares so neighbours show a small gap
