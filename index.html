@@ -6845,7 +6845,7 @@ function niHallGuard(){if(!INTROHALL)return;
   else if(nb.v&&nb.v.k==='hall'&&!nb.dr){nb.v=null;nb.path=null;nb.tx=nb.x;nb.tz=nb.z}
   else if(nb.dr&&nb.dr.k==='hall'){nb.dr=null;nb.v=null;nb.path=null;nb.tx=nb.x;nb.tz=nb.z;nb.wait=.3}}}
 function niShopGuard(){niHallGuard();if(!introShopBusy())return;for(const nb of NB){if(nb.loc==='shop'){nb.talk=false;nb.pose=null;nb.hy=null;leaveBuilding(nb)}else if(nb.v&&nb.v.k==='shop'&&!nb.dr){nb.v=null;nb.path=null;nb.tx=nb.x;nb.tz=nb.z}else if(nb.dr&&nb.dr.phase==='in'&&nb.dr.k==='shop'){nb.dr=null;rigSet(doorRigOf('shop'),false);nb.wait=.3;nb.v=null;nb.path=null;nb.tx=nb.x;nb.tz=nb.z}}}
-function niTick(dt){if(NI.lastLoc!==loc){NI.lastLoc=loc;NI.grace=3}if(doorFx||doorCam||$('fade').classList.contains('on'))NI.grace=Math.max(NI.grace||0,2);if(NI.grace>0)NI.grace-=dt;if(!S.met){if(S.me&&S.me.c&&NB.length)niInit();return}
+function niTick(dt){if(NI.lastLoc!==loc){NI.lastLoc=loc;NI.grace=3}if(doorFx||doorCam||F.on||(typeof SHOW!=='undefined'&&SHOW)||$('fade').classList.contains('on'))NI.grace=Math.max(NI.grace||0,F.on?3:2);if(NI.nb&&NI.ph!=='talk'&&F.on){niEnd();return}if(NI.grace>0)NI.grace-=dt;if(!S.met){if(S.me&&S.me.c&&NB.length)niInit();return}
  if(!NI.nb){if(NI.cool>0){NI.cool-=dt;return}if(niBusy())return;
   let best=null,bd=6.5;for(const nb of NB){if(!niCanStart(nb))continue;const d=Math.hypot(nb.x-me.x,nb.z-me.z);if(d<bd&&lineClear(nb.x,nb.z,nb.x+(me.x-nb.x)*.7,nb.z+(me.z-nb.z)*.7,nb)){bd=d;best=nb}}
   if(best){niStart(best);return}
