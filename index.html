@@ -2758,8 +2758,8 @@ function makeTree(x,z,kind,fk,nf=3){const rot=srnd()*6,g=new THREE.Group();g.pos
  const fruits=[];let face=null;
  if(kind==='pine'){for(const[r,h,y]of[[1.6,1.8,1.7],[1.25,1.6,2.6],[.85,1.3,3.4]]){g.add(mesh(new THREE.ConeGeometry(r,h,8),PH(y>3?'#3d915b':'#2e7c4e'),0,y,0));if(WINTER)g.add(mesh(new THREE.ConeGeometry(r*.66,h*.52,8),SNOWM,0,y+h*.25,0))}}
  else{const set=kind==='fruit'?0:1,cl=[[0,2.35,0,1.1],[.85,2.25,.3,.8],[-.85,2.3,-.1,.82],[.3,2.3,-.85,.78],[-.3,2.2,.85,.8],[.5,3.0,.2,.8],[-.5,2.95,-.3,.78],[0,3.45,0,.62],[.95,2.75,-.5,.58],[-.9,2.8,.5,.58],[.55,2.55,.85,.62],[-.6,2.6,-.85,.6]];
-  if(WINTER)bareBranches(g,bark,rot);
-  cl.forEach(([a,b,c2,r],i)=>{if(WINTER)return;const key=set*3+i%3;if(!treeLeafMats[key]){const mm=new THREE.MeshPhongMaterial({color:'#4aa04c',flatShading:true,shininess:0});mm.userData={li:i%3,set};treeLeafMats[key]=mm}const m=mesh(leafG,treeLeafMats[key],a,b,c2);m.scale.setScalar(r);m.rotation.set(i,i*2,i*.5);g.add(m)});
+  const BW=WINTER&&kind!=='fruit';if(BW)bareBranches(g,bark,rot);
+  cl.forEach(([a,b,c2,r],i)=>{if(BW)return;const key=set*3+i%3;if(!treeLeafMats[key]){const mm=new THREE.MeshPhongMaterial({color:'#4aa04c',flatShading:true,shininess:0});mm.userData={li:i%3,set};treeLeafMats[key]=mm}const m=mesh(leafG,treeLeafMats[key],a,b,c2);m.scale.setScalar(r);m.rotation.set(i,i*2,i*.5);g.add(m);if(WINTER&&b>2.2){const sn=mesh(leafG,SNOWM,a,b+r*.46,c2);sn.scale.set(r*.88,r*.46,r*.88);sn.rotation.set(0,i*2,0);g.add(sn)}});
   if(kind==='fruit'&&nf>3){const o=new THREE.Vector3(0,2.6,0),ga=Math.PI*(3-Math.sqrt(5));
    for(let i=0;i<nf;i++){const el=-.25+1.05*(i+.5)/nf,az=i*ga+.3,d=new THREE.Vector3(Math.cos(el)*Math.sin(az),Math.sin(el),Math.cos(el)*Math.cos(az));let tb=0;
     for(const[cx,cy,cz,r]of cl){const c=new THREE.Vector3(cx,cy,cz),oc=o.clone().sub(c),bq=oc.dot(d),q=bq*bq-(oc.lengthSq()-(r*.93)**2);if(q>0)tb=Math.max(tb,-bq+Math.sqrt(q))}
@@ -3101,7 +3101,7 @@ function renderHouse(){while(furnG.children.length)furnG.remove(furnG.children[0
 /* ---------------- ground items ---------------- */
 const groundG=new THREE.Group();town.add(groundG);
 function renderGround(){while(groundG.children.length)groundG.remove(groundG.children[0]);for(const it of S.ground){const g=new THREE.Group();const f=fruitMesh(FRUITC[it.k]?it.k:'apple');f.position.y=.2;f.scale.setScalar(1.15);g.add(f);g.position.set(it.x,0,it.z);groundG.add(g)}}
-function refreshTrees(){for(const t of trees)if(t.kind==='fruit'){const ok=!WINTER&&(S.trees[t.i]||0)<=S.day;t.fruits.forEach((f,i)=>f.visible=ok||(!WINTER&&i===6&&S.trees[t.i]!=null&&S.treeLeft&&S.treeLeft[t.i]===S.trees[t.i]))}}
+function refreshTrees(){for(const t of trees)if(t.kind==='fruit'){const ok=(S.trees[t.i]||0)<=S.day;t.fruits.forEach((f,i)=>f.visible=ok||(i===6&&S.trees[t.i]!=null&&S.treeLeft&&S.treeLeft[t.i]===S.trees[t.i]))}}
 
 /* ---------------- player ---------------- */
 /* start in front of the house: once after a glitch (POS_RESET), and whenever the save was somewhere that can't be restored */
@@ -3919,7 +3919,7 @@ function talk(nb){nb.talk=true;const nm=S.me.name,fill=t=>t.replace(/\{n\}/g,nm)
  if(S.talked[nb.n]!==S.day){S.talked[nb.n]=S.day;addFr(nb,lvl('charm')>=3?2:1);xp('charm',1);save()}
  S.seenFr[nb.n]=S.pd;
  const old=S.favor[nb.n];if(old&&S.pd-old.day>3){delete S.favor[nb.n];lines.push(`Oh, about that ${favName(old.k,old.q)} I asked for. Don't worry, I sorted it out!`)}
- else if(!S.favor[nb.n]&&frLv(nb.n)>=2&&S.favDay[nb.n]!==S.day){S.favDay[nb.n]=S.day;if(Math.random()<.4){const P=WINTER?FAVOR.fish:(FAVOR[nb.likes]||FAVOR.fruit),[k,q]=P[Math.floor(Math.random()*P.length)];S.favor[nb.n]={k,q,day:S.pd};lines.push(`Say, ${nm}, could you do me a favor? I'd love ${favName(k,q)}. No rush!`);save()}}
+ else if(!S.favor[nb.n]&&frLv(nb.n)>=2&&S.favDay[nb.n]!==S.day){S.favDay[nb.n]=S.day;if(Math.random()<.4){const P=(FAVOR[nb.likes]||FAVOR.fruit),[k,q]=P[Math.floor(Math.random()*P.length)];S.favor[nb.n]={k,q,day:S.pd};lines.push(`Say, ${nm}, could you do me a favor? I'd love ${favName(k,q)}. No rush!`);save()}}
  sfx('pop');say(nb.n,lines.map(fill),()=>talkMenu(nb))}
 /* picking something up: crouch, lift it overhead for a beat, then it pops into the bag */
 let picking=0;const pickAnims=[];
@@ -3935,14 +3935,14 @@ function pickTick(dt){if(picking>0)picking-=dt;for(let i=pickAnims.length-1;i>=0
 const falls=[];let shaking=0;
 function shake(t){if(cine||shaking>0)return;if(S.needs.energy<5){toast("You're too tired. Get some rest!");return}
  me.rot=Math.atan2(t.x-me.x,t.z-me.z);shaking=.8;holdCine(.8,null,me.rot);t.shake=.9;sfx('rustle');S.needs.energy=Math.max(0,S.needs.energy-2);leafBurst(t);
- if(t.kind==='fruit'&&!WINTER&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;S.treeLeft=S.treeLeft||{};xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=false;const n=7;delete S.treeLeft[t.i];
+ if(t.kind==='fruit'&&(S.trees[t.i]||0)<=S.day){S.trees[t.i]=S.day+1;S.treeLeft=S.treeLeft||{};xp('foraging',2);const a0=Math.atan2(me.x-t.x,me.z-t.z),extra=false;const n=7;delete S.treeLeft[t.i];
   // pick the n tree fruit nearest to the player's side so they visibly fall toward you
   const cam=new THREE.Vector3(me.x,1.5,me.z),order=t.fruits.map((f,i)=>{const w=new THREE.Vector3();f.getWorldPosition(w);return{f,i,w,d:w.distanceTo(cam)}}).sort((a,b)=>a.d-b.d).slice(0,n);
   const items=[];order.forEach((o,k)=>{const a=a0+(k-(n-1)/2)*(Math.PI*1.6/n),r=k%2?1.15:1.45,it={k:t.fk||'apple',x:t.x+Math.sin(a)*r,z:t.z+Math.cos(a)*r};items.push(it);
    const m=fruitMesh(it.k);m.scale.setScalar(1.3);m.position.copy(o.w);m.visible=false;town.add(m);falls.push({m,src:o.f,from:o.w.clone(),to:new THREE.Vector3(it.x,.2,it.z),t:-.3-k*.09,it,spin:(Math.random()-.5)*8})});
   if(extra)t.fruits.forEach(f=>{if(!order.some(o=>o.f===f))f.visible=false});
   t.pending=items;save()}
- else if(t.kind==='fruit'&&!WINTER&&S.treeLeft&&S.treeLeft[t.i]===S.trees[t.i]){const f=t.fruits.find(f=>f.visible);delete S.treeLeft[t.i];
+ else if(t.kind==='fruit'&&S.treeLeft&&S.treeLeft[t.i]===S.trees[t.i]){const f=t.fruits.find(f=>f.visible);delete S.treeLeft[t.i];
   if(f){const w=new THREE.Vector3();f.getWorldPosition(w);const a0=Math.atan2(me.x-t.x,me.z-t.z),it={k:t.fk||'apple',x:t.x+Math.sin(a0+.5)*1.3,z:t.z+Math.cos(a0+.5)*1.3},m=fruitMesh(it.k);m.scale.setScalar(1.3);m.position.copy(w);m.visible=false;town.add(m);falls.push({m,src:f,from:w.clone(),to:new THREE.Vector3(it.x,.2,it.z),t:-.3,it,spin:(Math.random()-.5)*8})}save()}
 }
 function fallTick(dt){if(shaking>0)shaking-=dt;for(let i=falls.length-1;i>=0;i--){const F=falls[i];F.t+=dt;if(F.t<0)continue;
@@ -7119,7 +7119,7 @@ netUpdate=(o=>function(dt,T){o.apply(this,arguments);try{niShopGuard();niTick(dt
 talk=(o=>function(nb){if(S.met&&!S.met[nb.n]&&!NI.nb){NI.nb=nb;niTalk(nb);return}
  const w=S.met?niWant(nb):null,nm=S.me.name;if(w&&w!=='mile')S.want.m[nb.n]=null;
  const r=o.apply(this,arguments);
- if(w==='favor'&&!S.favor[nb.n]){const P=WINTER?FAVOR.fish:(FAVOR[nb.likes]||FAVOR.fruit),[k,q]=P[Math.floor(Math.random()*P.length)];S.favor[nb.n]={k,q,day:S.pd};dlgQ.push(`Oh! ${nm}, I was hoping I'd run into you! Could you do me a favor? I'd love ${favName(k,q)}. No rush!`);save()}
+ if(w==='favor'&&!S.favor[nb.n]){const P=(FAVOR[nb.likes]||FAVOR.fruit),[k,q]=P[Math.floor(Math.random()*P.length)];S.favor[nb.n]={k,q,day:S.pd};dlgQ.push(`Oh! ${nm}, I was hoping I'd run into you! Could you do me a favor? I'd love ${favName(k,q)}. No rush!`);save()}
  if(w==='mile'){const lv=S.mgift[nb.n];if(S.inv.length>=MAXSLOTS){dlgQ.push(`I have a special present for you, but your pockets are full! Come find me when you have room.`)}
   else{const f=mileGift(lv);delete S.mgift[nb.n];for(const t of mileLines(nb,lv,f))dlgQ.push(t);const d=dlgDone;dlgDone=()=>{addItem(f.k);save();sfx('yay');toast(f.n+' is in your bag.');if(d)d()};save()}}
  if(w==='gift'){if(S.inv.length>=MAXSLOTS){dlgQ.push(`I have a little something for you, but your pockets look full! Come find me when you have room.`);S.want.m[nb.n]='gift'}
