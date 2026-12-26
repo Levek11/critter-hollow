@@ -3515,7 +3515,7 @@ const MAYOR_TIPS=[
  "Spotted something at Hazel's but missed your chance? Ask her about her catalog. She can order anything you've seen in her shop, delivered the very next day.",
  "Hazel's always looking for helpers. Stop by her shop between 8 and 5 for a shift if you need quick bells.",
  "Keep your food and energy up! A good meal at Waddle's Café and a solid night's sleep will keep you going strong.",
- "Saving up at the bank pays off. When you're ready for a bigger home, the upgrade comes right out of your town savings.",
+ "Saving up at the bank pays off! Your savings earn a little interest every morning, and when you're ready for a bigger home, the upgrade comes right out of your town savings.",
  "Short on room? Every wardrobe, dresser and fridge in your home opens to the same storage, so you can tuck things away and grab them from anywhere.",
  "Hazel puts out new furniture every single day, so it's worth peeking in each morning."];
 const MAYOR_FACTS=[
@@ -7062,6 +7062,16 @@ function zzWake(msg){const f=$('fade');f.style.transition='opacity 1.2s';$('fade
  setTimeout(()=>{f.style.transition='';hopOut(ZZ.B,()=>{ZZ.on=false;cine=null;toast(msg)})},1300)}
 phAct=(o=>function(){const a=o.apply(this,arguments);if(a&&a.l==='Sleep'){const i=phNear();if(i>=0)return Object.assign({},a,{f:()=>bedSleep(i)})}return a})(phAct);
 netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(ZZ.on&&ZZ.yy!=null){const g=me.crit.g;g.position.y=ZZ.yy;g.position.x=me.x;g.position.z=me.z;g.rotation.y=me.rot}})(netUpdate);
+
+// ---- savings interest: every new day the town savings grow by 1% (up to 5,000 bells a day) ----
+const BANK_RATE=.01,BANK_CAP=5000;
+function bankInterest(){if(!S.me||!S.me.c||!S.day)return;
+ const pay=(days)=>{let v=bankVal(),tot=0;for(let i=0;i<Math.min(days,7);i++){const g=Math.min(BANK_CAP,Math.floor(v*BANK_RATE));v+=g;tot+=g}return tot};
+ if(!Net.on){const last=S.bankI|0;if(!last){S.bankI=S.day;save();return}if(S.day<=last)return;const n=pay(S.day-last);S.bankI=S.day;if(n>0){S.bank=(S.bank|0)+n;toast(`The bank paid ${n.toLocaleString()} bells of interest on your savings!`)}save();return}
+ if(!Net.base||Net.bank==null)return;let prev=0;
+ Net.base.child('bankI').transaction(v=>{v=v|0;prev=v;if(v>=S.day)return;return S.day}).then(r=>{if(!r.committed||!prev)return;const n=pay(S.day-prev);if(n>0)bankAdd(n).then(ok=>{if(ok)toast(`The bank paid ${n.toLocaleString()} bells of interest on your savings!`)})}).catch(()=>{})}
+setInterval(()=>{try{bankInterest()}catch(e){}},5000);
+openBank=(o=>function(){const r=o.apply(this,arguments);try{const n=document.querySelector('#modal .note');if(n&&!document.getElementById('bkInt')){const p=document.createElement('p');p.id='bkInt';p.className='note';p.innerHTML=`<b>Interest:</b> savings grow by 1% every morning (up to ${BANK_CAP.toLocaleString()} bells a day).`;n.after(p)}}catch(e){}return r})(openBank);
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
