@@ -387,6 +387,12 @@ body.creating #hud,body.creating #needs,body.creating #joy,body.creating #joyzon
 .wdPgB{width:34px;height:26px;border-radius:13px;border:2px solid #3f5f86;background:#6d8db3;color:#e9f2ff;font:800 14px/1 var(--fh,inherit);padding:0}
 .wdPgB.on{background:#fffaf0;color:#2b4a72;border-color:#fffaf0}
 
+#bag.ward .bgSlot.wdSel{outline:4px solid #fff;outline-offset:2px;transform:scale(1.08)}
+.wdAsk{display:flex;align-items:center;gap:8px;background:#fffaf0;border-radius:999px;padding:5px 6px 5px 14px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.wdName{font:800 15px/1.1 var(--fh,inherit);color:#4a3020;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdMv,.wdKp{border:0;border-radius:999px;padding:7px 14px;font:800 14px/1 var(--fh,inherit)}
+.wdMv{background:#4caf50;color:#fff;box-shadow:0 3px 0 #2f7d32}.wdKp{background:#efe2c8;color:#5a4030;box-shadow:0 3px 0 #cbb48c}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -6546,24 +6552,26 @@ function wardOpen(i){const it=S.house[i];if(!it||!FURNBY[it.k]||!(FURNBY[it.k].w
  const want=Math.atan2(it.x-me.x,it.z-me.z);
  holdCine(.25,()=>{pulling=true;sfx('pop');wardAnim(i,true);holdCine(.45,()=>{pulling=false;WARD={i,sel:null,pg:0};wardRender()},want)},want)}
 function wardRender(){if(!WARD)return;const it=S.house[WARD.i];if(!it){wardEnd();return}stMigrate();const st=stSlots(),inv=S.inv,port=innerWidth<=innerHeight,cols=4;
- const slot=(arr,i,side)=>{const s=arr[i];return s&&ITEMS[s.k]?`<button class="bgSlot" data-a="wardmv" data-v="${side}${i}">${icon(s.k)}${s.n>1?`<span class="n">${s.n}</span>`:''}</button>`:`<div class="bgSlot empty"></div>`};
+ const off0=(Math.min(WARD.pg|0,Math.ceil(Math.max(WARD_SLOTS,st.length)/WARD_PG)-1))*WARD_PG;
+ const slot=(arr,i,side)=>{const s=arr[i];return s&&ITEMS[s.k]?`<button class="bgSlot${WARD.sel===side+(side==='w'?(i+off):i)?' wdSel':''}" data-a="wardpick" data-v="${side}${side==='w'?i+off:i}">${icon(s.k)}${s.n>1?`<span class="n">${s.n}</span>`:''}</button>`:`<div class="bgSlot empty"></div>`};
  const grid=(arr,n,side)=>{const rows=[];for(let r=0;r*cols<n;r++){const c=[];for(let i=r*cols;i<Math.min(n,r*cols+cols);i++)c.push(slot(arr,i,side));rows.push(`<div class="bgRow${r%2?' off':''}">${c.join('')}</div>`)}return rows.join('')};
  const nm='Storage',used=st.length,np=Math.ceil(Math.max(WARD_SLOTS,used)/WARD_PG),pg=Math.min(WARD.pg|0,np-1),off=pg*WARD_PG;WARD.pg=pg;
  const pgSl=st.slice(off,off+WARD_PG),tabs=`<div class="wdPg">${Array.from({length:np},(_,j)=>`<button class="wdPgB${j===pg?' on':''}" data-a="wardpg" data-v="${j}">${j+1}</button>`).join('')}</div>`;
+ let selBar='<p class="wdTip">Tap an item to see what it is.</p>';if(WARD.sel){const sd=WARD.sel[0],si=+WARD.sel.slice(1),sl=sd==='w'?st[si]:inv[si];if(sl&&ITEMS[sl.k])selBar=`<div class="wdAsk"><span class="wdName">${esc(ITEMS[sl.k].n)}${sl.n>1?` ×${sl.n}`:''}</span><button class="wdMv" data-a="wardgo">${sd==='w'?'Move to bag':'Move to storage'}</button><button class="wdKp" data-a="wardkeep">Keep</button></div>`;else WARD.sel=null}
  $('bagPanel').classList.add('wardP');
  $('bagPanel').innerHTML=`<div class="wdCol wdW"><div class="wdHead">${esc(nm)}<small>${used}/${WARD_SLOTS}</small></div><div class="wdGrid">${grid(pgSl,WARD_PG,'w')}</div>${tabs}</div>
   <div class="wdCol wdB"><div class="wdHead">Your bag<small>${inv.length}/${MAXSLOTS}</small></div><div class="wdGrid">${grid(inv,MAXSLOTS,'b')}</div></div>
-  <div class="wdFoot"><p class="wdTip">Tap an item to move it across.</p><button class="wdDone" data-a="wardclose">Done</button></div>`;
+  <div class="wdFoot">${selBar}<button class="wdDone" data-a="wardclose">Done</button></div>`;
  modalKind='bag';if(!bagOpen){bagOpen=true;const b=$('bag');b.classList.remove('hide','open');b.classList.add('ward');dotsWipe(true,320,()=>{b.classList.add('open')})}}
 function wardMove(v){if(!WARD)return;const it=S.house[WARD.i];if(!it)return;const st=stSlots(),side=v[0],i=+v.slice(1);
  if(side==='b'){const s=S.inv[i];if(!s)return;const it2=ITEMS[s.k];if(it2&&it2.kind==='tool'){toast('Keep your rod in your bag.');sfx('no');return}
   let n=s.n;for(const t of st){if(!n)break;if(t.k===s.k&&t.n<10){const m=Math.min(n,10-t.n);t.n+=m;n-=m}}
   while(n>0&&st.length<WARD_SLOTS){const m=Math.min(n,10);st.push({k:s.k,n:m});n-=m}
   if(n===s.n){toast('It\'s full!');sfx('no');return}const ki=st.map(t=>t.k).lastIndexOf(s.k);if(ki>=0)WARD.pg=Math.floor(ki/WARD_PG);s.n=n;if(!s.n)S.inv.splice(i,1)}
- else{const s=st[(WARD.pg|0)*WARD_PG+i];if(!s)return;let moved=0;while(s.n>0&&addItem(s.k)){s.n--;moved++}if(!moved){toast('Your bag is full!');sfx('no');return}if(!s.n)st.splice((WARD.pg|0)*WARD_PG+i,1)}
+ else{const s=st[i];if(!s)return;let moved=0;while(s.n>0&&addItem(s.k)){s.n--;moved++}if(!moved){toast('Your bag is full!');sfx('no');return}if(!s.n)st.splice(i,1)}
  stSet(st);sfx('pop');save();if(Net.on)setTimeout(netPush,0);wardRender()}
 function wardEnd(){const w=WARD;WARD=null;const b=$('bag');b.classList.remove('ward');$('bagPanel').classList.remove('wardP');if(w)wardAnim(w.i,false)}
-H.wardmv=wardMove;H.wardpg=v=>{if(!WARD)return;WARD.pg=+v;sfx('pop');wardRender()};H.wardclose=()=>closeModal();
+H.wardmv=wardMove;H.wardpick=v=>{if(!WARD)return;WARD.sel=WARD.sel===v?null:v;sfx('pop');wardRender()};H.wardgo=()=>{if(!WARD||!WARD.sel)return;const v=WARD.sel;WARD.sel=null;wardMove(v)};H.wardkeep=()=>{if(!WARD)return;WARD.sel=null;sfx('pop');wardRender()};H.wardpg=v=>{if(!WARD)return;WARD.pg=+v;WARD.sel=null;sfx('pop');wardRender()};H.wardclose=()=>closeModal();
 bagClose=(o=>function(){const w=WARD;o.apply(this,arguments);if(w)setTimeout(wardEnd,550)})(bagClose);
 openBag=(o=>function(){if(WARD){wardRender();return}return o.apply(this,arguments)})(openBag);
 // keep wardrobe contents safe: can't pick one up while it holds things
