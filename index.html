@@ -1730,6 +1730,46 @@ function makeIsland(sid){const c=Object.assign({id:sid},CTRCFG[sid]||CTRCFG.clas
  return G}
 const ISLFURN=SERIES.map(s=>({k:'isl_'+s.id,n:CTRCFG[s.id].n+' Kitchen Island',p:Math.round(s.p*1.6/50)*50,w:2,d:2,tw:2,td:2,isl:s.id}));
 
+/* ---- kitchen stove sets (10 series): base cabinets + range + backsplash + hood (+ wall cabinets), 3x1 ---- */
+const STVCFG={classic:{rg:'steel',hood:'wood',up:1,l:'trail',r:'soap'},country:{rg:'cream',hood:'cream',hb:'#c0702e',l:'flowersY',r:'board'},modern:{rg:'black',hood:'steel',up:1,l:'plant',r:'utensil'},vintage:{rg:'cream',hood:'body',up:1,scal:1,l:'flowers',r:'books'},coastal:{rg:'steel',hood:'white',hb:'#4f86c0',l:'star',r:'lantern'},
+ cabin:{rg:'steel',hood:'wood',up:1,stone:1,l:'pinecone',r:'lantern'},garden:{rg:'cream',hood:'floral',l:'flowers',r:'books'},midcentury:{rg:'steel',hood:'body',l:'sun',r:'trail'},patchwork:{rg:'steel',hood:'patch',l:'jar',r:'utensil'},rattan:{rg:'cream',hood:'woven',l:'plant',r:'lantern'}};
+let _tileT=null,_stoneT=null;
+function subwayTex(){if(_tileT)return _tileT;_tileT=canvasTex(128,128,(g,W,H)=>{g.fillStyle='#f6f2ea';g.fillRect(0,0,W,H);g.strokeStyle='#ddd5c6';g.lineWidth=2;for(let r=0;r<8;r++){const y=r*16;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();for(let c=0;c<4;c++){const x=c*32+(r%2?16:0);g.beginPath();g.moveTo(x,y);g.lineTo(x,y+16);g.stroke()}}});_tileT.wrapS=_tileT.wrapT=THREE.RepeatWrapping;_tileT.repeat.set(3,1.2);return _tileT}
+function stoneTex(){if(_stoneT)return _stoneT;_stoneT=canvasTex(128,128,(g,W,H)=>{g.fillStyle='#8a8580';g.fillRect(0,0,W,H);for(let i=0;i<22;i++){g.fillStyle=['#a8a29c','#9a948e','#b5afa8'][i%3];g.beginPath();g.ellipse((i*37)%W,(i*53)%H,14+(i%3)*3,10+(i%2)*3,0,0,Math.PI*2);g.fill()}});_stoneT.wrapS=_stoneT.wrapT=THREE.RepeatWrapping;_stoneT.repeat.set(2,1);return _stoneT}
+function stvDeco(k){if(k==='utensil'){const o=new THREE.Group();o.add(mesh(cyl(.05,.045,.12,10),M('#f2ece2'),0,.06,0));for(const[x,r,c]of[[-.02,.2,'#b8742e'],[.015,-.15,'#c98a44'],[0,0,'#8a5a32']]){const u=mesh(cyl(.008,.008,.2,6),M(c),x,.16,0);u.rotation.z=r;o.add(u);const h=mesh(sph(.025,6,5),M(c),x-Math.sin(r)*.1,.26,0);h.scale.set(1,1.4,.5);o.add(h)}return o}
+ if(k==='jar'){const o=new THREE.Group();o.add(mesh(cyl(.06,.06,.14,12),new THREE.MeshPhongMaterial({color:'#dfeee8',transparent:true,opacity:.7}),0,.07,0));o.add(mesh(cyl(.062,.062,.03,12),M('#c8a040'),0,.155,0));o.add(mesh(sph(.035,8,6),M('#f2c230'),0,.07,0));return o}
+ return islDeco(k)}
+function makeStoveSet(sid){const c=Object.assign({id:sid},CTRCFG[sid]||CTRCFG.classic),s=STVCFG[sid]||STVCFG.classic,G=new THREE.Group(),W=2.84,D=.62,H=.84,tt=.05,tm=t=>new THREE.MeshLambertMaterial({map:t});
+ const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);G.add(o);return o};
+ const bodyM=c.woven?tm(panelTex('woven',c.body)):c.plank?tm(panelTex('wood',c.body)):M(c.body),lt=M(lighten(c.body,.07)),dk=M(shade(c.body,.7)),hM=M(c.hc||'#555');
+ const by=c.base==='angle'?.16:.07,bh=H-tt-by,z=D/2+.012,RW=.92,cw=(W-RW)/2-.02;
+ // side base cabinets + their counters
+ for(const sx of[-1,1]){const x=sx*(RW/2+.02+cw/2);add(box(cw,bh,D),bodyM,x,by+bh/2,0);add(box(cw+.02,tt,D+.05),M(c.top),x+sx*.01,H-tt/2,.01);
+  if(c.base==='angle'){for(const ex of[-1,1])for(const ez of[-1,1])add(cyl(.025,.018,.2,8),dk,x+ex*(cw/2-.1),.1,ez*(D/2-.1),ez*.18,0,-ex*.18)}else add(box(cw-.05,by,D-.06),c.base==='dark'?M('#2e2a28'):dk,x,by/2,-.02);
+  const fh=bh-.06,fy=by+bh/2;let pm=lt;if(c.door==='floral')pm=tm(floralTex(lighten(c.body,.03)));else if(c.door==='woven')pm=tm(panelTex('woven',lighten(c.body,.07)));else if(c.door==='plank'||c.plank)pm=tm(panelTex('wood',lighten(c.body,.05)));
+  if(c.door==='patch'){for(const[j,yy]of[[0,fy+fh/4],[1,fy-fh/4]])for(const[k2,xx]of[[0,x-cw/4],[1,x+cw/4]])add(box(cw/2-.03,fh/2-.02,.022),tm(patchTex((j*2+k2+(sx>0?1:0))%4)),xx,yy,z)}
+  else if(c.mid==='2d'||sid==='coastal'||sid==='vintage'){const dh=(fh-.04)/3;for(let j=0;j<3;j++){const yy=fy+fh/2-dh/2-j*(dh+.02);add(box(cw-.06,dh,.022),c.door==='louver'?M(shade(c.body,.95)):lt,x,yy,z);if(c.h==='cup'){const o=add(sph(.032,10,6,0,Math.PI*2,0,Math.PI/2),hM,x,yy+.01,z+.02,Math.PI,0,0);o.scale.set(1.3,.7,.6)}else add(box(.2,.02,.02),hM,x,yy,z+.025)}}
+  else{add(box(cw-.06,fh,.022),pm,x,fy,z);if(c.door==='x'){const w=cw-.14,h=fh-.1,L=Math.hypot(w,h),a=Math.atan2(h,w);for(const r of[a,-a])add(box(L,.035,.02),M(shade(c.body,.86)),x,fy,z+.016,0,0,r)}
+   if(c.door==='raised'||c.door==='arch')add(box(cw-.18,fh-.14,.012),M(lighten(c.body,.12)),x,fy,z+.015);
+   if(c.h==='bar')add(box(.025,.13,.025),hM,x-sx*(cw/2-.1),fy+.1,z+.03);else if(c.h==='knob')add(sph(.022,8,6),hM,x-sx*(cw/2-.1),fy+.1,z+.025);else if(c.h==='long')add(box(.3,.018,.02),hM,x,fy+fh/2-.06,z+.025);else if(c.h==='cup'){const o=add(sph(.032,10,6,0,Math.PI*2,0,Math.PI/2),hM,x-sx*(cw/2-.1),fy+.1,z+.02,Math.PI,0,0);o.scale.set(1.3,.7,.6)}}}
+ // the range
+ const rc=s.rg==='black'?'#2b2a2a':s.rg==='cream'?'#f3ead6':'#c9ccd0',rM=new THREE.MeshPhongMaterial({color:rc,shininess:60,specular:0x444444}),rd=M(shade(rc,.75)),blk=M('#1e1d1d');
+ add(box(RW,H-.02,D+.02),rM,0,(H-.02)/2,.01);add(box(RW-.12,.42,.02),rd,0,.36,z+.01);add(box(RW-.26,.24,.015),M('#2a2826'),0,.37,z+.022);
+ add(box(RW-.2,.025,.03),M(s.rg==='black'?'#c9ccd0':'#9a9ea2'),0,.62,z+.045);for(const sx of[-1,1])add(box(.03,.03,.04),M('#9a9ea2'),sx*(RW/2-.12),.62,z+.025);
+ add(box(RW,.1,.03),rd,0,H-.08,z+.01);for(let i=0;i<5;i++)add(cyl(.03,.03,.03,10),M(s.rg==='black'?'#c9ccd0':'#3a3a3a'),-RW/2+.16+i*(RW-.32)/4,H-.08,z+.03,Math.PI/2,0,0);
+ add(box(RW,.03,D),blk,0,H+.005,0);for(const[bx,bz]of[[-.2,-.13],[.2,-.13],[-.2,.13],[.2,.13]]){add(cyl(.1,.1,.012,14),M('#3a3a3a'),bx,H+.026,bz);add(cyl(.05,.05,.016,10),M('#2a2a2a'),bx,H+.03,bz);for(const r of[0,Math.PI/2])add(box(.24,.015,.02),M('#4a4a4a'),bx,H+.04,bz,0,r,0)}
+ // backsplash wall + hood (+ wall cabinets)
+ const bsH=1.25,bsY=H+bsH/2,bz2=-D/2+.025;add(box(W,bsH,.04),s.stone?new THREE.MeshLambertMaterial({map:stoneTex()}):new THREE.MeshLambertMaterial({map:subwayTex()}),0,bsY,bz2);
+ const hc=s.hood==='wood'?c.body:s.hood==='steel'?'#c9ccd0':s.hood==='white'?'#f6f3ec':s.hood==='cream'?'#f3e6c8':s.hood==='body'?c.body:'#f4e8cc';
+ const hm=s.hood==='patch'?tm(patchTex(1)):s.hood==='woven'?tm(panelTex('woven','#d9a24c')):s.hood==='floral'?tm(floralTex('#f4e8cc')):s.hood==='steel'?new THREE.MeshPhongMaterial({color:hc,shininess:70,specular:0x555555}):M(hc);
+ const hy=H+.95,hg=new THREE.CylinderGeometry(.34,.62,.42,4,1);hg.rotateY(Math.PI/4);const hood=add(hg,hm,0,hy,-D/2+.33);hood.scale.set(1.35,1,.62);
+ add(box(1.12,.08,.6),s.hb?M(s.hb):M(shade(hc,.88)),0,hy-.24,-D/2+.32);if(s.hood==='steel')add(box(.34,.5,.28),hm,0,hy+.42,-D/2+.18);
+ if(s.scal)for(let i=0;i<6;i++)add(cyl(.07,.07,.02,10,1,false,0,Math.PI),M(shade(hc,.88)),-.45+i*.18,hy-.28,-D/2+.62,Math.PI/2,0,0);
+ if(s.up)for(const sx of[-1,1]){const x=sx*(RW/2+.02+cw/2),uy=H+.95;add(box(cw-.04,.62,.34),bodyM,x,uy,-D/2+.2);add(box(cw-.12,.54,.02),lt,x,uy,-D/2+.38);if(c.h)add(c.h==='long'?box(.02,.2,.02):sph(.022,8,6),hM,x-sx*(cw/2-.12),uy-.15,-D/2+.4)}
+ for(const[k,sx]of[[s.l,-1],[s.r,1]])if(k){const d=stvDeco(k);d.position.set(sx*(RW/2+.02+cw/2)+sx*.1,H,.02);G.add(d)}
+ return G}
+const STVFURN=SERIES.map(s=>({k:'stv_'+s.id,n:CTRCFG[s.id].n+' Stove Set',p:Math.round(s.p*2/50)*50,w:3,d:1,tw:3,td:1,stv:s.id}));
+
 /* ---- L-shaped sectional couches (same 10 series): 3x3 box, but only the L (5 squares) is taken ---- */
 const SECTPIL={classic:['#7f8f3a','#f2e6c8'],country:['gingham','#f2e6c8'],modern:['#2e2a28','#2e2a28'],vintage:['floral','floral'],coastal:['#3e6a9a','#f2ead8'],cabin:['trees','redcheck'],garden:['#ef8a8a','#ef8a8a'],midcentury:['#f2c21c','#f2c21c'],patchwork:['#f6ecd8','#f6ecd8'],rattan:['#6a9a3a','#6a9a3a']};
 function makeSectional(sid){const c=RECLCFG[sid]||RECLCFG.classic,G=new THREE.Group(),N=3,S0=-N/2,tm=t=>new THREE.MeshLambertMaterial({map:t}),DP=.86;
@@ -1910,7 +1950,7 @@ function makePlant(id){const P=PLANTS.find(x=>x.id===id)||PLANTS[0],g=new THREE.
  else if(id==='lavender'){for(let i=0;i<14;i++){const a=i*2.4,r=.03+rnd2()*.09,h=.2+rnd2()*.14,x=Math.sin(a)*r,z=Math.cos(a)*r,tx=x*1.8,tz=z*1.8;stem(x,z,tx,top+h,tz,'#7a9a6a',.006);for(let j=0;j<4;j++)g.add(mesh(sph(.017,5,4),M(j%2?'#9a7ac8':'#8a68b8'),tx,top+h+j*.025,tz))}for(let i=0;i<8;i++){const a=i*.8;leaf('frond',Math.sin(a)*.05,top,Math.cos(a)*.05,a,-.6,.12,'#8aa87a')}}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 const PLANTFURN=PLANTS.map(P=>({k:'plant_'+P.id,n:P.n,p:P.p,w:.9,d:.9,tw:1,td:1,plant:P.id}));
-const FURN=BEDFURN.concat(SEATFURN,DRESSFURN,WARDFURN,NSFURN,CTFURN,DINEFURN,FRIDGEFURN,TVFURN,FLAMPFURN,STFURN,BKFURN,ARCFURN,POOLFURN,PUTTFURN,PIANOFURN,BENCHFURN,DESKFURN,CDESKFURN,SECTFURN,CTRFURN,ISLFURN,PLANTFURN);
+const FURN=BEDFURN.concat(SEATFURN,DRESSFURN,WARDFURN,NSFURN,CTFURN,DINEFURN,FRIDGEFURN,TVFURN,FLAMPFURN,STFURN,BKFURN,ARCFURN,POOLFURN,PUTTFURN,PIANOFURN,BENCHFURN,DESKFURN,CDESKFURN,SECTFURN,CTRFURN,ISLFURN,STVFURN,PLANTFURN);
 const OLDFURN={chair:300,table:600,rug:400,fern:350,lamp:500,radio:700,shelf:900,tank:1200,stove:1200,bed:1500,sofa:1800};
 const WORKERS=['barnaby','hazel','waddle'];
 const PLAYABLE=['clover','bruno','juniper','maple','pepper','daisy','ziggy','coco','pearl','biscuit','chestnut','truffle','fern'];
@@ -1936,7 +1976,7 @@ const SLOTS=[{x:23.25,z:9.25},{x:-21.75,z:17.75},{x:2.5,z:15.25},{x:-35.75,z:-27
 const NB=[];
 const ITEMS={};
 FISH.forEach(f=>ITEMS[f.k]={n:f.n,p:f.p,kind:f.junk?'junk':'fish',c:f.c});
-FURN.forEach(f=>ITEMS[f.k]={n:f.n,p:Math.round(f.p/2),kind:'furn',c:f.plant?({round:'#ede2cf',basket:'#c8964a',ribbed:'#eadcc2',twotone:'#b07a48',pattern:'#efe0c4',terra:'#c8673a'})[PLANTS.find(x=>x.id===f.plant).pot]:f.ctab?(CTCFG[f.ctab].topc||CTCFG[f.ctab].body):f.nst?(NSCFG[f.nst].df||NSCFG[f.nst].body):f.dress?DRESSCFG[f.dress].body:f.ward?WARDCFG[f.ward].body:f.fridge?FRIDGECFG[f.fridge].body:f.tvs?TVCFG[f.tvs].body:f.flamp?FLCFG[f.flamp].sc:f.bks?BKCFG[f.bks].body:f.pool?'#2f7a3a':f.putt?'#3f9a3a':f.piano?PIANOCFG[f.piano].body:f.bench?BENCHCFG[f.bench].c:f.isl?CTRCFG[f.isl].body:f.ctr?CTRCFG[f.ctr].body:f.desk?(DESKCFG[f.desk].top||DESKCFG[f.desk].body):f.sect?RECLCFG[f.sect].c:f.cdesk?(DESKCFG[f.cdesk].top||DESKCFG[f.cdesk].body):f.recl?RECLCFG[f.recl].c:f.foos?FOOSCFG[f.foos].body:f.arcf?ARCFCFG.find(x=>x.id===f.arcf).side:f.stab?(STCFG[f.stab].topc||STCFG[f.stab].body):f.dtab?(DINECFG[f.dtab].topc||DINECFG[f.dtab].body):f.dch?(DINECFG[f.dch].chc||DINECFG[f.dch].cush||DINECFG[f.dch].body):f.bed?BEDSTYLES.find(x=>x.id===f.bed).c:(SEATCFG[f.seat].fc[1]&&SEATCFG[f.seat].fab!=='floral'?SEATCFG[f.seat].fc[1]:SEATCFG[f.seat].fc[0]==='#f7ecd6'?'#ef8a7a':SEATCFG[f.seat].fc[0])});
+FURN.forEach(f=>ITEMS[f.k]={n:f.n,p:Math.round(f.p/2),kind:'furn',c:f.plant?({round:'#ede2cf',basket:'#c8964a',ribbed:'#eadcc2',twotone:'#b07a48',pattern:'#efe0c4',terra:'#c8673a'})[PLANTS.find(x=>x.id===f.plant).pot]:f.ctab?(CTCFG[f.ctab].topc||CTCFG[f.ctab].body):f.nst?(NSCFG[f.nst].df||NSCFG[f.nst].body):f.dress?DRESSCFG[f.dress].body:f.ward?WARDCFG[f.ward].body:f.fridge?FRIDGECFG[f.fridge].body:f.tvs?TVCFG[f.tvs].body:f.flamp?FLCFG[f.flamp].sc:f.bks?BKCFG[f.bks].body:f.pool?'#2f7a3a':f.putt?'#3f9a3a':f.piano?PIANOCFG[f.piano].body:f.bench?BENCHCFG[f.bench].c:f.stv?CTRCFG[f.stv].body:f.isl?CTRCFG[f.isl].body:f.ctr?CTRCFG[f.ctr].body:f.desk?(DESKCFG[f.desk].top||DESKCFG[f.desk].body):f.sect?RECLCFG[f.sect].c:f.cdesk?(DESKCFG[f.cdesk].top||DESKCFG[f.cdesk].body):f.recl?RECLCFG[f.recl].c:f.foos?FOOSCFG[f.foos].body:f.arcf?ARCFCFG.find(x=>x.id===f.arcf).side:f.stab?(STCFG[f.stab].topc||STCFG[f.stab].body):f.dtab?(DINECFG[f.dtab].topc||DINECFG[f.dtab].body):f.dch?(DINECFG[f.dch].chc||DINECFG[f.dch].cush||DINECFG[f.dch].body):f.bed?BEDSTYLES.find(x=>x.id===f.bed).c:(SEATCFG[f.seat].fc[1]&&SEATCFG[f.seat].fab!=='floral'?SEATCFG[f.seat].fc[1]:SEATCFG[f.seat].fc[0]==='#f7ecd6'?'#ef8a7a':SEATCFG[f.seat].fc[0])});
 ITEMS.rod={n:'Fishing Rod',p:0,kind:'tool',c:'#b0763a'};const hasRod=()=>S.inv.some(s=>s.k==='rod');
 ITEMS.apple={n:'Apple',p:100,kind:'fruit',c:'#e0453a',fill:15};ITEMS.orange={n:'Orange',p:100,kind:'fruit',c:'#f08a24',fill:15};ITEMS.lemon={n:'Lemon',p:100,kind:'fruit',c:'#f2d33a',fill:12};
 const FURNBY=Object.fromEntries(FURN.map(f=>[f.k,f]));
@@ -2926,7 +2966,7 @@ function placeTarget(k){const r=((Math.round(me.rot/(Math.PI/2))+2)%4+4)%4,[fw,f
 const homeLight=new THREE.PointLight(0xffd9a0,.35,17);homeLight.position.set(0,3.6,.5);home.add(homeLight);
 const furnG=new THREE.Group();home.add(furnG);
 
-function makeFurn(k){{const F0=FURNBY[k];if(F0&&(F0.isl||F0.ctr||F0.bed||F0.seat||F0.dress||F0.ward||F0.fridge||F0.tvs||F0.flamp||F0.stab||F0.bks||F0.arcf||F0.pool||F0.putt||F0.piano||F0.bench||F0.desk||F0.cdesk||F0.sect||F0.recl||F0.foos||F0.dtab||F0.dch||F0.nst||F0.ctab||F0.plant)){const g=F0.isl?makeIsland(F0.isl):F0.ctr?makeCounter(F0.ctr,F0.ctrBig):F0.sect?makeSectional(F0.sect):F0.cdesk?makeCornerDesk(F0.cdesk):F0.desk?makeDesk(F0.desk):F0.recl?makeRecliner(F0.recl):F0.bench?makeBench(F0.bench,F0.bback):F0.piano?makePiano(F0.piano):F0.putt?makePuttMat(F0.putt):F0.foos?makeFoosball(F0.foos):F0.pool?makePoolTable(F0.pool):F0.arcf?makeArcCabinet(F0.arcf):F0.bks?makeBookshelf(F0.bks):F0.stab?makeSideTable(F0.stab):F0.flamp?makeFloorLamp(F0.flamp):F0.tvs?makeTvStand(F0.tvs):F0.fridge?makeFridge(F0.fridge):F0.dtab?makeDineTable(F0.dtab,F0.dlong):F0.dch?makeDineChair(F0.dch):F0.ward?makeWardrobe(F0.ward):F0.plant?makePlant(F0.plant):F0.ctab?makeCoffee(F0.ctab):F0.nst?makeNightstand(F0.nst):F0.dress?makeDresser(F0.dress):F0.bed?makeBed(F0.bed,F0.dbl):makeSeat(F0.seat,F0.n2);addBlob(g,F0.w*1.2,F0.d*1.15,.012,true);g.traverse(o=>{if(o.isMesh&&o.material!==blobMat)o.castShadow=false});return g}}const g=new THREE.Group(),wood=M('#b5835a'),dk=M('#8a5a3b'),wh=M('#fbf7ef');
+function makeFurn(k){{const F0=FURNBY[k];if(F0&&(F0.stv||F0.isl||F0.ctr||F0.bed||F0.seat||F0.dress||F0.ward||F0.fridge||F0.tvs||F0.flamp||F0.stab||F0.bks||F0.arcf||F0.pool||F0.putt||F0.piano||F0.bench||F0.desk||F0.cdesk||F0.sect||F0.recl||F0.foos||F0.dtab||F0.dch||F0.nst||F0.ctab||F0.plant)){const g=F0.stv?makeStoveSet(F0.stv):F0.isl?makeIsland(F0.isl):F0.ctr?makeCounter(F0.ctr,F0.ctrBig):F0.sect?makeSectional(F0.sect):F0.cdesk?makeCornerDesk(F0.cdesk):F0.desk?makeDesk(F0.desk):F0.recl?makeRecliner(F0.recl):F0.bench?makeBench(F0.bench,F0.bback):F0.piano?makePiano(F0.piano):F0.putt?makePuttMat(F0.putt):F0.foos?makeFoosball(F0.foos):F0.pool?makePoolTable(F0.pool):F0.arcf?makeArcCabinet(F0.arcf):F0.bks?makeBookshelf(F0.bks):F0.stab?makeSideTable(F0.stab):F0.flamp?makeFloorLamp(F0.flamp):F0.tvs?makeTvStand(F0.tvs):F0.fridge?makeFridge(F0.fridge):F0.dtab?makeDineTable(F0.dtab,F0.dlong):F0.dch?makeDineChair(F0.dch):F0.ward?makeWardrobe(F0.ward):F0.plant?makePlant(F0.plant):F0.ctab?makeCoffee(F0.ctab):F0.nst?makeNightstand(F0.nst):F0.dress?makeDresser(F0.dress):F0.bed?makeBed(F0.bed,F0.dbl):makeSeat(F0.seat,F0.n2);addBlob(g,F0.w*1.2,F0.d*1.15,.012,true);g.traverse(o=>{if(o.isMesh&&o.material!==blobMat)o.castShadow=false});return g}}const g=new THREE.Group(),wood=M('#b5835a'),dk=M('#8a5a3b'),wh=M('#fbf7ef');
  const add=(geo,m,x,y,z)=>{g.add(mesh(geo,m,x,y,z));};
  if(k==='chair'){add(box(.7,.1,.7),wood,0,.45,0);for(const[a,b]of[[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]])add(box(.08,.45,.08),dk,a,.22,b);add(box(.7,.7,.1),wood,0,.85,-.3)}
  if(k==='table'){add(cyl(.62,.62,.08,20),wood,0,.76,0);add(cyl(.07,.07,.74,8),dk,0,.37,0);add(cyl(.32,.32,.05,14),dk,0,.03,0)}
@@ -5814,7 +5854,7 @@ if(typeof peToLab==='function')peToLab=(o=>function(){return gridPlan(o.apply(th
    the layout is tried against each of the room's four walls to keep the one that fits the most. Doors, the front door and the
    stairs stay clear. Whatever can't fit anywhere would go to the bag. Used by Test layouts → "My furniture". */
 var LABMINE=false;
-const RF_KIND=k=>{const F=FURNBY[k];if(!F)return'other';return F.bed?'bed':F.seat?(F.n2===2?'sofa':'chair'):F.dress||F.ward||F.fridge||F.tvs||F.bks||F.arcf||F.bench||F.desk||F.cdesk||F.sect||F.ctr||F.isl?'dresser':F.nst||F.stab?'nstand':F.ctab?'ctable':F.dtab||F.pool||F.foos||F.putt||F.piano?'ctable':F.dch?'chair':F.plant||F.flamp?'plant':'other'};
+const RF_KIND=k=>{const F=FURNBY[k];if(!F)return'other';return F.bed?'bed':F.seat?(F.n2===2?'sofa':'chair'):F.dress||F.ward||F.fridge||F.tvs||F.bks||F.arcf||F.bench||F.desk||F.cdesk||F.sect||F.ctr||F.isl||F.stv?'dresser':F.nst||F.stab?'nstand':F.ctab?'ctable':F.dtab||F.pool||F.foos||F.putt||F.piano?'ctable':F.dch?'chair':F.plant||F.flamp?'plant':'other'};
 const RF_ORDER={bed:0,sofa:1,ctable:2,nstand:3,dresser:4,chair:5,other:6,plant:7};
 const RF_TYPE=n=>{n=(n||'').toLowerCase();if(/bed|suite|primary/.test(n))return'bed';if(/kitchen|dining|pantry/.test(n))return'kitchen';if(/hall|entry|landing|foyer|stair|mud/.test(n))return'pass';if(/office|study|library|studio|craft|hobby|nook/.test(n))return'office';return'lounge'};
 const RF_HR=[0,3,2,1],RF_BACK=[0,3,2,1];   // home rotation r (r*90°) ↔ editor rotation index; the mapping is its own inverse
@@ -6273,7 +6313,7 @@ function phAct(){const L=LAB;
  if(L.lv===0&&me.z>L.HD-1&&Math.abs(me.x-L.DX)<1.3)return{l:'Go outside',f:doorExit,l2:(S.stash||[]).length?'Storage':null,f2:openStash};
  const i=phNear();if(i>=0){const it=S.house[i];
   if(FURNBY[it.k].bed)return{l:'Sleep',f:sleep,l2:'Edit',f2:()=>openEdit(i)};
-  if(it.k==='stove')return{l:'Cook',f:openCook,l2:'Edit',f2:()=>openEdit(i)};
+  if(it.k==='stove'||FURNBY[it.k].stv)return{l:'Cook',f:openCook,l2:'Edit',f2:()=>openEdit(i)};
   return{l:'Pick up',f:()=>pickFurn(i),l2:'Turn',f2:()=>turnFurn(i)}}
  return null}
 
@@ -6454,7 +6494,7 @@ decOpen=(o=>function(){const r=o.apply(this,arguments);if(DEC&&!$('decDeco')){co
 /* ================= Furniture grid: whole-square footprints, snapping, grid lines while editing ================= */
 // footprint (squares) and model scale per kind; models sit a little inside their squares so neighbours show a small gap
 const GRIDFP=F=>F.bed?(F.dbl?[2,2,1]:[1,2,1]):F.seat?(F.n2===2?[2,1,.82]:[1,1,.82]):F.dress?[2,1,.93]:F.ward?[2,1,1]:F.nst?[1,1,.95]:F.ctab?[2,1,.9]:F.dtab?(F.dlong?[2,1,.82]:[1,1,.8]):F.dch?[1,1,1]:
- F.fridge?[1,1,1]:F.tvs?[2,1,.93]:F.flamp?[1,1,1]:F.stab?[1,1,1]:F.bks?[2,1,1.1]:F.arcf?[1,1,1.1]:F.pool?[3,2,1.1]:F.piano?[2,2,1]:F.bench?[2,1,1]:F.recl?[1,1,1]:F.isl?[2,2,1]:F.ctr?[F.ctrBig?5:3,1,1]:F.desk?[2,1,1]:F.cdesk?[2,2,1]:F.sect?[3,3,1]:F.putt?[3,1,1.1]:F.foos?[2,1,1]:F.plant?[1,1,1]:null;
+ F.fridge?[1,1,1]:F.tvs?[2,1,.93]:F.flamp?[1,1,1]:F.stab?[1,1,1]:F.bks?[2,1,1.1]:F.arcf?[1,1,1.1]:F.pool?[3,2,1.1]:F.piano?[2,2,1]:F.bench?[2,1,1]:F.recl?[1,1,1]:F.stv?[3,1,1]:F.isl?[2,2,1]:F.ctr?[F.ctrBig?5:3,1,1]:F.desk?[2,1,1]:F.cdesk?[2,2,1]:F.sect?[3,3,1]:F.putt?[3,1,1.1]:F.foos?[2,1,1]:F.plant?[1,1,1]:null;
 const GRIDK=new Set();
 for(const F of FURN){if(F.gw)continue;const g=GRIDFP(F)||[Math.max(1,Math.round(F.w)),Math.max(1,Math.round(F.d)),Math.min(1,(Math.max(1,Math.round(F.w))-.08)/F.w,(Math.max(1,Math.round(F.d))-.08)/F.d)];
  F.w0=F.w;F.d0=F.d;F.gw=g[0];F.gd=g[1];F.gs=g[2];F.w=g[0]*GS;F.d=g[1]*GS;GRIDK.add(F.k)}
