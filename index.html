@@ -2525,7 +2525,7 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
   for(const[cx,h]of[[-W/2-.15,1.1],[W/2+.2,1.5],[W*.2,.75]]){add(cyl(.24,.18,.36,12),M('#c07a4a'),cx,.18,FZ+.55);add(cyl(.12,.13,h,10),M('#4f8a3e'),cx,.36+h/2,FZ+.55);if(h>1){add(cyl(.07,.08,.5,8),M('#4f8a3e'),cx+.2,.36+h*.6,FZ+.55);add(cyl(.07,.08,.45,8),M('#4f8a3e'),cx-.19,.36+h*.5,FZ+.55)}}}
  else if(styleK==='p3'){const gw=W*.5,gh=rf.ridgeH*1.05;frontGable(0,gw,gh,1.25);door(0,FZ);
   {const wy=top+gh*.32;for(let i=-2;i<=2;i++)window_(i*.42,wy,FZ+.92,.36,.62,{frame:'#3a2414'});window_(0,wy+.66,FZ+.92,.5,.34,{frame:'#3a2414'});
-   for(const sx of[-1,1]){const b=add(box(.14,gh*.95,.12),NS('#3a2414'),sx*gw*.22,top+gh*.42,FZ+.97);b.rotation.z=sx*.75}add(box(gw*.9,.14,.14),NS('#3a2414'),0,top+.1,FZ+.97)}
+   add(box(gw*.9,.14,.14),NS('#3a2414'),0,top+.1,FZ+.97)}
   for(const sx of[-1,1]){window_(sx*W*.3,1.65,fz,1.0,.85,{frame:'#3a2414'});add(box(.18,top,.18),NS('#3a2414'),sx*(gw/2-.05),top/2+.25,FZ+.9);lantern(sx*(doorW/2+.35),1.85,FZ)}
   add(box(gw,.1,1.1),NS('#3a2414'),0,top+.02,FZ+.4)}
  else if(styleK==='p4'){const pw=W*.36,gh=rf.ridgeH*1.15;frontGable(0,pw,gh,.9);dormer(-W*.33,.8);dormer(W*.33,.8);door(0,FZ);
