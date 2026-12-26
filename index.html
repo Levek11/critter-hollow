@@ -7114,7 +7114,7 @@ openBank=(o=>function(){const r=o.apply(this,arguments);try{const n=document.que
 // ---- sit on anything sittable: couches, armchairs, dining chairs, benches, sectionals, island stools ----
 const SIT={on:false,anim:false,yy:null,pose:null};
 const _sr=new THREE.Raycaster(),_sv=new THREE.Vector3(),_sd=new THREE.Vector3(0,-1,0);
-function seatPts(F){if(F.isl)return[{x:-.45,z:.36,f:Math.PI},{x:.45,z:.36,f:Math.PI}];
+function seatPts(F){if(F.piano)return[{x:0,z:.74,f:Math.PI}];if(F.isl)return[{x:-.45,z:.36,f:Math.PI},{x:.45,z:.36,f:Math.PI}];
  if(F.sect)return[{x:0,z:-.98,f:0},{x:.95,z:-.98,f:0},{x:-.98,z:-.98,f:Math.PI/4},{x:-.98,z:0,f:Math.PI/2},{x:-.98,z:.95,f:Math.PI/2}];
  if(F.bench)return[{x:-.45,z:0,f:0},{x:.45,z:0,f:0}];
  if(F.seat)return F.n2===2?[{x:-.45,z:.06,f:0},{x:.45,z:.06,f:0}]:[{x:0,z:.06,f:0}];
