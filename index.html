@@ -3436,10 +3436,36 @@ function endMeal(){const m=meal;m.done=1;m.pose='sit';const[f,e]=m.gain;save();s
  setTimeout(()=>{const sx=m.st.sx!=null?m.st.sx:m.st.x;m.pose='hop';m.hop={t:0,x0:m.st.x,x1:sx,z:m.st.z,up:0,done:()=>{m.pose='up';walkTo([[sx,m.st.az]],()=>{m.food.forEach(o=>INT.cafe.g.remove(o));meal=null;toast(`Yum! ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`)},1.6)}}},500)}
 function consume(k){const it=ITEMS[k],N=S.needs;let en=it.en||0;if(k==='coffee'){if(!coffeeLeft())en=0;else{if(S.cafe.d!==S.day)S.cafe={d:S.day,c:0};S.cafe.c++}}
  const f=Math.min(100-N.hunger,it.fill||0),e=Math.min(100-N.energy,en);N.hunger+=f;N.energy+=e;return[Math.round(f),Math.round(e)]}
-const MAYOR_L=["Running a town is hard work. Mostly I sign things. Very important things!","Have you tried Waddle's pancakes? Strictly for official taste-testing, of course.","Hazel tells me business is booming. That's thanks to you, {n}!","Someday I'd like a museum in town. Or a bandstand. Or both!","Every new neighbor makes Critter Hollow a little cozier.","My hat? It's the official mayor hat. I wear it to bed. Officially."];
+const MAYOR_TIPS=[
+ "Here's a mayoral tip: say hello to every neighbor once a day. A little chat goes a long way toward a lasting friendship!",
+ "Neighbors adore gifts, especially their favorite things. Give one a day and you'll be close friends in no time.",
+ "Once you and a neighbor become real friends, they may start asking you for favors. Helping out earns bells and a whole lot of goodwill!",
+ "Did you know? Every time you grow closer to a neighbor, they'll want to celebrate with a present. The closer you get, the fancier the gift!",
+ "If you see a neighbor with a little *!* over their head, go say hi. They've got something for you!",
+ "Looking for steady bells? Open your own business here at Town Hall. It earns money every day you play, and you can keep upgrading it.",
+ "Waddle at the café buys fresh fruit and fish. Shake the trees around town, and they'll grow fresh fruit again by tomorrow!",
+ "Fishing is a fine way to fill your pockets. Some fish only bite at certain times of day, and the rare ones fetch a pretty bell.",
+ "Spotted something at Hazel's but missed your chance? Ask her about her catalog. She can order anything you've seen in her shop, delivered the very next day.",
+ "Hazel's always looking for helpers. Stop by her shop between 8 and 5 for a shift if you need quick bells.",
+ "Keep your food and energy up! A good meal at Waddle's Café and a solid night's sleep will keep you going strong.",
+ "Saving up at the bank pays off. When you're ready for a bigger home, the upgrade comes right out of your town savings.",
+ "Short on room? Every wardrobe and fridge in your home opens to the same storage, so you can tuck things away and grab them from anywhere.",
+ "Hazel puts out new furniture every single day, so it's worth peeking in each morning."];
+const MAYOR_FACTS=[
+ "Fun fact: Critter Hollow was founded by a family of beavers who built the very first bridge. It only washed away twice!",
+ "Fun fact: the big oak by the river is over two hundred years old. I'm told it has seen three mayors and one very confused moose.",
+ "Fun fact: our town flag was designed by a schoolchild. The original had a lot more glitter.",
+ "Fun fact: every spring, the whole town holds a pancake breakfast in the plaza. Waddle flips over a thousand of them!",
+ "Fun fact: the river has never once frozen solid. The fish insist on it.",
+ "Fun fact: the town bell in the plaza was a gift from a traveling owl merchant. Some say it was Hazel's great-grandmother.",
+ "Fun fact: I once tried to make Napping Day an official holiday. I slept through the vote.",
+ "Fun fact: my hat is the official mayor hat. It has been passed down through four mayors. I wear it to bed. Officially."];
+function mayorLine(){const n=S.me.name;S.mtip=(S.mtip|0)+1;const fact=S.mtip%3===0;const L=fact?MAYOR_FACTS:MAYOR_TIPS;const k=fact?'mtf':'mtt';
+ S[k]=S[k]||[];if(!S[k].length){S[k]=[...L.keys()];for(let i=S[k].length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S[k][i],S[k][j]]=[S[k][j],S[k][i]]}}
+ const t=L[S[k].pop()]||L[0];save();return t.replace(/\{n\}/g,n)}
 function talkMayor(){mtLockStart();const n=S.me.name,h=S.mins/60,f=t=>t.replace(/\{n\}/g,n);sfx('pop');
  if(!S.metMayor){S.metMayor=1;save();say(MAYOR,[`Well, hello there! You must be ${n}. I'm ${MAYOR}, mayor of *Critter Hollow*!`,"Town Hall is where I keep things running. Ribbon cuttings, rules about napping in the plaza, that sort of thing.","If you ever want to know what's going on in town, check the notice board by the door.","And my door is always open. Literally. The hinge is broken."],mayorMenu);return}
- const line=f(MAYOR_L[Math.floor(Math.random()*MAYOR_L.length)]);say(MAYOR,[h<10?`Good morning, ${n}! The town looks lovely today.`:h>=19?`Working late again, ${n}. The paperwork never sleeps.`:line].concat(h<10||h>=19?[line]:[]),mayorMenu)}
+ const line=mayorLine();say(MAYOR,[h<10?`Good morning, ${n}!`:h>=19?`Working late again, ${n}? The paperwork never sleeps.`:`Ah, ${n}! Good to see you.`,line],mayorMenu)}
 
 /* house expansions + house style live with the mayor now */
 function openHouseUp(){let body='';const lv=S.homeLv,nx=SIZES[lv+1];
@@ -3467,7 +3493,7 @@ const H={
   const items=cart.slice();closeCafeT();ctSel=null;
   say(BARISTA,[`Alright! That's ${orderWords(items)}.`,`That comes to ${tot.toLocaleString()} bells. Find a seat and I'll bring it right over!`],()=>{
    if(!startMeal(items)){toast('Every table is taken right now.');openCafe();return}cart=[];addBells(-tot);sfx('coin');save();hud()})},
- mchat:()=>{closeModal();say(MAYOR,[MAYOR_L[Math.floor(Math.random()*MAYOR_L.length)].replace(/\{n\}/g,S.me.name)],mayorMenu)},
+ mchat:()=>{closeModal();say(MAYOR,[mayorLine()],mayorMenu)},
  mnews:()=>openNews(),
  close:()=>{closeModal();bagSel=-1},
  pickc:v=>{if(!ROSTER[v])return;if(draft.c!==v)draft.o=0;draft.c=v;sfx('pop');drawCreator()},
@@ -3613,7 +3639,6 @@ function shopIntro(){if(S.introShop!==1||loc!=='shop'||shopFloor!==1||cine||moda
  holdCine(.5,()=>{cine={pts:[[me.x,hazel.g.position.z+.95]],sp:1.4,cb:()=>{holdCine(.3,()=>{sfx('pop');
   say('Hazel',[`Hoo! A new face! You must be ${n}. I'm Hazel, and this is my shop. Welcome!`,
    "I sell furniture, wallpaper and flooring. What's on display changes every day, so do pop in often.",
-   "If you spot something you like but it's gone the next day, just ask me. I can order anything you've seen here from my catalog.",
    "And if you ever need bells, I'm always hiring. Come see me between 8 and 5 for a shift.",
    "Now, Mayor Barnaby told me you were coming, so I have a little welcome gift. Here's your very own fishing rod!",
    "Face the water and tap the big button to cast. When the bobber dips, tap fast to reel it in!",
