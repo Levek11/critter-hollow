@@ -6324,7 +6324,11 @@ var PH_SPEND=['shop','cafe','clothes','bowl','bank','hall'];
 function phApplyLoc(){document.body.classList.toggle('showbells',['shop','cafe','clothes','bowl','bank','hall'].includes(loc));const on=loc==='home'&&phOn();if(on){const L=phBuild();if(!L)return;LAB=L;L.g.visible=true;home.visible=false;L.leaving=0;
   if(!$('labRoom')){const t=document.createElement('div');t.id='labRoom';document.body.appendChild(t)}document.body.classList.add('inph')}
  else{if(PHS){PHS.g.visible=false;if(LAB===PHS)LAB=null}document.body.classList.remove('inph');if(loc!=='lab')me.y=0}}
-function phDoor(){const L=LAB;me.x=L.DX;me.z=L.HD-1.2;me.y=0;L.lv=0;L.leaving=0;L.cur=null;L.camOk=false;camInit=false}
+function phFree(x,z){const L=LAB;if(!L)return null;const ok=(x,z)=>!phBlocked(x,z)&&!phBlocked(x+.3,z)&&!phBlocked(x-.3,z)&&!phBlocked(x,z+.3)&&!phBlocked(x,z-.3);if(ok(x,z))return null;
+ for(let r=.15;r<4;r+=.15)for(let k=0;k<16;k++){const a=k*Math.PI/8,nx=x+Math.sin(a)*r,nz=z+Math.cos(a)*r;if(Math.abs(nx)<L.HW-.4&&Math.abs(nz)<L.HD-.4&&ok(nx,nz))return{x:nx,z:nz}}return null}
+function phDoor(){const L=LAB;me.x=L.DX;me.z=L.HD-1.2;me.y=0;L.lv=0;L.leaving=0;L.cur=null;L.camOk=false;camInit=false;const p=phFree(me.x,me.z);if(p){me.x=p.x;me.z=p.z}}
+// safety net: if the player is ever stuck inside a wall or furniture at home, step them to the nearest open spot
+{let stuckT=0;netUpdate=(o=>function(dt,T){const r=o.apply(this,arguments);try{if(loc==='home'&&phHere()&&!cine&&!(typeof SIT!=='undefined'&&SIT.on)&&LAB&&!labStairAt(LAB,me.x,me.z)){if(phBlocked(me.x,me.z)){stuckT+=dt;if(stuckT>.6){const p=phFree(me.x,me.z);if(p){me.x=p.x;me.z=p.z}stuckT=0}}else stuckT=0}}catch(e){}return r})(netUpdate)}
 
 // furniture
 const phDim=(k,r)=>{const F=FURNBY[k]||{w:.9,d:.9};return r%2?[F.d,F.w]:[F.w,F.d]};
