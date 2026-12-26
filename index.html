@@ -2389,10 +2389,9 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
  if(styleK==='p0'){door(0,FZ);dormer(0,.95);for(const sx of[-1,1]){window_(sx*W*.3,1.5,fz,.62,.62,{frame:st.trim,box:1});lantern(sx*(doorW/2+.35),1.75,FZ)}
   for(const sx of[-1,1])add(box(.9,.12,.45),M('#7a4b2e'),sx*W*.3,.06,FZ+.4)}
  else if(styleK==='p1'){const pr=rf.ridgeH*.8,pw=W*.62;frontGable(0,pw,pr,1.6);door(0,FZ);window_(0,top+pr*.38,FZ+1.27,.5,.42,{frame:'#fbf7ee'});
-  add(box(pw+.1,.12,1.4),M('#d9cdb8'),0,.32,FZ+.68);for(const sx of[-1,1]){column(sx*(pw/2-.15),FZ+1.2,top-.12);window_(sx*W*.33,1.5,fz,.78,.78,{frame:'#fbf7ee',sill:1});
-   for(let i=0;i<4;i++)add(box(.06,.5,.06),white,sx*(doorW/2+.4+i*.24),.62,FZ+1.2);add(box(.95,.07,.08),white,sx*(doorW/2+.76),.86,FZ+1.2);lantern(sx*(doorW/2+.32),1.75,FZ)}
+  for(const sx of[-1,1]){column(sx*(pw/2-.15),FZ+1.2,top-.12);window_(sx*W*.33,1.5,fz,.78,.78,{frame:'#fbf7ee',sill:1});
+   lantern(sx*(doorW/2+.32),1.75,FZ)}
   {const rg=add(new THREE.TorusGeometry(.2,.06,8,16),M('#e8443a'),-(pw/2-.15),1.4,FZ+1.36);for(let i=0;i<4;i++){const q=add(box(.1,.14,.13),white,0,0,0);const a=i*Math.PI/2;q.position.set(-(pw/2-.15)+Math.cos(a)*.2,1.4+Math.sin(a)*.2,FZ+1.36)}}
-  {const sb=add(new THREE.CylinderGeometry(.22,.22,1.5,12),M('#f2a33a'),W/2+.35,.8,FZ+.5,0,0,.12);sb.scale.set(1,1,.22);add(box(.05,1.4,.06),M('#e8443a'),W/2+.33,.8,FZ+.56,0,0,.12)}
   {const pl=makePlant('palm');pl.scale.setScalar(1.1);pl.position.set(-W/2-.55,0,FZ-.4);g.add(pl)}}
  else if(styleK==='p2'){const tw=W*.4,th2=1.25,tx=W*.12,tz=-D*.08;add(uvBox(tw,th2,D*.62,2.2),wallM,tx,top+rf.ridgeH*.5+th2/2-.1,tz);
   {const y0=top+rf.ridgeH*.5+th2-.1,half=D*.31+.25,ang=.38,L=half/Math.cos(ang);for(const sgn of[-1,1]){const sl=add(uvBox(tw+.5,.14,L,2.4),roofM,0,0,0);sl.rotation.x=sgn*ang;sl.position.set(tx,y0+half*Math.tan(ang)-(L/2)*Math.sin(ang),tz+sgn*(L/2)*Math.cos(ang))}
