@@ -3509,7 +3509,7 @@ const MAYOR_TIPS=[
  "Hazel's always looking for helpers. Stop by her shop between 8 and 5 for a shift if you need quick bells.",
  "Keep your food and energy up! A good meal at Waddle's Café and a solid night's sleep will keep you going strong.",
  "Saving up at the bank pays off. When you're ready for a bigger home, the upgrade comes right out of your town savings.",
- "Short on room? Every wardrobe and fridge in your home opens to the same storage, so you can tuck things away and grab them from anywhere.",
+ "Short on room? Every wardrobe, dresser and fridge in your home opens to the same storage, so you can tuck things away and grab them from anywhere.",
  "Hazel puts out new furniture every single day, so it's worth peeking in each morning."];
 const MAYOR_FACTS=[
  "Fun fact: Critter Hollow was founded by a family of beavers who built the very first bridge. It only washed away twice!",
@@ -6280,7 +6280,7 @@ function phUseDecor(){const s=S.inv[bagSel];if(!s)return;const D=DECOR[s.k];if(!
 // shared-state hooks
 // the bag holds 15 slots now: anything past that waits in the storage closet by the front door
 function phInvOverflow(){if(window.__CH_TITLE||!S.inv||S.inv.length<=MAXSLOTS)return;const extra=S.inv.splice(MAXSLOTS);let n=0;S.stash=S.stash||[];for(const s of extra)for(let i=0;i<(s.n||1);i++){S.stash.push(s.k);n++}
- save();setTimeout(()=>toast(n+(n>1?' items':' item')+' moved to your storage (open a wardrobe or fridge). Your bag holds '+MAXSLOTS+' now.'),2500)}
+ save();setTimeout(()=>toast(n+(n>1?' items':' item')+' moved to your storage (open a wardrobe, dresser or fridge). Your bag holds '+MAXSLOTS+' now.'),2500)}
 setTimeout(()=>{if(!Net.on)phInvOverflow()},9000);
 function phAfterShared(old){phInvOverflow();if(phMigrate()){save();setTimeout(()=>{if(typeof netPush==='function')netPush()},60)}
  const dk=JSON.stringify(S.rdec||{});if(PHS&&PHS.id===phPlanId()&&PHS.dk!=null&&PHS.dk!==dk){PHS.dk=dk;if(loc==='home')phRebuildKeep();else{scene.remove(PHS.g);PHS=null}return}if(PHS)PHS.dk=dk;
@@ -6380,7 +6380,7 @@ function decPick(){const D=DEC;if(!D||D.sel<0)return;const it=S.house[D.sel];if(
  S.house.splice(D.sel,1);D.sel=-1;phRender();decMark();save();sfx('pop');toast(ITEMS[it.k].n+' put in your bag.')}
 function decTray(){const t=$('decTray'),list=S.inv.map((s,i)=>FURNBY[s.k]?`<button class="decIt" data-i="${i}">${esc(ITEMS[s.k].n)}${s.n>1?` <small>×${s.n}</small>`:''}</button>`:'').join('');
  if(!t.classList.contains('hide')){t.classList.add('hide');return}
- t.innerHTML=list?`<p>Add from your bag</p><div>${list}</div>`:`<p>No furniture in your bag. Pick some up, or grab pieces from storage (open a wardrobe or fridge).</p>`;t.classList.remove('hide');
+ t.innerHTML=list?`<p>Add from your bag</p><div>${list}</div>`:`<p>No furniture in your bag. Pick some up, or grab pieces from storage (open a wardrobe, dresser or fridge).</p>`;t.classList.remove('hide');
  t.querySelectorAll('.decIt').forEach(b=>b.onclick=()=>decAdd(+b.dataset.i))}
 function decAdd(si){const D=DEC,s=S.inv[si];if(!D||!s)return;const k=s.k,r=D.room,cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2,sn=v=>Math.round(v*4)/4;
  for(let rad=0;rad<12;rad+=.25)for(const rot of[0,1])for(let a=0;a<(rad?16:1);a++){const x=sn(cx+Math.cos(a/16*6.283)*rad),z=sn(cz+Math.sin(a/16*6.283)*rad);
@@ -6519,7 +6519,7 @@ function catSee(){if(!S.me||loc!=='shop'||typeof INT==='undefined'||!INT.shop||!
  if(ch){save();if(Net.on)setTimeout(netPush,0)}}
 function catDeliver(){if(!S.me||!S.orders||!S.orders.length)return;const due=S.orders.filter(o=>o.d<S.day);if(!due.length)return;
  S.orders=S.orders.filter(o=>o.d>=S.day);S.stash=S.stash||[];for(const o of due)S.stash.push(o.k);save();if(Net.on)setTimeout(netPush,0);
- toast(due.length>1?`${due.length} catalog orders arrived! They're in your storage at home. Open any wardrobe or fridge.`:`Your ${shopDef(due[0].k).n} arrived! It's in your storage at home. Open any wardrobe or fridge.`)}
+ toast(due.length>1?`${due.length} catalog orders arrived! They're in your storage at home. Open any wardrobe, dresser or fridge.`:`Your ${shopDef(due[0].k).n} arrived! It's in your storage at home. Open any wardrobe, dresser or fridge.`)}
 setInterval(()=>{try{catSee();catDeliver()}catch(e){}},1500);
 function catBody(){catInit();const ks=Object.keys(S.cat||{}).filter(k=>shopDef(k)),groups=[...new Set(ks.map(catGroup))],ord=CATNAMES.map(c=>c[0]);groups.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
  if(CATF!=='all'&&!groups.includes(CATF))CATF='all';const list=ks.filter(k=>CATF==='all'||catGroup(k)===CATF).sort((a,b)=>ord.indexOf(catGroup(a))-ord.indexOf(catGroup(b))||shopDef(a).n.localeCompare(shopDef(b).n));
@@ -6535,14 +6535,14 @@ Object.assign(H,{catf:v=>{CATF=v;openCatalog()},catbuy:v=>{const p=catPrice(v);i
 /* ---- wardrobe storage: walk up, the doors swing open, and a pocket-style screen opens with the wardrobe's slots ---- */
 const WARD_SLOTS=32,WARD_PG=16;let WARD=null;
 const wardSt=it=>{const a=Object.values(it.st||[]).filter(s=>s&&ITEMS[s.k]&&s.n>0);it.st=a;return a};
-// one shared storage for the whole house: every wardrobe and fridge opens it (kept as S.stash, a flat list)
+// one shared storage for the whole house: every wardrobe, dresser and fridge opens it (kept as S.stash, a flat list)
 function stSlots(){const out=[],at={};for(const k of (S.stash||[])){if(!ITEMS[k])continue;const j=at[k];if(j!=null&&out[j].n<10)out[j].n++;else{at[k]=out.length;out.push({k,n:1})}}return out}
 function stSet(sl){S.stash=[];for(const t of sl)for(let j=0;j<t.n;j++)S.stash.push(t.k)}
 function stMigrate(){let ch=false;for(const it of S.house||[]){if(it.st){for(const t of Object.values(it.st))if(t&&ITEMS[t.k])for(let j=0;j<(t.n|0);j++)(S.stash=S.stash||[]).push(t.k);delete it.st;ch=true}}if(ch){save();if(Net.on)setTimeout(netPush,0)}}
 function wardAnim(i,open,cb){const g=PHS&&PHS.objs&&PHS.objs[i],d=g&&g.userData.doors;if(!d){cb&&cb();return}
  const t0=performance.now(),dur=open?420:320,a0=open?0:1.75,a1=open?1.75:0;
  const step=now=>{let u=Math.min(1,(now-t0)/dur);u=u*u*(3-2*u);const a=a0+(a1-a0)*u;for(const[pv,s]of d)pv.rotation.y=s*a;if(u<1)requestAnimationFrame(step);else cb&&cb()};requestAnimationFrame(step)}
-function wardOpen(i){const it=S.house[i];if(!it||!FURNBY[it.k]||!(FURNBY[it.k].ward||FURNBY[it.k].fridge))return;
+function wardOpen(i){const it=S.house[i];if(!it||!FURNBY[it.k]||!(FURNBY[it.k].ward||FURNBY[it.k].fridge||FURNBY[it.k].dress))return;
  const want=Math.atan2(it.x-me.x,it.z-me.z);
  holdCine(.25,()=>{pulling=true;sfx('pop');wardAnim(i,true);holdCine(.45,()=>{pulling=false;WARD={i,sel:null,pg:0};wardRender()},want)},want)}
 function wardRender(){if(!WARD)return;const it=S.house[WARD.i];if(!it){wardEnd();return}stMigrate();const st=stSlots(),inv=S.inv,port=innerWidth<=innerHeight,cols=4;
@@ -6570,13 +6570,13 @@ openBag=(o=>function(){if(WARD){wardRender();return}return o.apply(this,argument
 const wardFull=i=>{const it=S.house[i];return !!(it&&it.st&&wardSt(it).length>0)};
 pickFurn=(o=>function(i){if(wardFull(i)){toast('Empty it out first.');sfx('no');return}return o.apply(this,arguments)})(pickFurn);
 if(typeof decPick==='function')decPick=(o=>function(){if(DEC&&DEC.sel>=0&&wardFull(DEC.sel)){toast('Empty it out first.');sfx('no');return}return o.apply(this,arguments)})(decPick);
-phAct=(o=>function(){const a=o.apply(this,arguments);if(a&&a.l==='Pick up'){const i=phNear();if(i>=0&&FURNBY[S.house[i].k].arcf)return{l:'Play',f:()=>{if(typeof openArcade==='function')openArcade()},l2:'Edit',f2:()=>openEdit(i)};if(i>=0&&(FURNBY[S.house[i].k].ward||FURNBY[S.house[i].k].fridge))return{l:'Open',f:()=>wardOpen(i),l2:'Edit',f2:()=>openEdit(i)}}return a})(phAct);
+phAct=(o=>function(){const a=o.apply(this,arguments);if(a&&a.l==='Pick up'){const i=phNear();if(i>=0&&FURNBY[S.house[i].k].arcf)return{l:'Play',f:()=>{if(typeof openArcade==='function')openArcade()},l2:'Edit',f2:()=>openEdit(i)};if(i>=0&&(FURNBY[S.house[i].k].ward||FURNBY[S.house[i].k].fridge||FURNBY[S.house[i].k].dress))return{l:'Open',f:()=>wardOpen(i),l2:'Edit',f2:()=>openEdit(i)}}return a})(phAct);
 // renovations re-lay furniture: wardrobes keep what's inside (anything that doesn't fit goes to storage)
-phMove=(o=>function(id){const q={};for(const it of S.house)if(FURNBY[it.k]&&(FURNBY[it.k].ward||FURNBY[it.k].fridge)){(q[it.k]=q[it.k]||[]).push(wardSt(it))}
+phMove=(o=>function(id){const q={};for(const it of S.house)if(FURNBY[it.k]&&(FURNBY[it.k].ward||FURNBY[it.k].fridge||FURNBY[it.k].dress)){(q[it.k]=q[it.k]||[]).push(wardSt(it))}
  const n=o.apply(this,arguments);for(const it of S.house)if(q[it.k]&&q[it.k].length){const st=q[it.k].shift();if(st.length)it.st=st}
  for(const k in q)for(const st of q[k])for(const s of st)for(let j=0;j<s.n;j++)(S.stash=S.stash||[]).push(s.k);return n})(phMove);
 
-const hasStorFurn=()=>(S.house||[]).some(it=>FURNBY[it.k]&&(FURNBY[it.k].ward||FURNBY[it.k].fridge));
+const hasStorFurn=()=>(S.house||[]).some(it=>FURNBY[it.k]&&(FURNBY[it.k].ward||FURNBY[it.k].fridge||FURNBY[it.k].dress));
 phAct=(o=>function(){const a=o.apply(this,arguments);if(a&&a.l==='Go outside'&&hasStorFurn()){delete a.l2;delete a.f2}return a})(phAct);
 
 /* ================= Pool (8-ball) — top-down, two players: pass & play on one phone, or with your partner on two phones ================= */
