@@ -396,6 +396,7 @@ body.creating #hud,body.creating #needs,body.creating #joy,body.creating #joyzon
 #fadeT .zzz{font-size:28px;opacity:.85;animation:chtPulse 2s ease-in-out infinite}#fadeT .zzClock{margin-top:10px;font:800 34px/1 var(--fh,inherit);color:#ffe9b0;letter-spacing:1px}
 
 #fadeT .zzRing{position:relative;width:min(62vw,230px);aspect-ratio:1;margin:0 auto}#fadeT .zzRing svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}#fadeT .zzTrk{fill:none;stroke:rgba(255,233,176,.18);stroke-width:9}#fadeT .zzBar{fill:none;stroke:#ffe9b0;stroke-width:9;stroke-linecap:round}#fadeT .zzIn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fpGrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.fpTile{cursor:pointer}.fpTile[disabled]{opacity:.55}.fpSw{display:flex;gap:3px}.fpSw i{width:16px;height:16px;border-radius:5px;border:1px solid rgba(0,0,0,.15);display:block}
 
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
@@ -1821,6 +1822,65 @@ function makeCornerCounter(sid){const c=Object.assign({id:sid},CTRCFG[sid]||CTRC
  if(c.l){const d=ctrDeco(c.l);d.position.set(h-.32,H,b0+D/2-.05);G.add(d)}if(c.r){const d=ctrDeco(c.r);d.position.set(b0+D/2-.05,H,h-.32);G.add(d)}
  return G}
 const CTRCFURN=SERIES.map(s=>({k:'ctrc_'+s.id,n:CTRCFG[s.id].n+' Corner Counter',p:Math.round(s.p*2.2/50)*50,w:3,d:3,tw:3,td:3,ctrc:s.id,lshape:3}));
+/* ---- rugs (same 10 series): big 3x2, runner 1x3, round 2x2 — flat, walk over them, furniture can sit on top ---- */
+function rugTex(sid,kind){const s=BEDSTYLES.find(b=>b.id===sid)||BEDSTYLES[0],bc=s.bc,bd=shade(s.wood,.9),W=kind==='run'?96:256,H=kind==='run'?288:(kind==='round'?256:170);
+ return canvasTex(W,H,(g,w,h)=>{
+  if(kind==='round'){const cx=w/2,cy=h/2,R=w/2;const ring=[bc[0],bc[1%bc.length],bc[2%bc.length]||lighten(bc[0],.35)];for(let i=0;i<9;i++){g.fillStyle=i===0?bd:ring[i%ring.length];g.beginPath();g.arc(cx,cy,R*(1-i/9.5),0,Math.PI*2);g.fill()}
+   g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=1.5;for(let i=1;i<9;i++){g.beginPath();g.arc(cx,cy,R*(1-i/9.5),0,Math.PI*2);g.stroke()}return}
+  const b=Math.round(Math.min(w,h)*.08);g.fillStyle=bd;g.fillRect(0,0,w,h);g.fillStyle=lighten(bc[0],.1);g.fillRect(b*.5,b*.5,w-b,h-b);
+  const x0=b,y0=b,iw=w-2*b,ih=h-2*b;g.save();g.beginPath();g.rect(x0,y0,iw,ih);g.clip();g.fillStyle=bc[0];g.fillRect(x0,y0,iw,ih);const c1=bc[1%bc.length],c2=bc[2%bc.length]||c1;
+  switch(s.blk){
+   case'check':{const q=Math.round(iw/8);for(let y=0;y<ih/q+1;y++)for(let x=0;x<iw/q+1;x++)if((x+y)%2){g.fillStyle=c1;g.fillRect(x0+x*q,y0+y*q,q,q)}break}
+   case'band':{const n=5;for(let i=0;i<n;i++){g.fillStyle=i%2?c1:c2;if(kind==='run')g.fillRect(x0,y0+ih*(i+.5)/n-ih*.03,iw,ih*.06);else g.fillRect(x0+iw*(i+.5)/n-iw*.025,y0,iw*.05,ih)}break}
+   case'plaid':{g.globalAlpha=.55;const q=iw/6;for(let i=0;i<14;i++){g.fillStyle=c1;g.fillRect(x0+i*q,y0,q*.35,ih);g.fillRect(x0,y0+i*q,iw,q*.35)}g.globalAlpha=.8;g.fillStyle=c2;for(let i=0;i<14;i++){g.fillRect(x0+i*q+q*.6,y0,3,ih);g.fillRect(x0,y0+i*q+q*.6,iw,3)}g.globalAlpha=1;break}
+   case'floral':{for(let i=0;i<46;i++){const x=x0+((i*53)%iw),y=y0+((i*37)%ih);g.fillStyle=c1;for(let p=0;p<5;p++){g.beginPath();g.arc(x+Math.cos(p*1.26)*5,y+Math.sin(p*1.26)*5,4,0,7);g.fill()}g.fillStyle='#f2c94c';g.beginPath();g.arc(x,y,2.5,0,7);g.fill();g.fillStyle=c2;g.beginPath();g.ellipse(x+9,y+4,5,2.5,.6,0,7);g.fill()}break}
+   case'damask':{g.fillStyle=c1;g.fillRect(x0,y0,iw,ih);g.fillStyle=bc[0];const q=iw/5;for(let y=0;y<ih/q+1;y++)for(let x=0;x<6;x++){const cx=x0+x*q+(y%2?q/2:0),cy=y0+y*q;g.beginPath();g.moveTo(cx,cy-q*.4);g.lineTo(cx+q*.28,cy);g.lineTo(cx,cy+q*.4);g.lineTo(cx-q*.28,cy);g.closePath();g.fill()}break}
+   case'stripe':{const n=kind==='run'?12:14;for(let i=0;i<n;i+=2){g.fillStyle=c1;if(kind==='run')g.fillRect(x0,y0+ih*i/n,iw,ih/n);else g.fillRect(x0+iw*i/n,y0,iw/n,ih)}break}
+   case'patch':{const q=iw/(kind==='run'?2:6);let k=0;for(let y=0;y<ih/q+1;y++)for(let x=0;x<iw/q+1;x++){g.fillStyle=bc[(k++*3+y)%bc.length];g.fillRect(x0+x*q,y0+y*q,q,q);g.strokeStyle='rgba(255,255,255,.6)';g.setLineDash([3,3]);g.strokeRect(x0+x*q+2,y0+y*q+2,q-4,q-4);g.setLineDash([])}break}
+   case'leaf':{g.fillStyle=lighten(bc[0],.05);g.fillRect(x0,y0,iw,ih);for(let i=0;i<34;i++){const x=x0+((i*61)%iw),y=y0+((i*43)%ih),a=i*.9;g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c1;g.beginPath();g.ellipse(0,0,10,4,0,0,7);g.fill();g.strokeStyle=shade(c1,.7);g.lineWidth=1;g.beginPath();g.moveTo(-9,0);g.lineTo(9,0);g.stroke();g.restore()}break}
+  }
+  g.restore();g.strokeStyle=lighten(bd,.25);g.lineWidth=2;g.strokeRect(b*.75,b*.75,w-b*1.5,h-b*1.5)})}
+function makeRug(sid,kind){const G=new THREE.Group(),t=rugTex(sid,kind),top=new THREE.MeshLambertMaterial({map:t}),edge=M(shade((BEDSTYLES.find(b=>b.id===sid)||BEDSTYLES[0]).wood,.9));
+ if(kind==='round'){const m=new THREE.Mesh(new THREE.CylinderGeometry(.92,.92,.018,40),[edge,top,edge]);m.position.y=.012;m.receiveShadow=true;G.add(m);return G}
+ const[w,d]=kind==='run'?[.8,2.75]:[2.75,1.8];const m=new THREE.Mesh(box(w,.018,d),[edge,edge,top,edge,edge,edge]);m.position.y=.012;m.receiveShadow=true;G.add(m);
+ if(kind!=='run'){const fm=M('#efe6d2');for(const sz of[-1,1])for(let i=0;i<14;i++){const f=mesh(box(.025,.006,.08),fm,-w/2+.12+i*(w-.24)/13,.006,sz*(d/2+.035),false);G.add(f)}}
+ else{const fm=M('#efe6d2');for(const sz of[-1,1])for(let i=0;i<5;i++){G.add(mesh(box(.025,.006,.08),fm,-w/2+.1+i*(w-.2)/4,.006,sz*(d/2+.035),false))}}
+ return G}
+const RUGFURN=[].concat(...BEDSTYLES.map(s=>[{k:'rug_'+s.id,n:s.n+' Rug',p:Math.round(s.p*.6/50)*50,w:2.75,d:1.8,tw:3,td:2,rug:s.id,rugk:'rect',flat:1},
+ {k:'runner_'+s.id,n:s.n+' Runner Rug',p:Math.round(s.p*.4/50)*50,w:.8,d:2.75,tw:1,td:3,rug:s.id,rugk:'run',flat:1},
+ {k:'rugr_'+s.id,n:s.n+' Round Rug',p:Math.round(s.p*.5/50)*50,w:1.84,d:1.84,tw:2,td:2,rug:s.id,rugk:'round',flat:1}]));
+
+/* ---- fireplaces (same 10 series): 2x1 against a wall, glowing logs ---- */
+const FIRECFG={classic:{n:'Classic',sur:'brick',bc:'#a4503a',man:'#7a3f1e'},country:{n:'Country',sur:'stone',bc:'#9a948e',man:'#c08a52'},modern:{n:'Modern',sur:'plain',bc:'#3a3a40',man:'#26262a'},
+ cabin:{n:'Cozy Cabin',sur:'stone',bc:'#8a8580',man:'#6e4224'},garden:{n:'Garden',sur:'plain',bc:'#f2ead8',man:'#8aaa6a'},vintage:{n:'Vintage',sur:'plain',bc:'#e9dcc0',man:'#8a5226',col:1},
+ coastal:{n:'Coastal',sur:'brick',bc:'#f4f1ea',man:'#9ec3e6'},midcentury:{n:'Mid-Century',sur:'tile',bc:'#e8762e',man:'#9a5a2a'},patchwork:{n:'Patchwork',sur:'tile',bc:'#5b8fcf',man:'#b06a32'},rattan:{n:'Rattan',sur:'stone',bc:'#c9b48a',man:'#c98a3c'}};
+function fireSurTex(c){return canvasTex(128,96,(g,W,H)=>{g.fillStyle=c.bc;g.fillRect(0,0,W,H);
+ if(c.sur==='brick'){g.strokeStyle=shade(c.bc,c.bc>'#d'?.85:.7);g.lineWidth=2;for(let r=0;r<8;r++){const y=r*12;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();for(let x=(r%2)*12;x<W;x+=24){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+12);g.stroke()}}}
+ else if(c.sur==='stone'){for(let i=0;i<26;i++){g.fillStyle=[lighten(c.bc,.15),shade(c.bc,.9),lighten(c.bc,.05)][i%3];g.beginPath();g.ellipse((i*37)%W,(i*29)%H,11+(i%3)*3,7+(i%2)*3,0,0,7);g.fill()}g.strokeStyle=shade(c.bc,.75);g.lineWidth=1;for(let i=0;i<26;i++){g.beginPath();g.ellipse((i*37)%W,(i*29)%H,11+(i%3)*3,7+(i%2)*3,0,0,7);g.stroke()}}
+ else if(c.sur==='tile'){const q=16;for(let y=0;y<H/q;y++)for(let x=0;x<W/q;x++){g.fillStyle=(x+y)%2?lighten(c.bc,.25):c.bc;g.fillRect(x*q+1,y*q+1,q-2,q-2)}}
+ else{g.fillStyle=shade(c.bc,.95);for(let i=0;i<40;i++)g.fillRect((i*29)%W,(i*17)%H,2,2)}})}
+function makeFireplace(sid){const c=FIRECFG[sid]||FIRECFG.classic,G=new THREE.Group(),W=1.8,D=.5,H=1.22,add=(geo,m,x,y,z)=>{const o=mesh(geo,m,x,y,z);G.add(o);return o};
+ const st=fireSurTex(c),smF=(w,h)=>{const t=st.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/.9,h/.68);return new THREE.MeshLambertMaterial({map:t})},man=M(c.man),blk=M('#1c1714'),hearthM=M(c.sur==='plain'&&c.bc>'#d'?'#cfc6b4':'#6f6a66');
+ const z0=-.5+D/2;
+ // sides + top band around the opening
+ {const sS=smF(.45,H),sT=smF(W-.9,H-.78);add(box(.45,H,D),sS,-W/2+.225,H/2,z0);add(box(.45,H,D),sS,W/2-.225,H/2,z0);add(box(W-.9,H-.78,D),sT,0,.78+(H-.78)/2,z0)}
+ add(box(W-.9,.78,.06),blk,0,.39,z0-D/2+.03);add(box(W-.9,.06,D),blk,0,.03,z0); // firebox back + floor
+ add(box(W-.9+.02,.06,.1),hearthM,0,.78,z0+D/2-.03);
+ // mantel + hearth
+ add(box(W+.16,.09,D+.12),man,0,H+.045,z0+.04);add(box(W+.04,.05,D+.08),man,0,H-.05,z0+.02);
+ add(box(W-.2,.07,.34),hearthM,0,.035,z0+D/2+.17);
+ if(c.col)for(const sx of[-1,1])add(box(.1,H-.1,.1),man,sx*(W/2-.02),(H-.1)/2,z0+D/2+.02);
+ // logs + flames
+ const lg=M('#6e4224');for(const[a,x]of[[.3,-.12],[-.3,.12]]){const o=add(cyl(.06,.06,.6,8),lg,x,.13,z0);o.rotation.z=Math.PI/2;o.rotation.y=a}
+ const fl=[['#ff8a1e',.2,.42,0],['#ffb52e',.15,.32,-.15],['#ffd85a',.1,.22,.14],['#ff6a1a',.12,.3,.16]];
+ for(const[col,r,h,x]of fl){const o=add(new THREE.ConeGeometry(r,h,10),new THREE.MeshBasicMaterial({color:col}),x,.2+h/2,z0+.02);o.castShadow=false}
+ const glow=add(box(W-.92,.5,.01),new THREE.MeshBasicMaterial({color:'#ff9a3a',transparent:true,opacity:.35}),0,.32,z0-D/2+.07);glow.castShadow=false;
+ // mantel decor: two candles and a small frame
+ for(const sx of[-1,1]){add(cyl(.035,.035,.16,10),M('#f6efe0'),sx*.62,H+.17,z0+.02);const f=add(sph(.022,8,6),new THREE.MeshBasicMaterial({color:'#ffc04a'}),sx*.62,H+.27,z0+.02);f.scale.y=1.5;f.castShadow=false}
+ add(box(.32,.26,.03),M(shade(c.man,.8)),0,H+.22,z0-.12);add(box(.26,.2,.032),M('#cfe3ee'),0,H+.22,z0-.12);
+ return G}
+const FIREFURN=BEDSTYLES.map(s=>({k:'fire_'+s.id,n:(FIRECFG[s.id]||FIRECFG.classic).n+' Fireplace',p:Math.round(s.p*1.6/50)*50,w:1.96,d:1,tw:2,td:1,fire:s.id}));
+
 
 /* ---- L-shaped sectional couches (same 10 series): 3x3 box, but only the L (5 squares) is taken ---- */
 const SECTPIL={classic:['#7f8f3a','#f2e6c8'],country:['gingham','#f2e6c8'],modern:['#2e2a28','#2e2a28'],vintage:['floral','floral'],coastal:['#3e6a9a','#f2ead8'],cabin:['trees','redcheck'],garden:['#ef8a8a','#ef8a8a'],midcentury:['#f2c21c','#f2c21c'],patchwork:['#f6ecd8','#f6ecd8'],rattan:['#6a9a3a','#6a9a3a']};
@@ -2002,7 +2062,7 @@ function makePlant(id){const P=PLANTS.find(x=>x.id===id)||PLANTS[0],g=new THREE.
  else if(id==='lavender'){for(let i=0;i<14;i++){const a=i*2.4,r=.03+rnd2()*.09,h=.2+rnd2()*.14,x=Math.sin(a)*r,z=Math.cos(a)*r,tx=x*1.8,tz=z*1.8;stem(x,z,tx,top+h,tz,'#7a9a6a',.006);for(let j=0;j<4;j++)g.add(mesh(sph(.017,5,4),M(j%2?'#9a7ac8':'#8a68b8'),tx,top+h+j*.025,tz))}for(let i=0;i<8;i++){const a=i*.8;leaf('frond',Math.sin(a)*.05,top,Math.cos(a)*.05,a,-.6,.12,'#8aa87a')}}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 const PLANTFURN=PLANTS.map(P=>({k:'plant_'+P.id,n:P.n,p:P.p,w:.9,d:.9,tw:1,td:1,plant:P.id}));
-const FURN=BEDFURN.concat(SEATFURN,DRESSFURN,WARDFURN,NSFURN,CTFURN,DINEFURN,FRIDGEFURN,TVFURN,FLAMPFURN,STFURN,BKFURN,ARCFURN,POOLFURN,PUTTFURN,PIANOFURN,BENCHFURN,DESKFURN,CDESKFURN,SECTFURN,CTRFURN,CTRCFURN,ISLFURN,STVFURN,PLANTFURN);
+const FURN=BEDFURN.concat(SEATFURN,DRESSFURN,WARDFURN,NSFURN,CTFURN,DINEFURN,FRIDGEFURN,TVFURN,FLAMPFURN,STFURN,BKFURN,ARCFURN,POOLFURN,PUTTFURN,PIANOFURN,BENCHFURN,DESKFURN,CDESKFURN,SECTFURN,CTRFURN,CTRCFURN,ISLFURN,STVFURN,PLANTFURN,RUGFURN,FIREFURN);
 const OLDFURN={chair:300,table:600,rug:400,fern:350,lamp:500,radio:700,shelf:900,tank:1200,stove:1200,bed:1500,sofa:1800};
 const WORKERS=['barnaby','hazel','waddle'];
 const PLAYABLE=['clover','bruno','juniper','maple','pepper','daisy','ziggy','coco','pearl','biscuit','chestnut','truffle','fern'];
@@ -2028,7 +2088,7 @@ const SLOTS=[{x:23.25,z:9.25},{x:-21.75,z:17.75},{x:2.5,z:15.25},{x:-35.75,z:-27
 const NB=[];
 const ITEMS={};
 FISH.forEach(f=>ITEMS[f.k]={n:f.n,p:f.p,kind:f.junk?'junk':'fish',c:f.c});
-FURN.forEach(f=>ITEMS[f.k]={n:f.n,p:Math.round(f.p/2),kind:'furn',c:f.plant?({round:'#ede2cf',basket:'#c8964a',ribbed:'#eadcc2',twotone:'#b07a48',pattern:'#efe0c4',terra:'#c8673a'})[PLANTS.find(x=>x.id===f.plant).pot]:f.ctab?(CTCFG[f.ctab].topc||CTCFG[f.ctab].body):f.nst?(NSCFG[f.nst].df||NSCFG[f.nst].body):f.dress?DRESSCFG[f.dress].body:f.ward?WARDCFG[f.ward].body:f.fridge?FRIDGECFG[f.fridge].body:f.tvs?TVCFG[f.tvs].body:f.flamp?FLCFG[f.flamp].sc:f.bks?BKCFG[f.bks].body:f.pool?'#2f7a3a':f.putt?'#3f9a3a':f.piano?PIANOCFG[f.piano].body:f.bench?BENCHCFG[f.bench].c:f.ctrc?CTRCFG[f.ctrc].body:f.stv?CTRCFG[f.stv].body:f.isl?CTRCFG[f.isl].body:f.ctr?CTRCFG[f.ctr].body:f.desk?(DESKCFG[f.desk].top||DESKCFG[f.desk].body):f.sect?RECLCFG[f.sect].c:f.cdesk?(DESKCFG[f.cdesk].top||DESKCFG[f.cdesk].body):f.recl?RECLCFG[f.recl].c:f.foos?FOOSCFG[f.foos].body:f.arcf?ARCFCFG.find(x=>x.id===f.arcf).side:f.stab?(STCFG[f.stab].topc||STCFG[f.stab].body):f.dtab?(DINECFG[f.dtab].topc||DINECFG[f.dtab].body):f.dch?(DINECFG[f.dch].chc||DINECFG[f.dch].cush||DINECFG[f.dch].body):f.bed?BEDSTYLES.find(x=>x.id===f.bed).c:(SEATCFG[f.seat].fc[1]&&SEATCFG[f.seat].fab!=='floral'?SEATCFG[f.seat].fc[1]:SEATCFG[f.seat].fc[0]==='#f7ecd6'?'#ef8a7a':SEATCFG[f.seat].fc[0])});
+FURN.forEach(f=>ITEMS[f.k]={n:f.n,p:Math.round(f.p/2),kind:'furn',c:f.plant?({round:'#ede2cf',basket:'#c8964a',ribbed:'#eadcc2',twotone:'#b07a48',pattern:'#efe0c4',terra:'#c8673a'})[PLANTS.find(x=>x.id===f.plant).pot]:f.ctab?(CTCFG[f.ctab].topc||CTCFG[f.ctab].body):f.nst?(NSCFG[f.nst].df||NSCFG[f.nst].body):f.dress?DRESSCFG[f.dress].body:f.ward?WARDCFG[f.ward].body:f.fridge?FRIDGECFG[f.fridge].body:f.tvs?TVCFG[f.tvs].body:f.flamp?FLCFG[f.flamp].sc:f.bks?BKCFG[f.bks].body:f.pool?'#2f7a3a':f.putt?'#3f9a3a':f.piano?PIANOCFG[f.piano].body:f.bench?BENCHCFG[f.bench].c:f.rug?(BEDSTYLES.find(b=>b.id===f.rug)||BEDSTYLES[0]).bc[0]:f.fire?(FIRECFG[f.fire]||FIRECFG.classic).bc:f.ctrc?CTRCFG[f.ctrc].body:f.stv?CTRCFG[f.stv].body:f.isl?CTRCFG[f.isl].body:f.ctr?CTRCFG[f.ctr].body:f.desk?(DESKCFG[f.desk].top||DESKCFG[f.desk].body):f.sect?RECLCFG[f.sect].c:f.cdesk?(DESKCFG[f.cdesk].top||DESKCFG[f.cdesk].body):f.recl?RECLCFG[f.recl].c:f.foos?FOOSCFG[f.foos].body:f.arcf?ARCFCFG.find(x=>x.id===f.arcf).side:f.stab?(STCFG[f.stab].topc||STCFG[f.stab].body):f.dtab?(DINECFG[f.dtab].topc||DINECFG[f.dtab].body):f.dch?(DINECFG[f.dch].chc||DINECFG[f.dch].cush||DINECFG[f.dch].body):f.bed?BEDSTYLES.find(x=>x.id===f.bed).c:(SEATCFG[f.seat].fc[1]&&SEATCFG[f.seat].fab!=='floral'?SEATCFG[f.seat].fc[1]:SEATCFG[f.seat].fc[0]==='#f7ecd6'?'#ef8a7a':SEATCFG[f.seat].fc[0])});
 ITEMS.rod={n:'Fishing Rod',p:0,kind:'tool',c:'#b0763a'};const hasRod=()=>S.inv.some(s=>s.k==='rod');
 ITEMS.apple={n:'Apple',p:100,kind:'fruit',c:'#e0453a',fill:15};ITEMS.orange={n:'Orange',p:100,kind:'fruit',c:'#f08a24',fill:15};ITEMS.lemon={n:'Lemon',p:100,kind:'fruit',c:'#f2d33a',fill:12};
 const FURNBY=Object.fromEntries(FURN.map(f=>[f.k,f]));
@@ -3018,7 +3078,7 @@ function placeTarget(k){const r=((Math.round(me.rot/(Math.PI/2))+2)%4+4)%4,[fw,f
 const homeLight=new THREE.PointLight(0xffd9a0,.35,17);homeLight.position.set(0,3.6,.5);home.add(homeLight);
 const furnG=new THREE.Group();home.add(furnG);
 
-function makeFurn(k){{const F0=FURNBY[k];if(F0&&(F0.ctrc||F0.stv||F0.isl||F0.ctr||F0.bed||F0.seat||F0.dress||F0.ward||F0.fridge||F0.tvs||F0.flamp||F0.stab||F0.bks||F0.arcf||F0.pool||F0.putt||F0.piano||F0.bench||F0.desk||F0.cdesk||F0.sect||F0.recl||F0.foos||F0.dtab||F0.dch||F0.nst||F0.ctab||F0.plant)){const g=F0.ctrc?makeCornerCounter(F0.ctrc):F0.stv?makeStoveSet(F0.stv,1):F0.isl?makeIsland(F0.isl):F0.ctr?makeCounter(F0.ctr,F0.ctrBig):F0.sect?makeSectional(F0.sect):F0.cdesk?makeCornerDesk(F0.cdesk):F0.desk?makeDesk(F0.desk):F0.recl?makeRecliner(F0.recl):F0.bench?makeBench(F0.bench,F0.bback):F0.piano?makePiano(F0.piano):F0.putt?makePuttMat(F0.putt):F0.foos?makeFoosball(F0.foos):F0.pool?makePoolTable(F0.pool):F0.arcf?makeArcCabinet(F0.arcf):F0.bks?makeBookshelf(F0.bks):F0.stab?makeSideTable(F0.stab):F0.flamp?makeFloorLamp(F0.flamp):F0.tvs?makeTvStand(F0.tvs):F0.fridge?makeFridge(F0.fridge):F0.dtab?makeDineTable(F0.dtab,F0.dlong):F0.dch?makeDineChair(F0.dch):F0.ward?makeWardrobe(F0.ward):F0.plant?makePlant(F0.plant):F0.ctab?makeCoffee(F0.ctab):F0.nst?makeNightstand(F0.nst):F0.dress?makeDresser(F0.dress):F0.bed?makeBed(F0.bed,F0.dbl):makeSeat(F0.seat,F0.n2);if(!F0.lshape&&!F0.cdesk)addBlob(g,F0.w*1.2,F0.d*1.15,.012,true);g.traverse(o=>{if(o.isMesh&&o.material!==blobMat)o.castShadow=false});return g}}const g=new THREE.Group(),wood=M('#b5835a'),dk=M('#8a5a3b'),wh=M('#fbf7ef');
+function makeFurn(k){{const F0=FURNBY[k];if(F0&&(F0.rug||F0.fire||F0.ctrc||F0.stv||F0.isl||F0.ctr||F0.bed||F0.seat||F0.dress||F0.ward||F0.fridge||F0.tvs||F0.flamp||F0.stab||F0.bks||F0.arcf||F0.pool||F0.putt||F0.piano||F0.bench||F0.desk||F0.cdesk||F0.sect||F0.recl||F0.foos||F0.dtab||F0.dch||F0.nst||F0.ctab||F0.plant)){const g=F0.rug?makeRug(F0.rug,F0.rugk):F0.fire?makeFireplace(F0.fire):F0.ctrc?makeCornerCounter(F0.ctrc):F0.stv?makeStoveSet(F0.stv,1):F0.isl?makeIsland(F0.isl):F0.ctr?makeCounter(F0.ctr,F0.ctrBig):F0.sect?makeSectional(F0.sect):F0.cdesk?makeCornerDesk(F0.cdesk):F0.desk?makeDesk(F0.desk):F0.recl?makeRecliner(F0.recl):F0.bench?makeBench(F0.bench,F0.bback):F0.piano?makePiano(F0.piano):F0.putt?makePuttMat(F0.putt):F0.foos?makeFoosball(F0.foos):F0.pool?makePoolTable(F0.pool):F0.arcf?makeArcCabinet(F0.arcf):F0.bks?makeBookshelf(F0.bks):F0.stab?makeSideTable(F0.stab):F0.flamp?makeFloorLamp(F0.flamp):F0.tvs?makeTvStand(F0.tvs):F0.fridge?makeFridge(F0.fridge):F0.dtab?makeDineTable(F0.dtab,F0.dlong):F0.dch?makeDineChair(F0.dch):F0.ward?makeWardrobe(F0.ward):F0.plant?makePlant(F0.plant):F0.ctab?makeCoffee(F0.ctab):F0.nst?makeNightstand(F0.nst):F0.dress?makeDresser(F0.dress):F0.bed?makeBed(F0.bed,F0.dbl):makeSeat(F0.seat,F0.n2);if(!F0.lshape&&!F0.cdesk&&!F0.flat)addBlob(g,F0.w*1.2,F0.d*1.15,.012,true);g.traverse(o=>{if(o.isMesh&&o.material!==blobMat)o.castShadow=false});return g}}const g=new THREE.Group(),wood=M('#b5835a'),dk=M('#8a5a3b'),wh=M('#fbf7ef');
  const add=(geo,m,x,y,z)=>{g.add(mesh(geo,m,x,y,z));};
  if(k==='chair'){add(box(.7,.1,.7),wood,0,.45,0);for(const[a,b]of[[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]])add(box(.08,.45,.08),dk,a,.22,b);add(box(.7,.7,.1),wood,0,.85,-.3)}
  if(k==='table'){add(cyl(.62,.62,.08,20),wood,0,.76,0);add(cyl(.07,.07,.74,8),dk,0,.37,0);add(cyl(.32,.32,.05,14),dk,0,.03,0)}
@@ -5909,7 +5969,7 @@ if(typeof peToLab==='function')peToLab=(o=>function(){return gridPlan(o.apply(th
    the layout is tried against each of the room's four walls to keep the one that fits the most. Doors, the front door and the
    stairs stay clear. Whatever can't fit anywhere would go to the bag. Used by Test layouts → "My furniture". */
 var LABMINE=false;
-const RF_KIND=k=>{const F=FURNBY[k];if(!F)return'other';return F.bed?'bed':F.seat?(F.n2===2?'sofa':'chair'):F.dress||F.ward||F.fridge||F.tvs||F.bks||F.arcf||F.bench||F.desk||F.cdesk||F.sect||F.ctr||F.isl||F.stv||F.ctrc?'dresser':F.nst||F.stab?'nstand':F.ctab?'ctable':F.dtab||F.pool||F.foos||F.putt||F.piano?'ctable':F.dch?'chair':F.plant||F.flamp?'plant':'other'};
+const RF_KIND=k=>{const F=FURNBY[k];if(!F)return'other';return F.bed?'bed':F.seat?(F.n2===2?'sofa':'chair'):F.dress||F.ward||F.fridge||F.tvs||F.bks||F.arcf||F.bench||F.desk||F.cdesk||F.sect||F.ctr||F.isl||F.stv||F.ctrc||F.fire?'dresser':F.nst||F.stab?'nstand':F.ctab?'ctable':F.dtab||F.pool||F.foos||F.putt||F.piano?'ctable':F.dch?'chair':F.plant||F.flamp?'plant':'other'};
 const RF_ORDER={bed:0,sofa:1,ctable:2,nstand:3,dresser:4,chair:5,other:6,plant:7};
 const RF_TYPE=n=>{n=(n||'').toLowerCase();if(/bed|suite|primary/.test(n))return'bed';if(/kitchen|dining|pantry/.test(n))return'kitchen';if(/hall|entry|landing|foyer|stair|mud/.test(n))return'pass';if(/office|study|library|studio|craft|hobby|nook/.test(n))return'office';return'lounge'};
 const RF_HR=[0,3,2,1],RF_BACK=[0,3,2,1];   // home rotation r (r*90°) ↔ editor rotation index; the mapping is its own inverse
@@ -6553,7 +6613,7 @@ decOpen=(o=>function(){const r=o.apply(this,arguments);if(DEC&&!$('decDeco')){co
 /* ================= Furniture grid: whole-square footprints, snapping, grid lines while editing ================= */
 // footprint (squares) and model scale per kind; models sit a little inside their squares so neighbours show a small gap
 const GRIDFP=F=>F.bed?(F.dbl?[2,2,1]:[1,2,1]):F.seat?(F.n2===2?[2,1,.82]:[1,1,.82]):F.dress?[2,1,.93]:F.ward?[2,1,1]:F.nst?[1,1,.95]:F.ctab?[2,1,.9]:F.dtab?(F.dlong?[2,1,.82]:[1,1,.8]):F.dch?[1,1,1]:
- F.fridge?[1,1,1]:F.tvs?[2,1,.93]:F.flamp?[1,1,1]:F.stab?[1,1,1]:F.bks?[2,1,1.1]:F.arcf?[1,1,1.1]:F.pool?[3,2,1.1]:F.piano?[2,2,1]:F.bench?[2,1,1]:F.recl?[1,1,1]:F.ctrc?[3,3,1]:F.stv?[3,1,1]:F.isl?[2,2,1]:F.ctr?[F.ctrBig?5:3,1,1]:F.desk?[2,1,1]:F.cdesk?[2,2,1]:F.sect?[3,3,1]:F.putt?[3,1,1.1]:F.foos?[2,1,1]:F.plant?[1,1,1]:null;
+ F.fridge?[1,1,1]:F.tvs?[2,1,.93]:F.flamp?[1,1,1]:F.stab?[1,1,1]:F.bks?[2,1,1.1]:F.arcf?[1,1,1.1]:F.pool?[3,2,1.1]:F.piano?[2,2,1]:F.bench?[2,1,1]:F.recl?[1,1,1]:F.rug?(F.rugk==='run'?[1,3,1]:F.rugk==='round'?[2,2,1]:[3,2,1]):F.fire?[2,1,1]:F.ctrc?[3,3,1]:F.stv?[3,1,1]:F.isl?[2,2,1]:F.ctr?[F.ctrBig?5:3,1,1]:F.desk?[2,1,1]:F.cdesk?[2,2,1]:F.sect?[3,3,1]:F.putt?[3,1,1.1]:F.foos?[2,1,1]:F.plant?[1,1,1]:null;
 const GRIDK=new Set();
 for(const F of FURN){if(F.gw)continue;const g=GRIDFP(F)||[Math.max(1,Math.round(F.w)),Math.max(1,Math.round(F.d)),Math.min(1,(Math.max(1,Math.round(F.w))-.08)/F.w,(Math.max(1,Math.round(F.d))-.08)/F.d)];
  F.w0=F.w;F.d0=F.d;F.gw=g[0];F.gd=g[1];F.gs=g[2];F.w=g[0]*GS;F.d=g[1]*GS;GRIDK.add(F.k)}
@@ -7245,6 +7305,39 @@ netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(!SIT.on)return;const c=m
  if(!c.set.__sit){const os=c.set;c.set=function(p){return os.call(this,SIT.on&&SIT.pose?SIT.pose:p)};c.set.__sit=1}
  if(SIT.pose)c.set(SIT.pose);if(SIT.yy!=null){c.g.position.set(me.x,SIT.yy,me.z);c.g.rotation.y=me.rot}
  if(loc!=='home'){SIT.on=false;SIT.yy=null;SIT.pose=null;window.__SITHOLD=false}})(netUpdate);
+
+/* ===== Level 5 "Upgrade + furnish": +20,000 bells, the house is set up exactly like its staged floor plan, in one style the player picks ===== */
+const PH_FURNISH=20000;let FURNISH=null;
+function phStagedKey(t,sid,i){const B=v=>BENCHCFG[v]?v:'brown',pl=PLANTS[i%PLANTS.length].id,ar=ARCFCFG[i%ARCFCFG.length].id;
+ return({sofa:'sofa_'+sid,armchair:'chair_'+sid,bed:'bed_'+sid+'_d',bed1:'bed_'+sid,canopy:'bed_'+sid+'_d',table:'dining_t_'+sid,longtable:'dining_l_'+sid,ctable:'ctable_'+sid,chair:'dining_c_'+sid,
+  tv:'tv_'+sid,screen:'tv_'+sid,counter:'ctr_'+sid,fridge:'fridge_'+sid,dresser:'dresser_'+sid,nightstand:'nstand_'+sid,wardrobe:'wardrobe_'+sid,desk:'desk_'+sid,shelf:'bshelf_'+sid,
+  fireplace:'fire_'+sid,plant:'plant_'+pl,rug:'rug_'+sid,runner:'runner_'+sid,rugRound:'rugr_'+sid,sectional:'sect_'+sid,recliner:'chair_'+sid,piano:'piano_black',pooltable:'pool_wood',
+  arcade:'arcade_'+ar,golf:'putt_'+Object.keys(PUTTCFG)[0],bench:'bench_b_'+B(sid),island:'isl_'+sid,lamp:'flamp_'+sid,console:'stable_'+sid})[t]||null}
+function phStagedList(id,sid){let src;try{src=peFromLab(id)}catch(e){return[]}const P=LABPLANS[id],kx=P.W/src.W,kz=P.D/src.D,out=[];
+ (src.fur||[]).forEach((f,i)=>{const k=phStagedKey(f.t,sid,i);if(!k||!FURNBY[k])return;out.push({k,x:f.x*kx,z:f.z*kz,r:(4-(f.r|0))%4,l:f.l|0})});
+ const area=o=>{const F=FURNBY[o.k];return(F.flat?-100:0)+(F.tw||1)*(F.td||1)};return out.sort((a,b)=>area(b)-area(a))}
+function phFurnishPlace(id,sid){if(!PHS||PHS.id!==id)phBuild(true);const L=PHS;if(!L)return 0;let n=0,miss=0;
+ for(const o of phStagedList(id,sid)){const rm=labRoomAt(L,o.l,o.x,o.z);let spot=null;
+  for(const rr of[o.r,(o.r+2)%4]){const[w,d]=phDim(o.k,rr),cx=gSnap(o.x,w),cz=gSnap(o.z,d);
+   out:for(let rad=0;rad<=3;rad++)for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++){if(Math.max(Math.abs(i),Math.abs(j))!==rad)continue;const x=cx+i,z=cz+j;if(rm&&labRoomAt(L,o.l,x,z)!==rm)continue;if(phFits(o.k,rr,o.l,x,z,-1)){spot={r:rr,x,z};break out}}
+   if(spot)break}
+  if(spot){S.house.push({k:o.k,x:spot.x,z:spot.z,r:spot.r,l:o.l});n++}else{(S.stash=S.stash||[]).push(o.k);miss++}}
+ return{n,miss}}
+// buying: everything you own goes to storage, then the staged pieces go in
+phMove=(o=>function(newId){if(!FURNISH||FURNISH.id!==newId)return o.apply(this,arguments);let n=0;S.stash=S.stash||[];
+ for(const it of S.house){S.stash.push(it.k);n++;if(it.st)for(const s of Object.values(it.st))for(let j=0;j<(s.n|0);j++)S.stash.push(s.k)}S.house=[];const F=FURNISH;
+ setTimeout(()=>{FURNISH=null;const r=phFurnishPlace(F.id,F.sid);phRender();if(loc==='home')phRebuildKeep();save();if(typeof netPush==='function')netPush();
+  setTimeout(()=>toast(`Your new home is furnished in ${(BEDSTYLES.find(b=>b.id===F.sid)||{}).n} style!`+(r.miss?` ${r.miss} piece${r.miss>1?'s':''} went to storage.`:'')),2600)},0);return n})(phMove);
+function openFurnishPick(id){const lv=S.homeLv|0,tot=EXPAND[lv+1]+PH_FURNISH,bank=bankVal();
+ const tiles=BEDSTYLES.map(s=>`<button class="labTile fpTile" data-a="phfgo" data-v="${id}|${s.id}" ${bank<tot?'disabled':''}><span class="fpSw">${s.bc.slice(0,3).map(c=>`<i style="background:${c}"></i>`).join('')}<i style="background:${s.wood}"></i></span><b>${esc(s.n)}</b></button>`).join('');
+ openModal('mhouse',`<h2>Furnish ${esc(LABPLANS[id].n)}</h2><p class="sub">Upgrade + furnish · ${tot.toLocaleString()} bells</p>
+  <p class="note">Your new home comes fully set up just like the staged floor plan: beds, couches, kitchen, rugs, fireplaces and more, all in the style you pick. Everything you own now goes into your storage.</p>
+  <div class="phGrid fpGrid">${tiles}</div>${bank<tot?`<p class="note">You need ${tot.toLocaleString()} bells in town savings (${bank.toLocaleString()} saved).</p>`:''}
+  <button class="b big alt" data-a="phfback">Back</button>`)}
+Object.assign(H,{phfurn:v=>openFurnishPick(v),phfback:()=>openHouseUp(),phfgo:v=>{const[id,sid]=String(v).split('|'),lv=S.homeLv|0,c=EXPAND[lv+1];if(!LABPLANS[id]||bankVal()<c+PH_FURNISH)return;
+ bankAdd(-PH_FURNISH).then(ok=>{if(!ok){toast('Not enough in savings.');return}FURNISH={id,sid};phChange(id,true);setTimeout(()=>{if(FURNISH&&FURNISH.id===id&&(S.homePlan!==id)){FURNISH=null;bankAdd(PH_FURNISH)}},4000)})}});
+openHouseUp=(o=>function(){o.apply(this,arguments);const lv=S.homeLv|0;if(lv+1!==4)return;const bank=bankVal(),tot=EXPAND[lv+1]+PH_FURNISH;
+ document.querySelectorAll('[data-a="phup"]').forEach(b=>{const id=b.dataset.v,f=document.createElement('button');f.className='b';f.dataset.a='phfurn';f.dataset.v=id;f.textContent='Upgrade + furnish · '+tot.toLocaleString();f.style.marginTop='6px';if(bank<tot)f.style.opacity='.75';b.after(f)})})(openHouseUp);
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
