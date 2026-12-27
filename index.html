@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 27 12:19PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 27 12:22PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -1852,6 +1852,7 @@ const RUGFURN=[].concat(...BEDSTYLES.map(s=>[{k:'rug_'+s.id,n:s.n+' Rug',p:Math.
  {k:'runner_'+s.id,n:s.n+' Runner Rug',p:Math.round(s.p*.4/50)*50,w:.8,d:2.75,tw:1,td:3,rug:s.id,rugk:'run',flat:1},
  {k:'rugr_'+s.id,n:s.n+' Round Rug',p:Math.round(s.p*.5/50)*50,w:1.84,d:1.84,tw:2,td:2,rug:s.id,rugk:'round',flat:1}]));
 
+const FLAMES=[];
 /* ---- fireplaces: Stone, Classic White, Modern, Red Brick (2x1, against a wall, glowing fire) ---- */
 const FIRECFG={stone:{n:'Stone',bc:'#d9cbb2'},white:{n:'Classic White',bc:'#f1e9da'},modern:{n:'Modern',bc:'#3a3a3e'},brick:{n:'Red Brick',bc:'#b0523a'}};
 const FIREMAP={classic:'brick',country:'stone',modern:'modern',vintage:'white',coastal:'white',cabin:'stone',garden:'white',midcentury:'modern',patchwork:'brick',rattan:'stone'};
@@ -1868,9 +1869,9 @@ function fireBody(G,W,H,D,z0,ow,oh,arch,mat,uvS){const geo=new THREE.ExtrudeGeom
 function fireInside(G,ow,oh,z0,D,arch){const add=(geo,m,x,y,z)=>{const o=mesh(geo,m,x,y,z);G.add(o);return o};
  add(box(ow+.02,oh+.02,.04),fTexMat('firebrick',ow/.5,oh/.5),0,oh/2,z0-D/2+.03);add(box(ow,.03,D-.04),M('#2a1a14'),0,.015,z0);
  for(const a of[-1,1]){const p=add(box(.03,oh,D-.06),fTexMat('firebrick',.6,oh/.5),a*(ow/2-.015),oh/2,z0)}
- const glow=add(box(ow*.9,oh*.55,.01),new THREE.MeshBasicMaterial({color:'#ff9a3a',transparent:true,opacity:.45}),0,oh*.32,z0-D/2+.06);glow.castShadow=false;
+ const glow=add(box(ow*.9,oh*.55,.01),new THREE.MeshBasicMaterial({color:'#ff9a3a',transparent:true,opacity:.45}),0,oh*.32,z0-D/2+.06);glow.castShadow=false;FLAMES.push({o:glow,k:'g',ph:Math.random()*9});
  const lg=M('#6e4224');for(const[a,x]of[[.25,-ow*.12],[-.25,ow*.12]]){const o=add(cyl(.055,.055,ow*.55,8),lg,x,.12,z0+.02);o.rotation.z=Math.PI/2;o.rotation.y=a}
- for(const[col,r,h,x]of[['#ff7a1a',ow*.16,oh*.6,0],['#ffb52e',ow*.12,oh*.48,-ow*.17],['#ffd85a',ow*.09,oh*.36,ow*.15],['#ff6a1a',ow*.1,oh*.4,ow*.25],['#ffe58a',ow*.06,oh*.26,0]]){const o=add(new THREE.ConeGeometry(r,h,8),new THREE.MeshBasicMaterial({color:col}),x,.14+h/2,z0+.05);o.castShadow=false}
+ for(const[col,r,h,x]of[['#ff7a1a',ow*.16,oh*.6,0],['#ffb52e',ow*.12,oh*.48,-ow*.17],['#ffd85a',ow*.09,oh*.36,ow*.15],['#ff6a1a',ow*.1,oh*.4,ow*.25],['#ffe58a',ow*.06,oh*.26,0]]){const o=add(new THREE.ConeGeometry(r,h,8),new THREE.MeshBasicMaterial({color:col}),x,.14+h/2,z0+.05);o.castShadow=false;o.geometry.translate(0,h/2,0);o.position.y=.14;FLAMES.push({o,k:'f',ph:Math.random()*9,y:.14})}
  // iron grate in front
  const ir=M('#2a2624');add(box(ow*.7,.025,.025),ir,0,.08,z0+D/2-.1);add(box(ow*.7,.025,.025),ir,0,.2,z0+D/2-.1);for(let i=0;i<6;i++){const x=-ow*.35+i*ow*.14;add(box(.022,.2,.022),ir,x,.12,z0+D/2-.1);add(new THREE.SphereGeometry(.022,6,4),ir,x,.23,z0+D/2-.1)}
  for(const a of[-1,1])add(box(.03,.08,.03),ir,a*ow*.35,.04,z0+D/2-.1)}
@@ -7474,7 +7475,7 @@ function adFireplace(){const G=new THREE.Group(),W=1.8,D=.5,H=1.22,z0=-.5+D/2,ad
  add(box(W+.16,.09,D+.12),M(AD.E),0,H+.045,z0+.04);add(box(W+.17,.025,D+.13),adCu(),0,H,z0+.04);add(box(W-.2,.07,.34),M(AD.E),0,.035,z0+D/2+.17);
  adDeco(G,'step',W-1.0,.36,0,H-.2,z0+D/2+.006);for(const a of[-1,1])adDeco(G,'tall',.34,.9,a*(W/2-.225),.6,z0+D/2+.006);
  const lg=M('#6e4224');for(const[a,x]of[[.3,-.12],[-.3,.12]]){const o=add(cyl(.06,.06,.6,8),lg,x,.13,z0);o.rotation.z=Math.PI/2;o.rotation.y=a}
- for(const[col,r,h,x]of[['#ff8a1e',.2,.42,0],['#ffb52e',.15,.32,-.15],['#ffd85a',.1,.22,.14]]){const o=add(new THREE.ConeGeometry(r,h,10),new THREE.MeshBasicMaterial({color:col}),x,.2+h/2,z0+.02);o.castShadow=false}
+ for(const[col,r,h,x]of[['#ff8a1e',.2,.42,0],['#ffb52e',.15,.32,-.15],['#ffd85a',.1,.22,.14]]){const o=add(new THREE.ConeGeometry(r,h,10),new THREE.MeshBasicMaterial({color:col}),x,.2,z0+.02);o.geometry.translate(0,h/2,0);o.castShadow=false;FLAMES.push({o,k:'f',ph:Math.random()*9})}
  add(box(.5,.42,.03),adCu(),0,H+.3,z0-.14);add(box(.44,.36,.035),M('#cfe3ee'),0,H+.3,z0-.13);for(const a of[-1,1])add(new THREE.CylinderGeometry(.06,.08,.2,8),adCu(),a*.65,H+.19,z0)
  return G}
 function adRug(kind){const G=new THREE.Group(),t=canvasTex(kind==='run'?96:256,kind==='run'?288:(kind==='round'?256:170),(g,w,h)=>{
@@ -7544,6 +7545,11 @@ DECOFURN.forEach(F=>{FURNBY[F.k]=F;ITEMS[F.k]={n:F.n,p:Math.round(F.p/2),kind:'f
  const g=GRIDFP(F);F.w0=F.w;F.d0=F.d;F.gw=g[0];F.gd=g[1];F.gs=g[2];F.w=g[0]*GS;F.d=g[1]*GS;GRIDK.add(F.k)});
 makeFurn=(o=>function(k){const F=FURNBY[k];if(F&&F.adb){const g=F.adb();if(!F.lshape&&!F.cdesk&&!F.flat)addBlob(g,F.w0*1.2,F.d0*1.15,.012,true);g.traverse(m=>{if(m.isMesh&&m.material!==blobMat)m.castShadow=false});
  if(F.dch)for(const c of g.children)c.position.z+=.16;if(F.gs&&F.gs!==1)g.scale.multiplyScalar(F.gs);if(!window.__NOFIT)gridFitBox(g,F);return g}return o.apply(this,arguments)})(makeFurn);
+
+// flickering fireplace flames (any fireplace in the scene)
+{let ft=0;netUpdate=(o=>function(dt,T){const r=o.apply(this,arguments);ft+=dt;if(FLAMES.length){for(let i=FLAMES.length-1;i>=0;i--){const f=FLAMES[i],m=f.o;let p=m,ok=false;for(let d=0;d<12&&p;d++){if(p===scene){ok=true;break}p=p.parent}if(!ok){if(ft>3)FLAMES.splice(i,1);continue}
+ const t=ft*7+f.ph,n=Math.sin(t)*.5+Math.sin(t*2.3+1.7)*.3+Math.sin(t*5.1+.4)*.2;
+ if(f.k==='f'){m.scale.set(1+n*.08,1+n*.22,1+n*.08);m.rotation.y=n*.25}else m.material.opacity=.38+n*.14}}return r})(netUpdate)}
 
 /* ===== Level 5 "Upgrade + furnish": +20,000 bells, the house is set up exactly like its staged floor plan, in one style the player picks ===== */
 const PH_FURNISH=20000;let FURNISH=null;
