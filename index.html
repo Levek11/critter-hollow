@@ -3022,7 +3022,7 @@ function makeFurn(k){{const F0=FURNBY[k];if(F0&&(F0.ctrc||F0.stv||F0.isl||F0.ctr
  if(k==='stove'){add(box(1.1,.9,.75),M('#e9e4da'),0,.45,0);add(box(1.12,.06,.77),M('#4a3a2a'),0,.93,0);for(const[a,b]of[[-.27,-.15],[.27,-.15],[-.27,.17],[.27,.17]])add(cyl(.13,.13,.03,14),M('#2b2320'),a,.97,b);add(box(.8,.45,.02),M('#5a463b'),0,.42,.38);add(box(.5,.05,.05),M('#c9c2b5'),0,.72,.41)}
  if(k==='bed'){add(box(1.4,.4,2.2),wood,0,.2,0);add(box(1.3,.2,2),wh,0,.5,0);add(box(1.34,.23,1.25),M('#e88a7a'),0,.52,.38);add(box(.9,.16,.42),wh,0,.66,-.72);add(box(1.4,.95,.12),dk,0,.48,-1.08)}
  if(k==='sofa'){const f=M('#6aa0c9');add(box(2,.45,.9),f,0,.25,0);add(box(2,.55,.26),f,0,.72,-.32);for(const s of[-1,1])add(box(.26,.62,.9),f,s*.9,.38,0);add(box(.8,.12,.62),M('#8fbbe0'),-.42,.52,.08);add(box(.8,.12,.62),M('#8fbbe0'),.42,.52,.08)}
- {const f=FURNBY[k];if(f&&!f.flat)addBlob(g,f.w*1.3,f.d*1.3,.012,true)}
+ {const f=FURNBY[k];if(f&&!f.flat){const b=addBlob(g,f.w*1.3,f.d*1.3,.012,true);if(f.lshape||f.cdesk){if(!window.__blobL){__blobL=blobMat.clone();__blobL.opacity=.3}b.material=__blobL}}}
  g.traverse(o=>{if(o.isMesh&&o.material!==blobMat)o.castShadow=false});
  return g}
 /* ---------------- café + town hall interiors ---------------- */
