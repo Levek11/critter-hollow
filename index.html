@@ -2975,7 +2975,7 @@ function refreshCast(){if(ensureCast()){buildNeighbors();save()}}
 const GMS=.6,realDate=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let CLK=null;
 function clockAt(c){const t=c.mins+Math.max(0,(Date.now()-c.at)/1000*GMS);return{day:c.day+Math.floor(t/1440),mins:t%1440}}
-function clockLogin(c){if(c&&c.at&&c.date===realDate()){CLK=c;return false}const d=(c&&c.day)||S.day||1;CLK={day:d+(c?1:0),mins:420,at:Date.now(),date:realDate()};return true}
+function clockLogin(c){if(c&&c.at&&c.date===realDate()){CLK=c;return false}const d=Math.max(c&&c.at?clockAt(c).day:((c&&c.day)||0),S.day||0)||1;CLK={day:d+(c?1:0),mins:420,at:Date.now(),date:realDate()};return true}
 function clockTick(){if(!CLK)return;if(typeof bizCredit==='function'&&S.me)setTimeout(bizCredit,0);if(S.me&&S.pdLast!==S.day){S.pdLast=S.day;S.pd=(S.pd||S.day)+1}const c=clockAt(CLK),up=c.day>S.day;S.mins=c.mins;if(c.day!==S.day){S.day=c.day;if(up){refreshTrees();if(S.me&&S.mins<600)toast('Good morning!')}}}
 clockLogin(S.clk||null);if(TPARAM!=null){CLK.mins=TPARAM;CLK.at=Date.now()}S.clk=CLK;{const c=clockAt(CLK);S.day=c.day;S.mins=c.mins}
 const asleep=()=>{const h=S.mins/60;return h>=22||h<6};
@@ -4553,8 +4553,8 @@ function bizNetListen(base){
 var bizCrediting={};
 function myBizTypes(){return BIZ_KEYS.filter(t=>{const b=bizOf(t);return b&&b.own===MYID()})}
 function bizCredit(){for(const t of myBizTypes())bizCredit1(t)}
-function bizCredit1(t){if(bizCrediting[t])return;const b=bizOf(t);if((b.last|0)>=S.day)return;bizCrediting[t]=true;
- bizWrite(t,c=>{if(!c||c.own!==MYID()||(c.last|0)>=S.day)return;c.plv=c.lv;c.earn=(c.earn|0)+BIZ_CFG.profit[c.plv-1];c.last=S.day;return c}).then(()=>{bizCrediting[t]=false})}
+function bizCredit1(t){if(bizCrediting[t])return;const b=bizOf(t);if((b.last|0)===S.day)return;bizCrediting[t]=true;
+ bizWrite(t,c=>{if(!c||c.own!==MYID()||(c.last|0)===S.day)return;c.plv=c.lv;c.earn=(c.earn|0)+BIZ_CFG.profit[c.plv-1];c.last=S.day;return c}).then(()=>{bizCrediting[t]=false})}
 function bizCollect(t){if(!isOwner(t))return;if(!bizOpenNow(t)){say(workerName(t),[`We're closed for the night, boss. Come back at ${fmtH(BIZ_CFG.hours[bizOf(t).lv-1][0])}!`]);return}
  let amt=0;bizWrite(t,c=>{if(!c||c.own!==MYID()||!(c.earn>0))return;amt=c.earn;c.earn=0;return c}).then(ok=>{closeModal();if(!ok||!amt){say(workerName(t),["There's nothing new to collect yet, boss. Check back tomorrow!"]);return}
   addBells(amt);sfx('coin');buzz(20);save();hud();say(workerName(t),[`Here you go, boss: ${amt.toLocaleString()} bells!`,`That's in your wallet now. See you tomorrow!`]);toast(`+${amt.toLocaleString()} bells collected`)})}
@@ -7298,9 +7298,9 @@ netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(ZZ.on&&ZZ.yy!=null){cons
 const BANK_RATE=.05;
 function bankInterest(){if(!S.me||!S.me.c||!S.day)return;
  const pay=(days)=>{const v0=bankVal();let v=v0;for(let i=0;i<Math.min(days,7);i++)v=Math.round(v*(1+BANK_RATE)/10)*10;return Math.max(0,v-v0)};
- if(!Net.on){const last=S.bankI|0;if(!last){S.bankI=S.day;save();return}if(S.day<=last)return;const n=pay(1);S.bankI=S.day;if(n>0){S.bank=(S.bank|0)+n;toast(`The bank paid ${n.toLocaleString()} bells of interest on your savings!`)}save();return}
+ if(!Net.on){const last=S.bankI|0;if(!last){S.bankI=S.day;save();return}if(S.day===last)return;const n=pay(1);S.bankI=S.day;if(n>0){S.bank=(S.bank|0)+n;toast(`The bank paid ${n.toLocaleString()} bells of interest on your savings!`)}save();return}
  if(!Net.base||Net.bank==null)return;let prev=0;
- Net.base.child('bankI').transaction(v=>{v=v|0;prev=v;if(v>=S.day)return;return S.day}).then(r=>{if(!r.committed||!prev)return;const n=pay(1);if(n>0)bankAdd(n).then(ok=>{if(ok)toast(`The bank paid ${n.toLocaleString()} bells of interest on your savings!`)})}).catch(()=>{})}
+ Net.base.child('bankI').transaction(v=>{v=v|0;prev=v;if(v===S.day)return;return S.day}).then(r=>{if(!r.committed||!prev)return;const n=pay(1);if(n>0)bankAdd(n).then(ok=>{if(ok)toast(`The bank paid ${n.toLocaleString()} bells of interest on your savings!`)})}).catch(()=>{})}
 setInterval(()=>{try{bankInterest()}catch(e){}},5000);
 openBank=(o=>function(){const r=o.apply(this,arguments);try{const n=document.querySelector('#modal .note');if(n&&!document.getElementById('bkInt')){const p=document.createElement('p');p.id='bkInt';p.className='note';p.innerHTML=`<b>Interest:</b> savings grow by 5% every morning.`;n.after(p)}}catch(e){}return r})(openBank);
 
