@@ -5547,13 +5547,16 @@ function labBuild(id){const P=LABPLANS[id],FH=P.FH||2.8,WH=2.6,WT=.2,STS=P.stair
   if(!ST.noUpRail){cur=LV[1];const rc=f.openHi?f.hi+.03:f.lo-.03;for(let a=0;a<=f.len+.01;a+=.35)B(.05,.75,.05,rl,a,.38,rc);B(f.len,.06,.08,gd,f.len/2,.78,rc);
   for(let c=f.lo;c<=f.hi+.01;c+=.33)B(.05,.75,.05,rl,-.03,.38,c);B(.08,.06,w,gd,-.03,.78,cc)}}
  // level-1 materials get their own copies so the whole floor can fade
- const UPMAP=new Map();LV[1].traverse(o=>{if(!o.isMesh)return;const fix=m=>{if(m===skyWin)return m;if(UPMAP.has(m))return UPMAP.get(m);const c=m.clone();c.userData.baseT=!!m.transparent;c.userData.baseO=m.opacity;L.UPM.push(c);UPMAP.set(m,c);return c};o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)});
+ const UPMAP=new Map();LV[1].traverse(o=>{if(!o.isMesh)return;const fix=m=>{if(m===skyWin)return m;if(UPMAP.has(m))return UPMAP.get(m);const c=m.clone();c.userData.baseT=!!m.transparent;c.userData.baseO=m.opacity;c.userData.upC=1;L.UPM.push(c);UPMAP.set(m,c);return c};o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)});
  for(const r of L.ROOMS)if(r.l===1)r.mats=r.mats.map(m=>UPMAP.get(m)||m);
  root.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
  return L}
 function labUpAdopt(L,G){if(!L||!L.UPM||!G)return;if(L.UPMbase==null)L.UPMbase=L.UPM.length;L.UPM.length=L.UPMbase;const map=new Map(),v=L.upV==null?1:L.upV,t=!!L.upT;
  G.traverse(o=>{if(!o.isMesh)return;const fix=m=>{if(!m||m.userData.blobShadow)return m;if(map.has(m))return map.get(m);const c=m.clone();c.userData.baseT=!!m.transparent;c.userData.baseO=m.opacity;c.transparent=t||c.userData.baseT;c.depthWrite=c.userData.baseT?m.depthWrite:!t;c.opacity=v*c.userData.baseO;L.UPM.push(c);map.set(m,c);return c};o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)})}
-function labUpOpacity(L,v){L.upV=v;const t=v<.995;if(t!==L.upT){L.upT=t;for(const m of L.UPM){m.transparent=t||m.userData.baseT;m.depthWrite=!t;m.needsUpdate=true}}for(const m of L.UPM)m.opacity=v*(m.userData.baseO==null?1:m.userData.baseO);L.LV[1].visible=v>.01}
+function labUpScan(L){const set=new Set(),map=new Map(),v=L.upV==null?1:L.upV,t=!!L.upT;
+ L.LV[1].traverse(o=>{if(!o.isMesh)return;const fix=m=>{if(!m||m===skyWin)return m;if(m.userData.upC){set.add(m);return m}if(map.has(m))return map.get(m);const c=m.clone();c.userData.baseT=!!m.transparent;c.userData.baseO=m.opacity;c.userData.upC=1;c.transparent=t||c.userData.baseT;if(t)c.depthWrite=false;c.opacity=v*c.userData.baseO;map.set(m,c);set.add(c);return c};o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)});
+ L.UPM=[...set]}
+function labUpOpacity(L,v){const pv=L.upV==null?1:L.upV;if(v<.995&&(!L.upScan||(pv<=.011&&v>.011))){L.upScan=1;L.upV=v;labUpScan(L)}else if(v>=.995)L.upScan=0;L.upV=v;const t=v<.995;if(t!==L.upT){L.upT=t;for(const m of L.UPM){m.transparent=t||m.userData.baseT;m.depthWrite=!t;m.needsUpdate=true}}for(const m of L.UPM)m.opacity=v*(m.userData.baseO==null?1:m.userData.baseO);L.LV[1].visible=v>.01}
 /* stairs frame: x0/x1/zb/zt is the stair rectangle; dir says which way it climbs (z+ toward the front, z-, x+, x-); a = distance from the bottom step, c = across */
 function labSF(S){if(S._f&&S._f.k===S.dir+S.x0+S.zb+S.open)return S._f;const d=S.dir||'z+',X=d[0]==='x';
  return S._f={k:S.dir+S.x0+S.zb+S.open,d,X,len:X?S.x1-S.x0:S.zt-S.zb,lo:X?S.zb:S.x0,hi:X?S.zt:S.x1,openHi:S.open===(X?'z1':'x1'),
@@ -6439,7 +6442,7 @@ const phDim=(k,r)=>{const F=FURNBY[k]||{w:.9,d:.9};return r%2?[F.d,F.w]:[F.w,F.d
 const phRect=(k,r,x,z)=>{const[w,d]=phDim(k,r);return{x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2}};
 function phRender(){if(typeof houseObjs!=='undefined')houseObjs=[];while(furnG.children.length)furnG.remove(furnG.children[0]);const L=PHS;if(!L)return;
  for(const G of L.FG)while(G.children.length)G.remove(G.children[0]);
- L.objs=[];for(const it of S.house){const g=makeFurn(it.k);g.position.set(it.x,0,it.z);g.rotation.y=(it.r|0)*Math.PI/2;L.FG[it.l?1:0].add(g);L.objs.push(g)}if(typeof labUpAdopt==='function')labUpAdopt(L,L.FG[1])}
+ L.objs=[];for(const it of S.house){const g=makeFurn(it.k);g.position.set(it.x,0,it.z);g.rotation.y=(it.r|0)*Math.PI/2;L.FG[it.l?1:0].add(g);L.objs.push(g)}}
 function phFits(k,r,l,x,z,skip){const P=PHS.P,f=phRect(k,r,x,z),m=.06,rm=labRoomAt(PHS,l,x,z);if(!rm)return false;
  if(f.x0<rm.x0+m||f.x1>rm.x1-m||f.z0<rm.z0+m||f.z1>rm.z1-m)return false;
  if(rfObst(P,l).some(o=>peOv(f,o)))return false;const flat=!!(FURNBY[k]&&FURNBY[k].flat);
