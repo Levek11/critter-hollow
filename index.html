@@ -1850,36 +1850,68 @@ const RUGFURN=[].concat(...BEDSTYLES.map(s=>[{k:'rug_'+s.id,n:s.n+' Rug',p:Math.
  {k:'runner_'+s.id,n:s.n+' Runner Rug',p:Math.round(s.p*.4/50)*50,w:.8,d:2.75,tw:1,td:3,rug:s.id,rugk:'run',flat:1},
  {k:'rugr_'+s.id,n:s.n+' Round Rug',p:Math.round(s.p*.5/50)*50,w:1.84,d:1.84,tw:2,td:2,rug:s.id,rugk:'round',flat:1}]));
 
-/* ---- fireplaces (same 10 series): 2x1 against a wall, glowing logs ---- */
-const FIRECFG={classic:{n:'Classic',sur:'brick',bc:'#a4503a',man:'#7a3f1e'},country:{n:'Country',sur:'stone',bc:'#9a948e',man:'#c08a52'},modern:{n:'Modern',sur:'plain',bc:'#3a3a40',man:'#26262a'},
- cabin:{n:'Cozy Cabin',sur:'stone',bc:'#8a8580',man:'#6e4224'},garden:{n:'Garden',sur:'plain',bc:'#f2ead8',man:'#8aaa6a'},vintage:{n:'Vintage',sur:'plain',bc:'#e9dcc0',man:'#8a5226',col:1},
- coastal:{n:'Coastal',sur:'brick',bc:'#f4f1ea',man:'#9ec3e6'},midcentury:{n:'Mid-Century',sur:'tile',bc:'#e8762e',man:'#9a5a2a'},patchwork:{n:'Patchwork',sur:'tile',bc:'#5b8fcf',man:'#b06a32'},rattan:{n:'Rattan',sur:'stone',bc:'#c9b48a',man:'#c98a3c'}};
-function fireSurTex(c){return canvasTex(128,96,(g,W,H)=>{g.fillStyle=c.bc;g.fillRect(0,0,W,H);
- if(c.sur==='brick'){g.strokeStyle=shade(c.bc,c.bc>'#d'?.85:.7);g.lineWidth=2;for(let r=0;r<8;r++){const y=r*12;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();for(let x=(r%2)*12;x<W;x+=24){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+12);g.stroke()}}}
- else if(c.sur==='stone'){for(let i=0;i<26;i++){g.fillStyle=[lighten(c.bc,.15),shade(c.bc,.9),lighten(c.bc,.05)][i%3];g.beginPath();g.ellipse((i*37)%W,(i*29)%H,11+(i%3)*3,7+(i%2)*3,0,0,7);g.fill()}g.strokeStyle=shade(c.bc,.75);g.lineWidth=1;for(let i=0;i<26;i++){g.beginPath();g.ellipse((i*37)%W,(i*29)%H,11+(i%3)*3,7+(i%2)*3,0,0,7);g.stroke()}}
- else if(c.sur==='tile'){const q=16;for(let y=0;y<H/q;y++)for(let x=0;x<W/q;x++){g.fillStyle=(x+y)%2?lighten(c.bc,.25):c.bc;g.fillRect(x*q+1,y*q+1,q-2,q-2)}}
- else{g.fillStyle=shade(c.bc,.95);for(let i=0;i<40;i++)g.fillRect((i*29)%W,(i*17)%H,2,2)}})}
-function makeFireplace(sid){const c=FIRECFG[sid]||FIRECFG.classic,G=new THREE.Group(),W=1.8,D=.5,H=1.22,add=(geo,m,x,y,z)=>{const o=mesh(geo,m,x,y,z);G.add(o);return o};
- const st=fireSurTex(c),smF=(w,h)=>{const t=st.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/.9,h/.68);return new THREE.MeshLambertMaterial({map:t})},man=M(c.man),blk=M('#1c1714'),hearthM=M(c.sur==='plain'&&c.bc>'#d'?'#cfc6b4':'#6f6a66');
- const z0=-.5+D/2;
- // sides + top band around the opening
- {const sS=smF(.45,H),sT=smF(W-.9,H-.78);add(box(.45,H,D),sS,-W/2+.225,H/2,z0);add(box(.45,H,D),sS,W/2-.225,H/2,z0);add(box(W-.9,H-.78,D),sT,0,.78+(H-.78)/2,z0)}
- add(box(W-.9,.78,.06),blk,0,.39,z0-D/2+.03);add(box(W-.9,.06,D),blk,0,.03,z0); // firebox back + floor
- add(box(W-.9+.02,.06,.1),hearthM,0,.78,z0+D/2-.03);
- // mantel + hearth
- add(box(W+.16,.09,D+.12),man,0,H+.045,z0+.04);add(box(W+.04,.05,D+.08),man,0,H-.05,z0+.02);
- add(box(W-.2,.07,.34),hearthM,0,.035,z0+D/2+.17);
- if(c.col)for(const sx of[-1,1])add(box(.1,H-.1,.1),man,sx*(W/2-.02),(H-.1)/2,z0+D/2+.02);
- // logs + flames
- const lg=M('#6e4224');for(const[a,x]of[[.3,-.12],[-.3,.12]]){const o=add(cyl(.06,.06,.6,8),lg,x,.13,z0);o.rotation.z=Math.PI/2;o.rotation.y=a}
- const fl=[['#ff8a1e',.2,.42,0],['#ffb52e',.15,.32,-.15],['#ffd85a',.1,.22,.14],['#ff6a1a',.12,.3,.16]];
- for(const[col,r,h,x]of fl){const o=add(new THREE.ConeGeometry(r,h,10),new THREE.MeshBasicMaterial({color:col}),x,.2+h/2,z0+.02);o.castShadow=false}
- const glow=add(box(W-.92,.5,.01),new THREE.MeshBasicMaterial({color:'#ff9a3a',transparent:true,opacity:.35}),0,.32,z0-D/2+.07);glow.castShadow=false;
- // mantel decor: two candles and a small frame
- for(const sx of[-1,1]){add(cyl(.035,.035,.16,10),M('#f6efe0'),sx*.62,H+.17,z0+.02);const f=add(sph(.022,8,6),new THREE.MeshBasicMaterial({color:'#ffc04a'}),sx*.62,H+.27,z0+.02);f.scale.y=1.5;f.castShadow=false}
- add(box(.32,.26,.03),M(shade(c.man,.8)),0,H+.22,z0-.12);add(box(.26,.2,.032),M('#cfe3ee'),0,H+.22,z0-.12);
+/* ---- fireplaces: Stone, Classic White, Modern, Red Brick (2x1, against a wall, glowing fire) ---- */
+const FIRECFG={stone:{n:'Stone',bc:'#d9cbb2'},white:{n:'Classic White',bc:'#f1e9da'},modern:{n:'Modern',bc:'#3a3a3e'},brick:{n:'Red Brick',bc:'#b0523a'}};
+const FIREMAP={classic:'brick',country:'stone',modern:'modern',vintage:'white',coastal:'white',cabin:'stone',garden:'white',midcentury:'modern',patchwork:'brick',rattan:'stone'};
+const _fTex={};
+function fireTex(kind){if(_fTex[kind])return _fTex[kind];let t;
+ if(kind==='stone')t=canvasTex(256,256,(g,W,H)=>{g.fillStyle='#bfae92';g.fillRect(0,0,W,H);const rows=[[0,60],[60,56],[116,64],[180,76]];let k=0;for(const[y,h]of rows){let x=-((k*37)%50);while(x<W){const w=60+((k*53)%40);g.fillStyle=['#e2d5bd','#d6c7ab','#ccbc9e','#e8dcc6'][k%4];g.beginPath();g.roundRect?g.roundRect(x+3,y+3,w-6,h-6,8):g.rect(x+3,y+3,w-6,h-6);g.fill();g.strokeStyle='rgba(120,100,70,.35)';g.lineWidth=2;g.stroke();x+=w;k++}}});
+ else if(kind==='brick')t=canvasTex(256,256,(g,W,H)=>{g.fillStyle='#e9dccb';g.fillRect(0,0,W,H);for(let r=0;r<10;r++){const y=r*25.6,o=(r%2)*32;for(let x=-o;x<W;x+=64){g.fillStyle=['#b4553b','#a84a33','#bd6145','#9f4530'][(r*3+((x+64)/64|0))%4];g.fillRect(x+2,y+2,60,21.6)}}});
+ else if(kind==='firebrick')t=canvasTex(128,128,(g,W,H)=>{g.fillStyle='#2a1a14';g.fillRect(0,0,W,H);for(let r=0;r<8;r++){const y=r*16,o=(r%2)*16;for(let x=-o;x<W;x+=32){g.fillStyle=['#5a2e20','#4a261b','#663424'][(r+x/32|0)%3];g.fillRect(x+1,y+1,30,14)}}});
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;return _fTex[kind]=t}
+function fTexMat(kind,rx,ry){const t=fireTex(kind).clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return new THREE.MeshLambertMaterial({map:t})}
+function fireArchShape(W,H,ow,oh,arch){const s=new THREE.Shape();s.moveTo(-W/2,0);s.lineTo(W/2,0);s.lineTo(W/2,H);s.lineTo(-W/2,H);s.lineTo(-W/2,0);
+ const h=new THREE.Path();h.moveTo(-ow/2,0);if(arch){const r=ow/2,sp=oh-r*arch;h.lineTo(-ow/2,sp);h.absellipse(0,sp,r,r*arch,Math.PI,0,true);h.lineTo(ow/2,0)}else{h.lineTo(-ow/2,oh);h.lineTo(ow/2,oh);h.lineTo(ow/2,0)}h.lineTo(-ow/2,0);s.holes.push(h);return s}
+function fireBody(G,W,H,D,z0,ow,oh,arch,mat,uvS){const geo=new THREE.ExtrudeGeometry(fireArchShape(W,H,ow,oh,arch),{depth:D,bevelEnabled:false});if(uvS){const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*uvS,uv.getY(i)*uvS)}const m=new THREE.Mesh(geo,mat);m.position.z=z0-D/2;m.castShadow=m.receiveShadow=true;G.add(m);return m}
+function fireInside(G,ow,oh,z0,D,arch){const add=(geo,m,x,y,z)=>{const o=mesh(geo,m,x,y,z);G.add(o);return o};
+ add(box(ow+.02,oh+.02,.04),fTexMat('firebrick',ow/.5,oh/.5),0,oh/2,z0-D/2+.03);add(box(ow,.03,D-.04),M('#2a1a14'),0,.015,z0);
+ for(const a of[-1,1]){const p=add(box(.03,oh,D-.06),fTexMat('firebrick',.6,oh/.5),a*(ow/2-.015),oh/2,z0)}
+ const glow=add(box(ow*.9,oh*.55,.01),new THREE.MeshBasicMaterial({color:'#ff9a3a',transparent:true,opacity:.45}),0,oh*.32,z0-D/2+.06);glow.castShadow=false;
+ const lg=M('#6e4224');for(const[a,x]of[[.25,-ow*.12],[-.25,ow*.12]]){const o=add(cyl(.055,.055,ow*.55,8),lg,x,.12,z0+.02);o.rotation.z=Math.PI/2;o.rotation.y=a}
+ for(const[col,r,h,x]of[['#ff7a1a',ow*.16,oh*.6,0],['#ffb52e',ow*.12,oh*.48,-ow*.17],['#ffd85a',ow*.09,oh*.36,ow*.15],['#ff6a1a',ow*.1,oh*.4,ow*.25],['#ffe58a',ow*.06,oh*.26,0]]){const o=add(new THREE.ConeGeometry(r,h,8),new THREE.MeshBasicMaterial({color:col}),x,.14+h/2,z0+.05);o.castShadow=false}
+ // iron grate in front
+ const ir=M('#2a2624');add(box(ow*.7,.025,.025),ir,0,.08,z0+D/2-.1);add(box(ow*.7,.025,.025),ir,0,.2,z0+D/2-.1);for(let i=0;i<6;i++){const x=-ow*.35+i*ow*.14;add(box(.022,.2,.022),ir,x,.12,z0+D/2-.1);add(new THREE.SphereGeometry(.022,6,4),ir,x,.23,z0+D/2-.1)}
+ for(const a of[-1,1])add(box(.03,.08,.03),ir,a*ow*.35,.04,z0+D/2-.1)}
+function fDecor(G,kind,x,y,z,s=1){const add=(geo,m,xx,yy,zz)=>{const o=mesh(geo,m,x+xx*s,y+yy*s,z+zz*s);o.scale.setScalar(s);G.add(o);return o};
+ if(kind==='plantTrail'){add(cyl(.12,.1,.16,12),M('#e9e0cf'),0,.08,0);for(let i=0;i<7;i++)add(new THREE.SphereGeometry(.07,7,5),M(['#5f9a4a','#4f8a3e','#6aa852'][i%3]),Math.cos(i*.9)*.1,.2+(i%3)*.05,Math.sin(i*.9)*.07);for(let i=0;i<6;i++)add(new THREE.SphereGeometry(.035,6,4),M('#4f8a3e'),-.16-(i%2)*.02,.02-i*.07,.06)}
+ else if(kind==='plant'){add(cyl(.11,.09,.15,12),M('#e9e0cf'),0,.075,0);for(let i=0;i<6;i++)add(new THREE.SphereGeometry(.075,7,5),M(['#5f9a4a','#4f8a3e','#6aa852'][i%3]),Math.cos(i*1.1)*.08,.2+(i%2)*.06,Math.sin(i*1.1)*.06)}
+ else if(kind==='lantern'){add(box(.14,.02,.14),M('#2e2622'),0,.01,0);const gl=add(box(.1,.16,.1),new THREE.MeshLambertMaterial({color:'#ffd27a',emissive:'#ffb040',emissiveIntensity:.7}),0,.1,0);for(const a of[-1,1])for(const b of[-1,1])add(box(.015,.18,.015),M('#2e2622'),a*.055,.1,b*.055);add(new THREE.ConeGeometry(.09,.07,4),M('#2e2622'),0,.22,0).rotation.y=Math.PI/4;add(new THREE.TorusGeometry(.03,.008,4,10),M('#2e2622'),0,.27,0)}
+ else if(kind==='picLand'||kind==='picTree'){add(box(.46,.38,.035),M('#7a4a28'),0,.2,0);const t=canvasTex(64,52,(g,w,h)=>{if(kind==='picLand'){g.fillStyle='#bcd8e8';g.fillRect(0,0,w,h);g.fillStyle='#9aa7b4';g.beginPath();g.moveTo(0,36);g.lineTo(20,14);g.lineTo(34,30);g.lineTo(46,18);g.lineTo(64,36);g.fill();g.fillStyle='#f4f4f4';g.beginPath();g.moveTo(16,19);g.lineTo(20,14);g.lineTo(24,19);g.fill();g.fillStyle='#7aa860';g.fillRect(0,36,w,16);g.fillStyle='#3f7040';for(let i=0;i<5;i++){g.beginPath();g.moveTo(6+i*5,40);g.lineTo(8+i*5,30);g.lineTo(10+i*5,40);g.fill()}}else{g.fillStyle='#d8d4c8';g.fillRect(0,0,w,h);g.fillStyle='#9a9a8a';g.fillRect(0,38,w,14);g.fillStyle='#5a5a4a';g.fillRect(30,24,4,16);g.fillStyle='#6a6a5a';g.beginPath();g.arc(32,20,13,0,7);g.fill()}});
+  const p=add(new THREE.PlaneGeometry(.38,.3),new THREE.MeshLambertMaterial({map:t}),0,.2,.019);p.castShadow=false;add(box(.18,.03,.12),M('#7a4a28'),0,.02,-.05)}
+ else if(kind==='flowersW'||kind==='flowersR'){add(new THREE.SphereGeometry(.1,12,8),M('#eee5d4'),0,.09,0).scale.y=.9;const c=kind==='flowersW'?['#fbf7ee','#f1ead8','#fffdf6']:['#d8452e','#e8603a','#c73a26'];for(let i=0;i<8;i++)add(new THREE.SphereGeometry(.065,7,5),M(c[i%3]),Math.cos(i*.8)*.1,.24+(i%3)*.04,Math.sin(i*.8)*.07);if(kind==='flowersR')for(let i=0;i<4;i++)add(new THREE.SphereGeometry(.04,6,4),M('#4f8a3e'),Math.cos(i*1.6)*.15,.18,Math.sin(i*1.6)*.1)}
+ else if(kind==='books'){add(box(.32,.06,.2),M('#2e4a5a'),0,.03,0);add(box(.3,.055,.19),M('#8a3a2a'),0,.088,0);add(box(.28,.05,.18),M('#3a3a3a'),0,.14,0)}
+ else if(kind==='booksUp'){const c=['#2e4a5a','#c8a060','#8a3a2a','#3a5a3a','#c87a3a'];for(let i=0;i<5;i++)add(box(.05,.24-(i%2)*.03,.17),M(c[i]),-.1+i*.055,.12-(i%2)*.015,0)}
+ else if(kind==='candles'){for(const a of[-1,1]){add(cyl(.05,.06,.03,10),M('#a0682c'),a*.08,.015,0);add(cyl(.02,.025,.16,8),M('#b07a3a'),a*.08,.1,0);add(cyl(.035,.03,.03,10),M('#a0682c'),a*.08,.19,0);add(cyl(.022,.022,.22,8),M('#f6efe0'),a*.08,.31,0);const f=add(new THREE.SphereGeometry(.02,6,4),new THREE.MeshBasicMaterial({color:'#ffc04a'}),a*.08,.45,0);f.scale.y=1.6;f.castShadow=false}}}
+function makeFireplace(sid){sid=FIREMAP[sid]||sid;const G=new THREE.Group(),W=1.84,D=.5,z0=-.5+D/2,add=(geo,m,x,y,z)=>{const o=mesh(geo,m,x,y,z);G.add(o);return o};let top=1.2;
+ if(sid==='stone'){const H=1.08,ow=.86,oh=.66;fireBody(G,W-.1,H,D,z0,ow,oh,.55,fTexMat('stone',1,1),1/1.05);fireInside(G,ow,oh,z0,D);
+  // arch keystones ring
+  const km=M('#e6dac4');const sp=oh-ow/2*.55;for(let i=0;i<9;i++){const a=Math.PI*(1-i/8),r=ow/2+.08;const k=add(box(.13,.13,.06),km,Math.cos(a)*r,sp+Math.sin(a)*r*.55,z0+D/2+.02);k.rotation.z=Math.atan2(Math.sin(a)*.55,Math.cos(a))-Math.PI/2}
+  add(box(W+.04,.12,.5+.12),M('#d4c6ad'),0,.06,z0+.08);add(box(W+.16,.16,D+.18),new THREE.MeshLambertMaterial({map:panelTex('wood','#9a5a2e')}),0,H+.08,z0+.04);for(const a of[-1,1])add(box(.16,.12,.14),M('#7a4422'),a*(W/2-.3),H-.06,z0+D/2+.03);top=H+.16;
+  fDecor(G,'plantTrail',-.66,top,z0+.02);fDecor(G,'picLand',-.05,top,z0-.06);fDecor(G,'lantern',.62,top,z0+.02)}
+ else if(sid==='white'){const H=1.1,ow=.84,oh=.68,iv=M('#f1e9da'),iv2=M('#e4dac6');fireBody(G,W-.2,H-.12,D-.04,z0-.02,ow,oh,.5,iv);fireInside(G,ow,oh,z0,D-.04);
+  for(const a of[-1,1]){add(box(.2,H-.22,.1),iv2,a*(W/2-.22),(H-.22)/2+.1,z0+D/2+.03);for(let k=-1;k<=1;k++)add(box(.025,H-.36,.02),M('#d8ccb6'),a*(W/2-.22)+k*.05,(H-.22)/2+.1,z0+D/2+.085);add(box(.26,.1,.14),iv2,a*(W/2-.22),.05,z0+D/2+.03);add(box(.26,.08,.14),iv2,a*(W/2-.22),H-.1,z0+D/2+.03)}
+  add(box(W-.3,.16,.1),iv2,0,H-.12,z0+D/2+.02);adFrameish(G,ow+.12,z0+D/2+.01,oh);
+  add(box(W+.12,.08,D+.16),iv,0,H+.04,z0+.05);add(box(W+.02,.05,D+.1),iv2,0,H-.02,z0+.04);add(box(W*.9,.06,.5),iv,0,.03,z0+D/2+.2);top=H+.08;
+  fDecor(G,'flowersW',-.6,top,z0+.02);fDecor(G,'books',.1,top,z0+.02);fDecor(G,'candles',.6,top,z0)}
+ else if(sid==='modern'){const H=.92,ow=1.3,oh=.5,ch=M('#3a3a3e'),ch2=M('#2c2c30');fireBody(G,W,H,D,z0,ow,oh+.16,0,ch);add(box(W+.04,.14,D+.06),ch2,0,.07,z0+.02);
+  // raise the opening: firebox sits on the plinth
+  const F=new THREE.Group();F.position.y=.16;G.add(F);fireInside(F,ow,oh,z0,D);adFrameish(G,ow+.06,z0+D/2+.01,oh+.06,M('#1e1e20'),.11);
+  add(box(W+.2,.1,D+.14),new THREE.MeshLambertMaterial({map:panelTex('wood','#a8693a')}),0,H+.05,z0+.04);
+  const cw=1.0,chH=.78;add(box(cw,chH,D-.12),ch,-.12,H+.1+chH/2,z0-.06);for(const[x0,x1]of[[-.4,0],[0,.4]]){const l=add(box(Math.hypot(.4,.22),.025,.02),M('#4a4a50'),-.12+(x0+x1)/2,H+.1+chH*.45,z0+D/2-.11);l.rotation.z=x0<0?.5:-.5}
+  for(const[x0,x1]of[[-.4,0],[0,.4]]){const l=add(box(Math.hypot(.4,.22),.025,.02),M('#4a4a50'),-.12+(x0+x1)/2,H+.1+chH*.25,z0+D/2-.11);l.rotation.z=x0<0?.5:-.5}
+  for(const a of[-1,1])add(box(.02,chH,.02),M('#4a4a50'),-.12+a*.3,H+.1+chH/2,z0+D/2-.11);top=H+.1;
+  fDecor(G,'plantTrail',-.75,top,z0+.06);fDecor(G,'booksUp',.62,top,z0)}
+ else{/* brick */const H=1.02,ow=.74,oh=.62;fireBody(G,W-.1,H,D,z0,ow,oh,.5,fTexMat('brick',1,1),1/1.05);
+  const iv=M('#efe4cf');fireInside(G,ow,oh,z0,D);const sp=oh-ow/4;for(const a of[-1,1])add(box(.14,sp,.06),iv,a*(ow/2+.07),sp/2,z0+D/2+.02);
+  for(let i=0;i<9;i++){const a=Math.PI*(1-i/8),r=ow/2+.07;const k=add(box(.13,.14,.06),iv,Math.cos(a)*r,sp+Math.sin(a)*r*.5,z0+D/2+.02);k.rotation.z=Math.atan2(Math.sin(a)*.5,Math.cos(a))-Math.PI/2}
+  add(box(W+.1,.1,D+.2),fTexMat('brick',2,.3),0,.05,z0+.1);add(box(W+.14,.09,D+.16),iv,0,H+.045,z0+.05);add(box(W+.04,.05,D+.1),M('#e2d6bf'),0,H-.02,z0+.04);top=H+.09;
+  fDecor(G,'flowersR',-.5,top,z0+.02);fDecor(G,'picTree',.35,top,z0-.06)}
  return G}
-const FIREFURN=BEDSTYLES.map(s=>({k:'fire_'+s.id,n:(FIRECFG[s.id]||FIRECFG.classic).n+' Fireplace',p:Math.round(s.p*1.6/50)*50,w:1.96,d:1,tw:2,td:1,fire:s.id}));
+function adFrameish(G,w,z,h,m,y0=0){m=m||M('#e4dac6');const t=.06;G.add(mesh(box(t,h,.03),m,-w/2,y0+h/2,z));G.add(mesh(box(t,h,.03),m,w/2,y0+h/2,z));G.add(mesh(box(w+t,t,.03),m,0,y0+h,z))}
+const FIREFURN=[['stone',3600],['white',4200],['modern',4500],['brick',3900]].map(([id,p])=>({k:'fire_'+id,n:FIRECFG[id].n+' Fireplace',p,w:1.96,d:1,tw:2,td:1,fire:id}));
+// fireplaces bought in the first version (one per style) keep working, drawn as the closest new design
+const FIRELEGACY=BEDSTYLES.map(s=>({k:'fire_'+s.id,n:FIRECFG[FIREMAP[s.id]].n+' Fireplace',p:3600,w:1.96,d:1,tw:2,td:1,fire:FIREMAP[s.id]}));
+
 
 
 /* ---- L-shaped sectional couches (same 10 series): 3x3 box, but only the L (5 squares) is taken ---- */
@@ -2088,7 +2120,7 @@ const SLOTS=[{x:23.25,z:9.25},{x:-21.75,z:17.75},{x:2.5,z:15.25},{x:-35.75,z:-27
 const NB=[];
 const ITEMS={};
 FISH.forEach(f=>ITEMS[f.k]={n:f.n,p:f.p,kind:f.junk?'junk':'fish',c:f.c});
-FURN.forEach(f=>ITEMS[f.k]={n:f.n,p:Math.round(f.p/2),kind:'furn',c:f.plant?({round:'#ede2cf',basket:'#c8964a',ribbed:'#eadcc2',twotone:'#b07a48',pattern:'#efe0c4',terra:'#c8673a'})[PLANTS.find(x=>x.id===f.plant).pot]:f.ctab?(CTCFG[f.ctab].topc||CTCFG[f.ctab].body):f.nst?(NSCFG[f.nst].df||NSCFG[f.nst].body):f.dress?DRESSCFG[f.dress].body:f.ward?WARDCFG[f.ward].body:f.fridge?FRIDGECFG[f.fridge].body:f.tvs?TVCFG[f.tvs].body:f.flamp?FLCFG[f.flamp].sc:f.bks?BKCFG[f.bks].body:f.pool?'#2f7a3a':f.putt?'#3f9a3a':f.piano?PIANOCFG[f.piano].body:f.bench?BENCHCFG[f.bench].c:f.rug?(BEDSTYLES.find(b=>b.id===f.rug)||BEDSTYLES[0]).bc[0]:f.fire?(FIRECFG[f.fire]||FIRECFG.classic).bc:f.ctrc?CTRCFG[f.ctrc].body:f.stv?CTRCFG[f.stv].body:f.isl?CTRCFG[f.isl].body:f.ctr?CTRCFG[f.ctr].body:f.desk?(DESKCFG[f.desk].top||DESKCFG[f.desk].body):f.sect?RECLCFG[f.sect].c:f.cdesk?(DESKCFG[f.cdesk].top||DESKCFG[f.cdesk].body):f.recl?RECLCFG[f.recl].c:f.foos?FOOSCFG[f.foos].body:f.arcf?ARCFCFG.find(x=>x.id===f.arcf).side:f.stab?(STCFG[f.stab].topc||STCFG[f.stab].body):f.dtab?(DINECFG[f.dtab].topc||DINECFG[f.dtab].body):f.dch?(DINECFG[f.dch].chc||DINECFG[f.dch].cush||DINECFG[f.dch].body):f.bed?BEDSTYLES.find(x=>x.id===f.bed).c:(SEATCFG[f.seat].fc[1]&&SEATCFG[f.seat].fab!=='floral'?SEATCFG[f.seat].fc[1]:SEATCFG[f.seat].fc[0]==='#f7ecd6'?'#ef8a7a':SEATCFG[f.seat].fc[0])});
+FURN.forEach(f=>ITEMS[f.k]={n:f.n,p:Math.round(f.p/2),kind:'furn',c:f.plant?({round:'#ede2cf',basket:'#c8964a',ribbed:'#eadcc2',twotone:'#b07a48',pattern:'#efe0c4',terra:'#c8673a'})[PLANTS.find(x=>x.id===f.plant).pot]:f.ctab?(CTCFG[f.ctab].topc||CTCFG[f.ctab].body):f.nst?(NSCFG[f.nst].df||NSCFG[f.nst].body):f.dress?DRESSCFG[f.dress].body:f.ward?WARDCFG[f.ward].body:f.fridge?FRIDGECFG[f.fridge].body:f.tvs?TVCFG[f.tvs].body:f.flamp?FLCFG[f.flamp].sc:f.bks?BKCFG[f.bks].body:f.pool?'#2f7a3a':f.putt?'#3f9a3a':f.piano?PIANOCFG[f.piano].body:f.bench?BENCHCFG[f.bench].c:f.rug?(BEDSTYLES.find(b=>b.id===f.rug)||BEDSTYLES[0]).bc[0]:f.fire?(FIRECFG[FIREMAP[f.fire]||f.fire]||FIRECFG.brick).bc:f.ctrc?CTRCFG[f.ctrc].body:f.stv?CTRCFG[f.stv].body:f.isl?CTRCFG[f.isl].body:f.ctr?CTRCFG[f.ctr].body:f.desk?(DESKCFG[f.desk].top||DESKCFG[f.desk].body):f.sect?RECLCFG[f.sect].c:f.cdesk?(DESKCFG[f.cdesk].top||DESKCFG[f.cdesk].body):f.recl?RECLCFG[f.recl].c:f.foos?FOOSCFG[f.foos].body:f.arcf?ARCFCFG.find(x=>x.id===f.arcf).side:f.stab?(STCFG[f.stab].topc||STCFG[f.stab].body):f.dtab?(DINECFG[f.dtab].topc||DINECFG[f.dtab].body):f.dch?(DINECFG[f.dch].chc||DINECFG[f.dch].cush||DINECFG[f.dch].body):f.bed?BEDSTYLES.find(x=>x.id===f.bed).c:(SEATCFG[f.seat].fc[1]&&SEATCFG[f.seat].fab!=='floral'?SEATCFG[f.seat].fc[1]:SEATCFG[f.seat].fc[0]==='#f7ecd6'?'#ef8a7a':SEATCFG[f.seat].fc[0])});
 ITEMS.rod={n:'Fishing Rod',p:0,kind:'tool',c:'#b0763a'};const hasRod=()=>S.inv.some(s=>s.k==='rod');
 ITEMS.apple={n:'Apple',p:100,kind:'fruit',c:'#e0453a',fill:15};ITEMS.orange={n:'Orange',p:100,kind:'fruit',c:'#f08a24',fill:15};ITEMS.lemon={n:'Lemon',p:100,kind:'fruit',c:'#f2d33a',fill:12};
 const FURNBY=Object.fromEntries(FURN.map(f=>[f.k,f]));
@@ -7493,6 +7525,7 @@ const DECOFURN=[
  {k:'desk_artdeco',n:'Art Deco Desk',p:3300,w:2,d:1,tw:2,td:1,desk:'artdeco',adb:adDesk},
  {k:'cdesk_artdeco',n:'Art Deco Corner Desk',p:4500,w:2,d:2,tw:2,td:2,cdesk:'artdeco'},
  {k:'bench_b_artdeco',n:'Art Deco Bench',p:900,w:1.9,d:.6,tw:2,td:1,bench:'artdeco',bback:1,adb:adBench}].map(f=>Object.assign(f,{deco:1}));
+FIRELEGACY.forEach(F=>{FURNBY[F.k]=F;ITEMS[F.k]={n:F.n,p:Math.round(F.p/2),kind:'furn',c:FIRECFG[F.fire].bc};const g=GRIDFP(F);F.w0=F.w;F.d0=F.d;F.gw=g[0];F.gd=g[1];F.gs=g[2];F.w=g[0]*GS;F.d=g[1]*GS;GRIDK.add(F.k)});
 DECOFURN.forEach(F=>{FURNBY[F.k]=F;ITEMS[F.k]={n:F.n,p:Math.round(F.p/2),kind:'furn',c:F.rug||F.fire?AD.C:AD.T};
  const g=GRIDFP(F);F.w0=F.w;F.d0=F.d;F.gw=g[0];F.gd=g[1];F.gs=g[2];F.w=g[0]*GS;F.d=g[1]*GS;GRIDK.add(F.k)});
 makeFurn=(o=>function(k){const F=FURNBY[k];if(F&&F.adb){const g=F.adb();if(!F.lshape&&!F.cdesk&&!F.flat)addBlob(g,F.w0*1.2,F.d0*1.15,.012,true);g.traverse(m=>{if(m.isMesh&&m.material!==blobMat)m.castShadow=false});
@@ -7503,7 +7536,7 @@ const PH_FURNISH=20000;let FURNISH=null;
 function phStagedKey(t,sid,i){const B=v=>BENCHCFG[v]?v:'brown',pl=PLANTS[i%PLANTS.length].id,ar=ARCFCFG[i%ARCFCFG.length].id;
  return({sofa:'sofa_'+sid,armchair:'chair_'+sid,bed:'bed_'+sid+'_d',bed1:'bed_'+sid,canopy:'bed_'+sid+'_d',table:'dining_t_'+sid,longtable:'dining_l_'+sid,ctable:'ctable_'+sid,chair:'dining_c_'+sid,
   tv:'tv_'+sid,screen:'tv_'+sid,counter:'ctr_'+sid,fridge:'fridge_'+sid,dresser:'dresser_'+sid,nightstand:'nstand_'+sid,wardrobe:'wardrobe_'+sid,desk:'desk_'+sid,shelf:'bshelf_'+sid,
-  fireplace:'fire_'+sid,plant:'plant_'+pl,rug:'rug_'+sid,runner:'runner_'+sid,rugRound:'rugr_'+sid,sectional:'sect_'+sid,recliner:'chair_'+sid,piano:'piano_black',pooltable:'pool_wood',
+  fireplace:'fire_'+(FIREMAP[sid]||sid),plant:'plant_'+pl,rug:'rug_'+sid,runner:'runner_'+sid,rugRound:'rugr_'+sid,sectional:'sect_'+sid,recliner:'chair_'+sid,piano:'piano_black',pooltable:'pool_wood',
   arcade:'arcade_'+ar,golf:'putt_'+Object.keys(PUTTCFG)[0],bench:'bench_b_'+B(sid),island:'isl_'+sid,lamp:'flamp_'+sid,console:'stable_'+sid})[t]||null}
 function phStagedList(id,sid){let src;try{src=peFromLab(id)}catch(e){return[]}const P=LABPLANS[id],kx=P.W/src.W,kz=P.D/src.D,out=[];
  (src.fur||[]).forEach((f,i)=>{const k=phStagedKey(f.t,sid,i);if(!k||!FURNBY[k])return;out.push({k,x:f.x*kx,z:f.z*kz,r:(4-(f.r|0))%4,l:f.l|0})});
