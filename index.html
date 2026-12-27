@@ -7533,6 +7533,13 @@ openHouseUp=(o=>function(){o.apply(this,arguments);const lv=S.homeLv|0;if(lv+1!=
 
 // floor plan testing: Art Deco furniture exactly where the staged plan puts it
 function peDecoFurnish(L,P,H,id){for(const o of phStagedList(id,'artdeco')){H.setCur(o.l);const g=makeFurn(o.k);g.position.set(o.x,0,o.z);g.rotation.y=o.r*Math.PI/2;L.LV[o.l].add(g);if(!FURNBY[o.k].flat)H.solid(g,.02)}}
+// pieces with no Art Deco version yet: keep them in their sample look, tinted red, so it's easy to see what's left to make
+const _redM=new Map();function peRedMat(m){if(Array.isArray(m))return m.map(peRedMat);if(!m||!m.color)return m;let r=_redM.get(m);if(r)return r;r=m.clone();r.color=m.color.clone().lerp(new THREE.Color('#ff1e1e'),.7);if(r.emissive)r.emissive=new THREE.Color('#5a0000');if(r.map)r.map=null;r.needsUpdate=true;_redM.set(m,r);return r}
+peDecoFurnish=(o=>function(L,P,H,id){o.apply(this,arguments);let src;try{src=peFromLab(id)}catch(e){return}const kx=P.W/src.W,kz=P.D/src.D,miss={};
+ (src.fur||[]).forEach((f,i)=>{if(f.t==='stool')return;const k=phStagedKey(f.t,'artdeco',i);if(k&&FURNBY[k])return;const l=f.l|0;H.setCur(l);const grp=L.LV[l],before=new Set(grp.children);
+  try{pePut(H,Object.assign({},f,{x:f.x*kx,z:f.z*kz}))}catch(e){return}
+  for(const c of grp.children)if(!before.has(c))c.traverse(m=>{if(m.isMesh)m.material=peRedMat(m.material)});miss[f.t]=(miss[f.t]||0)+1});
+ const n=Object.values(miss).reduce((a,b)=>a+b,0);L.decoMiss=miss;if(n)setTimeout(()=>toast(`${n} piece${n>1?'s':''} in red still need an Art Deco version.`),1800)})(peDecoFurnish);
 // hidden: stand right behind Pepper's house and "Open" the floor plan tester
 function pepperBack(){if(loc!=='town')return false;const nb=NB.find(n=>n.id==='pepper');if(!nb||!nb.box)return false;const b=nb.box;return me.x>b.x0+.3&&me.x<b.x1-.3&&me.z<b.z0+.15&&me.z>b.z0-1.9}
 getAct=(o=>function(){const a=o.apply(this,arguments);if(a)return a;if(pepperBack()&&!busy())return{l:'Open',f:()=>{labPickLv=5;openLabPicker()}};return a})(getAct);
