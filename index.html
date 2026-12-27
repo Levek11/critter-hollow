@@ -7595,7 +7595,7 @@ Object.defineProperty(PE_ITEMS,'furn',{value:{n:'Furniture',w:1,d:1},enumerable:
 
 /* ===== Test houses you can edit: My furniture / Art Deco open the plan as a real, editable home that's thrown away when you leave ===== */
 var SBX=null;
-const SBX_KEYS=['house','stash','homePlan','homeLv','inv','sbeds'];
+const SBX_KEYS=['house','stash','homePlan','homeLv','inv','sbeds','rdec'];
 function sbxEnter(id){closeModal();const mode=LABMINE==='artdeco'?'artdeco':'mine',lv=labPickLv;
  SBX={id,mode,lv,back:JSON.parse(JSON.stringify(SBX_KEYS.map(k=>[k,S[k]===undefined?null:S[k]]))),from:{x:me.x,z:me.z,rot:me.rot},pend:null};
  fade('Test house',()=>{S.inv=[];S.stash=[];S.sbeds=[];
@@ -7625,6 +7625,16 @@ function sbxSaveLayout(){if(!SBX||!PHS)return;const id=SBX.id,lv=SBX.lv;let src;
  delete d.lvl;delete d.slot;d.ts=Date.now();if(!d.n)d.n=LABPLANS[id].n;S.plans=S.plans||{};S.plans[pid]=d;LABPLANS['u_'+pid]=peToLab(d);if(Net.on&&Net.base)Net.base.child('plans/'+pid).set(JSON.parse(JSON.stringify(d)));
  if(typeof peRegisterAll==='function')peRegisterAll();SBX.id='u_'+pid;toast('Layout saved! It\'s now the staged furniture for '+(d.n||'this plan')+'.')}
 Object.assign(H,{sbxleave:()=>{if(!cine)sbxExit()},sbxsave:()=>openModal('sbxs',`<h2>Save layout?</h2><p class="note">This arrangement becomes the staged furniture for <b>${esc((LABPLANS[SBX&&SBX.id]||{}).n||'this plan')}</b>: what you see in Sample and Art Deco testing, and what "Upgrade + furnish" sets up. It changes it for both of you.</p><button class="b big" data-a="sbxsavego">Save layout</button><button class="b big alt" data-a="close">Cancel</button>`),sbxsavego:()=>{closeModal();sbxSaveLayout()}});
+
+// one-time repair: a "My furniture" test house cleared the real wallpaper & flooring. Give back one of every
+// wallpaper and flooring the town has ever owned (that isn't already in storage or a bag), into house storage.
+function decRecover(){if(!S.me||SBX)return;const ks=Object.keys(S.owned||{}).filter(k=>/^(wp|fl)\d/.test(k)&&shopDef(k));
+ const have=new Set((S.stash||[]).concat((S.inv||[]).map(i=>i&&i.k)));for(const id in(S.rdec||{}))for(const i in S.rdec[id]){const d=S.rdec[id][i];if(d.w!=null)have.add('wp'+d.w);if(d.f!=null)have.add('fl'+d.f)}
+ const add=ks.filter(k=>!have.has(k));if(!add.length)return 0;S.stash=(S.stash||[]).concat(add);save();if(Net.on)netPush();
+ const w=add.filter(k=>k.startsWith('wp')).length,f=add.length-w;setTimeout(()=>toast(`Your wallpaper & flooring are back: ${w} wallpaper and ${f} flooring are in your house storage.`),500);return add.length}
+setTimeout(function decRecTry(){if(!S.me||!S.owned){setTimeout(decRecTry,4000);return}
+ if(Net.on&&Net.base){Net.base.child('decRecV').transaction(v=>v?undefined:1).then(r=>{if(r&&r.committed)decRecover()}).catch(()=>{})}
+ else if(!S.decRecV){S.decRecV=1;decRecover()}},9000);
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
