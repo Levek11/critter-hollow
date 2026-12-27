@@ -7542,7 +7542,14 @@ peDecoFurnish=(o=>function(L,P,H,id){o.apply(this,arguments);let src;try{src=peF
  const n=Object.values(miss).reduce((a,b)=>a+b,0);L.decoMiss=miss;if(n)setTimeout(()=>toast(`${n} piece${n>1?'s':''} in red still need an Art Deco version.`),1800)})(peDecoFurnish);
 // hidden: stand right behind Pepper's house and "Open" the floor plan tester
 function pepperBack(){if(loc!=='town')return false;const nb=NB.find(n=>n.id==='pepper');if(!nb||!nb.box)return false;const b=nb.box;return me.x>b.x0+.3&&me.x<b.x1-.3&&me.z<b.z0+.15&&me.z>b.z0-1.9}
-getAct=(o=>function(){const a=o.apply(this,arguments);if(a)return a;if(pepperBack()&&!busy())return{l:'Open',f:()=>{labPickLv=5;openLabPicker()}};return a})(getAct);
+getAct=(o=>function(){const a=o.apply(this,arguments);if(a)return a;if(pepperBack()&&!busy())return{l:'Open',f:labAsk};return a})(getAct);
+
+// light lock on the hidden tester (not real security, just so nobody wanders in by accident)
+const LAB_PASS='1926';let labOk=false;
+function labAsk(){if(labOk){labPickLv=5;openLabPicker();return}
+ openModal('labpass',`<h2>🔒 Locked</h2><p class="sub">Enter the password</p><input id="labPw" type="password" inputmode="numeric" autocomplete="off" style="width:100%;box-sizing:border-box;font:700 22px Fredoka,Nunito,sans-serif;letter-spacing:4px;text-align:center;padding:10px;border:2px solid #c9a77c;border-radius:12px;background:#fffaf0;margin:8px 0"><p class="note" id="labPwE" style="color:#b3402a;min-height:1em"></p><button class="b big" data-a="labpw">Open</button><button class="b big alt" data-a="close">Cancel</button>`);
+ setTimeout(()=>{const i=document.getElementById('labPw');if(i){i.focus();i.onkeydown=e=>{if(e.key==='Enter')H.labpw()}}},50)}
+H.labpw=()=>{const i=document.getElementById('labPw');if(i&&i.value.trim()===LAB_PASS){labOk=true;labPickLv=5;openLabPicker()}else{const e=document.getElementById('labPwE');if(e)e.textContent='That\'s not it.';if(i){i.value='';i.focus()}}};
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
