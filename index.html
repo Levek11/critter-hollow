@@ -535,11 +535,12 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
  var g=function(k){try{return ls.getItem(k)}catch(e){return null}},put=function(k,v){try{ls.setItem(k,v)}catch(e){}},del=function(k){try{ls.removeItem(k)}catch(e){}};
  // first run with save files: the current game becomes File 1
  if(!g('ch_slots')){var cur=g(K);if(cur){put('ch_slot1',cur);put('ch_slot1_room',g('ch_room')||'')}put('ch_slots','1')}
+ (function(){var p=g('ch_pid');if(!p)return;for(var n=1;n<=3;n++)if(g('ch_slot'+n)&&!g('ch_slot'+n+'_pid'))put('ch_slot'+n+'_pid',p)})();
  if(/[?&]t=/.test(location.search))return;   // automated tests skip the file screen
  var go=null;try{go=ss.getItem('chGo');ss.removeItem('chGo')}catch(e){}
  if(go){try{ss.setItem('chSlot',go)}catch(e){}put('ch_last',go);
   // keep the file's copy in step with every save and with its town code
-  var _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===ls){if(k===K)_set.call(this,'ch_slot'+go,v);else if(k==='ch_room')_set.call(this,'ch_slot'+go+'_room',v)}};
+  var _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===ls){if(k===K)_set.call(this,'ch_slot'+go,v);else if(k==='ch_room')_set.call(this,'ch_slot'+go+'_room',v);else if(k==='ch_pid')_set.call(this,'ch_slot'+go+'_pid',v)}};
   var _rm=Storage.prototype.removeItem;Storage.prototype.removeItem=function(k){_rm.call(this,k);if(this===ls&&k===K)_rm.call(this,'ch_slot'+go)};
   return}
  var U=new URLSearchParams(location.search),join=(U.get('room')||'').toUpperCase();if(!/^[A-Z0-9]{4,8}$/.test(join))join='';
@@ -558,12 +559,12 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
   if(f&&!f.bad)put(K,g('ch_slot'+n));else{del(K);del('ch_slot'+n)}
   if(room)put('ch_room',room);else del('ch_room');
   try{ss.setItem('chGo',String(n))}catch(e){}
-  var pid=g('ch_pid');location.href=location.pathname+(room?'?room='+room+(pid?'&me='+pid:''):'')}
+  var pid=g('ch_slot'+n+'_pid')||g('ch_pid');if(pid)put('ch_pid',pid);location.href=location.pathname+(room?'?room='+room+(pid?'&me='+pid:''):'')}
  var ask=0;
  // erase a file: its local save, and (best effort) give back its critter in that town so it can be picked again
- function erase(n){var f=info(n),raw=g('ch_slot'+n),pid=g('ch_pid'),c=null;try{c=JSON.parse(raw).me.c}catch(e){}
+ function erase(n){var f=info(n),raw=g('ch_slot'+n),pid=g('ch_slot'+n+'_pid')||g('ch_pid'),c=null;if(g('ch_slot'+n+'_imp'))f=null;try{c=JSON.parse(raw).me.c}catch(e){}
   if(f&&f.room&&c&&pid&&window.firebase&&firebase.database){try{try{firebase.initializeApp({apiKey:"AIzaSyAocYaj1DAwJwwzdPGMpoNN67vmswoIKco",authDomain:"critter-hollow-8e107.firebaseapp.com",databaseURL:"https://critter-hollow-8e107-default-rtdb.firebaseio.com",projectId:"critter-hollow-8e107",storageBucket:"critter-hollow-8e107.firebasestorage.app",messagingSenderId:"436428316832",appId:"1:436428316832:web:505e991b04bc2e9719a9c5"})}catch(e){}firebase.database().ref('towns/'+f.room+'/claims/'+c).transaction(function(v){return v===pid?null:undefined})}catch(e){}}
-  del('ch_slot'+n);del('ch_slot'+n+'_room');ask=0;draw()}
+  del('ch_slot'+n);del('ch_slot'+n+'_room');del('ch_slot'+n+'_pid');del('ch_slot'+n+'_imp');ask=0;draw()}
  window.chPick=pick;window.chAsk=function(n,e){if(e)e.stopPropagation();ask=n;draw()};window.chErase=function(n,e){if(e)e.stopPropagation();erase(n)};
  var mode='splash',loaded=false,shownAt=Date.now(),pct=0;
  var SCENE='<svg class="chtSvg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
@@ -615,8 +616,16 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
    if(f&&!f.bad&&ask===n)cards+='<div class="ctFile ctAsk"><span class="ctN">'+n+'</span><span class="ctB"><b>Erase '+esc(f.name)+'\'s file?</b><small>This can\'t be undone. The town stays online for anyone else who lives there.</small><span class="chtBtns"><button class="chtYes" onclick="chErase('+n+',event)">Erase</button><button class="chtCan" onclick="chAsk(0,event)">Cancel</button></span></span></div>';
    else if(f&&!f.bad)cards+='<div class="ctFile" onclick="chPick('+n+')"><span class="ctN">'+n+'</span><span class="ctB"><b>'+esc(f.name)+'</b><small>'+(f.room?'Town code '+esc(f.room):'New town')+'</small></span><button class="chtEr" onclick="chAsk('+n+',event)">Erase</button></div>';
    else cards+='<button class="ctFile ctNew" onclick="chPick('+n+')"><span class="ctN">'+n+'</span><span class="ctB"><b>New game</b><small>'+(join?'Move into town '+esc(join):'Start a brand-new town')+'</small></span></button>'}
-  ui.innerHTML='<div class="ctIn">'+sign(1)+'<p class="ctSub">Choose a file</p>'+(join?'<p class="ctJoin">You were invited to town <b>'+esc(join)+'</b>. Pick a <b>New game</b> file to move in.</p>':'')+cards+'</div>'}
- var css=document.createElement('style');css.textContent='#chTitle{position:fixed;inset:0;z-index:200;background:linear-gradient(#9fd6f0,#cdebf5 45%,#e8f4d8);font-family:Fredoka,Nunito,sans-serif}#chTitle .chtSvg{position:absolute;inset:0;width:100%;height:100%}#chtUI{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow:auto}'
+  var cont=codeMode?'<div class="ctFile ctAsk ctCode"><span class="ctB"><b>Continue from another device</b><small>On the device you already play on, open the menu and copy your <span style="font-weight:700;color:#4a3220">player code</span>. Then type it here.</small><input id="ctPc" maxlength="20" placeholder="ABCD-XXXXXXXXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><small id="ctPcErr" class="ctErr">'+codeErr+'</small><span class="chtBtns"><button class="chtYes" onclick="chCode(2,event)">Continue</button><button class="chtCan" onclick="chCode(0,event)">Cancel</button></span></span></div>':'<button class="ctMore" onclick="chCode(1,event)">Continue a game from another device</button>';
+  ui.innerHTML='<div class="ctIn">'+sign(1)+'<p class="ctSub">Choose a file</p>'+(join?'<p class="ctJoin">You were invited to town <b>'+esc(join)+'</b>. Pick a <b>New game</b> file to move in.</p>':'')+cards+cont+'</div>';if(codeMode){var ip=document.getElementById('ctPc');if(ip){ip.value=codeVal;ip.focus()}}}
+ var codeMode=0,codeErr='',codeVal='';
+ window.chCode=function(a,e){if(e)e.stopPropagation();if(a===1){codeMode=1;codeErr='';draw();return}if(a===0){codeMode=0;draw();return}
+  var ip=document.getElementById('ctPc');codeVal=ip?ip.value:'';var v=codeVal.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(v.length<14||v.length>18){codeErr='That code doesn\'t look right. It\'s your town code plus 10 more letters and numbers.';draw();return}
+  var room=v.slice(0,v.length-10),pid=v.slice(-10),n=0;for(var m=1;m<=3;m++)if(!info(m)){n=m;break}
+  if(!n){codeErr='All 3 files are full. Erase one first, then try again.';draw();return}
+  del('ch_slot'+n);put('ch_slot'+n+'_room',room);put('ch_slot'+n+'_pid',pid);put('ch_slot'+n+'_imp','1');codeMode=0;join=room;pick(n)};
+ var css=document.createElement('style');css.textContent='#chTitle .ctMore{margin-top:2px;border:0;background:rgba(255,246,224,.85);color:#6b4a2c;border-radius:14px;padding:10px 12px;font:600 14px Fredoka,Nunito,sans-serif;text-decoration:underline;cursor:pointer}#chTitle .ctCode input{margin:6px 0 2px;width:100%;box-sizing:border-box;border:2px solid #c9a77c;border-radius:10px;padding:8px 10px;font:700 18px Fredoka,Nunito,sans-serif;letter-spacing:1px;text-transform:uppercase;background:#fffaf0;color:#4a3220}#chTitle .ctErr{color:#b3402a}#chTitle .ctCode .chtYes{background:#5a9a4a}@media (orientation:landscape) and (max-height:500px){#chTitle .ctMore,#chTitle .ctCode{grid-column:1/-1}}#chTitle{position:fixed;inset:0;z-index:200;background:linear-gradient(#9fd6f0,#cdebf5 45%,#e8f4d8);font-family:Fredoka,Nunito,sans-serif}#chTitle .chtSvg{position:absolute;inset:0;width:100%;height:100%}#chtUI{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow:auto}'
   +'#chTitle .ctIn{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}#chTitle h1{margin:0;text-align:center;font-size:40px;color:#4f8a3e;text-shadow:0 3px 0 #fff6e0}#chTitle .ctSub{margin:0 auto 6px;width:max-content;text-align:center;font-weight:700;font-size:16px;color:#fff6e0;background:rgba(94,58,30,.82);padding:4px 14px;border-radius:14px}'
   +'#chTitle .ctJoin{margin:0 0 4px;background:#fff6e0;border-radius:14px;padding:8px 12px;font-size:14px;text-align:center}'
   +'#chTitle .ctFile{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;background:#fff6e0;padding:12px 14px;text-align:left;font:inherit;color:inherit;box-shadow:0 4px 0 #d9c49a,0 6px 14px rgba(0,0,0,.12);cursor:pointer}'
@@ -3515,7 +3524,7 @@ function openMenu(armed){openModal('menu',`<h2>Menu</h2><p class="sub">${esc(S.m
  <button class="b big" data-a="stats">My critter</button>
  <button class="b big alt" data-a="look">Change my look</button>
  <button class="b big alt" data-a="clothes">My clothes</button>
- <h3>Play together</h3>${Net.on?`<p class="note">Your town code is <b style="font-size:20px;letter-spacing:2px">${esc(Net.code)}</b>. ${Object.keys(Net.partners).length?'Your partner is here!':'Send the link to your partner so they can join your town.'}</p><div class="tabs"><button class="b" data-a="share">Share link</button><button class="b alt" data-a="copylink">Copy link</button></div><label for="jc">Join a different town</label><div class="tabs"><input type="text" id="jc" maxlength="8" placeholder="Town code" style="text-transform:uppercase;margin:0"><button class="b alt" data-a="join">Join</button></div><p class="note">Joining switches this phone to that town. Your critter, bag and skills come with you.</p>`:`<p class="note">${Net.why||'Playing on two phones works once the game is on its own website.'}</p>`}
+ <h3>Play together</h3>${Net.on?`<p class="note">Your town code is <b style="font-size:20px;letter-spacing:2px">${esc(Net.code)}</b>. ${Object.keys(Net.partners).length?'Your partner is here!':'Send the link to your partner so they can join your town.'}</p><div class="tabs"><button class="b" data-a="share">Share link</button><button class="b alt" data-a="copylink">Copy link</button></div><label for="jc">Join a different town</label><div class="tabs"><input type="text" id="jc" maxlength="8" placeholder="Town code" style="text-transform:uppercase;margin:0"><button class="b alt" data-a="join">Join</button></div><p class="note">Joining switches this phone to that town. Your critter, bag and skills come with you.</p><h3>Play on another device</h3><p class="note">Your player code is <b style="font-size:17px;letter-spacing:1px;user-select:all;-webkit-user-select:all">${esc(Net.code+'-'+Net.pid)}</b>. On your laptop or another phone, open the game and tap <b>Continue a game from another device</b>, then type this code. Keep it private: it's your critter, bag and bells.</p><button class="b alt" data-a="copypc">Copy player code</button>`:`<p class="note">${Net.why||'Playing on two phones works once the game is on its own website.'}</p>`}
  <h3>Time (testing)</h3><div class="tabs"><button class="b alt" data-a="tmorning">Morning</button><button class="b alt" data-a="tevening">Evening</button><button class="b alt" data-a="tnight">Night</button></div>
  <button class="b big" data-a="quitfile">Save &amp; quit to title</button>
  <button class="b big alt" data-a="${armed?'reset2':'reset'}">${armed?'Tap again to erase everything':'Start over'}</button>
@@ -3748,6 +3757,7 @@ const H={
  look:()=>openCreator(),
  reset:()=>openMenu(true),
  share:()=>{const u=netLink();if(navigator.share)navigator.share({title:'Critter Hollow',text:`Come live in my town in Critter Hollow! Town code ${Net.code}`,url:u}).catch(()=>{});else H.copylink()},
+ copypc:()=>{const u=Net.code+'-'+Net.pid;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Player code copied!'),()=>toast(u))},
  copylink:()=>{const u=netLink();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied!'),()=>toast(u))},
  join:()=>{const c=($('jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Town codes are 4 to 8 letters or numbers.');return}if(c===Net.code){toast("You're already in that town.");return}save();try{localStorage.setItem('ch_room',c);const n=sessionStorage.getItem('chSlot');if(n)sessionStorage.setItem('chGo',n)}catch(e){}location.href=location.pathname+'?room='+c+'&me='+Net.pid},
  tmorning:()=>setTimeOfDay(8),tevening:()=>setTimeOfDay(19.75),tnight:()=>setTimeOfDay(22),
