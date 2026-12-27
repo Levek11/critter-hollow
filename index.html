@@ -6693,7 +6693,7 @@ const openCatalog=()=>{shopTab='cat';openShop()};
 Object.assign(H,{catf:v=>{CATF=v;openCatalog()},catbuy:v=>{const p=catPrice(v);if(!shopDef(v)||S.bells<p){sfx('no');return}addBells(-p);S.orders=S.orders||[];S.orders.push({k:v,d:S.day});S.owned=S.owned||{};S.owned[v]=1;sfx('coin');save();if(Net.on)setTimeout(netPush,0);toast(`Ordered! ${shopDef(v).n} arrives tomorrow.`);openCatalog()}});
 
 /* ---- wardrobe storage: walk up, the doors swing open, and a pocket-style screen opens with the wardrobe's slots ---- */
-const WARD_SLOTS=32,WARD_PG=16;let WARD=null;
+const WARD_SLOTS=64,WARD_PG=16;let WARD=null;
 const wardSt=it=>{const a=Object.values(it.st||[]).filter(s=>s&&ITEMS[s.k]&&s.n>0);it.st=a;return a};
 // one shared storage for the whole house: every wardrobe, dresser and fridge opens it (kept as S.stash, a flat list)
 function stSlots(){const out=[],at={};for(const k of (S.stash||[])){if(!ITEMS[k])continue;const j=at[k];if(j!=null&&out[j].n<10)out[j].n++;else{at[k]=out.length;out.push({k,n:1})}}return out}
