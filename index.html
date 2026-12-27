@@ -5904,7 +5904,7 @@ const RF_ORDER={bed:0,sofa:1,ctable:2,nstand:3,dresser:4,chair:5,other:6,plant:7
 const RF_TYPE=n=>{n=(n||'').toLowerCase();if(/bed|suite|primary/.test(n))return'bed';if(/kitchen|dining|pantry/.test(n))return'kitchen';if(/hall|entry|landing|foyer|stair|mud/.test(n))return'pass';if(/office|study|library|studio|craft|hobby|nook/.test(n))return'office';return'lounge'};
 const RF_HR=[0,3,2,1],RF_BACK=[0,3,2,1];   // home rotation r (r*90°) ↔ editor rotation index; the mapping is its own inverse
 function rfObst(P,l){const o=[];for(const w of P.walls){if(w[0]!==l)continue;const hor=Math.abs(w[2]-w[4])<.01;for(const[a,b]of(w[5]||[])){const c=hor?w[2]:w[1];o.push(hor?{x0:a,x1:b,z0:c-.95,z1:c+.95}:{x0:c-.95,x1:c+.95,z0:a,z1:b})}}
- if(l===0)o.push({x0:P.door[0]-.1,x1:P.door[1]+.1,z0:P.D/2-1.5,z1:P.D/2+1});
+ if(l===0)o.push({x0:P.door[0],x1:P.door[1],z0:P.D/2-1.5,z1:P.D/2+1});
  for(const st of P.stairsAll||(P.stairs?[P.stairs]:[]))if(P.rooms.some(r=>r.l===1)){o.push({x0:st.x0-.15,x1:st.x1+.15,z0:st.zb-.15,z1:st.zt+.15});o.push(...(typeof peEnds==='function'?peEnds(st):[]).filter((e,i)=>i===l))}
  for(const v of P.voids||[])if(l===1)o.push(v);for(const pl of P.pools||[])if((pl.l||0)===l)o.push({x0:pl.x0-.3,x1:pl.x1+.3,z0:pl.z0-.3,z1:pl.z1+.3})
  return o}
