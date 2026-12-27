@@ -398,6 +398,8 @@ body.creating #hud,body.creating #needs,body.creating #joy,body.creating #joyzon
 #fadeT .zzRing{position:relative;width:min(62vw,230px);aspect-ratio:1;margin:0 auto}#fadeT .zzRing svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}#fadeT .zzTrk{fill:none;stroke:rgba(255,233,176,.18);stroke-width:9}#fadeT .zzBar{fill:none;stroke:#ffe9b0;stroke-width:9;stroke-linecap:round}#fadeT .zzIn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .fpGrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.fpTile{cursor:pointer}.fpTile[disabled]{opacity:.55}.fpSw{display:flex;gap:3px}.fpSw i{width:16px;height:16px;border-radius:5px;border:1px solid rgba(0,0,0,.15);display:block}
 
+#sbxBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:6px;align-items:center;background:rgba(255,246,224,.95);border-radius:16px;padding:6px 8px 6px 12px;box-shadow:0 3px 0 rgba(0,0,0,.15);font:700 13px Fredoka,Nunito,sans-serif;color:#6b4a2c}#sbxBar button{border:0;border-radius:11px;padding:7px 10px;font:700 13px Fredoka,Nunito,sans-serif;background:#5a9a4a;color:#fff;cursor:pointer}#sbxBar button[data-a=sbxleave]{background:#e8d6b4;color:#6b4a2c}
+
 /* café order ticket */
 #cafeT{position:fixed;inset:0;z-index:42;font-family:Fredoka,Nunito,sans-serif;color:#4a3a2a}
 #ctDots{position:absolute;inset:0;background:radial-gradient(circle,#f6a35d 5px,transparent 6px) 0 0/28px 28px,#f08a3c;opacity:0;transition:opacity .25s}
@@ -5528,7 +5530,7 @@ function labBuild(id){const P=LABPLANS[id],FH=P.FH||2.8,WH=2.6,WT=.2,STS=P.stair
   fireplace:(x,z,ry)=>{const g=fur(g=>{const st=ML('#8d8a86');box(1.9,1.3,.6,st,0,.65,0,g);box(1.0,1.3,.4,st,0,1.95,-.08,g);box(2.1,.12,.7,wood,0,1.36,0,g);box(.9,.6,.04,ML('#1d1612'),0,.42,.31,g);for(const[dx,s2]of[[-.12,.8],[.1,1],[0,1.2]])box(.14*s2,.3*s2,.06,new THREE.MeshBasicMaterial({color:'#ff9a3a'}),dx,.24+.15*s2,.3,g)});g.position.set(x,0,z);g.rotation.y=ry;return solid(g)},
   rug:(x,z,w,d,c)=>{const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),ML(c,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));r.rotation.x=-Math.PI/2;r.position.set(x,.035,z);cur.add(r)}};
  // the plan's own furniture script (uses SOL via H.solid and the current level)
- H.SOL=L.SOL;if(LABPH){}else if(LABMINE==='artdeco'&&typeof peDecoFurnish==='function')peDecoFurnish(L,P,H,id);else if(LABMINE&&typeof peMineFurnish==='function')peMineFurnish(L,P,H);else P.furnish(LV,ST,FH,H);L.ARC=H.ARC||[];
+ H.SOL=L.SOL;if(LABPH){if(window.SBX&&SBX.mode==='artdeco'&&typeof peDecoRed==='function')peDecoRed(L,P,H,id)}else if(LABMINE==='artdeco'&&typeof peDecoFurnish==='function')peDecoFurnish(L,P,H,id);else if(LABMINE&&typeof peMineFurnish==='function')peMineFurnish(L,P,H);else P.furnish(LV,ST,FH,H);L.ARC=H.ARC||[];
  for(const rl of P.rails||[]){if(rl.none)continue;cur=LV[rl.l];curL=rl.l;const len=rl.a1-rl.a0,pm=ML('#2e2a28'),tm=ML(rl.glass?'#3a3a40':'#b08a3e'),P2=(a,y,w,h,d,m)=>rl.hor?box(w,h,d,m,a,y,rl.c):box(d,h,w,m,rl.c,y,a);
   if(rl.glass){P2((rl.a0+rl.a1)/2,.5,len,.9,.04,glassM)}else for(let a=rl.a0;a<=rl.a1+.01;a+=.3)P2(a,.42,.05,.84,.05,pm);P2((rl.a0+rl.a1)/2,.88,len,.07,.1,tm);
   L.SOL.push(rl.hor?{l:rl.l,x0:rl.a0,x1:rl.a1,z0:rl.c-.06,z1:rl.c+.06}:{l:rl.l,x0:rl.c-.06,x1:rl.c+.06,z0:rl.a0,z1:rl.a1})}
@@ -7536,8 +7538,10 @@ function phStagedKey(t,sid,i){const B=v=>BENCHCFG[v]?v:'brown',pl=PLANTS[i%PLANT
   tv:'tv_'+sid,screen:'tv_'+sid,counter:'ctr_'+sid,fridge:'fridge_'+sid,dresser:'dresser_'+sid,nightstand:'nstand_'+sid,wardrobe:'wardrobe_'+sid,desk:'desk_'+sid,shelf:'bshelf_'+sid,
   fireplace:'fire_'+(FIREMAP[sid]||sid),plant:'plant_'+pl,rug:'rug_'+sid,runner:'runner_'+sid,rugRound:'rugr_'+sid,sectional:'sect_'+sid,recliner:'chair_'+sid,piano:'piano_black',pooltable:'pool_wood',
   arcade:'arcade_'+ar,golf:'putt_'+Object.keys(PUTTCFG)[0],bench:'bench_b_'+B(sid),island:'isl_'+sid,lamp:'flamp_'+sid,console:'stable_'+sid})[t]||null}
+function phStyleSwap(k,sid){if(!sid||!FURNBY[k])return k;const F=FURNBY[k];if(F.fire)return sid==='artdeco'?'fire_artdeco':'fire_'+(FIREMAP[sid]||F.fire);
+ for(const id of BEDSTYLES.map(b=>b.id).concat('artdeco')){for(const suf of['_'+id+'_d','_'+id]){if(k.endsWith(suf)){const c=k.slice(0,k.length-suf.length)+suf.replace(id,sid);return FURNBY[c]?c:k}}}return k}
 function phStagedList(id,sid){let src;try{src=peFromLab(id)}catch(e){return[]}const P=LABPLANS[id],kx=P.W/src.W,kz=P.D/src.D,out=[];
- (src.fur||[]).forEach((f,i)=>{const k=phStagedKey(f.t,sid,i);if(!k||!FURNBY[k])return;out.push({k,x:f.x*kx,z:f.z*kz,r:(4-(f.r|0))%4,l:f.l|0})});
+ (src.fur||[]).forEach((f,i)=>{const k=f.t==='furn'?phStyleSwap(f.k,sid):phStagedKey(f.t,sid,i);if(!k||!FURNBY[k])return;out.push({k,x:f.x*kx,z:f.z*kz,r:(4-(f.r|0))%4,l:f.l|0})});
  const area=o=>{const F=FURNBY[o.k];return(F.flat?-100:0)+(F.tw||1)*(F.td||1)};return out.sort((a,b)=>area(b)-area(a))}
 function phFurnishPlace(id,sid){if(!PHS||PHS.id!==id)phBuild(true);const L=PHS;if(!L)return 0;let n=0,miss=0;
  for(const o of phStagedList(id,sid)){const rm=labRoomAt(L,o.l,o.x,o.z);let spot=null;
@@ -7566,11 +7570,12 @@ openHouseUp=(o=>function(){o.apply(this,arguments);const lv=S.homeLv|0;if(lv+1!=
 function peDecoFurnish(L,P,H,id){for(const o of phStagedList(id,'artdeco')){H.setCur(o.l);const g=makeFurn(o.k);g.position.set(o.x,0,o.z);g.rotation.y=o.r*Math.PI/2;L.LV[o.l].add(g);if(!FURNBY[o.k].flat)H.solid(g,.02)}}
 // pieces with no Art Deco version yet: keep them in their sample look, tinted red, so it's easy to see what's left to make
 const _redM=new Map();function peRedMat(m){if(Array.isArray(m))return m.map(peRedMat);if(!m||!m.color)return m;let r=_redM.get(m);if(r)return r;r=m.clone();r.color=m.color.clone().lerp(new THREE.Color('#ff1e1e'),.7);if(r.emissive)r.emissive=new THREE.Color('#5a0000');if(r.map)r.map=null;r.needsUpdate=true;_redM.set(m,r);return r}
-peDecoFurnish=(o=>function(L,P,H,id){o.apply(this,arguments);let src;try{src=peFromLab(id)}catch(e){return}const kx=P.W/src.W,kz=P.D/src.D,miss={};
- (src.fur||[]).forEach((f,i)=>{if(f.t==='stool')return;const k=phStagedKey(f.t,'artdeco',i);if(k&&FURNBY[k])return;const l=f.l|0;H.setCur(l);const grp=L.LV[l],before=new Set(grp.children);
+function peDecoRed(L,P,H,id){let src;try{src=peFromLab(id)}catch(e){return}const kx=P.W/src.W,kz=P.D/src.D,miss={};
+ (src.fur||[]).forEach((f,i)=>{if(f.t==='stool'||f.t==='furn')return;const k=phStagedKey(f.t,'artdeco',i);if(k&&FURNBY[k])return;const l=f.l|0;H.setCur(l);const grp=L.LV[l],before=new Set(grp.children);
   try{pePut(H,Object.assign({},f,{x:f.x*kx,z:f.z*kz}))}catch(e){return}
   for(const c of grp.children)if(!before.has(c))c.traverse(m=>{if(m.isMesh)m.material=peRedMat(m.material)});miss[f.t]=(miss[f.t]||0)+1});
- const n=Object.values(miss).reduce((a,b)=>a+b,0);L.decoMiss=miss;if(n)setTimeout(()=>toast(`${n} piece${n>1?'s':''} in red still need an Art Deco version.`),1800)})(peDecoFurnish);
+ const n=Object.values(miss).reduce((a,b)=>a+b,0);L.decoMiss=miss;if(n)setTimeout(()=>toast(`${n} piece${n>1?'s':''} in red still need an Art Deco version.`),1800)}
+peDecoFurnish=(o=>function(L,P,H,id){o.apply(this,arguments);peDecoRed(L,P,H,id)})(peDecoFurnish);
 // hidden: stand right behind Pepper's house and "Open" the floor plan tester
 function pepperBack(){if(loc!=='town')return false;const nb=NB.find(n=>n.id==='pepper');if(!nb||!nb.box)return false;const b=nb.box;return me.x>b.x0+.3&&me.x<b.x1-.3&&me.z<b.z0+.15&&me.z>b.z0-1.9}
 getAct=(o=>function(){const a=o.apply(this,arguments);if(a)return a;if(pepperBack()&&!busy())return{l:'Open',f:labAsk};return a})(getAct);
@@ -7581,6 +7586,43 @@ function labAsk(){if(labOk){labPickLv=5;openLabPicker();return}
  openModal('labpass',`<h2>🔒 Locked</h2><p class="sub">Enter the password</p><input id="labPw" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" style="width:100%;box-sizing:border-box;font:700 22px Fredoka,Nunito,sans-serif;letter-spacing:4px;text-align:center;padding:10px;border:2px solid #c9a77c;border-radius:12px;background:#fffaf0;margin:8px 0"><p class="note" id="labPwE" style="color:#b3402a;min-height:1em"></p><button class="b big" data-a="labpw">Open</button><button class="b big alt" data-a="close">Cancel</button>`);
  setTimeout(()=>{const i=document.getElementById('labPw');if(i){i.focus();i.onkeydown=e=>{if(e.key==='Enter')H.labpw()}}},50)}
 H.labpw=()=>{const i=document.getElementById('labPw');if(i&&i.value.trim().toLowerCase()===LAB_PASS){labOk=true;labPickLv=5;openLabPicker()}else{const e=document.getElementById('labPwE');if(e)e.textContent='That\'s not it.';if(i){i.value='';i.focus()}}};
+
+// sample view of a staged 'furn' piece: the exact furniture
+pePut=(o=>function(h,it){if(it.t!=='furn')return o.apply(this,arguments);if(!FURNBY[it.k])return;const g=h.fur(gg=>{});const f=makeFurn(it.k);g.add(f);g.position.set(it.x,0,it.z);g.rotation.y=((4-(it.r|0))%4)*Math.PI/2;if(!FURNBY[it.k].flat)h.solid(g,.02);return g})(pePut);
+Object.defineProperty(PE_ITEMS,'furn',{value:{n:'Furniture',w:1,d:1},enumerable:false});
+
+/* ===== Test houses you can edit: My furniture / Art Deco open the plan as a real, editable home that's thrown away when you leave ===== */
+var SBX=null;
+const SBX_KEYS=['house','stash','homePlan','homeLv','inv','sbeds'];
+function sbxEnter(id){closeModal();const mode=LABMINE==='artdeco'?'artdeco':'mine',lv=labPickLv;
+ SBX={id,mode,lv,back:JSON.parse(JSON.stringify(SBX_KEYS.map(k=>[k,S[k]===undefined?null:S[k]]))),from:{x:me.x,z:me.z,rot:me.rot},pend:null};
+ fade('Test house',()=>{S.inv=[];S.stash=[];S.sbeds=[];
+  if(mode==='mine'){S.house=JSON.parse(JSON.stringify(S.house||[]));try{phMove(id)}catch(e){S.house=[]}S.homePlan=id;S.homeLv=lv-1;PHS=null}
+  else{S.house=[];S.homePlan=id;S.homeLv=lv-1;PHS=null;phBuild(true);phFurnishPlace(id,'artdeco')}
+  PHS=null;goInto('home',true);const L=phBuild();if(L){me.x=L.DX;me.z=L.HD-1.2;me.rot=Math.PI;const p=phFree(me.x,me.z);if(p){me.x=p.x;me.z=p.z}}camInit=false;sbxBar(true);
+  setTimeout(()=>toast(mode==='artdeco'?'Edit away! Nothing here is saved unless you tap Save layout.':'Edit away! Your real house won\'t change.'),900)})}
+function sbxExit(){if(!SBX)return;fade('',()=>{const B=SBX;for(const[k,v]of B.back){if(v===null)delete S[k];else S[k]=v}SBX=null;sbxBar(false);
+  if(typeof LAB!=='undefined'&&LAB===PHS)LAB=null;if(PHS){scene.remove(PHS.g);PHS=null}
+  loc='town';me.x=B.from.x;me.z=B.from.z;me.rot=B.from.rot;me.y=0;applyLoc();camInit=false;if(B.pend)applyShared(B.pend);save();
+  labPickLv=B.lv;setTimeout(()=>openLabPicker(),400)})}
+function sbxBar(on){let b=document.getElementById('sbxBar');if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='sbxBar';document.body.appendChild(b)}
+ b.innerHTML=`<span>Test house</span><button data-a="sbxsave">Save layout</button><button data-a="sbxleave">Leave</button>`}
+// nothing you do in a test house is saved or sent to your partner
+save=(o=>function(){if(SBX)return;return o.apply(this,arguments)})(save);
+netPush=(o=>function(){if(SBX)return;return o.apply(this,arguments)})(netPush);
+applyShared=(o=>function(v){if(SBX){SBX.pend=v;return}return o.apply(this,arguments)})(applyShared);
+doorExit=(o=>function(){if(SBX&&loc==='home'){if(cine)return;sbxExit();return}return o.apply(this,arguments)})(doorExit);
+bedSleep=(o=>function(){if(SBX){toast('No sleeping in test houses!');return}return o.apply(this,arguments)})(bedSleep);
+labEnter=(o=>function(id){if(LABMINE==='artdeco'||LABMINE===true)return sbxEnter(id);return o.apply(this,arguments)})(labEnter);
+// save the arrangement as the plan's staged furniture (used by Sample, Art Deco and Upgrade + furnish)
+function sbxSaveLayout(){if(!SBX||!PHS)return;const id=SBX.id,lv=SBX.lv;let src;try{src=peFromLab(id)}catch(e){return toast("Couldn't save this one.")}
+ const P=PHS.P||LABPLANS[id],sx=src.W/P.W,sz=src.D/P.D,keep=(src.fur||[]).filter((f,i)=>f.t!=='furn'&&(f.t==='stool'||!phStagedKey(f.t,'classic',i)));
+ const d=JSON.parse(JSON.stringify(src));d.fur=keep.concat(S.house.map(it=>({t:'furn',k:it.k,x:+(it.x*sx).toFixed(3),z:+(it.z*sz).toFixed(3),r:(4-(it.r|0))%4,l:it.l|0})));
+ let pid=null;if(id.startsWith('u_')&&S.plans&&S.plans[id.slice(2)])pid=id.slice(2);
+ if(!pid){const list=(typeof peLayouts==='function'&&peLayouts(lv))||LAYOUTS[lv]||[],slot=list.indexOf(id)+1;pid='p'+Date.now().toString(36);d.over={lv,slot:slot||1}}else d.over=S.plans[pid].over||d.over;
+ delete d.lvl;delete d.slot;d.ts=Date.now();if(!d.n)d.n=LABPLANS[id].n;S.plans=S.plans||{};S.plans[pid]=d;LABPLANS['u_'+pid]=peToLab(d);if(Net.on&&Net.base)Net.base.child('plans/'+pid).set(JSON.parse(JSON.stringify(d)));
+ if(typeof peRegisterAll==='function')peRegisterAll();SBX.id='u_'+pid;toast('Layout saved! It\'s now the staged furniture for '+(d.n||'this plan')+'.')}
+Object.assign(H,{sbxleave:()=>{if(!cine)sbxExit()},sbxsave:()=>openModal('sbxs',`<h2>Save layout?</h2><p class="note">This arrangement becomes the staged furniture for <b>${esc((LABPLANS[SBX&&SBX.id]||{}).n||'this plan')}</b>: what you see in Sample and Art Deco testing, and what "Upgrade + furnish" sets up. It changes it for both of you.</p><button class="b big" data-a="sbxsavego">Save layout</button><button class="b big alt" data-a="close">Cancel</button>`),sbxsavego:()=>{closeModal();sbxSaveLayout()}});
 
 window.__CH={get BG(){return BG},bizOf,BIZPLOT,bizChanged,openBizList,bowlSim,CLOTHES,get bizSold(){return S.bizSold},bizCredit,clothesStockToday,buyCloth,wearOutfit,bizCollect,openBizUpgrade,bizOpenNow,clothPrice,get H(){return H},get loc(){return loc},pickVisit,startVisit,laneNb,freeLane,get BG(){return BG},BIZDOOR,get dbg(){return [busy(),!!doorFx,bizOpenNow('bowl'),!!cine,modalKind,DOORRIG.bowl?+DOORRIG.bowl.hinge.children[1].position.x.toFixed(2):null]},showOff,FISH,setClock:(d,m)=>{CLK={day:d,mins:m,at:Date.now(),date:realDate()};clockTick()},get tryD(){return tryD},fitRoomCam,get homeRoom(){return homeRoom},planInside,setNbLoc,startMeal:a=>startMeal(a),get meal(){return meal},NB,waterType,blocked,goInto:(k)=>goInto(k,1),startFish,fishSpots,talk,openStats,frLv,addItem,HZ,hazel,setShopFloor:n=>{shopFloor=n;showShopFloor()},modal:()=>modalKind,blocked,waterType,boxes,circles,S,me,Net,camera,scene,renderer,MT,NB,buildMyHouse,openShop,setShopTab:t=>shopTab=t,lvl,newDay,renderHouse,buildRoom,getAct:()=>getAct(),applySeason,trees,makeTree,DOORRIG,INT,NB,enterBuilding,visitDoor,navPath,startVisit,homeDims,tileFree,joy,BRS,onBridge,inRiver,openCafe,get meal(){return meal}};
 }
