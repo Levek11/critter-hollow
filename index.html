@@ -1290,7 +1290,7 @@ function makeBookshelf(sid){const c=BKCFG[sid]||BKCFG.classic,G=new THREE.Group(
  else{for(const a of[-1,1])add(box(T,top-fy,D),bodyM,a*(W/2-T/2),(top+fy)/2,0);add(box(W-2*T,top-fy,.03),inM,0,(top+fy)/2,-D/2+.015)}
  // top / crown
  if(c.arch){const sh=new THREE.Shape(),w=W/2;sh.moveTo(-w,0);sh.lineTo(w,0);sh.lineTo(w,.06);sh.quadraticCurveTo(0,.32,-w,.06);sh.closePath();add(new THREE.ExtrudeGeometry(sh,{depth:D,bevelEnabled:false}),bodyM,0,top-.02,-D/2)}
- else{add(box(W+(c.crown?.1:.04),.06,D+(c.crown?.06:.03)),c.top?M(c.top):c.logs?bodyM:c.open?M(c.body):M(shade(c.body,.92)),0,top-.03,0);if(c.crown)add(box(W+.04,.04,D+.03),dk,0,top-.08,0)}
+ else{add(box(W+(c.crown?.1:.04),.06,D+(c.crown?.06:.03)),c.top?M(c.top):c.logs?bodyM:c.open?M(c.body):M(shade(c.body,.92)),0,top-.018,0);if(c.crown)add(box(W+.04,.04,D+.03),dk,0,top-.08,0)}
  // lower cabinet
  const lowH=c.low==='none'||c.low==='boxes'?0:.4,ly0=fy+.02,lyc=ly0+lowH/2,z=D/2+.012;
  if(c.open||c.low==='none'||c.low==='boxes')add(box(W-.08,.03,D-.04),c.open?M(c.body):inM,0,fy+.015,0);
