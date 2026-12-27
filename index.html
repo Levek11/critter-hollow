@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 27 12:35PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 27 12:44PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -2165,7 +2165,7 @@ function drawWallpaper(g,ww,h,wl){g.fillStyle=wl[1];g.fillRect(0,0,ww,h);g.fillS
 function drawFlooring(g,ww,h,fl){const tile=fl[0]==='Tile',u=ww/4;g.fillStyle=fl[1];g.fillRect(0,0,ww,h);
  if(tile){g.fillStyle=shade(fl[1],.88);for(let y=0;y<h;y+=u)for(let x=0;x<ww;x+=u)if(Math.round((x+y)/u)%2===0)g.fillRect(x,y,u,u);g.fillStyle=shade(fl[1],.75);for(let i=0;i<=ww;i+=u){g.fillRect(i,0,2,h);g.fillRect(0,i,ww,2)}}
  else{const r=ww/8;for(let y=0;y<h;y+=r){g.fillStyle=Math.round(y/r)%2?shade(fl[1],.95):lighten(fl[1],.08);g.fillRect(0,y,ww,r-2);g.fillStyle=shade(fl[1],.78);g.fillRect(0,y+r-2,ww,2);g.fillRect((y*37/r*32)%ww,y,2,r-2)}}}
-const TS=1.25,SIZET=[[6,6,'Cottage'],[8,6,'Bungalow'],[10,8,'Villa'],[12,10,'Lodge'],[14,11,'Mansion']],SIZES=SIZET.map(([c,r,n])=>[c*TS,r*TS,n,c,r]),EXPAND=[0,8000,30000,100000,250000];
+const TS=1.25,SIZET=[[6,6,'Cottage'],[8,6,'Bungalow'],[10,8,'Villa'],[12,10,'Lodge'],[14,11,'Mansion']],SIZES=SIZET.map(([c,r,n])=>[c*TS,r*TS,n,c,r]),EXPAND=[0,8000,30000,100000,300000];
 
 /* bag icons for fish: a side-on snapshot of the same 3D model the critter holds up */
 var FISHICON={},FIR=null;
