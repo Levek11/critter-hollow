@@ -1777,7 +1777,7 @@ function makeStoveSet(sid,low){const c=Object.assign({id:sid},CTRCFG[sid]||CTRCF
 const STVFURN=SERIES.map(s=>({k:'stv_'+s.id,n:CTRCFG[s.id].n+' Stove Set',p:Math.round(s.p*2/50)*50,w:3,d:1,tw:3,td:1,stv:s.id}));
 
 /* ---- L-shaped corner counters (10 series), 3x3 L: back run + left run, corner sink ---- */
-function makeCornerCounter(sid){const c=Object.assign({id:sid},CTRCFG[sid]||CTRCFG.classic),G=new THREE.Group(),D=.62,H=.84,tt=.05,h=1.5-.035,tm=t=>new THREE.MeshLambertMaterial({map:t});
+function makeCornerCounter(sid){const c=Object.assign({id:sid},CTRCFG[sid]||CTRCFG.classic),G=new THREE.Group(),D=.62,H=.84,tt=.05,h=1.5-.035,b0=-1.31,tm=t=>new THREE.MeshLambertMaterial({map:t});
  const bodyM=c.woven?tm(panelTex('woven',c.body)):c.plank?tm(panelTex('wood',c.body)):M(c.body),lt=M(lighten(c.body,.07)),dk=M(shade(c.body,.7)),hM=M(c.hc||'#555');
  const by=c.base==='angle'?.16:.07,bh=H-tt-by;
  // one straight run along +x, facing +z, from x=a to x=b (local), placed inside a group we rotate
@@ -1798,18 +1798,18 @@ function makeCornerCounter(sid){const c=Object.assign({id:sid},CTRCFG[sid]||CTRC
   par.add(R);return R};
  const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);G.add(o);return o};
  // back run (z=-h side), from the corner block to the right end
- const B=run(-h+D,h,G);B.position.z=-h+D/2;
+ const B=run(b0+D,h,G);B.position.z=b0+D/2;
  // left run (x=-h side), rotated to face +x
- const Lg=new THREE.Group();Lg.rotation.y=Math.PI/2;Lg.position.x=-h+D/2;G.add(Lg);run(-h,h-D,Lg);
+ const Lg=new THREE.Group();Lg.rotation.y=Math.PI/2;Lg.position.x=b0+D/2;G.add(Lg);run(-h,-b0-D,Lg);
  // corner block + countertops + backsplashes
- add(box(D,bh,D),bodyM,-h+D/2,by+bh/2,-h+D/2);add(box(D-.04,by,D-.04),c.base==='dark'?M('#2e2a28'):dk,-h+D/2,by/2,-h+D/2);
- add(box(2*h+.02,tt,D+.05),M(c.top),.005,H-tt/2,-h+D/2+.01);add(box(D+.05,tt,2*h-D),M(c.top),-h+D/2+.01,H-tt/2,(D)/2);
- add(box(2*h,.55,.04),bsMat(2*h,.55,sid==='cabin'),0,H+.275,-h+.02);add(box(.04,.55,2*h),bsMat(2*h,.55,sid==='cabin'),-h+.02,H+.275,0);
+ add(box(D,bh,D),bodyM,b0+D/2,by+bh/2,b0+D/2);add(box(D-.04,by,D-.04),c.base==='dark'?M('#2e2a28'):dk,b0+D/2,by/2,b0+D/2);
+ add(box(h-b0+.02,tt,D+.05),M(c.top),(b0+h)/2+.005,H-tt/2,b0+D/2+.01);add(box(D+.05,tt,h-b0-D),M(c.top),b0+D/2+.01,H-tt/2,(b0+D+h)/2);
+ add(box(h-b0,.55,.04),bsMat(h-b0,.55,sid==='cabin'),(b0+h)/2,H+.275,b0+.02);add(box(.04,.55,h-b0),bsMat(h-b0,.55,sid==='cabin'),b0+.02,H+.275,(b0+h)/2);
  // corner sink on the diagonal
- const sx=-h+D*.72,sz=-h+D*.72;add(box(.5,.012,.36),M('#6e7378'),sx,H+.001,sz,0,Math.PI/4,0);add(box(.44,.012,.3),M('#3d4247'),sx,H+.004,sz,0,Math.PI/4,0);
- const fm=M('#b8833a'),fx=-h+.17,fz=-h+.17;add(cyl(.018,.022,.05,8),fm,fx,H+.025,fz);add(cyl(.014,.014,.2,8),fm,fx,H+.13,fz);
+ const sx=b0+D*.72,sz=b0+D*.72;add(box(.5,.012,.36),M('#6e7378'),sx,H+.001,sz,0,Math.PI/4,0);add(box(.44,.012,.3),M('#3d4247'),sx,H+.004,sz,0,Math.PI/4,0);
+ const fm=M('#b8833a'),fx=b0+.17,fz=b0+.17;add(cyl(.018,.022,.05,8),fm,fx,H+.025,fz);add(cyl(.014,.014,.2,8),fm,fx,H+.13,fz);
  const arc=add(new THREE.TorusGeometry(.07,.013,6,12,Math.PI),fm,fx+.05,H+.23,fz+.05,0,-Math.PI/4,0);add(cyl(.013,.01,.05,8),fm,fx+.1,H+.205,fz+.1);
- if(c.l){const d=ctrDeco(c.l);d.position.set(h-.32,H,-h+D/2-.05);G.add(d)}if(c.r){const d=ctrDeco(c.r);d.position.set(-h+D/2-.05,H,h-.32);G.add(d)}
+ if(c.l){const d=ctrDeco(c.l);d.position.set(h-.32,H,b0+D/2-.05);G.add(d)}if(c.r){const d=ctrDeco(c.r);d.position.set(b0+D/2-.05,H,h-.32);G.add(d)}
  return G}
 const CTRCFURN=SERIES.map(s=>({k:'ctrc_'+s.id,n:CTRCFG[s.id].n+' Corner Counter',p:Math.round(s.p*2.2/50)*50,w:3,d:3,tw:3,td:3,ctrc:s.id,lshape:3}));
 
