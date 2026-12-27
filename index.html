@@ -1897,10 +1897,8 @@ function makeFireplace(sid){sid=FIREMAP[sid]||sid;const G=new THREE.Group(),W=1.
   // raise the opening: firebox sits on the plinth
   const F=new THREE.Group();F.position.y=.16;G.add(F);fireInside(F,ow,oh,z0,D);adFrameish(G,ow+.06,z0+D/2+.01,oh+.06,M('#1e1e20'),.11);
   add(box(W+.2,.1,D+.14),new THREE.MeshLambertMaterial({map:panelTex('wood','#a8693a')}),0,H+.05,z0+.04);
-  const cw=1.0,chH=.78;add(box(cw,chH,D-.12),ch,-.12,H+.1+chH/2,z0-.06);for(const[x0,x1]of[[-.4,0],[0,.4]]){const l=add(box(Math.hypot(.4,.22),.025,.02),M('#4a4a50'),-.12+(x0+x1)/2,H+.1+chH*.45,z0+D/2-.11);l.rotation.z=x0<0?.5:-.5}
-  for(const[x0,x1]of[[-.4,0],[0,.4]]){const l=add(box(Math.hypot(.4,.22),.025,.02),M('#4a4a50'),-.12+(x0+x1)/2,H+.1+chH*.25,z0+D/2-.11);l.rotation.z=x0<0?.5:-.5}
-  for(const a of[-1,1])add(box(.02,chH,.02),M('#4a4a50'),-.12+a*.3,H+.1+chH/2,z0+D/2-.11);top=H+.1;
-  fDecor(G,'plantTrail',-.75,top,z0+.06);fDecor(G,'booksUp',.62,top,z0)}
+  top=H+.1;
+  fDecor(G,'plantTrail',-.62,top,z0+.06);fDecor(G,'picLand',0,top,z0-.06);fDecor(G,'booksUp',.6,top,z0)}
  else{/* brick */const H=1.02,ow=.74,oh=.62;fireBody(G,W-.1,H,D,z0,ow,oh,.5,fTexMat('brick',1,1),1/1.05);
   const iv=M('#efe4cf');fireInside(G,ow,oh,z0,D);const sp=oh-ow/4;for(const a of[-1,1])add(box(.14,sp,.06),iv,a*(ow/2+.07),sp/2,z0+D/2+.02);
   for(let i=0;i<9;i++){const a=Math.PI*(1-i/8),r=ow/2+.07;const k=add(box(.13,.14,.06),iv,Math.cos(a)*r,sp+Math.sin(a)*r*.5,z0+D/2+.02);k.rotation.z=Math.atan2(Math.sin(a)*.5,Math.cos(a))-Math.PI/2}
