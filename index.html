@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 8:04AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 8:19AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -3197,9 +3197,12 @@ const MTSPOTS=[[6,4.5],[11,-1.5],[16,-1.5],[3,7.5],[10,-5.5],[17,3]].map(([dx,dz
 /* neighbor talk hold: while you talk to a neighbor, the phone that runs the neighbors (the host) freezes their routine */
 const nbKey=n=>String(n).replace(/[.#$\[\]\/]/g,'_');
 function nbHeldBy(nb){const r=Net.on&&Net.nlock&&Net.nlock[nbKey(nb.n)];return r&&r.by!==Net.pid&&Math.abs(Date.now()-(r.t||0))<20000?r.by:null}
-function nbLockTick(nb){if(!Net.on||!Net.base){nb.lk=0;return}const r=Net.base.child('nlock/'+nbKey(nb.n));
- if(nb.talk){if(!nb.lk||Date.now()-nb.lk>5000){nb.lk=Date.now();r.set({by:Net.pid,t:nb.lk});try{r.onDisconnect().remove()}catch(e){}}}
- else if(nb.lk){nb.lk=0;r.remove()}}
+/* the hold also carries where this phone has them (a neighbor running over to you), so the host keeps them in the same spot */
+function nbLockTick(nb){if(!Net.on||!Net.base){nb.lk=0;return}const r=Net.base.child('nlock/'+nbKey(nb.n)),now=Date.now();
+ if(nb.talk||nb.appr){const moved=nb.lkx==null||Math.hypot(nb.x-nb.lkx,nb.z-nb.lkz)>.25;if(!nb.lk||now-nb.lk>5000||(moved&&now-(nb.lkw||0)>150)){if(!nb.lk)try{r.onDisconnect().remove()}catch(e){}nb.lk=nb.lk&&now-nb.lk<=5000?nb.lk:now;nb.lkw=now;nb.lkx=nb.x;nb.lkz=nb.z;
+   r.set({by:Net.pid,t:now,x:Math.round(nb.x*100)/100,z:Math.round(nb.z*100)/100,l:nb.loc||'town'})}}
+ else if(nb.lk){nb.lk=0;nb.lkx=null;r.remove()}}
+function nbHeldPos(nb){const r=Net.nlock&&Net.nlock[nbKey(nb.n)];if(!r||r.x==null||(r.l||'town')!==(nb.loc||'town'))return;if(Math.hypot(r.x-nb.x,r.z-nb.z)>.05){nb.x=r.x;nb.z=r.z;nb.fish=null;nb.pose=null;nb.path=null;nb.tx=nb.x;nb.tz=nb.z;nb.wait=1}}
 function mtLock(){if(MT.lock)return MT.lock;const r=Net.on&&Net.mlock;return r&&r.by!==Net.pid&&Math.abs(Date.now()-(r.t||0))<20000?r:null}
 function mtLockStart(){if(MT.lock)return;MT.lock={out:loc!=='hall',t:Date.now(),by:Net.pid||'me',idle:0};MT.wb=false;if(Net.on&&Net.base){const r=Net.base.child('mlock');r.set({out:MT.lock.out,t:Date.now(),by:Net.pid});try{r.onDisconnect().remove()}catch(e){}}}
 function mtLockEnd(){const L=MT.lock;if(!L)return;MT.lock=null;MT.talk=false;if(Net.on&&Net.base)Net.base.child('mlock').remove();
@@ -4277,7 +4280,7 @@ function update(dt,T){
   if(nb.talk){const idle=!modalKind&&$('dlg').classList.contains('hide');nb.talkIdle=idle?(nb.talkIdle||0)+dt:0;if(nb.talkIdle>1.5||nb.loc!==loc||Math.hypot(me.x-nb.x,me.z-nb.z)>4){nb.talk=false;nb.talkIdle=0}}
   nbLockTick(nb);
   if(nb.talk){const want=Math.atan2(me.x-nb.x,me.z-nb.z);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}
-  else if(Net.host&&nbHeldBy(nb)){/* your partner is talking with them: the routine pauses right here (no timers run) and picks up where it left off */const p=Net.partners[nbHeldBy(nb)];if(p&&p.loc===nb.loc){const want=Math.atan2(p.x-nb.x,p.z-nb.z);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}}
+  else if(Net.host&&nbHeldBy(nb)){/* your partner is talking with them: the routine pauses right here (no timers run) and picks up where it left off */nbHeldPos(nb);const p=Net.partners[nbHeldBy(nb)];if(p&&p.loc===nb.loc){const want=Math.atan2(p.x-nb.x,p.z-nb.z);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}}
   else if(Net.on&&!Net.host&&Net.npc[nb.n]){const t=Net.npc[nb.n],nl=NBLOCS[t[3]|0]||'town';if(nl!==nb.loc){setNbLoc(nb,nl);nb.x=t[0];nb.z=t[1]}nb.pose=t[4]===1?'siteat':t[4]===2?'sitdrink':t[4]===3?'sit':t[4]===4?'fishing':null;{const dk=t[5]?VISITS[t[5]-1]:null;if(dk!==nb.drSync){if(nb.drSync)rigSet(doorRigOf(nb.drSync),false);if(dk)rigSet(doorRigOf(dk),true);nb.drSync=dk}}const dx=t[0]-nb.x,dz=t[1]-nb.z,dd=Math.hypot(dx,dz);if(dd>3){nb.x=t[0];nb.z=t[1]}else{nb.x+=dx*Math.min(1,dt*8);nb.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10)}
   else if(nb.dr)mv=npcDoorTick(nb,dt);
   else if(nb.loc!=='town')mv=nbInside(nb,dt);
@@ -8176,7 +8179,7 @@ function mileLines(nb,lv,f){const nm=S.me.name;return[
  `Here, it's a *${f.n}*! I hope it looks lovely in your home.`]}
 const NIB=new Map();
 function niBub(nb){let b=NIB.get(nb.n);if(!b){const o=niBubble();b=new THREE.Sprite(o.material);b.renderOrder=999;b.visible=false;scene.add(b);NIB.set(nb.n,b)}return b}
-function niBubTick(){const now=performance.now()/160;for(const nb of NB){const w=niWant(nb),show=!!w&&nb.c.g.visible&&!nb.talk&&NI.nb!==nb&&!asleep();const b=show||NIB.has(nb.n)?niBub(nb):null;if(!b)continue;b.visible=show;
+function niBubTick(){const now=performance.now()/160;for(const nb of NB){const show=false;const b=show||NIB.has(nb.n)?niBub(nb):null;if(!b)continue;b.visible=show;
   if(show){nb.c.g.updateMatrixWorld(true);(nb.c.head||nb.c.g).getWorldPosition(_niv);b.position.set(_niv.x,_niv.y+.75+Math.sin(now+nb.hx)*.04,_niv.z);b.scale.set(.8,.8,1)}}}
 function niBusy(){return !S.me||!S.me.c||loc!=='town'||asleep()||busy()||doorFx||doorCam||picking||SHOW||NI.grace>0||modalKind||!$('dlg').classList.contains('hide')||cine||F.on||(typeof BG!=='undefined'&&BG)||(S.introShop===0)||document.body.classList.contains('creating')}
 function niCanStart(nb){return !S.met[nb.n]&&(nb.loc||'town')==='town'&&!nb.v&&!nb.dr&&!nb.talk&&nb.c.g.visible}
@@ -8196,12 +8199,12 @@ const NIL={
  fern:["Oh… hello there. I'm Fern. You must be {n}. Welcome to Critter Hollow.","I like quiet walks through the meadow, and sitting by the river while the fish jump.","If you ever catch a fish you're proud of, I'd love to see it. Or, well… have it. Only if you want to.","It's a gentle place, this town. I think you'll fit right in."],
  gus:["Hey there! New neighbor! Name's Gus. Welcome, {n}!","Grab a fishing rod and meet me at the pond sometime!","Welcome to Critter Hollow!"]};
 function niLines(nb){const nm=S.me.name,L=NIL[nb.id]||[`Hi! I'm ${nb.n}. Welcome to Critter Hollow, {n}!`,`I have a real soft spot for ${LIKEW[nb.likes]||'little surprises'}. Hint, hint!`,`I just know we're going to be great friends!`];return L.map(t=>t.replace(/\{n\}/g,nm))}
-function niStart(nb){NI.nb=nb;NI.ph='alert';NI.t=0;nb.fish=null;nb.path=null;nb.pose=null;nb.wait=1;nb.ix=nb.x;nb.iz=nb.z;sfx('pop');
+function niStart(nb){NI.nb=nb;nb.appr=1;NI.ph='alert';NI.t=0;nb.fish=null;nb.path=null;nb.pose=null;nb.wait=1;nb.ix=nb.x;nb.iz=nb.z;sfx('pop');
  cine={pts:[],wait:1e9,cb:null,face:Math.atan2(nb.x-me.x,nb.z-me.z)}}
-function niTalk(nb){if(S.met[nb.n]){NI.ph='';cine=null;nb.pose=null;nb.hy=null;if(NI.bub)NI.bub.visible=false;NI.nb=null;NI.cool=3;me.rot=Math.atan2(nb.x-me.x,nb.z-me.z);talk(nb);return}NI.ph='talk';cine=null;nb.pose=null;nb.hy=null;nb.talk=true;if(NI.bub)NI.bub.visible=false;
+function niTalk(nb){nb.appr=0;if(S.met[nb.n]){NI.ph='';cine=null;nb.pose=null;nb.hy=null;if(NI.bub)NI.bub.visible=false;NI.nb=null;NI.cool=3;me.rot=Math.atan2(nb.x-me.x,nb.z-me.z);talk(nb);return}NI.ph='talk';cine=null;nb.pose=null;nb.hy=null;nb.talk=true;if(NI.bub)NI.bub.visible=false;
  me.rot=Math.atan2(nb.x-me.x,nb.z-me.z);
  say(nb.n,niLines(nb),()=>{S.met[nb.n]=1;S.knowLike[nb.n]=1;addFr(nb,3);if(S.mgift&&S.mgift[nb.n]){if(!S.want||S.want.d!==S.day)S.want={d:S.day,m:{}};S.want.came=S.want.came||{};S.want.came[nb.n+'m'+S.mgift[nb.n]]=1}S.talked[nb.n]=S.day;save();nb.talk=false;nb.wait=1.5;NI.nb=null;NI.ph='';NI.cool=4})}
-function niEnd(){const nb=NI.nb;if(nb){nb.pose=null;nb.hy=null}if(NI.bub)NI.bub.visible=false;if(NI.ph!=='talk')cine=null;NI.nb=null;NI.ph='';NI.cool=2}
+function niEnd(){const nb=NI.nb;if(nb){nb.pose=null;nb.hy=null;nb.appr=0}if(NI.bub)NI.bub.visible=false;if(NI.ph!=='talk')cine=null;NI.nb=null;NI.ph='';NI.cool=2}
 function niHallGuard(){if(!INTROHALL)return;
  if(INTROHALL==='after'&&loc!=='hall'){INTROHALL=false;MT.home=true;MT.wb=false;MT.x=HALLDOOR.x;MT.z=HALLDOOR.z+.6;MT.tx=MT.x;MT.tz=MT.z;MT.wait=1;const n2=INT.hall&&INT.hall.npc;if(n2)n2.g.position.set(0,0,-INT.hall.D/2+.8);return}
  for(const nb of NB){if(nb.loc==='hall'){nb.talk=false;nb.pose=null;nb.hy=null;nb.dr=null;nb.v=null;nb.path=null;setNbLoc(nb,'town');nb.x=HALLDOOR.x+1.5;nb.z=HALLDOOR.z+2;nb.tx=nb.x;nb.tz=nb.z;nb.wait=2}
