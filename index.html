@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 3:31PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 3:38PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -5634,18 +5634,20 @@ function movieRoom(lv){const[W,D]=bizRoomWH('movie',lv);
  // doors to the other screens along the right wall
  for(let i=2;i<=lv;i++){const z=-D/2+2.6+(i-2)*1.4;if(z>D/2-1.4)break;g.add(mesh(box(.08,2.1,1.0),M('#4a1c1c'),W/2-.05,1.05,z),mesh(box(.1,2.2,1.1),gold,W/2-.03,1.08,z));const t=canvasTex(128,40,(c,w,h)=>{c.fillStyle='#1d1d22';c.fillRect(0,0,w,h);c.fillStyle='#e8c060';c.font='700 24px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Screen '+i,w/2,h/2+2)});g.add(mesh(new THREE.PlaneGeometry(.8,.25),new THREE.MeshBasicMaterial({map:t}),W/2-.1,2.35,z).rotateY(-Math.PI/2))}
  // lobby extras by level
- const lx=(px+W/2)/2,lz=D/2-2.0;
+ const lx=(px+W/2)/2,lz=D/2-2.0,arcs=[];
  if(lv>=2){for(const s of[-1,1]){g.add(mesh(cyl(.05,.05,.9,8),gold,lx+s*.9,.45,lz),mesh(sph(.08,8,6),gold,lx+s*.9,.92,lz));circ.push({x:lx+s*.9,z:lz,r:.2})}g.add(mesh(new THREE.CylinderGeometry(.025,.025,1.8,6),M('#a8323a'),lx,.75,lz).rotateZ(Math.PI/2))}
- if(lv===3){for(let i=0;i<2;i++){const ax=W/2-.6,az=D/2-1.8-i*1.0;const a=new THREE.Group();a.add(mesh(box(.7,1.7,.6),M(i?'#3a5ab8':'#8a3ab8'),0,.85,0),mesh(new THREE.PlaneGeometry(.5,.4),new THREE.MeshBasicMaterial({color:'#5fd0ff'}),0,1.3,.31));a.position.set(ax,0,az);a.rotation.y=-Math.PI/2;g.add(a);obs.push({x0:ax-.35,x1:ax+.35,z0:az-.35,z1:az+.35})}
+ if(lv===3){/* the real arcade cabinets from home: walk up and Play */for(let i=0;i<2;i++){const ax=W/2-.6,az=D/2-1.8-i*1.0;const a=makeFurn(i?'arcade_blue':'arcade_purple');a.position.set(ax,0,az);a.rotation.y=-Math.PI/2;g.add(a);arcs.push({x:ax,z:az});obs.push({x0:ax-.4,x1:ax+.4,z0:az-.42,z1:az+.42})}
   {const sx=lx,sz=.2;g.add(mesh(cyl(.9,.9,.45,24),M('#8a1e2e'),sx,.22,sz),mesh(cyl(.35,.35,.5,12),M('#6a1818'),sx,.5,sz));const p=makePlant('palm');p.position.set(sx,.7,sz);g.add(p);circ.push({x:sx,z:sz,r:1.0})}}
  if(lv>=4){const sf=(x,z,ry)=>{const s=new THREE.Group(),c=M('#6a6a78');s.add(mesh(box(1.6,.38,.75),c,0,.24,0),mesh(box(1.6,.55,.2),c,0,.58,-.3));s.position.set(x,0,z);s.rotation.y=ry;g.add(s);circ.push({x,z,r:.8})};sf(lx,.0,0);sf(lx,1.8,Math.PI);g.add(mesh(cyl(.4,.4,.06,16),M('#c9a06a'),lx,.42,.9),mesh(cyl(.06,.06,.4,8),dark,lx,.2,.9));circ.push({x:lx,z:.9,r:.5});
   for(let i=0;i<3;i++)g.add(mesh(box(.9,.55,.06),new THREE.MeshBasicMaterial({color:['#3a5ab8','#a8323a','#2f6a4a'][i]}),cx-1+i*1.0,2.2,-D/2+.06))}
- if(lv>=3){const r=mesh(new THREE.TorusGeometry(lv>=4?1.1:.8,.06,8,40),glowL(),lx,3.4,.9);r.rotation.x=Math.PI/2;g.add(r);if(lv>=5){const r2=mesh(new THREE.TorusGeometry(.6,.05,8,30),glowL(),lx,3.2,.9);r2.rotation.x=Math.PI/2;g.add(r2)}}
  poster(W/2-.06,D/2-1.0,3,-Math.PI/2);poster(px+.12,D/2-1.4,1,Math.PI/2);
  for(const x of[W/2-.6]){const f=makePlant(lv>=5?'olive':'fiddle');f.position.set(x,0,D/2-.6);g.add(f);circ.push({x,z:D/2-.6,r:.45})}
- return{g,W,D,obs,circ,wx:cx,wz:cz-.75,wy:0,scr:[-W/2+Math.min(6.6,W*.46)/2,-D/2+1.25]}}
+ return{g,W,D,obs,circ,arcs,wx:cx,wz:cz-.75,wy:0,scr:[-W/2+Math.min(6.6,W*.46)/2,-D/2+1.25]}}
 BIZ_SHELL.movie=movieShell;BIZ_ROOM.movie=movieRoom;BIZ_ROOMWH.movie=lv=>[[12,13,14,15,16][lv-1],[8,9,9,10,11][lv-1]];
 MAPICON.movie=()=>`<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1.5" fill="#6a1e28" stroke="#fff" stroke-width="1.4"/><path d="M3 9l16-5 1 3.5L4 12z" fill="#2b2b30" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 13v6l5-3z" fill="#fff"/></svg>`;
+
+/* playing the Movie Theater's arcade cabinets */
+getAct=(o=>function(){if(loc==='movie'&&INT.movie&&INT.movie.arcs&&typeof openArcade==='function'&&(typeof CK==='undefined'||!CK)){for(const a of INT.movie.arcs)if(Math.hypot(me.x-(a.x-.75),me.z-a.z)<.9)return{l:'Play',f:()=>openArcade()}}return o.apply(this,arguments)})(getAct);
 
 /* ===== Waterpark (new town): from the waterpark sheet =====
    L1 wooden lodge gate with the wave sign, wooden fence, a little slide peeking over
