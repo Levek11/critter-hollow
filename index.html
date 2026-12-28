@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 8:19AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 8:30AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -8254,6 +8254,35 @@ function passOut(){PO.busy=true;sfx('no');holdCine(1.4,null,me.rot);toast('So hu
   const alone=!Net.on||!Object.keys(Net.partners||{}).length;if(alone){S.mins=Math.min(1439,S.mins+180);if(typeof netClock==='function')netClock()}S.needs.hunger=25;S.needs.energy=50;save();hud();
   setTimeout(()=>{PO.busy=false;say(S.me.name,['Ugh… where am I? Home?',lost>0?`I must have passed out… and I think I dropped ${lost.toLocaleString()} bells on the way.`:'I must have passed out from hunger and exhaustion…','I should eat at the café and get some sleep before that happens again.'])},1400)}),1300)}
 netUpdate=(o=>function(dt,T){o.apply(this,arguments);try{poCheck(dt)}catch(e){console.error(e)}})(netUpdate);
+// ---- favor thought bubbles: a neighbor who asked you for something thinks about it as they walk around (this phone's favors only) ----
+const FTB=new Map(),FTT={};
+function ftDraw(x,k){x.save();x.translate(64,52);
+ if(k==='fish'){x.fillStyle='#6fa8d8';x.strokeStyle='#2f4a6a';x.lineWidth=3.5;x.lineJoin='round';x.beginPath();x.moveTo(-26,0);x.quadraticCurveTo(-4,-22,16,-6);x.lineTo(28,-16);x.lineTo(25,0);x.lineTo(28,16);x.lineTo(16,6);x.quadraticCurveTo(-4,22,-26,0);x.closePath();x.fill();x.stroke();
+  x.fillStyle='#2b2320';x.beginPath();x.arc(-14,-3,3,0,7);x.fill()}
+ else if(ITEMS[k]&&ITEMS[k].kind==='fruit'){const c=ITEMS[k].c;x.fillStyle=c;x.strokeStyle='#4a3a2a';x.lineWidth=3.5;x.beginPath();x.arc(0,6,22,0,7);x.fill();x.stroke();
+  x.fillStyle='rgba(255,255,255,.45)';x.beginPath();x.ellipse(-8,-2,6,4,-.6,0,7);x.fill();
+  x.fillStyle='#5aa05a';x.strokeStyle='#2f5f34';x.lineWidth=2.5;x.beginPath();x.moveTo(2,-15);x.quadraticCurveTo(14,-30,26,-22);x.quadraticCurveTo(14,-10,2,-15);x.fill();x.stroke()}
+ else{x.fillStyle=(ITEMS[k]&&ITEMS[k].c)||'#c8964a';x.strokeStyle='#4a3a2a';x.lineWidth=3.5;x.beginPath();x.roundRect?x.roundRect(-20,-18,40,40,8):x.rect(-20,-18,40,40);x.fill();x.stroke()}
+ x.restore()}
+function ftTex(k,q,ready){const key=k+'|'+q+'|'+(ready?1:0);if(FTT[key])return FTT[key];const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');
+ // the little trail of puffs toward the head, then the cloud
+ x.fillStyle='#fff';x.strokeStyle=ready?'#4f9a48':'#8a7a66';x.lineWidth=4;
+ for(const[px,py,r]of[[30,118,6],[40,104,9]]){x.beginPath();x.arc(px,py,r,0,7);x.fill();x.stroke()}
+ x.beginPath();const P=[[64,22,26],[38,36,22],[90,36,22],[30,62,22],[98,62,22],[50,80,22],[80,80,22],[64,52,34]];
+ for(const[px,py,r]of P){x.moveTo(px+r,py);x.arc(px,py,r,0,7)}x.stroke();x.fill();
+ // fill again without strokes so the inner seams disappear
+ for(const[px,py,r]of P){x.beginPath();x.arc(px,py,r-2,0,7);x.fill()}
+ ftDraw(x,k);
+ if(q>1){x.fillStyle=ready?'#4f9a48':'#e0874a';x.beginPath();x.arc(100,86,17,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();x.fillStyle='#fff';x.font='bold 22px Fredoka, Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('×'+q,100,87)}
+ if(ready){x.fillStyle='#4f9a48';x.beginPath();x.arc(28,86,13,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();x.beginPath();x.moveTo(21,86);x.lineTo(27,92);x.lineTo(36,80);x.stroke()}
+ const t=new THREE.CanvasTexture(c);return FTT[key]=t}
+function ftTick(){const now=performance.now()/600;for(const nb of NB){const f=S.favor&&S.favor[nb.n]&&favorLive(nb),show=!!f&&nb.c.g.visible&&!nb.talk&&NI.nb!==nb&&!asleep()&&!modalKind;
+  let b=FTB.get(nb.n);if(!show){if(b)b.visible=false;continue}
+  if(!b){b=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true}));b.renderOrder=998;scene.add(b);FTB.set(nb.n,b)}
+  const tx=ftTex(f.k,f.q,favHave(f)>=f.q);if(b.material.map!==tx){b.material.map=tx;b.material.needsUpdate=true}
+  nb.c.g.updateMatrixWorld(true);(nb.c.head||nb.c.g).getWorldPosition(_niv);b.position.set(_niv.x+.42,_niv.y+1.0+Math.sin(now+nb.hx)*.05,_niv.z);b.scale.set(1.15,1.15,1);b.visible=true}}
+netUpdate=(o=>function(dt,T){o.apply(this,arguments);try{if(S.me&&S.favor)ftTick()}catch(e){console.error(e)}})(netUpdate);
+window.__ft={tick:ftTick,b:FTB};
 
 // ---- Every player starts with a Classic bed in the house (placed in a bedroom the first time they're home) ----
 function sbedRoom(){const R=LAB.ROOMS;return R.find(r=>/bed/i.test(r.n)&&!(/kid/i.test(r.n))&&(r.l|0)===0)||R.find(r=>/bed/i.test(r.n))||R.find(r=>/living/i.test(r.n))||R[0]}
