@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 27 7:31PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 27 8:32PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -2116,8 +2116,12 @@ const NBD={
  truffle:{likes:'dish',wall:'#fde8e4',roof:'#6b7a3a',lines:["My garden's tomatoes are almost ready. I can't wait to eat… I mean share them!","Mud baths are great for your skin. Trust me.","Have you tried the soup at Waddles? I've tried it nine times.","Watering plants is like giving them a hug. A wet hug.","I'm growing the biggest pumpkin in town. It's the size of an apple right now."],am:"Morning, {n}! The garden's waiting!",pm:"Long day in the garden. Time for a snack and bed."},
  fern:{likes:'fish',wall:'#eef3e2',roof:'#c27a3c',lines:["The meadow's so pretty in the morning. Want to go for a walk?","I like fishing by the river. It's so peaceful.","My antlers catch leaves sometimes. I call it fashion.","Have you seen the stars from the beach? Lovely.","I read that deer can run really fast. I prefer strolling."],am:"Good morning, {n}. The dew is sparkly today.",pm:"Evening already? The sunset was beautiful."}};
 /* town tile grid: 1 tile = TT units (same as indoor tiles) */
+/* which town this save lives in: 1 = the original town, 2 = the twice-as-big town (every new game) */
+const TOWNV=(()=>{if(window.__CH_TITLE)return 2;let s=null;try{s=JSON.parse(localStorage.getItem('critterHollow_v1'))}catch(e){}if(s&&s.townV)return s.townV|0;return s&&s.me?1:2})(),TV2=TOWNV===2;
+/* town layout 2 (twice as big; from the town planner) */
+const TL2={"CLX":46.4,"CLW":60.3,"BEACH":39.7,"SHORE":46.8,"river":[[4.5,-46.5],[26.5,-32.5],[26.5,-19],[12,-5],[12,8.5],[16,21],[16,47.5]],"bridges":[[26.5,-26.5],[12,2.5],[16,27]],"pond":{"x":-16,"z":7,"pr":4.5},"PATHS":[[6.7,2.6,-1.8,2.6],[-1.8,2.6,-1.8,1.1],[-1.8,1.1,-2.3,1.1],[17.7,2.6,6.7,2.6],[27.2,13.1,27.2,15.1],[27.2,15.1,20.2,15.1],[20.2,15.1,20.2,2.6],[20.2,2.6,17.7,2.6],[21.7,27.1,19.7,27.1],[19.7,27.1,19.7,15.1],[19.7,15.1,20.2,15.1],[10.7,27.1,19.7,27.1],[-0.3,19.6,-0.3,23.1],[-0.3,23.1,10.7,23.1],[10.7,23.1,10.7,27.1],[-15.3,31.6,-0.3,31.6],[-0.3,31.6,-0.3,23.1],[10.7,-19.4,10.7,-9.9],[10.7,-9.9,8.2,-9.9],[8.2,-9.9,8.2,2.6],[-3.3,-16.4,-3.3,-15.4],[-3.3,-15.4,10.7,-15.4],[0.7,-26.9,0.7,-15.4],[21.2,-26.4,20.7,-26.4],[20.7,-26.4,20.7,-18.4],[20.7,-18.4,10.7,-18.4],[32.2,-26.4,21.2,-26.4],[35.7,-35.9,35.7,-26.4],[35.7,-26.4,32.2,-26.4],[51.2,-33.9,51.2,-31.9],[51.2,-31.9,35.7,-31.9],[45.7,11.1,45.7,16.6],[45.7,16.6,27.2,16.6],[27.2,16.6,27.2,15.1],[50.2,29.1,50.2,33.6],[50.2,33.6,42.2,33.6],[42.2,33.6,42.2,16.6],[45.2,-4.9,45.2,-3.9],[45.2,-3.9,36.7,-3.9],[36.7,-3.9,36.7,16.6],[-15.3,-33.4,-15.3,-32.4],[-15.3,-32.4,-12.3,-32.4],[-12.3,-32.4,-12.3,-15.4],[-12.3,-15.4,-3.3,-15.4],[-29.8,-30.4,-29.8,-29.4],[-29.8,-29.4,-12.3,-29.4],[-29.8,-11.4,-29.8,-10.4],[-29.8,-10.4,-23.3,-10.4],[-23.3,-10.4,-23.3,-29.4],[-41.3,-1.4,-41.3,1.1],[-41.3,1.1,-32.3,1.1],[-32.3,1.1,-32.3,-10.4],[-32.3,-10.4,-29.8,-10.4],[-45.3,-30.4,-45.3,-21.9],[-45.3,-21.9,-23.3,-21.9],[-48.3,24.1,-48.3,31.6],[-48.3,31.6,-15.3,31.6]],"SHOPPLAZA":{"x":0.75,"z":-30.35},"SHOPDOOR":{"x":0.75,"z":-31.85},"MYHOUSE":{"x":-41.5,"zf":-2.5},"CAFEP":{"x":35.5,"z":-39.25},"CAFEDOOR":{"x":35.5,"z":-36.05},"HALLP":{"x":-2.5,"z":-5.75},"HALLDOOR":{"x":-2.5,"z":-0.34999999999999964},"BANKP":{"x":-15.5,"z":25.2},"BANKDOOR":{"x":-15.5,"z":29.75},"SLOTS":[{"x":10.75,"z":-22.75},{"x":27.25,"z":9.75},{"x":50.25,"z":25.75},{"x":-29.75,"z":-33.75}],"fruit":[[22.5,18],[-55,-28],[18,-30],[-52,29.5],[56.5,33.5],[45,31],[-29.5,-6.5],[-54,12],[30.5,3.5],[28,-4],[53.5,18],[-24.5,23.5],[-31.5,29]],"round":[[-15,-25.5],[26,28],[-3,-42.5],[7.5,-12.5],[-38.5,28],[55.5,-4.5],[9,33],[-27.5,15],[29.5,-10.5],[-16,-17.5],[37.5,33.5],[-54.5,1],[51.5,-20.5],[56,-28.5],[54,3.5],[-28,-40],[3.5,27.5],[-24.5,-6]],"pine":[[-50,-22.5],[-35,-24.5],[-12.5,-9.5],[-30,5.5],[-53.5,-17],[38,-21],[-43.5,13.5]],"rocks":[[-13.5,19,0.7],[17.5,-2.5,0.5],[-20.5,-20.5,0.8],[-34,11,0.6],[-39.5,21,0.7],[57,-10,0.6]],"lamps":[[-34.5,-1],[-49.5,-1],[22.5,13],[35,-15.5],[42.5,-34],[-17,17.5],[14.5,-13],[39,14.5],[6.5,-32],[52.5,-2],[-34,-28],[-24.5,9],[54.5,29.5],[-11,-1],[-39.5,11.5],[6.5,21],[31.5,-29.5]],"flowers":[[22,-2.5],[2.5,32.5],[38.5,19],[9,-28.5],[36,28.5],[-7.5,29],[-21,0],[-39,-16]],"BIZPLOT":{"clothes":{"x":-30,"z":-16,"w":10,"d":7.5},"bowl":{"x":45,"z":-10,"w":13,"d":9},"movie":{"x":-3.5,"z":-21.5,"w":12,"d":9},"water":{"x":-45.5,"z":-37,"w":16,"d":12},"hotel":{"x":51,"z":-39,"w":11,"d":9},"grocery":{"x":-15.5,"z":-38,"w":11,"d":8}},"H2LOTS":[{"x":45.5,"zf":10,"n":"East Hill"},{"x":-0.5,"zf":18.5,"n":"Pond View"},{"x":-48.5,"zf":23,"n":"West Grove"}],"TITLEW":[[-45,-22],[-22,-28],[8,-27],[38,-26],[50,-2],[42,24],[12,32],[-18,33],[-48,14]]};
 const TT=1.25,tc=v=>(Math.floor(v/TT)+.5)*TT,tl=v=>Math.round(v/TT)*TT;
-const SLOTS=[{x:23.25,z:9.25},{x:-21.75,z:17.75},{x:2.5,z:15.25},{x:-35.75,z:-27.75}];
+const SLOTS=TV2?TL2.SLOTS:[{x:23.25,z:9.25},{x:-21.75,z:17.75},{x:2.5,z:15.25},{x:-35.75,z:-27.75}];
 const NB=[];
 const ITEMS={};
 FISH.forEach(f=>ITEMS[f.k]={n:f.n,p:f.p,kind:f.junk?'junk':'fish',c:f.c});
@@ -2143,7 +2147,7 @@ const CAFE=[
 CAFE.forEach(d=>ITEMS[d.k]={n:d.n,p:Math.round(d.cost*.3),kind:d.kind,c:d.c,fill:d.fill||0,en:d.en||0});
 const MAYOR='Mayor Barnaby',BARISTA='Waddle';
 
-const LOT={x:21,z:14.3};
+const LOT=TV2?{x:0,z:-400}:{x:21,z:14.3};
 const WALLS=[['Cream','#fbefd9','#f3dfbd'],['Mint','#dff3e4','#c9e8d1'],['Sky','#dcebfa','#c5dcf3'],['Rose','#fbe1e4','#f3c9cf'],['Lavender','#ece3f7','#ddd0f0'],['Sunny','#fff3c4','#f7e39b'],
  /* series wallpaper (from the wallpaper sheet): [name, color, trim color, image, width in world units]; the first six are old starters, no longer sold */
  ['Classic','#ecd9b4','#e2cfae','img/wall/classic.jpg',3.68],['Country','#cfdcb8','#eadcbf','img/wall/country.jpg',3.68],['Modern','#a98c6c','#8a5a32','img/wall/modern.jpg',2.24],['Vintage','#f2dfbe','#6e4229','img/wall/vintage.jpg',3.68],['Coastal','#b9cfdf','#f1ece2','img/wall/coastal.jpg',1.57],
@@ -2216,7 +2220,7 @@ if(k==='rod')return`<svg viewBox="0 0 24 24"><path d="M4 21 19 4" stroke="#8a5a3
 
 /* ---------------- save ---------------- */
 const KEY='critterHollow_v1';
-const fresh=()=>({v:1,me:null,intro:0,bells:500,inv:[],house:[],trees:{},ground:[],day:1,mins:480,pos:{x:19,z:-1,loc:'town'}});
+const fresh=()=>({v:1,me:null,intro:0,bells:500,inv:[],house:[],trees:{},ground:[],day:1,mins:480,pos:TV2?{x:TL2.MYHOUSE.x,z:TL2.MYHOUSE.zf+2.2,loc:'town'}:{x:19,z:-1,loc:'town'}});
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const TPARAM=(()=>{const t=new URLSearchParams(location.search).get('t');if(t==null)return null;const h=t==='evening'?19.75:t==='night'?22:t==='morning'?8:parseFloat(t);return isFinite(h)&&h>=0&&h<24?Math.round(h*60):null})();
 
@@ -2224,7 +2228,7 @@ if(!S||S.v!==1){S=fresh();if(TPARAM!=null)S.mins=TPARAM}
 /* title screen: a built-in showcase town that belongs to no save file (held only in memory, never saved) */
 if(window.__CH_TITLE){S=Object.assign(fresh(),{me:{name:'Guest',c:'waddle',o:0},intro:9,metMayor:1,townName:'Critter Hollow',day:24,homeLv:0,phV:1,biz:{},
  cast:{nb:['clover','bruno','maple','juniper'],nc:null}})}
-S.gift=S.gift||{};S.needs=S.needs||{hunger:100,energy:100};S.sk=S.sk||{};if(!S.fr||typeof S.fr!=='object')S.fr={};S.seenFr=S.seenFr||{};if(S.pd==null)S.pd=S.day||1;S.favor=S.favor||{};S.favDay=S.favDay||{};S.knowLike=S.knowLike||{};S.talked=S.talked||{};S.gave=S.gave||{};
+S.townV=TOWNV;S.gift=S.gift||{};S.needs=S.needs||{hunger:100,energy:100};S.sk=S.sk||{};if(!S.fr||typeof S.fr!=='object')S.fr={};S.seenFr=S.seenFr||{};if(S.pd==null)S.pd=S.day||1;S.favor=S.favor||{};S.favDay=S.favDay||{};S.knowLike=S.knowLike||{};S.talked=S.talked||{};S.gave=S.gave||{};
 S.homeLv=S.homeLv||0;S.cafe=S.cafe||{d:0,c:0};if(typeof S.newcomer==='number')S.newcomer=S.newcomer>=0?'pepper':null;if(S.newcomer===undefined)S.newcomer=null;S.wall=S.wall||0;S.floor=S.floor||0;S.hstyle=S.hstyle||'cottage';
 {let ref=0;S.inv=(S.inv||[]).filter(it=>{if(OLDFURN[it.k]){ref+=OLDFURN[it.k]*(it.n||1);return false}return true});S.house=(S.house||[]).filter(it=>FURNBY[it.k]);if(ref){S.bells=(S.bells||0)+ref;S.furnRefund=ref}}
 const lvl=k=>{const x=S.sk[k]||0;let l=1;while(l<5&&x>=LVX[l])l++;return l};
@@ -2270,9 +2274,9 @@ mvPosition=instanceMatrix*mvPosition;
 #endif
 vec4 cw=modelMatrix*mvPosition;float cdz=cw.z-uCZ;cw.y-=cdz*cdz*uCurve;mvPosition=viewMatrix*cw;gl_Position=projectionMatrix*mvPosition;`;
 /* town layout (from the town planner) */
-const RIVER_CTRL=[[3.5,-33],[3.5,-14],[3.5,4],[-9,14],[-9,16.5],[-9,33.5]],BRIDGES=[[3.5,-11.25],[-9,18.75]],POND0={x:-9,z:-1.5,pr:3.4};
+const RIVER_CTRL=TV2?TL2.river:[[3.5,-33],[3.5,-14],[3.5,4],[-9,14],[-9,16.5],[-9,33.5]],BRIDGES=TV2?TL2.bridges:[[3.5,-11.25],[-9,18.75]],POND0=TV2?TL2.pond:{x:-9,z:-1.5,pr:3.4};
 const RC=(()=>{let P=RIVER_CTRL.map(p=>p.slice());for(let k=0;k<3;k++){const Q=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(i>0)Q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25]);if(i<P.length-2)Q.push([a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}Q.push(P[P.length-1]);P=Q}
- return[[P[0][0],-80]].concat(P,[[P[P.length-1][0],38]])})();
+ return[[P[0][0],TV2?-93.6:-80]].concat(P,[[P[P.length-1][0],TV2?51.7:38]])})();
 const RCS=(()=>{const a=[0];for(let i=1;i<RC.length;i++)a.push(a[i-1]+Math.hypot(RC[i][0]-RC[i-1][0],RC[i][1]-RC[i-1][1]));return a})();
 const RX0=RIVER_CTRL[0][0],RHW=1.9,rvMinX=Math.min(...RC.map(p=>p[0]))-RHW-1,rvMaxX=Math.max(...RC.map(p=>p[0]))+RHW+1;
 function rivNear(x,z){let bd=1e9,r=null;for(let i=0;i<RC.length-1;i++){const a=RC[i],b=RC[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),tx=dx/l,tz=dz/l;const h=Math.max(0,Math.min(l,(x-a[0])*tx+(z-a[1])*tz)),qx=a[0]+tx*h,qz=a[1]+tz*h,d=Math.hypot(x-qx,z-qz);
@@ -2339,14 +2343,14 @@ function makeCritter(o){
 }
 
 /* ---------------- world ---------------- */
-const POND={x:POND0.x,z:POND0.z,r:POND0.pr-.4};const SHORE=33.1,BEACH=26,CLH=3.8,CLX=32.8,CLW=CLX*1.3;  // town is 40% bigger than the original 27.8 map
+const POND={x:POND0.x,z:POND0.z,r:POND0.pr-.4};const SHORE=TV2?TL2.SHORE:33.1,BEACH=TV2?TL2.BEACH:26,CLH=3.8,CLX=TV2?TL2.CLX:32.8,CLW=TV2?TL2.CLW:CLX*1.3;  // town is 40% bigger than the original 27.8 map
 const BRS=BRIDGES.map(([x,z])=>{const r=rivNear(x,z);return{x:r.qx,z:r.qz,tx:r.tx,tz:r.tz}});
 const onBridge=(x,z)=>BRS.some(b=>{const dx=x-b.x,dz=z-b.z;return Math.abs(dx*b.tz-dz*b.tx)<2.1&&Math.abs(dx*b.tx+dz*b.tz)<1.24});
-const groundY=(x,z)=>{if(loc!=="town")return 0;if(GROUNDS){let y=-1;for(const g of GROUNDS)if(x>g.x0&&x<g.x1&&z>g.z0&&z<g.z1&&g.y>y)y=g.y;if(y>=0)return y}{const dx=x-26,lz=z+25.2;if(Math.abs(dx)<2.25&&lz>-.3&&lz<2.6)return lz<1.42?.4:.4*Math.max(0,Math.min(1,(2.6-lz)/1.18))}for(const b of BRS){const dx=x-b.x,dz=z-b.z,a=Math.abs(dx*b.tz-dz*b.tx),l=Math.abs(dx*b.tx+dz*b.tz);if(l<1.5&&a<2.3)return .23*Math.max(0,Math.min(1,(2.3-a)/.45))}return 0};
+const groundY=(x,z)=>{if(loc!=="town")return 0;if(GROUNDS){let y=-1;for(const g of GROUNDS)if(x>g.x0&&x<g.x1&&z>g.z0&&z<g.z1&&g.y>y)y=g.y;if(y>=0)return y}{const dx=x-(TV2?TL2.BANKP.x:26),lz=z-(TV2?TL2.BANKP.z+2.6:-25.2);if(Math.abs(dx)<2.25&&lz>-.3&&lz<2.6)return lz<1.42?.4:.4*Math.max(0,Math.min(1,(2.6-lz)/1.18))}for(const b of BRS){const dx=x-b.x,dz=z-b.z,a=Math.abs(dx*b.tz-dz*b.tx),l=Math.abs(dx*b.tx+dz*b.tz);if(l<1.5&&a<2.3)return .23*Math.max(0,Math.min(1,(2.3-a)/.45))}return 0};
 function inRiver(x,z,sh=0){if(x<rvMinX||x>rvMaxX)return false;const r=rivNear(x,z);return r.u>-RHW+wv(r.s)+sh&&r.u<RHW+wv(r.s+50)-sh}
 function waterType(x,z){if(z>SHORE)return'sea';if(z<SHORE+.5&&inRiver(x,z,.4))return onBridge(x,z)?null:'river';if(Math.hypot(x-POND.x,z-POND.z)<POND.r)return'pond';return null}
 const boxes=[],circles=[];
-const PATHS=[[-14,-11.25,22.5,-11.25],[-14,-20,-14,-3],[-24,-3,-14,-3],[-14,-18.75,-7.75,-18.75],[-35.75,-22.5,-35.75,-20],[-35.75,-20,-14,-20],[10,-21.25,26,-21.25],[13,-25,13,-21.25],[10,-21.25,10,-11.25],[22.5,-21.25,22.5,-11.25],[6.25,-11.25,6.25,18.75],[-15,18.75,6.25,18.75],[-15,18.75,-15,21.75],[-21.75,21.75,-15,21.75],[6.25,2.5,19,2.5],[19,-2.5,19,2.5],[6.25,14.25,23.25,14.25],[23.25,12.25,23.25,14.25]],SHOPPLAZA={x:-7.75,z:-23.35};
+const PATHS=TV2?TL2.PATHS:[[-14,-11.25,22.5,-11.25],[-14,-20,-14,-3],[-24,-3,-14,-3],[-14,-18.75,-7.75,-18.75],[-35.75,-22.5,-35.75,-20],[-35.75,-20,-14,-20],[10,-21.25,26,-21.25],[13,-25,13,-21.25],[10,-21.25,10,-11.25],[22.5,-21.25,22.5,-11.25],[6.25,-11.25,6.25,18.75],[-15,18.75,6.25,18.75],[-15,18.75,-15,21.75],[-21.75,21.75,-15,21.75],[6.25,2.5,19,2.5],[19,-2.5,19,2.5],[6.25,14.25,23.25,14.25],[23.25,12.25,23.25,14.25]],SHOPPLAZA=TV2?TL2.SHOPPLAZA:{x:-7.75,z:-23.35};
 const onPath=(x,z)=>PATHS.some(([a,b,c,d])=>x>Math.min(a,c)-1.3&&x<Math.max(a,c)+1.3&&z>Math.min(b,d)-1.3&&z<Math.max(b,d)+1.3)||Math.hypot(x-SHOPPLAZA.x,z-SHOPPLAZA.z)<3.4;
 
 /* seasons: winter brings snow (ground, caps on lamps/rocks/benches, bare trees, snowfall) */
@@ -2360,7 +2364,7 @@ const snowTex=(()=>{let a=7;const r=()=>{a=(a*16807)%2147483647;return a/2147483
   const wrap=(x,y,rr,f)=>{for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const X=x+ox,Y=y+oy;if(X+rr<0||X-rr>w||Y+rr<0||Y-rr>h)continue;f(X,Y)}};
   for(let i=0;i<420;i++){const x=r()*w,y=r()*h,rr=12+r()*34,c=r()<.5?'rgba(170,188,214,.62)':'rgba(255,255,255,.9)';wrap(x,y,rr,(X,Y)=>{const gr=g.createRadialGradient(X,Y,0,X,Y,rr);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(X-rr,Y-rr,rr*2,rr*2)})}
   for(let i=0;i<700;i++){const x=r()*w,y=r()*h,rr=.6+r()*1.3;g.fillStyle=r()<.5?'rgba(190,206,226,.5)':'rgba(255,255,255,.9)';wrap(x,y,rr,(X,Y)=>{g.beginPath();g.arc(X,Y,rr,0,7);g.fill()})}},[12,12])})();
-const grassMat=carveM(new THREE.MeshLambertMaterial({map:WINTER?snowTex:grass,color:WINTER?'#c9d3df':'#ffffff'}));town.add(flat(112,90,grassMat,0,BEACH-45,0));
+const grassMat=carveM(new THREE.MeshLambertMaterial({map:WINTER?snowTex:grass,color:WINTER?'#c9d3df':'#ffffff'}));town.add(TV2?flat(2*CLW+27,CLX+BEACH+31,grassMat,0,BEACH-(CLX+BEACH+31)/2,0):flat(112,90,grassMat,0,BEACH-45,0));
 const speckTex=(base,cols,n,rep)=>canvasTex(128,128,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=cols[i%cols.length];g.beginPath();g.arc(srnd()*w,srnd()*h,.8+srnd()*1.8,0,7);g.fill()}},rep);
 const sandM=r=>carveM(new THREE.MeshLambertMaterial({map:speckTex('#f2cb7c',['#e2b45f','#f9dc9c','#d9a955'],420,r)}));
 const path=M('#d49a58');
@@ -2378,12 +2382,12 @@ town.add(flat(240,72,seaW,0,SHORE+30,WY));
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
  const rm=new THREE.Mesh(g,riverW);rm.position.y=WY;rm.receiveShadow=true;town.add(rm);town.add(flat(4.6,52,riverW,RX0,-CLX-.05-26,WY+CLH))}
 /* beach: sand that slopes gently down into the sea */
-{const g=new THREE.PlaneGeometry(116,21.2,80,44);g.rotateX(-Math.PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++){const z=P.getZ(i)+BEACH-.2+10.6;P.setY(i,z<BEACH+4.6?0:Math.max(-2.2,-(z-BEACH-4.6)*.32))}g.computeVertexNormals();
- const sm=new THREE.Mesh(g,sandM([29,5]));sm.position.set(0,-.004,BEACH-.2+10.6);sm.receiveShadow=true;town.add(sm)}
+{const g=new THREE.PlaneGeometry(TV2?2*CLW+31:116,21.2,TV2?104:80,44);g.rotateX(-Math.PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++){const z=P.getZ(i)+BEACH-.2+10.6;P.setY(i,z<BEACH+4.6?0:Math.max(-2.2,-(z-BEACH-4.6)*.32))}g.computeVertexNormals();
+ const sm=new THREE.Mesh(g,sandM(TV2?[38,5]:[29,5]));sm.position.set(0,-.004,BEACH-.2+10.6);sm.receiveShadow=true;town.add(sm)}
 {const t=canvasTex(256,32,(g,W,H)=>{g.fillStyle=WINTER?'#dfe7f0':'#57ab45';g.fillRect(0,0,W,14);for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x+8,13,8,0,7);g.fill()}g.fillStyle=WINTER?'#d6e0ec':'#4c9c3c';for(let x=0;x<=W;x+=16){g.beginPath();g.arc(x,22,4,0,Math.PI);g.fill()}},[24,1]);
- town.add(flat(116,1.1,carveM(new THREE.MeshLambertMaterial({map:t,alphaTest:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})),0,BEACH+.5,.006))}
+ town.add(flat(TV2?2*CLW+31:116,1.1,carveM(new THREE.MeshLambertMaterial({map:t,alphaTest:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})),0,BEACH+.5,.006))}
 const foamM=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.55,depthWrite:false,map:canvasTex(256,32,(g,W,H)=>{g.fillStyle='#fff';for(let x=0;x<=W;x+=12){g.beginPath();g.arc(x+6,10+Math.sin(x)*3,7,0,7);g.fill()}g.fillRect(0,0,W,9)},[30,1])});
-const foam=flat(120,.9,foamM,0,SHORE+.15,WY+.03);town.add(foam);
+const foam=flat(TV2?2*CLW+35:120,.9,foamM,0,SHORE+.15,WY+.03);town.add(foam);
 const pondW=new THREE.Mesh(new THREE.CircleGeometry(POND0.pr+.3,48),pondWM);pondW.rotation.x=-Math.PI/2;pondW.position.set(POND.x,WY,POND.z);town.add(pondW);
 const bankT=(r,sd)=>canvasTex(128,64,(g,w,h)=>{g.fillStyle='#8f5f3c';g.fillRect(0,0,w,h);for(let i=0;i<200;i++){g.fillStyle=['#7a4e30','#a06d47','#6c432a'][i%3];g.fillRect(srnd()*w,14+srnd()*(h-14),2+srnd()*4,1.5)}
  for(let x=12;x<w;x+=32){g.fillStyle='#4a2e1c';g.fillRect(x-1,14,12,h);g.fillStyle='#c08a58';g.fillRect(x,14,10,h-20);g.fillStyle='#d9a56e';g.fillRect(x+1,14,3,h-20)}
@@ -2458,7 +2462,7 @@ function cliffPath(segs){const out=[];for(const sg of segs){if(sg.arc){const[cx,
  const spl=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.7,depthWrite:false});window.__spl=[];
  for(let i=0;i<9;i++){const s=mesh(sph(.45+crnd()*.3,12,8),spl,RX0-RHW+i*.48,WY+.05,-CLX+.95+crnd()*.3,false);s.scale.set(1,.35,.8);town.add(s);__spl.push(s)}
  // a couple of rocks where the side cliffs meet the beach
- for(const[x,z,s]of[[-31,29.5,.9],[-30.2,31.4,.55],[31.1,28.6,.8],[30.4,30.8,.6]]){const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.5,z);r.rotation.set(x,z,s);town.add(r);circles.push({x,z,r:s+.3})}
+ for(const[x,z,s]of(TV2?[[-48.7,43.2,.9],[-47.9,45.1,.55],[48.8,42.3,.8],[48.1,44.5,.6]]:[[-31,29.5,.9],[-30.2,31.4,.55],[31.1,28.6,.8],[30.4,30.8,.6]])){const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.5,z);r.rotation.set(x,z,s);town.add(r);circles.push({x,z,r:s+.3})}
 }
 const winMats=[],bulbMats=[],porchGlow=[];
 const NS=c=>matCache['ns'+c]||(matCache['ns'+c]=(()=>{const m=new THREE.MeshLambertMaterial({color:c});m.userData.noSnow=1;return m})());
@@ -2662,7 +2666,7 @@ function makeHouse(styleK,lv,x,zFront,opt={}){
  return out}
 function uvBoxSwap(w,h,d,s){const g=uvBox(w,h,d,s),uv=g.attributes.uv;for(let j=8;j<16;j++){const a=uv.getX(j),b=uv.getY(j);uv.setXY(j,b,a)}return g}
 
-const SHOPDOOR={x:-7.75,z:-24.85},HOUSEDOOR={x:19,z:-2.6},MYHOUSE={x:19,zf:-3.5};let myHouse=null;const myExtra=[],myBox={x0:0,x1:0,z0:0,z1:0};boxes.push(myBox);
+const SHOPDOOR=TV2?TL2.SHOPDOOR:{x:-7.75,z:-24.85},HOUSEDOOR={x:19,z:-2.6},MYHOUSE=TV2?TL2.MYHOUSE:{x:19,zf:-3.5};let myHouse=null;const myExtra=[],myBox={x0:0,x1:0,z0:0,z1:0};boxes.push(myBox);
 function buildMyHouseNav(){NAV=null}
 function buildMyHouse(){NAV=null;if(myHouse)town.remove(myHouse);const lv=Math.min(S.homeLv||0,HSIZE.length-1),k='p'+lv;
  myHouse=makeHouse(k,lv,MYHOUSE.x,MYHOUSE.zf,{mailbox:true});setTimeout(()=>{if(myHouse)addRoofSnow(myHouse)},0);myHouse.userData.occ=1;town.add(myHouse);Object.assign(myBox,myHouse.userData.box);for(const e of myExtra){const i=boxes.indexOf(e);if(i>=0)boxes.splice(i,1)}myExtra.length=0;for(const e of myHouse.userData.extra){boxes.push(e);myExtra.push(e)}Object.assign(HOUSEDOOR,myHouse.userData.door);bendAll()}
@@ -2687,7 +2691,7 @@ function bench(add,x,z,ry=0){const g=new THREE.Group(),wd=M('#b07a45'),ir=M('#3c
  for(let i=0;i<3;i++)g.add(mesh(box(1.5,.06,.13),wd,0,.45,-.14+i*.15));for(let i=0;i<2;i++)g.add(mesh(box(1.5,.12,.05),wd,0,.66+i*.16,-.26));for(const s of[-1,1]){g.add(mesh(box(.06,.45,.42),ir,s*.68,.22,0),mesh(box(.06,.5,.06),ir,s*.68,.7,-.28))}if(WINTER){g.add(mesh(box(1.46,.05,.4),SNOWM,0,.5,-.01),mesh(box(1.46,.045,.07),SNOWM,0,.85,-.26))}return g}
 
 /* ---- Waddles Café ---- */
-const CAFEP={x:13,z:-28.25},CAFEDOOR={x:13,z:-25.05},DOORRIG={};let cafeRigSpec=null;
+const CAFEP=TV2?TL2.CAFEP:{x:13,z:-28.25},CAFEDOOR=TV2?TL2.CAFEDOOR:{x:13,z:-25.05},DOORRIG={};let cafeRigSpec=null;
 {const W=8.2,D=5,H=2.7,g=new THREE.Group();g.position.set(CAFEP.x,0,CAFEP.z);const FZ=D/2;
  const add=(geo,m,px,py,pz,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,px,py,pz);o.rotation.set(rx,ry,rz);g.add(o);return o};
  const wallM=hMat('plaster','#f6ecd6'),tim=M('#7a4b2e'),roofM=hMat('scallop','#4f8a4a'),edge=M('#3f7440'),stoneM=hMat('stone','#a9a9b4'),cream=M('#f6ecd6');
@@ -2791,7 +2795,7 @@ const CAFEP={x:13,z:-28.25},CAFEDOOR={x:13,z:-25.05},DOORRIG={};let cafeRigSpec=
  const so=mergeStatic(g);DOORRIG.shop=doorRig(so,shopRig);DOORRIG.shop.hinge.add(shopRig.sign);so.userData.occ=1;town.add(so);porchLit(so,[[rectGeo(2.55,H1),0,H1/2,FZ+.012],[rectGeo(1.22,2.55),0,1.275,FZ+.195],[rectGeo(shopRig.w,shopRig.h),shopRig.w/2,shopRig.h/2,shopRig.depth+.045,DOORRIG.shop.hinge]]);boxes.push({x0:SX-W/2-.35,x1:SX+W/2+.95,z0:SZ-D/2-.35,z1:SZ+D/2+.45});circles.push({x:SX-1.35,z:SZ+FZ+.65,r:.45},{x:SX+1.35,z:SZ+FZ+.65,r:.45},{x:SX+W/2+.55,z:SZ+FZ+.6,r:.5})}
 
 /* ---- Town Hall ---- */
-var GROUNDS=[];const HALLP={x:-24,z:-9.75},HALLDOOR={x:-24,z:-4.35};
+var GROUNDS=[];const HALLP=TV2?TL2.HALLP:{x:-24,z:-9.75},HALLDOOR=TV2?TL2.HALLDOOR:{x:-24,z:-4.35};
 const hallClock=canvasTex(128,128,()=>{});let hallClockK=-1;
 function drawHallClock(){const k=Math.floor(S.mins/5);if(k===hallClockK)return;hallClockK=k;const c=hallClock.image.getContext('2d');c.clearRect(0,0,128,128);
  c.fillStyle='#e8dcc0';c.beginPath();c.arc(64,64,62,0,7);c.fill();c.fillStyle='#4a3a2a';c.beginPath();c.arc(64,64,57,0,7);c.fill();c.fillStyle='#fffaf0';c.beginPath();c.arc(64,64,53,0,7);c.fill();c.fillStyle='#4a3a2a';
@@ -2872,27 +2876,27 @@ function makeTree(x,z,kind,fk,nf=3){const rot=srnd()*6,g=new THREE.Group();g.pos
    for(const[a,b]of[[-.75,2.45],[.75,2.45],[0,3.2]]){let zf=0;for(const[cx0,cy,cz0,r]of cl){const cx=cx0*Math.cos(rot)+cz0*Math.sin(rot),cz=-cx0*Math.sin(rot)+cz0*Math.cos(rot),q=(r*.93)**2-(a-cx)**2-(b-cy)**2;if(q>0)zf=Math.max(zf,cz+Math.sqrt(q))}zf+=.06;const f=fruitMesh(fk);f.scale.setScalar(1.3);f.position.set(a,b,zf);face.add(f);fruits.push(f)}}}
  g.rotation.y=rot;if(face)face.rotation.y=-rot;town.add(g);circles.push({x,z,r:.8});const t={x,z,kind,fk,g,fruits,i:trees.length,shake:0};trees.push(t);return t}
 function applySeason(se=SEASON){const P=SEASONLEAF[se];for(const m of treeLeafMats){if(!m)continue;const u=m.userData;m.color.set(P[u.set][u.li])}}
-[[-27.5,20.5],[-3.5,-18.5],[-16,11.5],[-4.5,-6.5],[15.5,0],[13,6],[8.5,-1.5],[35,-26.5],[-31,2],[37.5,13]].forEach((p,i)=>makeTree(tc(p[0]),tc(p[1]),'fruit',['apple','orange','lemon'][i%3],7));applySeason();
+(TV2?TL2.fruit:[[-27.5,20.5],[-3.5,-18.5],[-16,11.5],[-4.5,-6.5],[15.5,0],[13,6],[8.5,-1.5],[35,-26.5],[-31,2],[37.5,13]]).forEach((p,i)=>makeTree(tc(p[0]),tc(p[1]),'fruit',['apple','orange','lemon'][i%3],7));applySeason();
 if(WINTER)setTimeout(()=>refreshTrees(),0);
 var FRUIT_RESET=1;  // bump to regrow every fruit tree once, for everyone
 if((S.frr|0)<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET}
-[[-15,4],[-23,9],[31,-17],[27,20.5],[-28,-16.5],[-2.5,-24],[19,-13.5],[-13.5,-28.5],[18,16.5],[-11,-13.5],[38,-11],[-38.5,8],[35.5,-.5],[-24,-27]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
-[[-38,-10.5],[38,-19]].forEach(p=>makeTree(tc(p[0]),tc(p[1]),'pine'));
+(TV2?TL2.round:[[-15,4],[-23,9],[31,-17],[27,20.5],[-28,-16.5],[-2.5,-24],[19,-13.5],[-13.5,-28.5],[18,16.5],[-11,-13.5],[38,-11],[-38.5,8],[35.5,-.5],[-24,-27]]).forEach(p=>makeTree(tc(p[0]),tc(p[1]),'round'));
+(TV2?TL2.pine:[[-38,-10.5],[38,-19]]).forEach(p=>makeTree(tc(p[0]),tc(p[1]),'pine'));
 for(let x=-28;x<=28;x+=3.3){if(x>6&&x<13)continue;srnd();srnd();srnd()}
 for(const sx of[-1,1])for(let z=-25;z<=18;z+=3.3){srnd();srnd();srnd()}
 function cliffForest(){
  // pine forest on top of the cliffs (instanced: 4 draw calls)
  const rr=(()=>{let a=91;return()=>{a=(a*16807)%2147483647;return a/2147483647}})(),spots=[];
- for(let x=-66;x<=66;x+=2.5)for(let z=-56;z<=46;z+=2.5){const px=x+rr()*1.6-.8,pz=z+rr()*1.6-.8;const inX=Math.abs(px)<CLW+1.6,inZ=pz>-CLX-1.6;if(inX&&inZ)continue;if(px>RX0-3.5&&px<RX0+3.5&&pz<-CLX+2)continue;if(rr()<.18)continue;spots.push([px,pz,.8+rr()*.45,rr()*6])}
+ for(let x=TV2?-86:-66;x<=(TV2?86:66);x+=2.5)for(let z=TV2?-72:-56;z<=(TV2?60:46);z+=2.5){const px=x+rr()*1.6-.8,pz=z+rr()*1.6-.8;const inX=Math.abs(px)<CLW+1.6,inZ=pz>-CLX-1.6;if(inX&&inZ)continue;if(px>RX0-3.5&&px<RX0+3.5&&pz<-CLX+2)continue;if(rr()<.18)continue;spots.push([px,pz,.8+rr()*.45,rr()*6])}
  const parts=[[trunkG,M('#9a5a3c'),.8],[new THREE.ConeGeometry(1.6,1.8,8),PH('#2e7c4e'),1.7],[new THREE.ConeGeometry(1.25,1.6,8),PH('#2e7c4e'),2.6],[new THREE.ConeGeometry(.85,1.3,8),PH('#3d915b'),3.4]],m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),ps=new THREE.Vector3(),ax=new THREE.Vector3(0,1,0);
  if(WINTER)parts.push([new THREE.ConeGeometry(1.25*.66,1.6*.52,8),SNOWM,2.6+.4],[new THREE.ConeGeometry(.85*.66,1.3*.52,8),SNOWM,3.4+.33],[new THREE.ConeGeometry(1.6*.66,1.8*.52,8),SNOWM,1.7+.45]);
  for(const[geo,mat,y]of parts){const im=new THREE.InstancedMesh(geo,mat,spots.length);spots.forEach(([x,z,s,r],i)=>{q.setFromAxisAngle(ax,r);sc.set(s,s,s);ps.set(x,CLH+y*s,z);m4.compose(ps,q,sc);im.setMatrixAt(i,m4)});town.add(im)}
 }
 cliffForest();
 // rocks & lamps
-for(const[x0,z0,s]of[[-16.5,-17,.7],[11.5,12.5,.5],[29,17,.8],[-24.5,3.5,.6],[-37,16,.7]]){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.userData.deco=1;r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3});}
+for(const[x0,z0,s]of(TV2?TL2.rocks:[[-16.5,-17,.7],[11.5,12.5,.5],[29,17,.8],[-24.5,3.5,.6],[-37,16,.7]])){const x=tc(x0),z=tc(z0);const r=mesh(new THREE.DodecahedronGeometry(s,0),M('#a9a39a'),x,s*.6,z);r.userData.deco=1;r.rotation.set(srnd(),srnd(),srnd());town.add(r);circles.push({x,z,r:s+.3});}
 /* street lamps (classic bronze, from the lamp sheet) — glass glows and a soft pool of light at night */
-const LAMPS=[[9,-14.5],[-17,17.5],[-16.5,-5],[-4.5,3],[8,17.5],[24.5,-4.5],[19.5,-24.5],[-14.5,-25.5],[-40,-24.5],[40.5,6.5]],lampGlows=[];
+const LAMPS=TV2?TL2.lamps:[[9,-14.5],[-17,17.5],[-16.5,-5],[-4.5,3],[8,17.5],[24.5,-4.5],[19.5,-24.5],[-14.5,-25.5],[-40,-24.5],[40.5,6.5]],lampGlows=[];
 const lampGlowTex=canvasTex(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,214,130,1)');g.addColorStop(.3,'rgba(255,200,115,.7)');g.addColorStop(.65,'rgba(255,186,100,.25)');g.addColorStop(1,'rgba(255,180,90,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
 function makeStreetLamp(x,z){const g=new THREE.Group(),bz=M('#4e3d2f'),bz2=M('#6b5039'),gold=M('#8a5f2e'),gl=new THREE.MeshLambertMaterial({color:'#f6ecd4',emissive:'#000000'});bulbMats.push(gl);
  const add=(geo,m,y,ry=0)=>{const o=mesh(geo,m,0,y,0);o.rotation.y=ry;g.add(o);return o},oc=Math.PI/8;
@@ -2928,10 +2932,11 @@ function flowerProto(k){const B=[],C=[],G=[],S=new THREE.SphereGeometry(1,8,6),C
  else if(k==='mum'){stem(H);leaf(.8,.14,.12);leaf(3.4,.16,.12);B.push([new THREE.IcosahedronGeometry(1,1),fM(0,H+.04,0,0,0,0,.1,.08,.1)]);for(let i=0;i<10;i++){const a=i*.63,y=i%2?.03:.07;B.push([S,fM(Math.sin(a)*.085,H+y,Math.cos(a)*.085,0,a,0,.025,.02,.04)])}}
 
  return{bloom:mergeGeos(B),center:C.length?mergeGeos(C):null,green:mergeGeos(G)}}
-{const N=90,m=new THREE.Matrix4(),c=new THREE.Color();let i=0,tries=0;const spots=[];
- const ftaken=new Set();while(i<N&&tries<2000){tries++;const x=tc(srnd()*62-31),z=tc(srnd()*54-31);if(ftaken.has(x+','+z))continue;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>BEACH-2||(x>MYHOUSE.x-5.5&&x<MYHOUSE.x+4.5&&z>MYHOUSE.zf-6&&z<MYHOUSE.zf+3.5)||(x>CAFEP.x-4.5&&x<CAFEP.x+6&&z>CAFEP.z+1.6&&z<CAFEP.z+6.8)||(x>HALLP.x-6&&x<HALLP.x+7&&z>HALLP.z+2.7&&z<HALLP.z+8.3)||SLOTS.some(q=>Math.abs(x-q.x)<3.4&&Math.abs(z-q.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
+{const N=TV2?200:90,m=new THREE.Matrix4(),c=new THREE.Color();let i=0,tries=0;const spots=[];
+ const ftaken=new Set();while(i<N&&tries<2000){tries++;const x=tc(TV2?srnd()*(2*CLW-22)-(CLW-11):srnd()*62-31),z=tc(TV2?srnd()*(CLX+BEACH-6)-(CLX-4):srnd()*54-31);if(ftaken.has(x+','+z))continue;if(waterType(x,z)||waterType(x+1,z)||waterType(x-1,z)||waterType(x,z+1)||onPath(x,z)||z>BEACH-2||(x>MYHOUSE.x-5.5&&x<MYHOUSE.x+4.5&&z>MYHOUSE.zf-6&&z<MYHOUSE.zf+3.5)||(x>CAFEP.x-4.5&&x<CAFEP.x+6&&z>CAFEP.z+1.6&&z<CAFEP.z+6.8)||(x>HALLP.x-6&&x<HALLP.x+7&&z>HALLP.z+2.7&&z<HALLP.z+8.3)||SLOTS.some(q=>Math.abs(x-q.x)<3.4&&Math.abs(z-q.z)<3.6)||boxes.some(b=>x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||circles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+.6))continue;
   ftaken.add(x+','+z);spots.push([x,z]);i++}
- for(let j=spots.length-1;j>=0;j--){const[x,z]=spots[j];if(Math.abs(x-26)<2.8&&z>-25.8&&z<-21.8)spots.splice(j,1)}// keep the bank steps clear
+ if(TV2)for(const[fx,fz]of TL2.flowers)for(const[ox,oz]of[[0,0],[1.25,0],[-1.25,0],[0,1.25],[0,-1.25],[1.25,1.25]]){const x=tc(fx+ox),z=tc(fz+oz);if(!ftaken.has(x+','+z)&&!waterType(x,z)&&!onPath(x,z)){ftaken.add(x+','+z);spots.push([x,z])}}
+ for(let j=spots.length-1;j>=0;j--){const[x,z]=spots[j],bkx=TV2?TL2.BANKP.x:26,bkz=TV2?TL2.BANKP.z:-27.8;if(Math.abs(x-bkx)<2.8&&z>bkz+2&&z<bkz+6)spots.splice(j,1)}// keep the bank steps clear
  const hsh=(a,b)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
  // group the flowers into little patches of the same kind
  const per=FLOWERS.map(()=>[]);spots.forEach(([x,z])=>{const fk=Math.floor(hsh(Math.floor(x/6),Math.floor(z/6))*FLOWERS.length)%FLOWERS.length,F=FLOWERS[fk],col=F.c[Math.floor(hsh(x,z)*F.c.length)%F.c.length];
@@ -3350,7 +3355,7 @@ function bagClose(){if(!bagOpen)return;bagOpen=false;bagSel=-1;const b=$('bag');
 /* shop */
 let shopTab='sell',buyCat='bed';
 /* ---- Bank (from the bank sheet): stone blocks, green roof, square-pillar portico with BANK plaque + gold coin, chimney ---- */
-const BANKP={x:26,z:-27.8},BANKDOOR={x:26,z:-23.25};
+const BANKP=TV2?TL2.BANKP:{x:26,z:-27.8},BANKDOOR=TV2?TL2.BANKDOOR:{x:26,z:-23.25};
 {const w=7.2,d=5.2,h=2.9,g=new THREE.Group();g.position.set(BANKP.x,0,BANKP.z);const FZ=d/2,B=.4;
  const add=(geo,m,px,py,pz,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,px,py,pz);o.rotation.set(rx,ry,rz);g.add(o);return o};
  const blockTex=canvasTex(128,128,(c,W,H)=>{c.fillStyle='#9c8461';c.fillRect(0,0,W,H);const rows=6,rh=H/rows;for(let r=0;r<rows;r++){const off=r%2?0:32;for(let x=-64+off;x<W;x+=64){const t=((x*7+r*13)&15)/15;c.fillStyle=`rgb(${230-t*22},${212-t*20},${176-t*18})`;c.fillRect(x+2,r*rh+2,60,rh-4);c.fillStyle='rgba(255,255,255,.18)';c.fillRect(x+2,r*rh+2,60,3)}}});
@@ -4139,7 +4144,7 @@ function fitRoomCam(W,D){const key=[W,D,camera.aspect.toFixed(3)].join(',');if(f
  const r={t:T.clone(),p:T.clone().addScaledVector(dir,best*(innerWidth>innerHeight?.846:1))};return fitCache[key]=r}
 const _hd=new THREE.Vector3();let last=performance.now(),saveT=0,camInit=false,warnH=0,warnE=0;const camT=new THREE.Vector3(),camP=new THREE.Vector3(),tip=new THREE.Vector3();
 /* simple town navigation grid + A* so neighbors can find their way around buildings and over bridges */
-var NAV=null;const NR=.625,NO=-32.5,NN=106;
+var NAV=null;const NR=.625,NO=TV2?-61:-32.5,NN=TV2?196:106;
 function navFree(x,z){if(x<-CLW+1.4||x>CLW-1.4||z<-CLX+1.4||z>SHORE-.7)return false;if(!onBridge(x,z))for(const[a,b]of[[0,0],[.45,0],[-.45,0],[0,.45],[0,-.45]])if(waterType(x+a,z+b))return false;
  for(const b of boxes)if(x>b.x0-.25&&x<b.x1+.25&&z>b.z0-.25&&z<b.z1+.25)return false;for(const c of circles)if((x-c.x)**2+(z-c.z)**2<(c.r+.2)**2)return false;return true}
 function buildNav(){NAV=new Uint8Array(NN*NN);for(let j=0;j<NN;j++)for(let i=0;i<NN;i++)NAV[j*NN+i]=navFree(NO+i*NR,NO+j*NR)?1:0}
@@ -4387,11 +4392,11 @@ const ALNUM='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rcode=n=>Array.from({length:n},()
 const netLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'install/?room='+Net.code;
 function addBells(n){S.bells=Math.max(0,S.bells+n);if(Net.on)setTimeout(netPush,0)}  // each player has their own wallet
 function netClock(){CLK={day:S.day,mins:Math.round(S.mins*10)/10,at:Date.now(),date:(CLK&&CLK.date)||realDate()};S.clk=CLK;if(Net.on)Net.base.child('clock').set(CLK)}
-const shObj=()=>({h2:S.h2||null,frr:S.frr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null,homePlan:S.homePlan||'',phV:S.phV|0,gridV:S.gridV|0,stash:S.stash||[],rdec:S.rdec||{},cat:S.cat||{},owned:S.owned||{},orders:S.orders||[],sbeds:S.sbeds||[],tseed:S.tseed||0});
+const shObj=()=>({townV:S.townV|0||1,h2:S.h2||null,frr:S.frr|0,house:S.house,homeLv:S.homeLv,hstyle:S.hstyle,wall:S.wall,floor:S.floor,trees:S.trees,treeLeft:S.treeLeft||{},ground:S.ground,newcomer:S.newcomer||'',cast:S.cast||null,homePlan:S.homePlan||'',phV:S.phV|0,gridV:S.gridV|0,stash:S.stash||[],rdec:S.rdec||{},cat:S.cat||{},owned:S.owned||{},orders:S.orders||[],sbeds:S.sbeds||[],tseed:S.tseed||0});
 const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,seenFr:S.seenFr,favor:S.favor,favDay:S.favDay,knowLike:S.knowLike,frDay:S.frDay||0,pd:S.pd,pdLast:S.pdLast,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells,wardrobe:S.wardrobe||[],bowlPaid:S.bowlPaid||{},devB2:S.devB2||0,introShop:S.introShop==null?-1:S.introShop});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
  if(S.me){const b=JSON.stringify(plObj());if(b!==Net.lastPl){Net.lastPl=b;Net.base.child('players/'+Net.pid).set(JSON.parse(b))}}}
-function applyShared(v){if(!v)return;S.h2=v.h2?Object.assign({},v.h2,{house:Object.values(v.h2.house||[]).filter(it=>FURNBY[it.k]),stash:Object.values(v.h2.stash||[]),sbeds:Object.values(v.h2.sbeds||[]),rdec:v.h2.rdec||{},homeLv:v.h2.homeLv|0,homePlan:v.h2.homePlan||''}):null;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle,pl:S.homePlan};
+function applyShared(v){if(!v)return;{const tv=v.townV|0||1;if(tv!==TOWNV&&!S.me&&!window.__CH_TITLE){let n=0;try{n=+sessionStorage.getItem('chTownFix')||0}catch(e){}if(n<2){try{sessionStorage.setItem('chTownFix',n+1);S.townV=tv;localStorage.setItem(KEY,JSON.stringify(S));const cs=sessionStorage.getItem('chSlot');if(cs)sessionStorage.setItem('chGo',cs)}catch(e){}location.reload();return}}}S.h2=v.h2?Object.assign({},v.h2,{house:Object.values(v.h2.house||[]).filter(it=>FURNBY[it.k]),stash:Object.values(v.h2.stash||[]),sbeds:Object.values(v.h2.sbeds||[]),rdec:v.h2.rdec||{},homeLv:v.h2.homeLv|0,homePlan:v.h2.homePlan||''}):null;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle,pl:S.homePlan};
  S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.homePlan=v.homePlan||'';S.phV=v.phV|0;if(v.gridV!=null)S.gridV=v.gridV|0;if(v.cat)S.cat=v.cat;if(v.sbeds)S.sbeds=Object.values(v.sbeds);if(v.tseed&&v.tseed!==S.tseed){S.tseed=v.tseed;if(typeof stockShop==='function'&&loc==='shop')setTimeout(stockShop,0)}if(v.owned)S.owned=v.owned;if(v.orders||v.cat)S.orders=Object.values(v.orders||[]);S.stash=Object.values(v.stash||[]);S.rdec=v.rdec||{};S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.frr=v.frr|0;let frReset=false;if(S.frr<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET;frReset=true}S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
  Net.lastSh=frReset?'':JSON.stringify(shObj());if(frReset)setTimeout(netPush,50);
  const sb=ensureStarterBeds(); if(old.lv!==S.homeLv&&loc==='home'&&typeof standbyUpdate==='function'){standbyUpdate(()=>{buildRoom();buildMyHouse();renderHouse();goInto('home',true)})}else{if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse()}
@@ -4490,7 +4495,7 @@ var BIZ_TYPES={
   feat:['1 lane','2 lanes and more seating','4 lanes and a snack bar','6 lanes and arcade machines','10 lanes, a deluxe lounge and cosmic bowling']}};
 var BIZ_KEYS=['clothes','bowl'];
 /* each business has its own plot (its Level 5 size); set from the town planner */
-var BIZPLOT={clothes:{x:35.5,z:-.5,w:10,d:7.5},bowl:{x:-24,z:-27,w:13,d:9}};
+var BIZPLOT=TV2?TL2.BIZPLOT:{clothes:{x:35.5,z:-.5,w:10,d:7.5},bowl:{x:-24,z:-27,w:13,d:9}};
 /* workers: two critters nobody in town is using */
 var BIZ_WORKER_PREF={clothes:['fern','daisy','pearl','biscuit','truffle','chestnut','ziggy','juniper'],bowl:['chestnut','truffle','biscuit','ziggy','pearl','daisy','fern','juniper']};
 
@@ -4574,7 +4579,7 @@ function clearRect(r){const m4=new THREE.Matrix4(),v=new THREE.Vector3(),q=new T
   if(o.isInstancedMesh&&o.userData.flowers){let ch=false;for(let j=0;j<o.count;j++){o.getMatrixAt(j,m4);m4.decompose(v,q,sc);if(sc.x>0&&inRect(r,v.x,v.z,.5)){sc.set(0,0,0);m4.compose(v,q,sc);o.setMatrixAt(j,m4);ch=true}}if(ch)o.instanceMatrix.needsUpdate=true}});
  if(typeof NAV!=='undefined')NAV=null}
 /* paths to a business appear only once it has opened */
-var BIZPATHS={clothes:[[19,2.5,19,5.5],[19,5.5,35.5,5.5],[35.5,3.25,35.5,5.5]],bowl:[[-24,-22.5,-24,-20]]},bizPathOn={};
+var BIZPATHS=TV2?{}:{clothes:[[19,2.5,19,5.5],[19,5.5,35.5,5.5],[35.5,3.25,35.5,5.5]],bowl:[[-24,-22.5,-24,-20]]},bizPathOn={};
 function bizPaths(){for(const t of BIZ_KEYS){if(!bizOf(t)||bizPathOn[t])continue;bizPathOn[t]=1;BIZPATHS[t].forEach((P,i)=>{PATHS.push(P);const[a,b,c,d]=P,h=a===c;strip((a+c)/2,(b+d)/2,Math.hypot(c-a,d-b)+2.5,2.5,h?Math.PI/2:0,.02+i*.0007);clearRect({x0:Math.min(a,c)-1.3,x1:Math.max(a,c)+1.3,z0:Math.min(b,d)-1.3,z1:Math.max(b,d)+1.3})});mapTerrain=null}}
 
 /* ---------- bowling physics: deterministic, skill-based (position, aim, power decide the result) ---------- */
@@ -6555,7 +6560,7 @@ window.__PHE=s=>eval(s);
    through your real town at the real time of day, your own critter stays hidden, and nothing is saved or sent online. */
 var TTL=null;
 function titleCam(dt){if(!window.__CH_TITLE)return;
- if(!TTL){const W=[[34,-13],[12,-14],[-10,-14],[-30,-15],[-31,-1],[-22,6],[-2,8],[18,7],[36,4]],n=W.length,pts=[];
+ if(!TTL){const W=TV2?TL2.TITLEW:[[34,-13],[12,-14],[-10,-14],[-30,-15],[-31,-1],[-22,6],[-2,8],[18,7],[36,4]],n=W.length,pts=[];
   // closed Catmull-Rom, sampled finely, then walked by distance so the glide speed stays even
   const cr=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)};
   for(let i=0;i<n;i++)for(let k=0;k<40;k++){const P=j=>W[(j+n)%n],t=k/40;pts.push([cr(P(i-1)[0],P(i)[0],P(i+1)[0],P(i+2)[0],t),cr(P(i-1)[1],P(i)[1],P(i+1)[1],P(i+2)[1],t)])}
@@ -7679,7 +7684,7 @@ setTimeout(function decRecTry(){if(!S.me||!S.owned){setTimeout(decRecTry,4000);r
    home 2 lives in S.h2 and is swapped into those keys while you're inside it (or upgrading it at Town Hall). ===== */
 var CURHOME=1,H2MAYOR=0,h2Idle=0;
 const H2_PRICE=100000,H2K=['house','homeLv','homePlan','rdec','stash','sbeds'];
-const H2LOTS=[{x:17.4,zf:26.2,n:'South Meadow'},{x:29.4,zf:-7.8,n:'East Hill'},{x:-34.6,zf:25.2,n:'West Grove'}];
+const H2LOTS=TV2?TL2.H2LOTS:[{x:17.4,zf:26.2,n:'South Meadow'},{x:29.4,zf:-7.8,n:'East Hill'},{x:-34.6,zf:25.2,n:'West Grove'}];
 let H1=null,H1OBJ=null,H1DOOR=null,H2OBJ=null,H2KEY='',EXTSW=false,h2In=0,h2OutT=0;const H2BOX=[],H2SIGNS=[];
 const h2cl=v=>JSON.parse(JSON.stringify(v));
 function h2Fresh(lot){return{lot,house:[],homeLv:0,homePlan:(LAYOUTS&&LAYOUTS[1]&&LAYOUTS[1][0])||'',rdec:{},stash:[],sbeds:[]}}
