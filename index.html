@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 27 9:38PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 27 9:54PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -5842,6 +5842,26 @@ openMenu=(o=>function(){o.apply(this,arguments);if(modalKind!=='menu')return;con
   return`<div class="mybiz"><b>${esc(b.name)}</b><span>${esc(bizTypeName(t))} · Level ${b.lv} · ${st}</span></div>`}).join(''):'<p class="note">You don\'t own a business yet. Mayor Barnaby sells them at Town Hall.</p>');
  anchor.after(d)})(openMenu);
 {const st=document.createElement('style');st.textContent='.mybiz{background:var(--paper2,#fff4dc);border-radius:14px;padding:8px 12px;margin:6px 0;display:flex;flex-direction:column}.mybiz span{font-size:14px;opacity:.75}';document.head.appendChild(st)}
+}
+
+/* ---- new town: business buildings use silver and rich gold instead of white and very bright colors ---- */
+if(TV2){
+ const texAvg=new Map();
+ function avgOf(t){if(!t||!t.image)return null;if(texAvg.has(t.uuid))return texAvg.get(t.uuid);let r=null;try{const im=t.image,c=document.createElement('canvas');c.width=16;c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let R=0,G=0,B=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;R+=d[i];G+=d[i+1];B+=d[i+2];n++}if(n)r=new THREE.Color(R/n/255,G/n/255,B/n/255)}catch(e){}texAvg.set(t.uuid,r);return r}
+ const SILVER=new THREE.Color('#b8bdc6'),CHAMP=new THREE.Color('#c2bfb6'),GOLD=new THREE.Color('#a8802c'),WIN=new THREE.Color('#c39a52');
+ function richTarget(c){const h={};c.getHSL(h);const lum=.3*c.r+.59*c.g+.11*c.b;
+  if(lum>.8&&h.s<.12)return SILVER;if(lum>.8&&h.s<.6&&h.h>.05&&h.h<.2)return CHAMP;if(h.h>.08&&h.h<.17&&h.s>.45&&lum>.55)return GOLD;return null}
+ function bizRichen(root){const done=new Map();
+  const fix=m=>{if(!m||m.isMeshBasicMaterial||!m.color)return m;if(done.has(m.uuid))return done.get(m.uuid);let out=m;
+   if(winMats.includes(m)){m.color.copy(WIN);done.set(m.uuid,m);return m}
+   if(bulbMats.includes(m)){done.set(m.uuid,m);return m}
+   const av=m.map?avgOf(m.map):null,eff=av?av.clone().multiply(m.color):m.color.clone(),tg=richTarget(eff);
+   if(tg){out=m.clone();out.userData=Object.assign({},m.userData,{bent:0});if(av){out.color.setRGB(Math.min(1,tg.r/Math.max(.05,av.r)),Math.min(1,tg.g/Math.max(.05,av.g)),Math.min(1,tg.b/Math.max(.05,av.b)))}else out.color.copy(tg);
+    if(tg===GOLD||tg===SILVER){const p=new THREE.MeshPhongMaterial({color:out.color,map:out.map||null,shininess:tg===GOLD?60:40,specular:tg===GOLD?0x6a5020:0x505560});p.userData=out.userData;p.side=out.side;p.transparent=out.transparent;p.opacity=out.opacity;p.alphaTest=out.alphaTest;out=p}}
+   done.set(m.uuid,out);return out};
+  root.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)})}
+ window.__bizRichen=bizRichen;
+ buildBizExterior=(o=>function(t){const r=o.apply(this,arguments);try{if(BZX[t]&&BZX[t].out)bizRichen(BZX[t].out)}catch(e){console.error(e)}return r})(buildBizExterior);
 }
 
 
