@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 27 8:45PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 27 8:53PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -4397,7 +4397,7 @@ const shObj=()=>({townV:S.townV|0||1,h2:S.h2||null,frr:S.frr|0,house:S.house,hom
 const plObj=()=>({me:S.me,inv:S.inv,needs:S.needs,sk:S.sk,fr:S.fr,seenFr:S.seenFr,favor:S.favor,favDay:S.favDay,knowLike:S.knowLike,frDay:S.frDay||0,pd:S.pd,pdLast:S.pdLast,talked:S.talked,gave:S.gave,gift:S.gift,shiftDay:S.shiftDay||0,shiftN:S.shiftN||0,intro:S.intro||0,cafe:S.cafe,metMayor:S.metMayor||0,bells:S.bells,wardrobe:S.wardrobe||[],bowlPaid:S.bowlPaid||{},devB2:S.devB2||0,introShop:S.introShop==null?-1:S.introShop});
 function netPush(){if(!Net.on)return;const a=JSON.stringify(shObj());if(a!==Net.lastSh){Net.lastSh=a;Net.base.child('shared').set(JSON.parse(a))}
  if(S.me){const b=JSON.stringify(plObj());if(b!==Net.lastPl){Net.lastPl=b;Net.base.child('players/'+Net.pid).set(JSON.parse(b))}}}
-function applyShared(v){if(!v)return;{const tv=v.townV|0||1;if(tv!==TOWNV&&!S.me&&!window.__CH_TITLE){let n=0;try{n=+sessionStorage.getItem('chTownFix')||0}catch(e){}if(n<2){try{sessionStorage.setItem('chTownFix',n+1);S.townV=tv;localStorage.setItem(KEY,JSON.stringify(S));const cs=sessionStorage.getItem('chSlot');if(cs)sessionStorage.setItem('chGo',cs)}catch(e){}location.reload();return}}}S.h2=v.h2?Object.assign({},v.h2,{house:Object.values(v.h2.house||[]).filter(it=>FURNBY[it.k]),stash:Object.values(v.h2.stash||[]),sbeds:Object.values(v.h2.sbeds||[]),rdec:v.h2.rdec||{},homeLv:v.h2.homeLv|0,homePlan:v.h2.homePlan||''}):null;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle,pl:S.homePlan};
+function applyShared(v){if(!v)return;{const tv=v.townV|0||1;if(tv===TOWNV){if(Net.code&&S.townCode!==Net.code)S.townCode=Net.code}else if((!S.me||(Net.code&&S.townCode&&S.townCode!==Net.code))&&!window.__CH_TITLE){let n=0;try{n=+sessionStorage.getItem('chTownFix')||0}catch(e){}if(n<2){try{sessionStorage.setItem('chTownFix',n+1);S.townV=tv;localStorage.setItem(KEY,JSON.stringify(S));const cs=sessionStorage.getItem('chSlot');if(cs)sessionStorage.setItem('chGo',cs)}catch(e){}location.reload();return}}}S.h2=v.h2?Object.assign({},v.h2,{house:Object.values(v.h2.house||[]).filter(it=>FURNBY[it.k]),stash:Object.values(v.h2.stash||[]),sbeds:Object.values(v.h2.sbeds||[]),rdec:v.h2.rdec||{},homeLv:v.h2.homeLv|0,homePlan:v.h2.homePlan||''}):null;const old={lv:S.homeLv,w:S.wall,f:S.floor,hs:S.hstyle,pl:S.homePlan};
  S.house=Object.values(v.house||[]).filter(it=>FURNBY[it.k]);S.homeLv=v.homeLv||0;S.homePlan=v.homePlan||'';S.phV=v.phV|0;if(v.gridV!=null)S.gridV=v.gridV|0;if(v.cat)S.cat=v.cat;if(v.sbeds)S.sbeds=Object.values(v.sbeds);if(v.tseed&&v.tseed!==S.tseed){S.tseed=v.tseed;if(typeof stockShop==='function'&&loc==='shop')setTimeout(stockShop,0)}if(v.owned)S.owned=v.owned;if(v.orders||v.cat)S.orders=Object.values(v.orders||[]);S.stash=Object.values(v.stash||[]);S.rdec=v.rdec||{};S.hstyle=v.hstyle||S.hstyle||'cottage';S.wall=v.wall||0;S.floor=v.floor||0;S.trees=v.trees||{};S.treeLeft=v.treeLeft||{};S.frr=v.frr|0;let frReset=false;if(S.frr<FRUIT_RESET){S.trees={};S.treeLeft={};S.frr=FRUIT_RESET;frReset=true}S.ground=Object.values(v.ground||[]);const oc=JSON.stringify([S.cast,S.newcomer]);S.newcomer=typeof v.newcomer==='string'&&v.newcomer?v.newcomer:typeof v.newcomer==='number'&&v.newcomer>=0?'pepper':null;if(v.cast&&v.cast.nb)S.cast={nb:Object.values(v.cast.nb),nc:v.cast.nc||null};
  Net.lastSh=frReset?'':JSON.stringify(shObj());if(frReset)setTimeout(netPush,50);
  const sb=ensureStarterBeds(); if(old.lv!==S.homeLv&&loc==='home'&&typeof standbyUpdate==='function'){standbyUpdate(()=>{buildRoom();buildMyHouse();renderHouse();goInto('home',true)})}else{if(old.lv!==S.homeLv||old.w!==S.wall||old.f!==S.floor)buildRoom();if(old.lv!==S.homeLv||old.hs!==S.hstyle)buildMyHouse()}
@@ -5237,6 +5237,87 @@ function standbyUpdate(apply){if(SB){SB.q.push(apply);return}
  requestAnimationFrame(()=>el.classList.add('show'));
  setTimeout(()=>{el.classList.add('black');setTimeout(()=>{for(const f of SB.q){try{f()}catch(e){console.error(e)}}SB.q=[];
    setTimeout(()=>{el.classList.remove('black','show');setTimeout(()=>{el.remove();cine=null;document.body.classList.remove('cutscene');SB=null},520)},1000)},520)},900)}
+
+/* ===== Universal business system (new town only; the original town keeps its old rules) =====
+   Six businesses, one owner each, bought and upgraded at Town Hall from shared savings. Each player must get their
+   newest business to Level 3 before buying another. Profits go into each business's own account at the Town Bank:
+   paid for every day the owner plays, settled once that day is over (30% base at Levels 1-4 until daily tasks
+   exist; 100% at Level 5). Opening day pays the base. All numbers live in BIZ_CFG so they can be tuned. */
+if(TV2){
+Object.assign(BIZ_CFG,{cost:[15000,50000,100000,200000,300000],profit:[3000,4500,6500,10000,15000],base:.3,tasks:[6,5,4,3,0],multiOwn:true,unlockLv:3});
+Object.assign(BIZ_TYPES,{
+ movie:{n:'Movie Theater',sh:'movie theater',soon:1,short:'Movies, popcorn and cozy seats for the whole town.',feat:['1 screen and a snack counter','A bigger lobby and a poster wall','A second screen and arcade machines','Deluxe seats and a party room','An IMAX screen and a rooftop lounge']},
+ water:{n:'Waterpark',sh:'waterpark',soon:1,short:'Pools, slides and sunny fun.',feat:['A splash pool','A lazy river','Big slides','A wave pool','A mega slide tower']},
+ hotel:{n:'Hotel',sh:'hotel',soon:1,short:'Visitors stay the night, and every other business gets more customers.',feat:['A cozy inn','More rooms and breakfast','A pool','A spa','A grand tower']},
+ grocery:{n:'Grocery Store',sh:'grocery store',soon:1,short:'Fresh food and supplies for the whole town.',feat:['A corner market','A deli counter','A bakery','A florist','A full supermarket']}});
+var BIZ_ALL=['clothes','bowl','movie','water','hotel','grocery'];
+bizJoint=()=>true;
+bizWhere=()=>'in town savings';
+function bizNewest(){let k=null,b=null;for(const t of BIZ_KEYS){const c=bizOf(t);if(c&&c.own===MYID()&&(!b||(c.ts||0)>(b.ts||0))){b=c;k=t}}return k}
+function bizCanBuyMore(){const k=bizNewest();return!k||(bizOf(k).lv|0)>=BIZ_CFG.unlockLv}
+var bizTypeName=t=>BIZ_TYPES[t]?BIZ_TYPES[t].n:t;
+
+/* ---- Town Hall: buy ---- */
+openBizList=function(){const c0=BIZ_CFG.cost[0],bv=bankVal(),nk=bizNewest(),ok=bizCanBuyMore();
+ const cards=BIZ_ALL.map(t=>{const T=BIZ_TYPES[t],b=BIZ_KEYS.includes(t)?bizOf(t):null;
+  let st='',can=false;
+  if(b)st=b.own===MYID()?`<b>You own this one: ${esc(b.name)}</b> (Level ${b.lv})`:`<b>Not available.</b> ${esc(b.on||'Your partner')} owns it: ${esc(b.name)}`;
+  else if(T.soon)st='<b>Coming soon.</b> The plot is ready, but this one isn\'t built yet.';
+  else if(!ok)st=`First upgrade ${esc(bizOf(nk).name)} to Level ${BIZ_CFG.unlockLv}. Then you can buy another business.`;
+  else if(bv<c0)st=`You need ${(c0-bv).toLocaleString()} more bells in town savings.`;
+  else can=true;
+  return`<div class="bizcard${b&&b.own!==MYID()||T.soon?' off':''}"><div><h3>${esc(T.n)}</h3><p>${esc(T.short||'')}</p>
+   <p class="bizfacts"><span>Costs <b>${c0.toLocaleString()}</b></span><span>Earns up to <b>${BIZ_CFG.profit[0].toLocaleString()}</b> a day</span><span>Level 5: <b>${BIZ_CFG.profit[4].toLocaleString()}</b> a day</span></p>
+   ${st?`<p class="note">${st}</p>`:''}<button class="b" data-a="bizpick" data-v="${t}" ${can?'':'disabled'}>${can?'Buy this business':b?'Owned':T.soon?'Coming soon':'Not yet'}</button></div></div>`}).join('');
+ openModal('bizlist',`<h2>Buy a Business</h2><p class="sub">Paid from town savings · ${bv.toLocaleString()} saved</p>
+  <p class="note">Each business has one owner, for good. Only the owner can upgrade it and run it, but you can both visit. To buy another business, first get your newest one to Level ${BIZ_CFG.unlockLv}.</p>${cards}<button class="b big alt" data-a="bizback">Back</button>`)};
+openBizConfirm=function(){const{t,name}=bizDraft,c=BIZ_CFG.cost[0];
+ openModal('bizconfirm',`<h2>Open ${esc(name)}?</h2><p class="sub">${esc(BIZ_TYPES[t].n)} · ${c.toLocaleString()} bells from town savings</p>
+  <p class="note">Your choice of business and its name are permanent. You'll own it for good, and you can't sell it, rename it or give it away. Continue?</p>
+  <div class="tabs"><button class="b" data-a="bizbuy" ${bankVal()<c?'disabled':''}>Open it!</button><button class="b alt" data-a="bizrename">Go back</button></div>`)};
+bizBuy=function(){if(bizBusy||!bizDraft)return;const{t,name}=bizDraft,c=BIZ_CFG.cost[0];if(!BIZ_KEYS.includes(t)||BIZ_TYPES[t].soon||bankVal()<c||bizOf(t)||!bizCanBuyMore())return;
+ bizBusy=true;const w=pickWorker(t),me0=MYID(),pr=plotRect(t),oldTrees=trees.filter(tr=>inRect(pr,tr.x,tr.z,.6)).map(tr=>tr.g);
+ bankAdd(-c).then(paid=>{if(!paid){bizBusy=false;toast('Not enough bells in town savings.');return}
+  bizWrite(t,cur=>{if(cur&&cur.own)return;return{own:me0,on:S.me.name,name,lv:1,plv:1,pd:S.day,paid:0,acct:0,w,at:S.day,ts:Date.now(),open:S.day}}).then(ok=>{bizBusy=false;
+   if(!ok){bankAdd(c);toast('Someone just opened that business. The bells went back into savings.');openBizList();return}
+   save();hud();bizChanged();closeModal();bizDraft=null;
+   bizCutscene(t,null,oldTrees,[`${name} is open!`,`${BIZ_TYPES[t].n} · Level 1`],()=>say(MAYOR,[`Congratulations! ${name} is open for business!`,`${ROSTER[w].name} will run it for you. It has its own account at the Town Bank, and its profits go there every day you play.`,`Today is opening day, so there's no work to do. Enjoy it!`,`To buy another business, get ${name} to Level ${BIZ_CFG.unlockLv} first.`]))})})};
+// upgrades: paid from savings (bizJoint), only by the owner; the new level earns more from the next played day (plv)
+{const _ou=openBizUpgrade;openBizUpgrade=function(pick){_ou.apply(this,arguments);if(modalKind!=='bizup')return;
+  const n=document.querySelector('#sheet .note');if(n)n.textContent=n.textContent.replace('The higher daily profit starts tomorrow.','The higher profit starts on the next day you play.')}}
+
+/* ---- daily profit: settled into the business account once a played day is over ---- */
+function bizDayProfit(c){const lv=c.plv||c.lv||1,mx=BIZ_CFG.profit[lv-1]||0;return Math.round(mx*(lv>=5?1:BIZ_CFG.base))}
+bizCredit=function(){for(const t of BIZ_KEYS){const b=bizOf(t);if(!b||bizCrediting[t])continue;const pd=b.pd|0,due=pd&&pd<S.day&&(b.paid|0)!==pd,mine=b.own===MYID()&&pd<S.day;if(!due&&!mine)continue;
+ bizCrediting[t]=true;bizWrite(t,c=>{if(!c)return;let ch=false;const p=c.pd|0;
+  if(p&&p<S.day&&(c.paid|0)!==p){const amt=bizDayProfit(c);c.acct=(c.acct|0)+amt;c.paid=p;c.lastPay={d:p,amt};ch=true}
+  if(c.own===MYID()&&(c.pd|0)<S.day){c.pd=S.day;c.plv=c.lv;ch=true}
+  return ch?c:undefined}).then(()=>{bizCrediting[t]=false})}};
+
+/* ---- worker: no more collecting; the money is at the bank ---- */
+{const _wt=workerTalk;workerTalk=function(t){if(!isOwner(t))return _wt.apply(this,arguments);const n=workerName(t),b=bizOf(t);sfx('pop');
+ const lp=b.lastPay;say(n,[`Welcome back, boss!`,lp&&lp.amt?`${b.name} made ${lp.amt.toLocaleString()} bells last time. It's all in our account at the Town Bank.`:`Our profits go straight into ${b.name}'s account at the Town Bank.`],()=>openModal('talk',`<h2>${esc(n)}</h2><p class="sub">${esc(b.name)} · Level ${b.lv}</p>${t==='bowl'?'<button class="b big" data-a="bowlstart">Bowl a game</button>':''}<button class="b big alt" data-a="close">Bye!</button>`))}}
+bizCollect=function(){};
+
+/* ---- Town Bank: business accounts (only here, never from the menu) ---- */
+openBank=(o=>function(){o.apply(this,arguments);if(modalKind!=='bank')return;const sh=$('sheet'),own=BIZ_KEYS.filter(t=>bizOf(t)),d=document.createElement('div');
+ d.innerHTML=`<h3>Business accounts</h3>`+(own.length?own.map(t=>{const b=bizOf(t),a=b.acct|0,m=Math.min(bankAmt,a);return`<div class="bankrow"><div><small>${esc(b.name)} · ${esc(bizTypeName(t))}</small><b>${a.toLocaleString()}</b></div></div>
+  <div class="obtn"><button class="b alt" data-a="bizmv" data-v="${t}|${m}" ${a<1?'disabled':''}>Move ${m.toLocaleString()} to savings</button><button class="b alt" data-a="bizmv" data-v="${t}|${a}" ${a<1?'disabled':''}>Move all</button></div>`}).join('')
+  :'<p class="note">No businesses yet. Every business gets its own account here, and its profits land in it each day.</p>');
+ const last=sh.querySelectorAll('.obtn');if(last.length)sh.insertBefore(d,last[last.length-1]);else sh.appendChild(d)})(openBank);
+var bizMoving=false;
+H.bizmv=v=>{if(bizMoving)return;const[t,n]=String(v).split('|'),amt=n|0;if(!bizOf(t)||amt<1)return;bizMoving=true;
+ bizWrite(t,c=>{if(!c||(c.acct|0)<amt)return;c.acct=(c.acct|0)-amt;return c}).then(ok=>{if(!ok){bizMoving=false;toast("Couldn't move that. Try again.");openBank();return}
+  bankAdd(amt).then(()=>{bizMoving=false;sfx('coin');buzz(20);toast(`${amt.toLocaleString()} bells moved into town savings.`);if(modalKind==='bank')openBank()})})};
+
+mayorMenu=(o=>function(){o.apply(this,arguments);const b=document.querySelector('#sheet [data-a="mbizopen"]');if(b)b.textContent='Buy a business'})(mayorMenu);
+/* ---- Menu: a short look at your own businesses (no task details or money here) ---- */
+openMenu=(o=>function(){o.apply(this,arguments);if(modalKind!=='menu')return;const mine=BIZ_KEYS.filter(t=>isOwner(t));const anchor=document.querySelector('#sheet [data-a="clothes"]')||document.querySelector('#sheet [data-a="look"]');if(!anchor)return;
+ const d=document.createElement('div');d.innerHTML=`<h3>My businesses</h3>`+(mine.length?mine.map(t=>{const b=bizOf(t);const st=b.lv>=5?'Fully automated':(b.open|0)===S.day?'Opening day: no work today':'No daily work yet';
+  return`<div class="mybiz"><b>${esc(b.name)}</b><span>${esc(bizTypeName(t))} · Level ${b.lv} · ${st}</span></div>`}).join(''):'<p class="note">You don\'t own a business yet. Mayor Barnaby sells them at Town Hall.</p>');
+ anchor.after(d)})(openMenu);
+{const st=document.createElement('style');st.textContent='.mybiz{background:var(--paper2,#fff4dc);border-radius:14px;padding:8px 12px;margin:6px 0;display:flex;flex-direction:column}.mybiz span{font-size:14px;opacity:.75}';document.head.appendChild(st)}
+}
 
 
 /* ================= Test layouts (mayor → "Test layouts") =================
