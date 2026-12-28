@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 27 9:13PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 27 9:24PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -4622,8 +4622,8 @@ function buildBizExterior(t){const b=bizOf(t);if(!b)return;const old=BZX[t];
  const out=mergeStatic(g);DOORRIG[t]=doorRig(out,rig);out.userData.occ=1;town.add(out);out.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
  if(WINTER&&typeof addRoofSnow==='function')addRoofSnow(out);
  const bx=[{x0:p.x-w/2-.1,x1:p.x+w/2+.1,z0:FZf-d-.1,z1:FZf+.12}];for(const e of extraBoxes||[])bx.push({x0:p.x+e[0],x1:p.x+e[1],z0:FZf-d/2+e[2],z1:FZf-d/2+e[3]});for(const x of bx)boxes.push(x);
- BZX[t]={out,boxes:bx,circ:[]};BIZDOOR[t]={x:p.x+(rig.x||0),z:FZf+.62};BZX[t].dx=rig.x||0;if(INT[t])INT[t].door=BIZDOOR[t]}
-function bizDoorFace(t){const p=BIZPLOT[t],r=DOORRIG[t];return{x:p.x+((BZX[t]&&BZX[t].dx)||0),z:bizFrontZ(t)+.1,w:r?r.w:1.2,h:r?r.h:2.2}}
+ const dz=rig.z!=null?rig.z-d/2:0;BZX[t]={out,boxes:bx,circ:[]};BIZDOOR[t]={x:p.x+(rig.x||0),z:FZf+.62+dz};BZX[t].dx=rig.x||0;BZX[t].dz=dz;if(INT[t])INT[t].door=BIZDOOR[t]}
+function bizDoorFace(t){const p=BIZPLOT[t],r=DOORRIG[t];return{x:p.x+((BZX[t]&&BZX[t].dx)||0),z:bizFrontZ(t)+.1+((BZX[t]&&BZX[t].dz)||0),w:r?r.w:1.2,h:r?r.h:2.2}}
 
 /* clothing boutique: pastel plaster, display windows full of clothes, striped awning, name sign */
 function clothesShell(lv,name){const W=[6,7,8,9,10][lv-1],D=[4.6,5,5.5,6,6.4][lv-1],B=.3,g=new THREE.Group(),FZ=D/2;
@@ -5371,6 +5371,140 @@ function groceryRoom(lv){const[W,D]=bizRoomWH('grocery',lv);
 BIZ_SHELL.grocery=groceryShell;BIZ_ROOM.grocery=groceryRoom;BIZ_ROOMWH.grocery=lv=>[[8,10,12,14,16][lv-1],[7,8,9,10,11][lv-1]];
 MAPICON.grocery=()=>`<svg viewBox="0 0 24 24"><path d="M2 4h3l2.5 11h11l2-8H7" fill="none" stroke="#2f6a4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="19.5" r="1.8" fill="#2f6a4a"/><circle cx="17" cy="19.5" r="1.8" fill="#2f6a4a"/></svg>`;
 
+/* ===== Hotel (new town): from the hotel sheet =====
+   L1 Bed & Breakfast: half-timbered cottage, mossy green roof, chimney, dormer, lanterns, picket fence
+   L2 Country Inn: two storeys, blue slate roof, balconies, porch columns, striped awnings on the wings
+   L3 Mountain Lodge: big timber gables, stone chimneys and stone base
+   L4 Resort Hotel: cream stucco, red tile roofs, arched porch, little tower, fountain and umbrellas
+   L5 Luxury Hotel: grand blue mansard roof, rows of windows, domed entrance pavilion with an "H", fountain */
+function hotelShell(lv,name){const W=[6.4,8.4,9.4,10.2,10.6][lv-1],D=[5,5.6,6.2,6.8,7.2][lv-1],B=.3,g=new THREE.Group(),FZ=D/2;
+ const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o};
+ const glowWin=()=>{const m=new THREE.MeshLambertMaterial({color:'#ffd98a',emissive:'#000000'});winMats.push(m);return m};
+ const bulb=()=>{const m=new THREE.MeshLambertMaterial({color:'#fff2c4',emissive:'#000000'});bulbMats.push(m);return m};
+ const trim=M('#fbf4ea'),cream=M('#efe4cc'),black=M('#2b2b30'),wood=M('#6a4228'),woodD=M('#4a2e1a'),gold=M('#d9a441'),stoneD=hMat('stone','#bfae8e');
+ const win=(x,y,ww,wh,frame,z=FZ,bars=1)=>{add(box(ww+.16,wh+.16,.1),frame,x,y,z+.02);add(new THREE.PlaneGeometry(ww,wh),glowWin(),x,y,z+.075);if(bars){add(box(.05,wh,.04),frame,x,y,z+.1);add(box(ww,.05,.04),frame,x,y,z+.1)}};
+ const archWin=(x,y,ww,wh,frame,z=FZ)=>{const s=new THREE.Shape();s.moveTo(-ww/2,0);s.lineTo(-ww/2,wh-ww/2);s.absarc(0,wh-ww/2,ww/2,Math.PI,0,true);s.lineTo(ww/2,0);s.lineTo(-ww/2,0);
+  const f=add(new THREE.ShapeGeometry(s,12),frame,x,y-wh/2,z+.04);f.scale.set(1.18,1.08,1);add(new THREE.ShapeGeometry(s,12),glowWin(),x,y-wh/2,z+.07)};
+ const lantern=(x,y,z=FZ)=>{add(box(.05,.05,.3),black,x,y+.25,z+.16);add(box(.18,.26,.18),black,x,y,z+.32);add(box(.12,.18,.12),bulb(),x,y,z+.32)};
+ const nameSign=(y,wd,st,h=.6,z=FZ+.12)=>{const pm=new THREE.MeshLambertMaterial({map:signTex(name,st)});pm.userData.noSnow=1;const s=new THREE.Mesh(new THREE.BoxGeometry(wd,h,.08),[NS('#fbf4ea'),NS('#fbf4ea'),NS('#fbf4ea'),NS('#fbf4ea'),pm,NS('#fbf4ea')]);s.position.set(0,y,z);g.add(s);return s};
+ const pot=(x,z,tall)=>{add(cyl(.22,.17,.4,12),M('#c07a4a'),x,.2,z);if(tall){add(cyl(.03,.03,.6,6),M('#6a4a2a'),x,.6,z);add(sph(.3,12,10),M('#3f7a3a'),x,1.05,z).scale.y=1.25}else add(sph(.3,12,10),M('#5f9a48'),x,.55,z)};
+ const bush=(x,z,s=1)=>{for(const[a,b,r]of[[0,.35,.42],[.28,.3,.3],[-.25,.28,.3]])add(sph(r*s,10,8),PH('#4f9a45'),x+a*s,b*s,z);for(let i=0;i<4;i++)add(sph(.07,6,5),M(['#f29ab4','#ffffff','#e2453a','#f6c84c'][i]),x-.3*s+i*.2*s,.62*s,z+.25)};
+ const gable=(w,h,y,z,mat,d=.1)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(0,h);s.lineTo(w/2,0);s.lineTo(-w/2,0);return add(new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),mat,0,y,z)};
+ const roofPrism=(w,d,h,y,mat,x=0,z=0)=>{const s=new THREE.Shape();s.moveTo(-d/2,0);s.lineTo(0,h);s.lineTo(d/2,0);s.lineTo(-d/2,0);const r=add(new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false}),mat,x-w/2,y,z,0,Math.PI/2,0);return r};
+ const timber=(x0,x1,y0,y1,z)=>{for(let x=x0;x<=x1+.01;x+=(x1-x0)/4)add(box(.12,y1-y0,.06),woodD,x,(y0+y1)/2,z);add(box(x1-x0+.12,.12,.06),woodD,(x0+x1)/2,y0,z);add(box(x1-x0+.12,.12,.06),woodD,(x0+x1)/2,y1,z)};
+ const fountain=(x,z,r=.8)=>{add(cyl(r,r+.08,.4,24),M('#e6dcc6'),x,.2,z);add(cyl(r-.1,r-.1,.05,24),new THREE.MeshLambertMaterial({color:'#7ac8e8',emissive:'#204858'}),x,.38,z);add(cyl(.08,.12,.9,10),M('#e6dcc6'),x,.7,z);add(cyl(.32,.18,.12,16),M('#e6dcc6'),x,1.15,z);add(cyl(.05,.07,.4,8),M('#e6dcc6'),x,1.4,z);add(sph(.14,10,8),new THREE.MeshLambertMaterial({color:'#bfe6f6',emissive:'#205068'}),x,1.65,z)};
+ const fence=(x0,x1,z)=>{const n=Math.max(2,Math.round(Math.abs(x1-x0)/.32));for(let i=0;i<=n;i++){const px=x0+(x1-x0)*i/n;add(box(.12,.55,.06),M('#fbf7ee'),px,.28,z)}add(box(Math.abs(x1-x0),.07,.05),M('#fbf7ee'),(x0+x1)/2,.42,z-.04)};
+ let H,rig;add(uvBox(W+.3,B,D+.3,1.4),stoneD,0,B/2,0);
+ const door=(w,mat,arch=.5)=>({x:0,y:B,z:FZ,w,h:2.1,arch,depth:.1,mat,glowZ:FZ+.055,extras:(hg,ww,hh,dd)=>{hg.add(mesh(box(ww-.36,hh*.4,.02),glowWin(),ww/2,hh*.65,dd+.012),mesh(sph(.05,8,6),gold,ww*.86,hh*.46,dd+.05))}});
+ if(lv===1){H=2.9;add(uvBox(W,H,D,1.4),hMat('plaster','#f3e6cc'),0,B+H/2,0);timber(-W/2+.05,-1.0,B+.9,B+H-.1,FZ+.02);timber(1.0,W/2-.05,B+.9,B+H-.1,FZ+.02);
+  roofPrism(W+.7,D+.7,2.3,B+H,hMat('moss','#3f6a3a'));gable(W-.1,2.15,B+H,FZ-.1,hMat('plaster','#f3e6cc'));
+  {const t=add(box(.12,1.9,.06),woodD,0,B+H+.95,FZ+.02);for(const s of[-1,1]){const b2=add(box(.12,1.6,.06),woodD,s*.75,B+H+.7,FZ+.02);b2.rotation.z=s*.55}}
+  win(0,B+H+.8,.6,.55,woodD,FZ+.02);add(uvBox(.6,1.6,.6,1),hMat('stone','#a86e5c'),W/2-1.3,B+H+1.4,-D/4);add(box(.7,.12,.7),M('#6a5a4a'),W/2-1.3,B+H+2.25,-D/4);
+  rig=door(1.0,M('#3f5a3a'));add(box(1.35,2.5,.1),woodD,0,B+1.2,FZ-.02);
+  for(const sx of[-1,1]){win(sx*1.9,B+1.45,1.0,1.0,woodD);lantern(sx*.95,B+1.9);bush(sx*(W/2-.4),FZ+.45,.9)}
+  nameSign(B+2.55,1.8,{bg:'#2f4a3a',edge:'#d9a441',fg:'#f6e6c2'},.45,FZ+.14);
+  fence(-W/2-.2,-.9,FZ+1.3);fence(.9,W/2+.2,FZ+1.3)}
+ else if(lv===2){H=4.6;add(uvBox(W,H,D,1.4),hMat('plaster','#efe0c4'),0,B+H/2,0);timber(-W/2+.05,W/2-.05,B+2.45,B+H-.1,FZ+.02);
+  roofPrism(W+.7,D+.7,2.0,B+H,hMat('slate','#3a4a6a'));gable(2.6,1.3,B+H-.2,FZ+.05,hMat('slate','#3a4a6a'),.6);gable(2.3,1.1,B+H-.1,FZ+.62,hMat('plaster','#efe0c4'));
+  add(uvBox(.55,1.5,.55,1),new THREE.MeshLambertMaterial({map:brickTex('#a8563f')}),-W/2+1.4,B+H+1.3,-D/4);
+  // porch with columns and a balcony on top
+  add(box(W-.8,.14,1.2),trim,0,B+2.3,FZ+.6);for(const x of[-W/2+.6,-1.0,1.0,W/2-.6])add(cyl(.1,.1,2.3,10),trim,x,B+1.15,FZ+1.12);
+  for(let x=-W/2+.5;x<=W/2-.5;x+=.22)add(box(.04,.5,.04),M('#2e2a28'),x,B+2.62,FZ+1.15);add(box(W-.9,.06,.06),M('#2e2a28'),0,B+2.88,FZ+1.15);
+  rig=door(1.4,M('#5a3a22'),0);add(box(1.8,2.45,.1),woodD,0,B+1.2,FZ-.02);
+  for(const sx of[-1,1]){win(sx*(W/2-1.4),B+1.3,1.3,1.05,woodD);for(const wx of[W/2-1.0,W/2-2.5])win(sx*wx,B+3.4,.75,.8,woodD);lantern(sx*1.05,B+1.9)
+   const at=canvasTex(128,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#ffffff':'#c8463a';c.fillRect(i*16,0,16,46)}for(let i=0;i<8;i++){c.fillStyle=i%2?'#ffffff':'#c8463a';c.beginPath();c.arc(i*16+8,46,8,0,Math.PI);c.fill()}});const am=new THREE.MeshLambertMaterial({map:at,alphaTest:.5,side:THREE.DoubleSide});am.userData.noSnow=1;add(new THREE.PlaneGeometry(1.5,.7),am,sx*(W/2-1.4),B+2.05,FZ+.35,-1.0);bush(sx*(W/2-.4),FZ+1.6,.8)}
+  nameSign(B+H+.55,1.9,{bg:'#2b2b30',edge:'#d9a441',fg:'#f6e6c2'},.5,FZ+.7)}
+ else if(lv===3){H=4.6;add(uvBox(W,H,D,1.4),hMat('planks','#8a5a32'),0,B+H/2,0);add(uvBox(W+.2,1.0,D+.2,1.2),hMat('stone','#9a9488'),0,B+.5,0);
+  roofPrism(W+.8,D+.8,2.4,B+H,hMat('slate','#3a4458'));
+  // big central timber gable pushed forward
+  add(uvBox(3.8,H,1.0,1.4),hMat('planks','#9a6a3a'),0,B+H/2,FZ+.45);gable(4.6,2.6,B+H,FZ-.05,hMat('slate','#3a4458'),1.2);gable(4.0,2.25,B+H,FZ+.96,hMat('planks','#9a6a3a'));
+  for(const s of[-1,1]){const r=add(box(.2,3.0,.2),woodD,s*.95,B+H+1.0,FZ+1.02);r.rotation.z=s*1.0}add(box(3.6,.2,.2),woodD,0,B+H+.05,FZ+1.02);add(box(.2,2.2,.2),woodD,0,B+H+1.1,FZ+1.02);
+  archWin(0,B+H-.6,1.5,1.4,woodD,FZ+.95);
+  for(const sx of[-1,1]){add(uvBox(.9,H+3.0,.9,1),hMat('stone','#8a8478'),sx*(W/2-.2),B+(H+3.0)/2,-D*.2);add(box(1.05,.15,1.05),M('#5a5650'),sx*(W/2-.2),B+H+3.05,-D*.2);
+   win(sx*(W/2-1.7),B+1.6,1.2,1.0,woodD);win(sx*(W/2-1.7),B+3.4,1.0,.85,woodD);gable(1.6,.9,B+H-.15,FZ+.05,hMat('slate','#3a4458'),.4).position.x=sx*(W/2-1.7);lantern(sx*1.4,B+1.9,FZ+.5);bush(sx*(W/2-.9),FZ+.6,.85)}
+  rig=Object.assign(door(1.4,M('#6a3a20'),0),{z:FZ+.95,glowZ:FZ+1.005});add(box(1.8,2.45,.1),woodD,0,B+1.2,FZ+.93);
+  nameSign(B+2.8,2.2,{bg:'#2b2b30',edge:'#d9a441',fg:'#f6e6c2'},.5,FZ+1.06)}
+ else if(lv===4){H=4.6;const st=hMat('plaster','#f1e4c8'),tile=hMat('tile','#b85a3c');add(uvBox(W,H,D,1.4),st,0,B+H/2,0);
+  roofPrism(W+.6,D+.6,1.3,B+H,tile);
+  // central tower with a little gable roof
+  add(uvBox(3.0,H+1.6,1.4,1.4),st,0,B+(H+1.6)/2,FZ-.4);roofPrism(3.4,1.9,.9,B+H+1.6,tile,0,FZ-.4);archWin(0,B+H+.75,.7,.9,M('#c9a06a'),FZ+.3);
+  // arched porch
+  add(box(W-1.0,.2,1.3),st,0,B+2.4,FZ+.62);for(let i=0;i<5;i++){const x=-W/2+1.1+i*(W-2.2)/4;add(box(.32,2.4,.32),st,x,B+1.2,FZ+1.1)}
+  for(let i=0;i<4;i++){const x=-W/2+1.1+(i+.5)*(W-2.2)/4,s=new THREE.Shape(),aw=(W-2.2)/4-.32;s.moveTo(-aw/2,0);s.lineTo(-aw/2,.15);s.absarc(0,.15,aw/2,Math.PI,0,true);s.lineTo(aw/2,0);s.lineTo(-aw/2,0);}
+  for(let i=0;i<4;i++){const x=-W/2+1.1+(i+.5)*(W-2.2)/4;if(Math.abs(x)>.8)archWin(x,B+1.25,1.0,1.5,M('#c9a06a'))}
+  for(const sx of[-1,1])for(const wx of[W/2-1.0,W/2-2.6]){archWin(sx*wx,B+3.6,.75,1.0,M('#c9a06a'));add(box(.9,.08,.3),M('#2e2a28'),sx*wx,B+3.0,FZ+.15)}
+  rig=door(1.4,M('#6a4228'),.7);add(box(1.7,2.6,.1),M('#c9a06a'),0,B+1.25,FZ-.02);
+  nameSign(B+3.05,2.4,{bg:'#3a2418',edge:'#d9a441',fg:'#f6e6c2'},.5,FZ+1.32);
+  fountain(-W/2+1.4,FZ+2.1,.85);for(const sx of[-1,1]){const u=new THREE.Group();u.add(mesh(cyl(.03,.03,1.6,6),M('#fbf7ee'),0,.8,0),mesh(new THREE.ConeGeometry(.9,.4,12),M('#c8463a'),0,1.75,0));u.position.set(sx<0?-1.9:W/2-1.3,0,FZ+2.0);g.add(u);
+   const pl=makePlant('palm');pl.scale.setScalar(1.4);pl.position.set(sx*(W/2+.1),0,FZ+.6);g.add(pl)}}
+ else{H=5.2;const st=hMat('plaster','#f3e9d2'),blue=hMat('slate','#2f3f6a');add(uvBox(W,H,D,1.4),st,0,B+H/2,0);
+  // mansard roof: steep slopes + flat cap, with dormers
+  const mk=(w,d)=>{const s=new THREE.Shape();s.moveTo(-d/2-.3,0);s.lineTo(-d/2+.5,1.5);s.lineTo(d/2-.5,1.5);s.lineTo(d/2+.3,0);s.lineTo(-d/2-.3,0);return add(new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false}),blue,-w/2,B+H,0,0,Math.PI/2,0)};mk(W+.6,D);
+  add(box(W+.7,.18,D+.7),M('#e6dcc6'),0,B+H,0);
+  for(let i=0;i<6;i++){const x=-W/2+.9+i*(W-1.8)/5;add(box(.6,.7,.5),st,x,B+H+.7,FZ-.05);roofPrism(.8,.7,.35,B+H+1.05,blue,x,FZ-.05);win(x,B+H+.62,.32,.4,M('#d9c9a8'),FZ+.18)}
+  for(let r=0;r<2;r++)for(let i=0;i<8;i++){const x=-W/2+.7+i*(W-1.4)/7;if(r===0&&Math.abs(x)<1.6)continue;archWin(x,B+1.4+r*1.9,.55,1.1,M('#d9c9a8'));add(box(.75,.08,.25),M('#d9c9a8'),x,B+.75+r*1.9,FZ+.12)}
+  // domed entrance pavilion with the H medallion
+  add(uvBox(3.4,3.2,1.6,1.4),st,0,B+1.6,FZ+.6);for(const sx of[-1,1])for(const dx of[.25,.9])add(cyl(.13,.15,3.0,12),M('#fbf6ea'),sx*(1.7-dx+.2),B+1.5,FZ+1.45);
+  add(box(3.8,.25,1.9),M('#e6dcc6'),0,B+3.25,FZ+.65);const dm=new THREE.Mesh(new THREE.SphereGeometry(1.25,24,12,0,Math.PI*2,0,Math.PI/2),blue);dm.position.set(0,B+3.35,FZ+.55);dm.scale.set(1.25,.75,.9);g.add(dm);add(cyl(.05,.08,.6,8),gold,0,B+4.5,FZ+.55);
+  const ht=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#24305a';c.beginPath();c.arc(64,64,60,0,7);c.fill();c.strokeStyle='#d9a441';c.lineWidth=8;c.beginPath();c.arc(64,64,52,0,7);c.stroke();c.fillStyle='#e8c060';c.font='700 72px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('H',64,68)});
+  add(new THREE.CircleGeometry(.42,24),new THREE.MeshLambertMaterial({map:ht}),0,B+H+.3,FZ+.06);
+  rig=Object.assign(door(1.5,M('#2b2b30'),.75),{z:FZ+1.4,glowZ:FZ+1.455});add(box(1.9,2.7,.1),gold,0,B+1.3,FZ+1.38);
+  nameSign(B+2.85,2.6,{bg:'#24305a',edge:'#d9a441',fg:'#e8c060'},.42,FZ+1.48);
+  fountain(-W/2+1.5,FZ+2.4,1.0);for(const sx of[-1,1]){lantern(sx*1.25,B+2.0,FZ+1.4);pot(sx*(W/2-.5),FZ+.6,true);const pl=makePlant('palm');pl.scale.setScalar(1.4);pl.position.set(sx*(W/2+.15),0,FZ+1.6);g.add(pl);bush(sx*2.4,FZ+1.7,.8)}}
+ add(box(Math.min(2.6,W*.35),.15,.5),stoneD,0,.08,(rig.z||FZ)+.42);
+ const ex=lv>=4?[[-.4,.4,FZ+2.7-.1,FZ+3.0+(lv>=5?1.9:1.1)]]:[];
+ return{g,w:W,d:D,rig,extraBoxes:lv===3?[[-2.1,2.1,FZ,FZ+1.1]]:lv===5?[[-1.9,1.9,FZ,FZ+1.6],[-W/2+.4,-W/2+2.6,FZ+1.3,FZ+3.5]]:lv===2?[[-W/2+.4,W/2-.4,FZ,FZ+1.25]]:lv===4?[[-W/2+.8,-.9,FZ,FZ+1.3],[.9,W/2-.8,FZ,FZ+1.3],[-W/2+.45,-W/2+2.35,FZ+1.2,FZ+3.0]]:[]}}
+
+/* inside: a lobby with the front desk, a lounge, and a guest room you can step into at the back */
+function hotelRoom(lv){const[W,D]=bizRoomWH('hotel',lv);
+ const marble=(c,w,h)=>{c.fillStyle='#efe6d6';c.fillRect(0,0,w,h);c.strokeStyle='rgba(150,140,120,.25)';c.lineWidth=2;for(let i=0;i<18;i++){c.beginPath();let x=(i*53)%w,y=(i*97)%h;c.moveTo(x,y);for(let k=0;k<4;k++){x+=18;y+=(k%2?12:-9);c.lineTo(x,y)}c.stroke()}c.strokeStyle='#d9c9a8';c.lineWidth=3;for(let x=0;x<=w;x+=w/4){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=0;y<=h;y+=h/4){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}};
+ const floorF=lv>=4?marble:woodFloor(lv===3?'#8a5a3b':'#b07a4e',lv===3?'#7e5234':'#a6704a','#5a3a24');
+ const wallC=[['#f1e0c0','#a8774a','#6e4a2e'],['#efdcbc','#8a6a4a','#5a3a24'],['#c89a62','#6e4a2e','#4a2e1a'],['#f6ecd8','#e3d4b8','#c9a06a'],['#f6efe2','#e3d8c4','#d9a441']][lv-1];
+ const g=makeRoom(W,D,floorF,wallC[0],wallC[1],wallC[2],0xffe6c0);
+ const obs=[],circ=[],wood=M(lv>=4?'#5a3a24':'#8a5a36'),gold=M('#d9a441'),dark=M('#3a2a20');
+ const glowL=()=>new THREE.MeshLambertMaterial({color:'#fff2c4',emissive:'#ffd98a',emissiveIntensity:.9});
+ const sofa=(x,z,ry,col)=>{const sf=new THREE.Group();sf.add(mesh(box(1.6,.38,.75),M(col),0,.24,0),mesh(box(1.6,.55,.2),M(col),0,.58,-.3),mesh(box(.2,.45,.75),M(col),-.8,.36,0),mesh(box(.2,.45,.75),M(col),.8,.36,0));sf.position.set(x,0,z);sf.rotation.y=ry;g.add(sf);circ.push({x,z,r:.8})};
+ const chair=(x,z,ry,col)=>{const c=new THREE.Group();c.add(mesh(box(.75,.38,.7),M(col),0,.26,0),mesh(box(.75,.6,.18),M(col),0,.6,-.28),mesh(box(.16,.4,.7),M(col),-.36,.42,0),mesh(box(.16,.4,.7),M(col),.36,.42,0));c.position.set(x,0,z);c.rotation.y=ry;g.add(c);circ.push({x,z,r:.45})};
+ const table=(x,z,r=.45)=>{g.add(mesh(cyl(r,r,.06,18),wood,x,.45,z),mesh(cyl(.06,.08,.42,8),dark,x,.22,z));circ.push({x,z,r:r+.1})};
+ const rug=(w,d,x,z,c1,c2)=>{g.add(mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({map:canvasTex(128,96,(c,ww,hh)=>{c.fillStyle=c2;c.fillRect(0,0,ww,hh);c.fillStyle=c1;c.fillRect(8,8,ww-16,hh-16);c.strokeStyle=c2;c.lineWidth=3;c.strokeRect(16,16,ww-32,hh-32)})}),x,.012,z).rotateX(-Math.PI/2))};
+ const fireplace=(x,z,stone)=>{g.add(mesh(box(2.0,stone?3.6:1.5,.6),stone?hMat('stone','#8a8478'):M('#7a4a3a'),x,stone?1.8:.75,z),mesh(box(1.0,.8,.1),M('#1c1410'),x,.5,z+.31),mesh(box(2.2,.12,.7),wood,x,1.55,z+.05));const fl=new THREE.MeshBasicMaterial({color:'#ff9a3a'});for(const[dx,s]of[[-.15,.8],[.12,1],[0,1.2]])g.add(mesh(new THREE.ConeGeometry(.12*s,.36*s,8),fl,x+dx,.3+.18*s,z+.25));obs.push({x0:x-1.05,x1:x+1.05,z0:z-.35,z1:z+.4})};
+ const chand=(x,z,r,tiers)=>{for(let t=0;t<tiers;t++){const rr=r*(1-t*.3),y=3.1+t*.32;const ring=mesh(new THREE.TorusGeometry(rr,.025,6,28),gold,x,y,z);ring.rotation.x=Math.PI/2;g.add(ring);for(let i=0;i<Math.round(8*rr/.5);i++){const a=i/Math.round(8*rr/.5)*Math.PI*2;g.add(mesh(sph(.055,8,6),glowL(),x+Math.cos(a)*rr,y+.07,z+Math.sin(a)*rr))}}g.add(mesh(cyl(.015,.015,.8,4),gold,x,3.75,z))};
+ const plant=(x,z,k)=>{const f=makePlant(k);f.position.set(x,0,z);g.add(f);circ.push({x,z,r:.45})};
+ // guest room in the back-left corner behind a partition with a doorway
+ const gw=Math.min(4.6,W*.42),gd=Math.min(3.6,D*.42),px=-W/2+gw,pz=-D/2+gd,pw=lv>=4?M('#e9dcc2'):M(wallC[0]);
+ g.add(mesh(box(.15,3.2,gd),pw,px,1.6,-D/2+gd/2),mesh(box(.3,3.2,.3),wood,px,1.6,pz));g.add(mesh(box(gw-1.4,.9,.15),pw,-W/2+(gw-1.4)/2,.45,pz),mesh(box(gw-1.4,.06,.22),wood,-W/2+(gw-1.4)/2,.92,pz));
+ {const t=canvasTex(128,48,(c,w,h)=>{c.fillStyle='#2b2b30';c.fillRect(0,0,w,h);c.fillStyle='#e8c060';c.font='700 26px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Room 1',w/2,h/2+2)});g.add(mesh(new THREE.PlaneGeometry(.7,.26),new THREE.MeshBasicMaterial({map:t}),px+.08,2.2,pz-.5).rotateY(Math.PI/2))}
+ obs.push({x0:px-.12,x1:px+.12,z0:-D/2,z1:pz+.1},{x0:-W/2,x1:px-1.3+.05,z0:pz-.12,z1:pz+.12});
+ {const bx=-W/2+1.25,bz=-D/2+1.25,bed=new THREE.Group(),qc=['#c8463a','#3a5a8a','#3a6a4a','#c9a06a','#8a2a3a'][lv-1];bed.add(mesh(box(1.6,.4,2.0),wood,0,.2,0),mesh(box(1.5,.2,1.9),M('#fbf7ee'),0,.5,0),mesh(box(1.52,.08,1.2),M(qc),0,.62,.35),mesh(box(1.6,1.0,.12),wood,0,.6,-1.0));for(const s of[-1,1])bed.add(mesh(box(.55,.14,.35),M('#ffffff'),s*.38,.68,-.72));bed.position.set(bx,0,bz);g.add(bed);obs.push({x0:bx-.85,x1:bx+.85,z0:bz-1.1,z1:bz+1.05});
+  const ns=new THREE.Group();ns.add(mesh(box(.5,.55,.45),wood,0,.28,0),mesh(cyl(.08,.12,.3,10),gold,0,.7,0),mesh(new THREE.CylinderGeometry(.12,.2,.22,12,1,true),M('#f4e2b8'),0,.95,0));ns.position.set(bx+1.15,0,-D/2+.4);g.add(ns);obs.push({x0:bx+.85,x1:bx+1.45,z0:-D/2,z1:-D/2+.7})}
+ // front desk (right side) with the clerk behind it, bell and key rack
+ const dx=W/2-2.0,dz=-D/2+1.4;g.add(mesh(box(2.6,1.05,.75),lv>=4?M('#5a3a24'):wood,dx,.52,dz),mesh(box(2.7,.08,.85),lv>=5?M('#efe6d6'):M('#c9a06a'),dx,1.08,dz),mesh(sph(.08,10,8),gold,dx-.8,1.18,dz+.1),mesh(box(1.6,.9,.08),wood,dx,2.0,-D/2+.05));
+ for(let r=0;r<2;r++)for(let i=0;i<5;i++)g.add(mesh(box(.06,.12,.03),gold,dx-.6+i*.3,1.8+r*.35,-D/2+.11));
+ obs.push({x0:dx-1.35,x1:dx+1.35,z0:-D/2,z1:dz+.42});
+ // lounge by level
+ if(lv<=2){fireplace(W/2-4.2>px+1?W/2-4.4:0,-D/2+.32,false);rug(3,2,.6,1.0,'#c8463a','#e8d4a8');sofa(.6,2.2,Math.PI,'#8a2a3a');chair(-1.0,.9,Math.PI/2,'#a8563f');table(.6,1.0,.4);plant(W/2-.6,D/2-.7,'fiddle');
+  if(lv===2){table(-W/2+1.4,D/2-1.6,.55);for(const a of[0,Math.PI/2,Math.PI,-Math.PI/2])chair(-W/2+1.4+Math.sin(a)*.85,D/2-1.6+Math.cos(a)*.85,a+Math.PI,'#6a4228');}
+  for(const x of[-W/4,W/4]){g.add(mesh(cyl(.01,.01,.7,4),M('#333'),x,3.65,.5),mesh(sph(.12,10,8),glowL(),x,3.2,.5))}}
+ if(lv===3){fireplace(0,-D/2+.32,true);rug(3.6,2.6,0,1.0,'#8a2a3a','#c9a06a');sofa(0,2.4,Math.PI,'#6a4a30');chair(-1.6,1.0,Math.PI/2,'#8a3a2a');chair(1.6,1.0,-Math.PI/2,'#8a3a2a');table(0,1.1,.5);
+  // game room corner: a little pool table
+  const tx=W/2-2.0,tz=D/2-2.0;g.add(mesh(box(2.0,.12,1.1),M('#2f7a4a'),tx,.82,tz),mesh(box(2.2,.18,1.3),wood,tx,.72,tz));for(const[a,b]of[[-.95,-.5],[.95,-.5],[-.95,.5],[.95,.5]])g.add(mesh(box(.14,.66,.14),wood,tx+a,.33,tz+b));obs.push({x0:tx-1.2,x1:tx+1.2,z0:tz-.7,z1:tz+.7});
+  plant(-W/2+.6,D/2-.7,'fiddle');chand(0,1.0,.55,1)}
+ if(lv>=3){const dxx=-W/2+1.6,dzz=D/2-1.7;for(const[ox,oz]of lv>=4?[[0,0],[2.2,0]]:[[0,0]]){table(dxx+ox,dzz+oz,.5);for(const a of[0,Math.PI])chair(dxx+ox,dzz+oz+(a?-.8:.8),a?0:Math.PI,lv>=5?'#8a1e2e':'#7a4a30')}}
+ if(lv>=4){const cx=.6,cz=.9;rug(4.2,3,cx,cz,lv>=5?'#24305a':'#c9a06a',lv>=5?'#d9a441':'#8a5a36');
+  // little indoor fountain on the rug, sofas around it
+  g.add(mesh(cyl(.55,.6,.35,20),M('#efe6d6'),cx,.18,cz),mesh(cyl(.45,.45,.04,20),new THREE.MeshLambertMaterial({color:'#7ac8e8',emissive:'#204858'}),cx,.34,cz),mesh(cyl(.06,.08,.6,8),M('#efe6d6'),cx,.55,cz));circ.push({x:cx,z:cz,r:.7});
+  sofa(cx,cz+1.6,Math.PI,lv>=5?'#8a1e2e':'#e8dcc0');chair(cx-1.8,cz,Math.PI/2,lv>=5?'#8a1e2e':'#c9a06a');chair(cx+1.8,cz,-Math.PI/2,lv>=5?'#8a1e2e':'#c9a06a');
+  for(const x of[-W/2+.7,W/2-.7])plant(x,D/2-.8,lv>=5?'olive':'palm');chand(cx,cz,lv>=5?1.0:.7,lv>=5?3:2);
+  // arches along the walls
+  for(const s of[-1,1])for(let z=pz+1;z<=D/2-1.6;z+=2.2){if(s<0&&z<pz+.5)continue;const a=mesh(new THREE.TorusGeometry(.8,.08,6,16,Math.PI),M('#fbf6ea'),s*(W/2-.1),2.6,z+1.1);a.rotation.y=Math.PI/2;g.add(a)}}
+ if(lv>=5){// double grand staircase against the back wall, between the guest room and the desk
+  const sx0=px+.6,sx1=dx-1.6,mid=(sx0+sx1)/2;for(const s of[-1,1])for(let i=0;i<8;i++){const x=mid+s*(1.4-i*.12),z=-D/2+.4+i*.1;g.add(mesh(box(1.0,.16,.45),M('#efe6d6'),mid+s*(.3+i*.18),.08+i*.16,-D/2+.35+i*.06))}
+  g.add(mesh(box(sx1-sx0,.18,.6),M('#efe6d6'),mid,1.4,-D/2+.35),mesh(new THREE.PlaneGeometry(sx1-sx0-.4,1.0),new THREE.MeshLambertMaterial({color:'#8a1e2e'}),mid,.6,-D/2+.04));obs.push({x0:sx0,x1:sx1,z0:-D/2,z1:-D/2+1.0});
+  g.add(mesh(new THREE.RingGeometry(2.2,2.45,48),gold,.6,.014,.9).rotateX(-Math.PI/2))}
+ return{g,W,D,obs,circ,wx:dx,wz:dz-.75,wy:0}}
+BIZ_SHELL.hotel=hotelShell;BIZ_ROOM.hotel=hotelRoom;BIZ_ROOMWH.hotel=lv=>[[10,11,12,14,16][lv-1],[8,9,10,11,12][lv-1]];
+MAPICON.hotel=()=>`<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="6" rx="1.5" fill="#8a2a3a" stroke="#fff" stroke-width="1.4"/><rect x="3" y="7" width="3" height="13" fill="#8a2a3a" stroke="#fff" stroke-width="1.2"/><rect x="7" y="8.5" width="5" height="3" rx="1.2" fill="#fff"/><rect x="18" y="16" width="3" height="4" fill="#8a2a3a" stroke="#fff" stroke-width="1.2"/></svg>`;
+
 /* ===== Universal business system (new town only; the original town keeps its old rules) =====
    Six businesses, one owner each, bought and upgraded at Town Hall from shared savings. Each player must get their
    newest business to Level 3 before buying another. Profits go into each business's own account at the Town Bank:
@@ -5385,10 +5519,12 @@ Object.assign(BIZ_TYPES,{
  grocery:{n:'Grocery Store',sh:'grocery store',soon:1,short:'Fresh food and supplies for the whole town.',feat:['A corner market','A deli counter','A bakery','A florist','A full supermarket']}});
 var BIZ_ALL=['clothes','bowl','movie','water','hotel','grocery'];
 // built so far in the new town (the rest stay 'Coming soon')
-for(const t of['grocery']){if(!BIZ_KEYS.includes(t))BIZ_KEYS.push(t);BIZ_TYPES[t].soon=0}
+for(const t of['grocery','hotel']){if(!BIZ_KEYS.includes(t))BIZ_KEYS.push(t);BIZ_TYPES[t].soon=0}
 Object.assign(BIZ_WORKER_PREF,{grocery:['biscuit','truffle','chestnut','ziggy','pearl','daisy','fern','juniper'],movie:['ziggy','pearl','juniper','daisy','fern','biscuit','truffle','chestnut'],water:['juniper','daisy','fern','ziggy','pearl','biscuit','truffle','chestnut'],hotel:['pearl','chestnut','daisy','fern','juniper','ziggy','biscuit','truffle']});
+BIZ_TYPES.hotel.feat=['A cozy bed & breakfast','A country inn with a guest lounge and dining','A mountain lodge with a big lobby and a game room','A resort hotel with dining and a fountain','A luxury hotel with a grand staircase and suites'];
+BIZ_TYPES.hotel.short='Visitors stay the night, and the whole town earns more (+5% to +25% on every other business).';
 BIZ_TYPES.grocery.feat=['A small mart with everyday essentials','Fresh produce, more shelves and fridges','A bakery, a deli and grocery aisles','Produce, bakery and deli sections with a hot food bar','Seafood, a pharmacy and a full supermarket'];
-setTimeout(()=>{if(typeof VISLINES==='undefined')return;VISLINES.grocery=[n=>`I'm just visiting! I always stock up at ${n} when I'm in town.`,n=>`Don't mind me, I'm only passing through. Their fruit is the best around!`,n=>`Just visiting for the day. My aunt swears by ${n}.`]},0);
+setTimeout(()=>{if(typeof VISLINES==='undefined')return;VISLINES.hotel=[n=>`I'm staying at ${n} for a few nights. Critter Hollow is the perfect getaway!`,n=>`Just visiting! The rooms at ${n} are so cozy.`,n=>`I'm on vacation. Tomorrow I'm trying every shop in town!`];VISLINES.grocery=[n=>`I'm just visiting! I always stock up at ${n} when I'm in town.`,n=>`Don't mind me, I'm only passing through. Their fruit is the best around!`,n=>`Just visiting for the day. My aunt swears by ${n}.`]},0);
 bizJoint=()=>true;
 bizWhere=()=>'in town savings';
 function bizNewest(){let k=null,b=null;for(const t of BIZ_KEYS){const c=bizOf(t);if(c&&c.own===MYID()&&(!b||(c.ts||0)>(b.ts||0))){b=c;k=t}}return k}
@@ -5425,10 +5561,15 @@ bizBuy=function(){if(bizBusy||!bizDraft)return;const{t,name}=bizDraft,c=BIZ_CFG.
   const n=document.querySelector('#sheet .note');if(n)n.textContent=n.textContent.replace('The higher daily profit starts tomorrow.','The higher profit starts on the next day you play.')}}
 
 /* ---- daily profit: settled into the business account once a played day is over ---- */
-function bizDayProfit(c){const lv=c.plv||c.lv||1,mx=BIZ_CFG.profit[lv-1]||0;return Math.round(mx*(lv>=5?1:BIZ_CFG.base))}
+BIZ_CFG.tourism=[.05,.1,.15,.2,.25];   // Hotel level -> bonus on every other business's earned profit
+function bizTourism(t){if(t==='hotel')return 0;const h=bizOf('hotel');if(!h)return 0;return BIZ_CFG.tourism[(h.plv||h.lv||1)-1]||0}
+function bizDayProfit(c,t){const lv=c.plv||c.lv||1,mx=BIZ_CFG.profit[lv-1]||0,earned=mx*(lv>=5?1:BIZ_CFG.base);return Math.round(earned*(1+bizTourism(t)))}
+// the Hotel never closes
+bizOpenNow=(o=>function(t){if(t==='hotel'&&bizOf(t))return true;return o.apply(this,arguments)})(bizOpenNow);
+bizHoursText=(o=>function(t,lv){if(t==='hotel')return'Open 24 hours';return o.apply(this,arguments)})(bizHoursText);
 bizCredit=function(){for(const t of BIZ_KEYS){const b=bizOf(t);if(!b||bizCrediting[t])continue;const pd=b.pd|0,due=pd&&pd<S.day&&(b.paid|0)!==pd,mine=b.own===MYID()&&pd<S.day;if(!due&&!mine)continue;
  bizCrediting[t]=true;bizWrite(t,c=>{if(!c)return;let ch=false;const p=c.pd|0;
-  if(p&&p<S.day&&(c.paid|0)!==p){const amt=bizDayProfit(c);c.acct=(c.acct|0)+amt;c.paid=p;c.lastPay={d:p,amt};ch=true}
+  if(p&&p<S.day&&(c.paid|0)!==p){const amt=bizDayProfit(c,t);c.acct=(c.acct|0)+amt;c.paid=p;c.lastPay={d:p,amt};ch=true}
   if(c.own===MYID()&&(c.pd|0)<S.day){c.pd=S.day;c.plv=c.lv;ch=true}
   return ch?c:undefined}).then(()=>{bizCrediting[t]=false})}};
 
