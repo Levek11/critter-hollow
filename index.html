@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 27 9:54PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 6:05AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -5798,7 +5798,7 @@ openBizConfirm=function(){const{t,name}=bizDraft,c=BIZ_CFG.cost[0];
 bizBuy=function(){if(bizBusy||!bizDraft)return;const{t,name}=bizDraft,c=BIZ_CFG.cost[0];if(!BIZ_KEYS.includes(t)||BIZ_TYPES[t].soon||bankVal()<c||bizOf(t)||!bizCanBuyMore())return;
  bizBusy=true;const w=pickWorker(t),me0=MYID(),pr=plotRect(t),oldTrees=trees.filter(tr=>inRect(pr,tr.x,tr.z,.6)).map(tr=>tr.g);
  bankAdd(-c).then(paid=>{if(!paid){bizBusy=false;toast('Not enough bells in town savings.');return}
-  bizWrite(t,cur=>{if(cur&&cur.own)return;return{own:me0,on:S.me.name,name,lv:1,plv:1,pd:S.day,paid:0,acct:0,w,at:S.day,ts:Date.now(),open:S.day}}).then(ok=>{bizBusy=false;
+  bizWrite(t,cur=>{if(cur&&cur.own)return;return{own:me0,on:S.me.name,name,lv:1,plv:1,pd:S.day,paid:0,acct:0,w,at:S.day,ts:Date.now(),open:S.day,tk:{d:S.day,list:[]}}}).then(ok=>{bizBusy=false;
    if(!ok){bankAdd(c);toast('Someone just opened that business. The bells went back into savings.');openBizList();return}
    save();hud();bizChanged();closeModal();bizDraft=null;
    bizCutscene(t,null,oldTrees,[`${name} is open!`,`${BIZ_TYPES[t].n} · Level 1`],()=>say(MAYOR,[`Congratulations! ${name} is open for business!`,`${ROSTER[w].name} will run it for you. It has its own account at the Town Bank, and its profits go there every day you play.`,`Today is opening day, so there's no work to do. Enjoy it!`,`To buy another business, get ${name} to Level ${BIZ_CFG.unlockLv} first.`]))})})};
@@ -5862,6 +5862,166 @@ if(TV2){
   root.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)})}
  window.__bizRichen=bizRichen;
  buildBizExterior=(o=>function(t){const r=o.apply(this,arguments);try{if(BZX[t]&&BZX[t].out)bizRichen(BZX[t].out)}catch(e){console.error(e)}return r})(buildBizExterior);
+}
+
+/* ===== Phase 2: daily business tasks (new town only) =====
+   Each played day the owner gets a random list from the business's pool (6/5/4/3 at Levels 1-4, none at Level 5 or on
+   opening day), plus up to 3 unfinished tasks carried over (an upgrade clears the backlog). Profit for the day =
+   max * (0.30 + 0.70 * done/total), then the Hotel's tourism bonus. Tasks are done inside the business: a gold "!"
+   marks each one. Kinds: tap (instant), timed (stay close while a ring fills), and three little games (sort, match,
+   collect). Only the owner sees the list (at the worker) and the markers; the menu only shows how many are left. */
+if(TV2){
+const TK=(id,n,how,kind,at,o={})=>Object.assign({id,n,how,kind,at},o);
+const SORT=(cats,items)=>({cats,items}),COL=(e,n=8)=>({e,n}),MATCH=e=>({e});
+var BIZTASKS={
+ clothes:[TK('fold','Fold the new arrivals','Sort the shirts onto the right shelves.','sort',[0,0],{g:SORT([['👕','Tops'],['👖','Bottoms'],['🧦','Socks']],[['👕',0],['👖',1],['🧦',2],['👚',0],['🩳',1],['🧦',2],['👕',0],['👖',1]])}),
+  TK('mannequin','Dress the window mannequin','Tap the mannequin to style a new outfit.','tap',[-.8,.6]),
+  TK('steam','Steam the wrinkled shirts','Stand by the rack while the steamer works.','timed',[-.9,-.2],{secs:10}),
+  TK('mirror','Polish the mirrors','Stay by the mirror until it sparkles.','timed',[.9,.2],{secs:8}),
+  TK('tags','Price-tag the new stock','Tap the counter to tag everything.','tap',[.6,-.8]),
+  TK('hangers','Pick up stray hangers','Collect every hanger on the floor.','collect',[-.6,-.7],{g:COL('🪝',8)}),
+  TK('sweep','Sweep the shop floor','Stay put while you sweep.','timed',[0,.5],{secs:8}),
+  TK('fitting','Tidy the fitting room','Tap to hang up the try-ons.','tap',[.9,-.5],{lv:2}),
+  TK('display','Restyle the front display','Match the outfit pieces.','match',[-.3,.8],{lv:3,g:MATCH(['👗','👜','👠','🧣'])}),
+  TK('lights','Check the spotlight bulbs','Tap to swap the dim bulbs.','tap',[.3,-.2],{lv:4})],
+ bowl:[TK('oil','Oil the lanes','Stay at the lane while the oiler runs.','timed',[-.3,-.6],{secs:12}),
+  TK('pins','Reset the fallen pins','Collect all the pins.','collect',[0,-.9],{g:COL('🎳',10)}),
+  TK('shoes','Sort the rental shoes','Put each pair on the right shelf.','sort',[.7,.5],{g:SORT([['🔴','Small'],['🟡','Medium'],['🔵','Large']],[['🔴',0],['🟡',1],['🔵',2],['🔴',0],['🔵',2],['🟡',1],['🔵',2],['🔴',0]])}),
+  TK('balls','Rack the bowling balls','Match the balls by color.','match',[-.8,.3],{g:MATCH(['🔴','🟢','🔵','🟣'])}),
+  TK('score','Reboot the scoreboard','Tap to restart the screens.','tap',[.2,-.3]),
+  TK('sweep','Sweep the approach','Stay put while you sweep.','timed',[0,.4],{secs:8}),
+  TK('snack','Restock the snack bar','Tap to fill the snack shelves.','tap',[.8,-.2],{lv:2}),
+  TK('fixpin','Unjam a pinsetter','Stay by the machine until it hums again.','timed',[.5,-.9],{lv:3,secs:12})],
+ grocery:[TK('shelves','Stock the shelves','Put each item in the right aisle.','sort',[-.4,-.8],{g:SORT([['🍎','Fruit'],['🥕','Veggies'],['🥫','Cans']],[['🍎',0],['🥕',1],['🥫',2],['🍌',0],['🥦',1],['🥫',2],['🍐',0],['🌽',1]])}),
+  TK('produce','Arrange the produce','Match the fruit into neat piles.','match',[0,.1],{g:MATCH(['🍎','🍊','🍋','🍇'])}),
+  TK('mop','Mop the aisles','Stay put while the floor dries.','timed',[.2,.4],{secs:10}),
+  TK('fridge','Check the fridge temperatures','Tap the fridges to check them.','tap',[.9,-.3]),
+  TK('expired','Pull expired items','Collect the old milk cartons.','collect',[-.8,-.2],{g:COL('🥛',8)}),
+  TK('register','Count the register','Tap the register to count up.','tap',[-.7,.55]),
+  TK('bread','Bake fresh bread','Stay by the bakery until it\'s golden.','timed',[-.5,-.85],{lv:3,secs:12}),
+  TK('deli','Slice meats for the deli','Stay at the deli counter while you slice.','timed',[.1,-.85],{lv:3,secs:10}),
+  TK('carts','Gather the carts','Collect every cart.','collect',[.6,.6],{lv:3,g:COL('🛒',6)}),
+  TK('hot','Refill the hot food bar','Tap the hot bar to refill it.','tap',[-.5,.6],{lv:4}),
+  TK('fish','Ice the seafood case','Tap the seafood case.','tap',[.3,-.85],{lv:5})],
+ hotel:[TK('beds','Make the bed in Room 1','Stay in Room 1 while you tuck the sheets.','timed',[-.75,-.6],{secs:10}),
+  TK('keys','Match the room keys','Pair each key with its tag.','match',[.6,-.6],{g:MATCH(['🔑','🗝️','🛎️','🧳'])}),
+  TK('cushions','Fluff the lobby cushions','Tap the sofa.','tap',[.1,.6]),
+  TK('mail','Sort the guest mail','Put each letter in the right cubby.','sort',[.75,-.7],{g:SORT([['💌','Room 1'],['📦','Room 2'],['📰','Lobby']],[['💌',0],['📦',1],['📰',2],['💌',0],['📰',2],['📦',1],['💌',0],['📰',2]])}),
+  TK('vacuum','Vacuum the lobby rug','Stay on the rug while you vacuum.','timed',[.1,.2],{secs:10}),
+  TK('towels','Bring fresh towels','Collect the towels.','collect',[-.5,-.2],{g:COL('🧺',7)}),
+  TK('fire','Stack the firewood','Tap the fireplace.','tap',[0,-.8],{maxLv:3}),
+  TK('breakfast','Set the breakfast tables','Tap the dining table.','tap',[-.7,.65],{lv:2}),
+  TK('games','Tidy the game room','Collect the pool balls.','collect',[.7,.55],{lv:3,maxLv:3,g:COL('🎱',8)}),
+  TK('fountain','Clean the lobby fountain','Stay by the fountain while it\'s scrubbed.','timed',[.1,.1],{lv:4,secs:10}),
+  TK('chandelier','Dust the chandelier','Stay under the chandelier.','timed',[.1,.0],{lv:4,secs:8})],
+ movie:[TK('projector','Check the projector','Stay in Screen 1 while it warms up.','timed',[-.6,.1],{secs:10}),
+  TK('popcorn','Clean the popcorn machine','Stay at the counter while it\'s cleaned.','timed',[.55,-.6],{secs:10}),
+  TK('posters','Hang new movie posters','Tap the poster frame.','tap',[.9,.6]),
+  TK('spills','Pick up dropped popcorn','Collect all the popcorn.','collect',[-.6,.4],{g:COL('🍿',10)}),
+  TK('stubs','Sort the ticket stubs','Put each stub with its screen.','sort',[.7,-.55],{g:SORT([['🎟️','Screen 1'],['🎫','Screen 2'],['🧾','Receipts']],[['🎟️',0],['🎫',1],['🧾',2],['🎟️',0],['🧾',2],['🎫',1],['🎟️',0],['🎫',1]])}),
+  TK('reels','Match the film reels','Pair each reel with its movie.','match',[.3,.3],{g:MATCH(['🎬','🎞️','📽️','🎥'])}),
+  TK('soda','Refill the soda fountain','Tap the soda fountain.','tap',[.75,-.6],{lv:2}),
+  TK('arcade','Fix an arcade machine','Stay by the arcade while you fix it.','timed',[.9,.55],{lv:3,secs:12}),
+  TK('lounge','Tidy the lounge','Tap the sofas.','tap',[.35,.1],{lv:4}),
+  TK('vip','Prep the VIP recliners','Tap the recliners.','tap',[-.6,-.2],{lv:5})],
+ water:[TK('test','Test the pool water','Tap the pool edge.','tap',[0,-.1]),
+  TK('toys','Collect the pool toys','Grab every toy.','collect',[-.4,.3],{g:COL('🦆',9)}),
+  TK('skim','Skim the pool','Stay by the pool while you skim.','timed',[.25,-.05],{secs:10}),
+  TK('chairs','Line up the lounge chairs','Tap the chairs.','tap',[-.7,.0]),
+  TK('towels','Fold the towels','Sort the towels by color.','sort',[-.6,.55],{g:SORT([['🟦','Blue'],['🟥','Red'],['🟨','Yellow']],[['🟦',0],['🟥',1],['🟨',2],['🟦',0],['🟨',2],['🟥',1],['🟨',2],['🟦',0]])}),
+  TK('slide','Inspect the slide','Stay at the slide while you check it.','timed',[.35,-.45],{secs:10}),
+  TK('fountain','Unclog the splash fountain','Stay by the fountain.','timed',[.7,.45],{lv:2,secs:10}),
+  TK('filter','Clean the river filter','Stay by the lazy river.','timed',[.85,-.1],{lv:3,secs:12}),
+  TK('rings','Patch the inner tubes','Match each tube with a patch.','match',[.85,.5],{lv:3,g:MATCH(['🛟','🩹','🧴','🏖️'])}),
+  TK('waves','Check the wave machine','Tap the wave pool controls.','tap',[.3,-.4],{lv:4})]};
+const tkDef=(t,id)=>(BIZTASKS[t]||[]).find(k=>k.id===id);
+const tkOk=(k,lv)=>(k.lv||1)<=lv&&(!k.maxLv||lv<=k.maxLv);
+var tkList=c=>c&&c.tk&&c.tk.list?(Array.isArray(c.tk.list)?c.tk.list:Object.values(c.tk.list)).filter(Boolean):[];
+function tkToday(t){const c=bizOf(t);return c&&c.tk&&(c.tk.d|0)===S.day?tkList(c):null}
+function bizGenTasks(c,t,day){const lv=c.lv|0||1,pool=(BIZTASKS[t]||[]).filter(k=>tkOk(k,lv));
+ if(lv>=5||(c.open|0)===day||!pool.length){c.tk={d:day,list:[]};return}
+ const upgraded=(c.plv|0)&&(c.plv|0)!==lv,carry=upgraded?[]:tkList(c).filter(x=>!x.done&&pool.some(k=>k.id===x.id)).map(x=>x.id);
+ const ids=pool.map(k=>k.id).sort(()=>Math.random()-.5),n=Math.min(BIZ_CFG.tasks[lv-1]|0,ids.length),reg=ids.slice(0,n);
+ const extra=[...new Set(carry)].filter(id=>!reg.includes(id)).slice(0,3);
+ c.tk={d:day,list:reg.concat(extra).map(id=>({id,done:0,co:extra.includes(id)?1:0}))}}
+bizDayProfit=function(c,t){const lv=c.plv||c.lv||1,mx=BIZ_CFG.profit[lv-1]||0;let f;
+ if(lv>=5)f=1;else{const L=c.tk&&(c.tk.d|0)===(c.pd|0)?tkList(c):[];f=L.length?BIZ_CFG.base+(1-BIZ_CFG.base)*L.filter(x=>x.done).length/L.length:BIZ_CFG.base}
+ return Math.round(mx*f*(1+bizTourism(t)))};
+bizCredit=function(){for(const t of BIZ_KEYS){const b=bizOf(t);if(!b||bizCrediting[t])continue;const pd=b.pd|0,due=pd&&pd<S.day&&(b.paid|0)!==pd,mine=b.own===MYID()&&pd<S.day;if(!due&&!mine)continue;
+ bizCrediting[t]=true;bizWrite(t,c=>{if(!c)return;let ch=false;const p=c.pd|0;
+  if(p&&p<S.day&&(c.paid|0)!==p){const amt=bizDayProfit(c,t);c.acct=(c.acct|0)+amt;c.paid=p;c.lastPay={d:p,amt};ch=true}
+  if(c.own===MYID()&&(c.pd|0)<S.day){bizGenTasks(c,t,S.day);c.pd=S.day;c.plv=c.lv;ch=true}
+  return ch?c:undefined}).then(()=>{bizCrediting[t]=false;tkMarkRefresh()})}};
+
+/* ---- the owner's task board at the worker ---- */
+function tkBoard(t){const b=bizOf(t),L=tkToday(t);let body;
+ if(b.lv>=5)body='<p class="note">Fully automated! There\'s no daily work at Level 5. It earns its full profit every day you play.</p>';
+ else if((b.open|0)===S.day)body='<p class="note">Today is opening day, so there\'s no work. Tomorrow you\'ll get your first list.</p>';
+ else if(!L)body='<p class="note">Today\'s list isn\'t ready yet. Check back in a moment!</p>';
+ else{const dn=L.filter(x=>x.done).length;body=`<p class="sub">${dn} of ${L.length} done · each one adds ${Math.round(70/L.length)}% to today's profit</p>`+L.map(x=>{const k=tkDef(t,x.id);if(!k)return'';return`<div class="tkrow${x.done?' done':''}"><span class="tkck">${x.done?'✓':''}</span><div><b>${esc(k.n)}${x.co?' <small>(from yesterday)</small>':''}</b><small>${esc(k.how)}</small></div></div>`}).join('')+(dn<L.length?'<p class="note">Look for the gold <b>!</b> around the store.</p>':'<p class="note">All done today. Great work!</p>')}
+ openModal('talk',`<h2>Today's Work</h2><p class="sub">${esc(b.name)} · Level ${b.lv}</p>${body}${t==='bowl'?'<button class="b big" data-a="bowlstart">Bowl a game</button>':''}<button class="b big alt" data-a="close">Thanks!</button>`)}
+{const _wt=workerTalk;workerTalk=function(t){if(!isOwner(t))return _wt.apply(this,arguments);const n=workerName(t),b=bizOf(t),L=tkToday(t);sfx('pop');
+ const left=L?L.filter(x=>!x.done).length:0,lp=b.lastPay;
+ const line=b.lv>=5?`Everything runs itself now, boss. Enjoy!`:(b.open|0)===S.day?`It's opening day! Nothing to do today, so look around.`:left?`Here's today's list. ${left} thing${left>1?'s':''} still to do!`:`We're all caught up today!`;
+ say(n,[`Welcome back, boss!`,lp&&lp.amt?`We made ${lp.amt.toLocaleString()} bells last time. It's in our account at the Town Bank.`:`Our profits go into ${b.name}'s account at the Town Bank.`,line],()=>tkBoard(t))}}
+
+/* ---- markers, spots and doing the tasks ---- */
+function tkSpot(t,k){const I=INT[t];if(!I)return null;const key=t+k.id+I.lv;I._sp=I._sp||{};if(I._sp[key])return I._sp[key];
+ const bx=I.W/2-1,bz=I.D/2-1,x0=k.at[0]*bx,z0=k.at[1]*bz,free=(x,z)=>Math.abs(x)<I.W/2-.6&&z>-I.D/2+.6&&z<I.D/2-.7&&!(I.obs||[]).some(o=>x>o.x0-.45&&x<o.x1+.45&&z>o.z0-.45&&z<o.z1+.45)&&!(I.circ||[]).some(c=>Math.hypot(x-c.x,z-c.z)<c.r+.45);
+ let best=[x0,z0];if(!free(x0,z0)){let f=null;for(let r=.3;r<5&&!f;r+=.3)for(let a=0;a<16&&!f;a++){const x=x0+Math.cos(a/16*Math.PI*2)*r,z=z0+Math.sin(a/16*Math.PI*2)*r;if(free(x,z))f=[x,z]}if(f)best=f}
+ return I._sp[key]=best}
+const tkMarkTex=canvasTex(64,64,(c,w,h)=>{c.fillStyle='#d9a441';c.beginPath();c.arc(32,32,28,0,7);c.fill();c.strokeStyle='#fff6dc';c.lineWidth=5;c.stroke();c.fillStyle='#fff';c.font='900 40px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('!',32,35)});
+let tkMarks=[],tkMarkKey='';
+function tkMarkRefresh(){const t=loc,I=INT[t];const L=I&&BIZ_KEYS.includes(t)&&isOwner(t)?tkToday(t):null,key=L?t+I.lv+L.filter(x=>!x.done).map(x=>x.id).join(','):'';if(key===tkMarkKey&&tkMarks.every(m=>m.parent))return;tkMarkKey=key;
+ for(const m of tkMarks)m.parent&&m.parent.remove(m);tkMarks=[];if(!L)return;
+ for(const x of L){if(x.done)continue;const k=tkDef(t,x.id);if(!k)continue;const p=tkSpot(t,k);if(!p)continue;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tkMarkTex,depthTest:false,transparent:true}));s.scale.set(.5,.5,.5);s.position.set(p[0],1.6,p[1]);s.renderOrder=20;s.userData.tk=x.id;s.userData.by=1.6;I.g.add(s);tkMarks.push(s)}}
+function tkNear(){if(!BIZ_KEYS.includes(loc)||!isOwner(loc))return null;const L=tkToday(loc);if(!L)return null;for(const x of L){if(x.done)continue;const k=tkDef(loc,x.id),p=k&&tkSpot(loc,k);if(p&&Math.hypot(me.x-p[0],me.z-p[1])<1.3)return k}return null}
+let tkBusy=null; // {t,k,T,secs}
+function tkDone(t,id){bizWrite(t,c=>{if(!c||!c.tk||(c.tk.d|0)!==S.day)return;const L=tkList(c);const x=L.find(x=>x.id===id&&!x.done);if(!x)return;x.done=1;c.tk.list=L;return c}).then(ok=>{if(!ok)return;sfx('yay');buzz(25);const L=tkToday(t)||[],left=L.filter(x=>!x.done).length;
+ toast(left?`Done! ${left} task${left>1?'s':''} left today.`:`That's everything for today. ${bizOf(t).name} is all set!`);tkMarkRefresh();save()})}
+function tkStart(k){const t=loc;if(tkBusy)return;
+ if(k.kind==='tap'){sfx('pop');tkDone(t,k.id);return}
+ if(k.kind==='timed'){tkBusy={t,k,T:0,secs:k.secs||10};tkRing(0,k.n);return}
+ tkGame(t,k)}
+getAct=(o=>function(){if(!tkBusy&&!cine){const k=tkNear();if(k)return{l:k.n,f:()=>tkStart(k)}}return o.apply(this,arguments)})(getAct);
+// timed tasks: a ring that fills while you stay close
+function tkRing(f,label){let el=document.getElementById('tkRing');if(!el){el=document.createElement('div');el.id='tkRing';el.innerHTML='<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="5"/><circle id="tkRingF" cx="22" cy="22" r="18" fill="none" stroke="#d9a441" stroke-width="5" stroke-linecap="round" transform="rotate(-90 22 22)" stroke-dasharray="113.1" stroke-dashoffset="113.1"/></svg><b></b>';document.body.appendChild(el)}
+ if(f==null){el.style.display='none';return}el.style.display='flex';el.querySelector('b').textContent=label||'';document.getElementById('tkRingF').setAttribute('stroke-dashoffset',(113.1*(1-f)).toFixed(1))}
+netUpdate=(o=>function(dt,T){const r=o.apply(this,arguments);try{
+ if(tkBusy){const B=tkBusy,p=tkSpot(B.t,B.k);if(loc!==B.t||!p||Math.hypot(me.x-p[0],me.z-p[1])>1.9){tkBusy=null;tkRing(null);toast('Stay close to finish that task.')}else{B.T+=dt;tkRing(Math.min(1,B.T/B.secs),B.k.n);if(B.T>=B.secs){tkBusy=null;tkRing(null);tkDone(B.t,B.k.id)}}}
+ tkMarkRefresh();const bob=Math.sin(performance.now()/300)*.08;for(const m of tkMarks)m.position.y=m.userData.by+bob;
+}catch(e){console.error(e)}return r})(netUpdate);
+
+/* ---- the three little games ---- */
+function tkGame(t,k){const G=k.g||{};let html='',hook;
+ if(k.kind==='sort'){const items=G.items.slice().sort(()=>Math.random()-.5);let sel=-1,left=items.length;
+  html=`<div class="tkg-items">${items.map((it,i)=>`<button class="tkg-it" data-i="${i}">${it[0]}</button>`).join('')}</div><div class="tkg-bins">${G.cats.map((c,i)=>`<button class="tkg-bin" data-c="${i}"><span>${c[0]}</span><small>${esc(c[1])}</small></button>`).join('')}</div><p class="note">Tap an item, then tap where it goes.</p>`;
+  hook=sh=>{sh.querySelectorAll('.tkg-it').forEach(b=>b.onclick=()=>{sh.querySelectorAll('.tkg-it').forEach(x=>x.classList.remove('sel'));sel=+b.dataset.i;b.classList.add('sel');sfx('pop')});
+   sh.querySelectorAll('.tkg-bin').forEach(b=>b.onclick=()=>{if(sel<0)return;const it=items[sel],el=sh.querySelector(`.tkg-it[data-i="${sel}"]`);if(it[1]===+b.dataset.c){el.style.visibility='hidden';el.disabled=true;sel=-1;left--;sfx('coin');if(!left)tkWin(t,k)}else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);buzz(15)}})}}
+ else if(k.kind==='match'){const cards=G.e.concat(G.e).sort(()=>Math.random()-.5);let open=[],got=0,lock=false;
+  html=`<div class="tkg-cards">${cards.map((e,i)=>`<button class="tkg-card" data-i="${i}"><span>${e}</span></button>`).join('')}</div><p class="note">Flip two cards to find a match.</p>`;
+  hook=sh=>sh.querySelectorAll('.tkg-card').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('up'))return;b.classList.add('up');sfx('pop');open.push(b);if(open.length<2)return;const[a,c]=open;open=[];
+   if(cards[a.dataset.i]===cards[c.dataset.i]){a.classList.add('got');c.classList.add('got');got++;sfx('coin');if(got===G.e.length)setTimeout(()=>tkWin(t,k),350)}else{lock=true;setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');lock=false},650)}})}
+ else{const n=G.n||8;let left=n;const pos=[];for(let i=0;i<n;i++){let x,y,tries=0;do{x=6+Math.random()*80;y=6+Math.random()*76;tries++}while(tries<40&&pos.some(p=>Math.hypot(p[0]-x,p[1]-y)<14));pos.push([x,y])}
+  html=`<div class="tkg-field">${pos.map((p,i)=>`<button class="tkg-pick" style="left:${p[0]}%;top:${p[1]}%;transform:rotate(${(Math.random()*40-20)|0}deg)">${G.e}</button>`).join('')}</div><p class="note">Tap them all! <b class="tkg-left">${n}</b> left.</p>`;
+  hook=sh=>sh.querySelectorAll('.tkg-pick').forEach(b=>b.onclick=()=>{if(b.classList.contains('gone'))return;b.classList.add('gone');left--;sfx('coin');sh.querySelector('.tkg-left').textContent=left;if(!left)setTimeout(()=>tkWin(t,k),250)})}
+ openModal('tkgame',`<h2>${esc(k.n)}</h2><p class="sub">${esc(k.how)}</p>${html}<button class="b big alt" data-a="close">Stop for now</button>`);hook($('sheet'))}
+function tkWin(t,k){closeModal();tkDone(t,k.id)}
+window.__tk={marks:()=>tkMarks,def:tkDef,spot:tkSpot,today:tkToday,busy:()=>tkBusy};
+
+/* ---- menu: how many are left (no details) ---- */
+{const _om=openMenu;openMenu=function(){_om.apply(this,arguments);if(modalKind!=='menu')return;document.querySelectorAll('#sheet .mybiz').forEach(row=>{const nm=row.querySelector('b').textContent,t=BIZ_KEYS.find(k=>isOwner(k)&&bizOf(k).name===nm);if(!t)return;const b=bizOf(t),L=tkToday(t);
+  let st;if(b.lv>=5)st='Fully automated';else if((b.open|0)===S.day)st='Opening day: no work today';else if(!L)st='Getting today\'s list ready…';else{const left=L.filter(x=>!x.done).length;st=left?`${left} of ${L.length} task${L.length>1?'s':''} left today`:'All tasks done today ✓'}
+  row.querySelector('span').textContent=`${bizTypeName(t)} · Level ${b.lv} · ${st}`})}}
+{const st=document.createElement('style');st.textContent=`
+.tkrow{display:flex;gap:10px;align-items:flex-start;background:var(--paper2,#fff4dc);border-radius:14px;padding:8px 12px;margin:6px 0}.tkrow div{display:flex;flex-direction:column}.tkrow small{opacity:.75}.tkrow.done{opacity:.55}.tkrow.done b{text-decoration:line-through}
+.tkck{flex:0 0 26px;height:26px;border-radius:50%;border:3px solid #d9a441;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;background:#fff}.tkrow.done .tkck{background:#d9a441}
+#tkRing{position:fixed;left:50%;top:22%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:4px;z-index:40;pointer-events:none}#tkRing svg{width:76px;height:76px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}#tkRing b{background:rgba(40,30,20,.75);color:#fff;padding:3px 10px;border-radius:10px;font-size:14px}
+.tkg-items,.tkg-cards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.tkg-it,.tkg-card{width:56px;height:56px;border-radius:14px;border:3px solid #e6d3a8;background:#fff;font-size:30px}.tkg-it.sel{border-color:#d9a441;transform:scale(1.1)}
+.tkg-bins{display:flex;gap:8px;justify-content:center}.tkg-bin{flex:1;max-width:110px;border-radius:14px;border:3px dashed #b89a6a;background:#fff8e6;padding:8px 4px;display:flex;flex-direction:column;align-items:center;font-size:28px}.tkg-bin small{font-size:13px}.tkg-bin.shake{animation:tkshake .35s}
+@keyframes tkshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tkg-card span{visibility:hidden}.tkg-card.up span{visibility:visible}.tkg-card{background:#d9a441}.tkg-card.up{background:#fff}.tkg-card.got{background:#e8f6e0;border-color:#8fc46a}
+.tkg-field{position:relative;height:230px;border-radius:16px;background:linear-gradient(#cde9f6,#e9f6fb);margin:10px 0;overflow:hidden}.tkg-pick{position:absolute;width:44px;height:44px;font-size:30px;border:0;background:none;transition:transform .2s,opacity .2s}.tkg-pick.gone{opacity:0;transform:scale(1.6)!important;pointer-events:none}`;document.head.appendChild(st)}
 }
 
 
