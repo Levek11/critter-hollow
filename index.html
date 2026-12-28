@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 2:54PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 3:04PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -4020,18 +4020,27 @@ function getAct(){
  return null}
 function updateMayor(dt,T){mtLockTick(dt);if(MT.wb&&MT.home)MT.wb=false;const outH=mayorOutHours(),hallNpc=INT.hall.npc;
  if(!outH){MT.home=true;MT.c.g.visible=false;hallNpc.g.visible=true;return}
- if(MT.home){if(mayorHeadingBack()){MT.c.g.visible=false;hallNpc.g.visible=true;return}MT.home=false;MT.x=HALLDOOR.x;MT.z=HALLDOOR.z+.6;MT.rot=0;MT.tx=MT.x;MT.tz=MT.z+1.5;MT.wait=0}
+ if(MT.home){if(mayorHeadingBack()){MT.c.g.visible=false;hallNpc.g.visible=true;return}MT.home=false;const f0=doorFace('hall');/* step out through the door, like the neighbors */MT.x=f0.x;MT.z=f0.z-.5;MT.rot=0;MT.tx=f0.x;MT.tz=f0.z+1.6;MT.wait=0;MT.dr={phase:'out',t:0};if(!(Net.on&&!Net.host))rigSet(doorRigOf('hall'),true)}
  hallNpc.g.visible=false;const g=MT.c.g;g.visible=loc==='town';let mv=false;
+ if(MT.dr&&!(Net.on&&!Net.host)&&!MT.lock){mv=mayorDoorTick(dt);if(MT.home){g.visible=false;hallNpc.g.visible=true;return}g.position.set(MT.x,groundY(MT.x,MT.z),MT.z);g.rotation.y=MT.rot;MT.c.set(mv?'walk':'idle');if(g.visible)MT.c.tick(dt,T);return}
  const RL=!MT.lock&&mtLock();
  if(MT.lock){if(loc==='town'){const want=Math.atan2(me.x-MT.x,me.z-MT.z);let d=want-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*8)}}
  else if(RL&&Net.host){/* your partner is talking with him: hold still */}
- else if(Net.on&&!Net.host&&Net.npc.Mayor){const t=Net.npc.Mayor,dx=t[0]-MT.x,dz=t[1]-MT.z,dd=Math.hypot(dx,dz);if(dd>3){MT.x=t[0];MT.z=t[1]}else{MT.x+=dx*Math.min(1,dt*8);MT.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*10);if(mayorHeadingBack()&&Math.hypot(MT.x-HALLDOOR.x,MT.z-HALLDOOR.z)<.8)MT.home=true}
- else{const back=mayorHeadingBack();if(back){MT.tx=HALLDOOR.x;MT.tz=HALLDOOR.z+.2;MT.wait=0}
+ else if(Net.on&&!Net.host&&Net.npc.Mayor){const t=Net.npc.Mayor,dx=t[0]-MT.x,dz=t[1]-MT.z,dd=Math.hypot(dx,dz);if(dd>3){MT.x=t[0];MT.z=t[1]}else{MT.x+=dx*Math.min(1,dt*8);MT.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*10);{const f=doorFace('hall'),near=Math.abs(MT.x-f.x)<1&&MT.z<f.z+1.1;if(near!==!!MT.dOpen){MT.dOpen=near;rigSet(doorRigOf('hall'),near)}if(mayorHeadingBack()&&Math.abs(MT.x-f.x)<.8&&MT.z<f.z-.3){MT.home=true;MT.dOpen=false;rigSet(doorRigOf('hall'),false)}}}
+ else{const back=mayorHeadingBack();if(back){const f=doorFace('hall');MT.tx=f.x;MT.tz=f.z+.9;MT.wait=0}
   if(MT.wait>0)MT.wait-=dt;
   else{const dx=MT.tx-MT.x,dz=MT.tz-MT.z,dd=Math.hypot(dx,dz);
-   if(dd<.25){if(back){MT.home=true;g.visible=false;hallNpc.g.visible=true;return}MT.wait=rnd(2,5);let ok=false;for(let k=0;k<14&&!ok;k++){const c=MTSPOTS[Math.floor(Math.random()*MTSPOTS.length)],a=Math.random()*6.28,r=rnd(0,2.5);MT.tx=c.x+Math.sin(a)*r;MT.tz=c.z+Math.cos(a)*r;ok=!blocked(MT.tx,MT.tz,MT)&&!waterType(MT.tx,MT.tz)&&lineClear(MT.x,MT.z,MT.tx,MT.tz,MT)}if(!ok){MT.tx=MT.x;MT.tz=MT.z}}
+   if(dd<.25){if(back){/* open the door and walk in, like the neighbors */MT.dr={phase:'in',t:0};rigSet(doorRigOf('hall'),true);return updateMayorPose(dt,T,false)}MT.wait=rnd(2,5);let ok=false;for(let k=0;k<14&&!ok;k++){const c=MTSPOTS[Math.floor(Math.random()*MTSPOTS.length)],a=Math.random()*6.28,r=rnd(0,2.5);MT.tx=c.x+Math.sin(a)*r;MT.tz=c.z+Math.cos(a)*r;ok=!blocked(MT.tx,MT.tz,MT)&&!waterType(MT.tx,MT.tz)&&lineClear(MT.x,MT.z,MT.tx,MT.tz,MT)}if(!ok){MT.tx=MT.x;MT.tz=MT.z}}
    else{const st=Math.min(dd,1.6*dt),nx=MT.x+dx/dd*st,nz=MT.z+dz/dd*st;if(blocked(nx,nz,MT)&&!back){MT.wait=rnd(.5,1.2);MT.tx=MT.x;MT.tz=MT.z}else{MT.x=nx;MT.z=nz;mv=true;const want=Math.atan2(dx,dz);let d=want-MT.rot;d=Math.atan2(Math.sin(d),Math.cos(d));MT.rot+=d*Math.min(1,dt*8)}}}}
  g.position.set(MT.x,groundY(MT.x,MT.z),MT.z);g.rotation.y=MT.rot;MT.c.set(mv?'walk':'idle');if(g.visible)MT.c.tick(dt,T)}
+function updateMayorPose(dt,T,mv){const g=MT.c.g;g.position.set(MT.x,groundY(MT.x,MT.z),MT.z);g.rotation.y=MT.rot;MT.c.set(mv?'walk':'idle');if(g.visible)MT.c.tick(dt,T)}
+// the Mayor's walk through the Town Hall door: same timing as the neighbors' (face the door, it swings open, walk through, it closes)
+function mayorDoorTick(dt){const d=MT.dr;d.t+=dt;const f=doorFace('hall'),r=doorRigOf('hall');
+ if(d.phase==='in'){if(d.t<.4){let a=Math.PI-MT.rot;a=Math.atan2(Math.sin(a),Math.cos(a));MT.rot+=a*Math.min(1,dt*10);return false}
+  const tx=f.x,tz=f.z-.55,dx=tx-MT.x,dz=tz-MT.z,dd=Math.hypot(dx,dz);if(dd>.05){const st=Math.min(dd,1.4*dt);MT.x+=dx/dd*st;MT.z+=dz/dd*st;MT.rot=Math.atan2(dx,dz);return true}
+  MT.dr=null;rigSet(r,false);MT.home=true;return false}
+ if(d.t<.35)return false;const tx=f.x,tz=f.z+1.0,dx=tx-MT.x,dz=tz-MT.z,dd=Math.hypot(dx,dz);if(dd>.05){const st=Math.min(dd,1.4*dt);MT.x+=dx/dd*st;MT.z+=dz/dd*st;MT.rot=Math.atan2(dx,dz);return true}
+ MT.dr=null;rigSet(r,false);MT.tx=f.x;MT.tz=Math.max(f.z+2.2,HALLDOOR.z+2.1);MT.wait=.3;return false}
 function nearNb(){if(asleep())return null;let best=null,bd=loc==='town'?1.7:1.3;for(const nb of NB){if((nb.loc||'town')!==loc||(loc==='shop'&&shopFloor!==1))continue;const d=Math.hypot(nb.x-me.x,nb.z-me.z);if(d<bd){bd=d;best=nb}}return best}
 function talk(nb){nb.talk=true;const nm=S.me.name,fill=t=>t.replace(/\{n\}/g,nm),h=S.mins/60;
  const pick=nb.lines[Math.floor(Math.random()*nb.lines.length)];
