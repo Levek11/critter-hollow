@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 7:52AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 8:04AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -3194,6 +3194,12 @@ const MT={n:MAYOR,c:makeKit('barnaby',0),x:HALLDOOR.x,z:HALLDOOR.z+.6,rot:0,wait
 MT.c.g.visible=false;town.add(MT.c.g);
 const MTSPOTS=[[6,4.5],[11,-1.5],[16,-1.5],[3,7.5],[10,-5.5],[17,3]].map(([dx,dz])=>({x:HALLP.x+dx,z:HALLP.z+dz}));  // strolling spots around Town Hall
 /* while someone is talking with the mayor (his menus, the layout editor and test houses included) he stays put and his schedule waits; the lock is shared so both phones agree */
+/* neighbor talk hold: while you talk to a neighbor, the phone that runs the neighbors (the host) freezes their routine */
+const nbKey=n=>String(n).replace(/[.#$\[\]\/]/g,'_');
+function nbHeldBy(nb){const r=Net.on&&Net.nlock&&Net.nlock[nbKey(nb.n)];return r&&r.by!==Net.pid&&Math.abs(Date.now()-(r.t||0))<20000?r.by:null}
+function nbLockTick(nb){if(!Net.on||!Net.base){nb.lk=0;return}const r=Net.base.child('nlock/'+nbKey(nb.n));
+ if(nb.talk){if(!nb.lk||Date.now()-nb.lk>5000){nb.lk=Date.now();r.set({by:Net.pid,t:nb.lk});try{r.onDisconnect().remove()}catch(e){}}}
+ else if(nb.lk){nb.lk=0;r.remove()}}
 function mtLock(){if(MT.lock)return MT.lock;const r=Net.on&&Net.mlock;return r&&r.by!==Net.pid&&Math.abs(Date.now()-(r.t||0))<20000?r:null}
 function mtLockStart(){if(MT.lock)return;MT.lock={out:loc!=='hall',t:Date.now(),by:Net.pid||'me',idle:0};MT.wb=false;if(Net.on&&Net.base){const r=Net.base.child('mlock');r.set({out:MT.lock.out,t:Date.now(),by:Net.pid});try{r.onDisconnect().remove()}catch(e){}}}
 function mtLockEnd(){const L=MT.lock;if(!L)return;MT.lock=null;MT.talk=false;if(Net.on&&Net.base)Net.base.child('mlock').remove();
@@ -4269,7 +4275,9 @@ function update(dt,T){
   let mv=false;
   /* safety: a conversation that ended without closing (no dialogue or menu open, or you walked away) releases the neighbor */
   if(nb.talk){const idle=!modalKind&&$('dlg').classList.contains('hide');nb.talkIdle=idle?(nb.talkIdle||0)+dt:0;if(nb.talkIdle>1.5||nb.loc!==loc||Math.hypot(me.x-nb.x,me.z-nb.z)>4){nb.talk=false;nb.talkIdle=0}}
+  nbLockTick(nb);
   if(nb.talk){const want=Math.atan2(me.x-nb.x,me.z-nb.z);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}
+  else if(Net.host&&nbHeldBy(nb)){/* your partner is talking with them: the routine pauses right here (no timers run) and picks up where it left off */const p=Net.partners[nbHeldBy(nb)];if(p&&p.loc===nb.loc){const want=Math.atan2(p.x-nb.x,p.z-nb.z);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}}
   else if(Net.on&&!Net.host&&Net.npc[nb.n]){const t=Net.npc[nb.n],nl=NBLOCS[t[3]|0]||'town';if(nl!==nb.loc){setNbLoc(nb,nl);nb.x=t[0];nb.z=t[1]}nb.pose=t[4]===1?'siteat':t[4]===2?'sitdrink':t[4]===3?'sit':t[4]===4?'fishing':null;{const dk=t[5]?VISITS[t[5]-1]:null;if(dk!==nb.drSync){if(nb.drSync)rigSet(doorRigOf(nb.drSync),false);if(dk)rigSet(doorRigOf(dk),true);nb.drSync=dk}}const dx=t[0]-nb.x,dz=t[1]-nb.z,dd=Math.hypot(dx,dz);if(dd>3){nb.x=t[0];nb.z=t[1]}else{nb.x+=dx*Math.min(1,dt*8);nb.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10)}
   else if(nb.dr)mv=npcDoorTick(nb,dt);
   else if(nb.loc!=='town')mv=nbInside(nb,dt);
@@ -4453,7 +4461,7 @@ function netInit(){
   base.child('shared').on('value',x=>{const v=x.val();if(v&&JSON.stringify(v)!==Net.lastSh)applyShared(v)});
   base.child('clock').on('value',x=>{const v=x.val();if(!v||!v.at)return;if(!CLK||v.at!==CLK.at||v.mins!==CLK.mins||v.day!==CLK.day){CLK=v;S.clk=v;clockTick();if(SLP.on&&S.mins>=400&&S.mins<500)sleepWake()}});
   base.child('live').on('value',x=>onLive(x.val()));
-  base.child('npcs').on('value',x=>{Net.npc=x.val()||{}});
+  base.child('npcs').on('value',x=>{Net.npc=x.val()||{}});base.child('mlock').on('value',x=>{Net.mlock=x.val()});base.child('nlock').on('value',x=>{Net.nlock=x.val()||{}});
   base.child('bank').on('value',x=>{Net.bank=x.val()|0;if(modalKind==='bank')openBank()});
   base.child('shopTry').on('value',x=>{const v=x.val();if(v&&v.by!==Net.pid&&DECOR[v.k]&&Math.abs(Date.now()-(v.at||0))<8000){if(loc==='shop')tryDecor(v.k,v.n||'Your partner')}else if(!v&&tryD&&tryD.remote)endTry(true)});
   base.child('shopSold').on('value',x=>{const v=x.val()||{},t=v[S.day]||{},sold=soldToday();let ch=false;for(const k in t)if(!sold.includes(k)){sold.push(k);ch=true}
