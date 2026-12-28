@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 9:24AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 1:33PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -7844,6 +7844,131 @@ phMove=(o=>function(id){const q={};for(const it of S.house)if(FURNBY[it.k]&&(FUR
 
 const hasStorFurn=()=>(S.house||[]).some(it=>FURNBY[it.k]&&(FURNBY[it.k].ward||FURNBY[it.k].dress));
 phAct=(o=>function(){const a=o.apply(this,arguments);if(a&&a.l==='Go outside'&&hasStorFurn()){delete a.l2;delete a.f2}return a})(phAct);
+
+/* ===== Fridge screen (style R2): "What can I make?" + "Inside the fridge", bag on the side.
+   Cooking: pick a dish -> a short kitchen scene (walk to the counter, then the stove) with a countdown ring you can't leave.
+   Ingredients come from the fridge first, then the bag. The dish goes into the fridge (or the bag if the fridge is full).
+   Recipes unlock with Cooking level. Grocery recipes only exist in the new town (the old town has no grocery store). ===== */
+const RECIPES=[
+ {k:'slices',lv:1,need:[['apple',1]]},
+ {k:'grilled',lv:1,need:[['fish',1]]},
+ {k:'d_bfast',n:'Breakfast Plate',lv:1,need:[['gr_eggs',1],['gr_bread',1]],fill:45,p:260,c:'#f2b632',gr:1},
+ {k:'d_grill',n:'Grilled Cheese',lv:1,need:[['gr_bread',1],['gr_cheese',1]],fill:40,p:250,c:'#e8b45a',gr:1},
+ {k:'d_smooth',n:'Fruit Smoothie',lv:2,need:[['apple',1],['orange',1],['gr_milk',1]],fill:30,en:15,p:280,c:'#f4a0b4',gr:1,kind:'drink'},
+ {k:'stew',lv:2,need:[['fish',1],['apple',2]]},
+ {k:'pie',lv:3,need:[['apple',3]]},
+ {k:'d_soup',n:'Carrot Soup',lv:4,need:[['gr_carrots',2],['gr_milk',1],['gr_bread',1]],fill:70,p:520,c:'#f08a2a',gr:1}];
+const RSVG={
+ d_bfast:'<ellipse cx="24" cy="30" rx="20" ry="9" fill="#f4efe6" stroke="#b8ab96" stroke-width="2"/><ellipse cx="18" cy="28" rx="7" ry="5" fill="#fff"/><circle cx="18" cy="28" r="3" fill="#f2b632"/><rect x="26" y="22" width="12" height="10" rx="3" fill="#d9a056" stroke="#a86a32" stroke-width="1.5"/>',
+ d_grill:'<path d="M8 30l16-14 16 14z" fill="#e8b45a" stroke="#a86a32" stroke-width="2" stroke-linejoin="round"/><path d="M12 28l12-10 12 10" fill="none" stroke="#f2c94a" stroke-width="4"/><path d="M8 34l16-14 16 14-16 4z" fill="#d9a056" stroke="#a86a32" stroke-width="2" stroke-linejoin="round"/>',
+ d_smooth:'<path d="M14 14h20l-3 28H17z" fill="#f4a0b4" stroke="#b85a72" stroke-width="2" stroke-linejoin="round"/><path d="M15 20h18" stroke="#fff" stroke-width="2"/><path d="M27 14l5-9" stroke="#5aa0d8" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="15" r="4" fill="#f0922a"/>',
+ d_soup:'<path d="M7 24h34c0 10-8 16-17 16S7 34 7 24z" fill="#5a9ad8" stroke="#2f5a8a" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="4" fill="#f08a2a"/><path d="M19 15c-2-3 2-4 0-7M27 15c-2-3 2-4 0-7" stroke="#b8b0a2" stroke-width="2" fill="none" stroke-linecap="round"/>'};
+for(const r of RECIPES)if(r.n&&!ITEMS[r.k])ITEMS[r.k]={n:r.n,p:r.p,kind:r.kind||'dish',c:r.c,fill:r.fill,en:r.en||0};
+icon=(o=>function(k){if(RSVG[k])return`<svg viewBox="0 0 48 48">${RSVG[k]}</svg>`;return o.apply(this,arguments)})(icon);
+const FISHSVG='<svg viewBox="0 0 40 24"><path d="M3 12Q14 1 26 8L37 3 35 12 37 21 26 16Q14 23 3 12Z" fill="#6fa8d8" stroke="#2f4a6a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10" cy="11" r="1.6" fill="#2b2320"/></svg>';
+const recList=()=>RECIPES.filter(r=>!r.gr||TV2);
+const recName=r=>ITEMS[r.k].n;
+const isFish=k=>ITEMS[k]&&ITEMS[k].kind==='fish';
+const frHas=k=>(S.fstash||[]).filter(x=>k==='fish'?isFish(x):x===k).length;
+const bagHas=k=>k==='fish'?S.inv.filter(s=>isFish(s.k)).reduce((a,s)=>a+s.n,0):countItem(k);
+const ingHave=k=>frHas(k)+bagHas(k);
+const ingName=(k,n)=>k==='fish'?(n>1?'fish':'fish (any kind)'):ITEMS[k]?ITEMS[k].n:k;
+const recOk=r=>r.need.every(([k,n])=>ingHave(k)>=n);
+const stoveIdx=()=>(S.house||[]).findIndex(it=>it.k==='stove'||(FURNBY[it.k]&&FURNBY[it.k].stv));
+function ingUse(k,n){// fridge first (cheapest fish first), then the bag
+ const fs=S.fstash=S.fstash||[];
+ while(n>0){let j=-1;if(k==='fish'){let best=1e9;fs.forEach((x,i)=>{if(isFish(x)&&ITEMS[x].p<best){best=ITEMS[x].p;j=i}})}else j=fs.indexOf(k);if(j<0)break;fs.splice(j,1);n--}
+ while(n>0){if(k==='fish'){const st=S.inv.filter(x=>isFish(x.k)).sort((a,b)=>ITEMS[a.k].p-ITEMS[b.k].p)[0];if(!st)break;removeItem(st.k,1)}else{if(!countItem(k))break;removeItem(k,1)}n--}}
+function frStore(k){const sl=stSlotsFor(S.fstash||[]);if(sl.some(t=>t.k===k&&t.n<10)||sl.length<32){(S.fstash=S.fstash||[]).push(k);return'fridge'}if(addItem(k))return'bag';return null}
+function stSlotsFor(arr){const out=[],at={};for(const k of arr){if(!ITEMS[k])continue;const j=at[k];if(j!=null&&out[j].n<10)out[j].n++;else{at[k]=out.length;out.push({k,n:1})}}return out}
+
+(function(){const st=document.createElement('style');st.textContent=`
+html body #bag.ward #bagPanel.frP{width:min(860px,97vw)!important;height:min(372px,calc(100vh - 20px))!important;overflow:hidden;max-height:none;background:#22303c!important;border:4px solid #3a4a58!important;border-radius:28px;padding:10px 12px!important;display:flex!important;gap:10px;font-family:Nunito,Fredoka,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
+.frMain{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.frTabs{display:flex;gap:4px;padding-left:12px}
+.frTab{all:unset;cursor:pointer;padding:7px 16px;font-weight:800;font-size:14px;border-radius:12px 12px 0 0;background:#3e4e5c;color:#dfe8ee}
+.frTab.on{background:#e8edf0;color:#1f3a4a}.frTab small{font-weight:700;opacity:.75;margin-left:4px}
+.frBox{flex:1;min-height:0;border-radius:18px;border:5px solid #e8edf0;background:linear-gradient(#f4fbff,#dceef7);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.frLight{position:absolute;left:30%;right:30%;top:0;height:6px;border-radius:0 0 8px 8px;background:#fffbe6;box-shadow:0 0 30px 12px rgba(255,251,220,.8);pointer-events:none}
+.frRec{flex:1;overflow-y:auto;padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;-webkit-overflow-scrolling:touch}
+.frRc{background:#fff;border-radius:16px;padding:7px 8px;display:flex;gap:8px;align-items:center;box-shadow:0 2px 8px rgba(40,80,110,.12);min-width:0}
+.frRc.miss{opacity:.82}.frRc.lock{opacity:.7}
+.frRi{width:50px;height:50px;border-radius:14px;background:linear-gradient(#eaf6fc,#d4ebf6);display:flex;align-items:center;justify-content:center;flex:none}.frRi svg{width:40px;height:40px}
+.frRn{font-weight:800;color:#1f3a4a;font-size:14px;line-height:1.1}.frRm{font-size:11px;color:#4f6a7a;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frCh{display:inline-flex;align-items:center;gap:1px;font-size:12px;font-weight:800}.frCh svg{width:20px;height:20px}
+.frCb{all:unset;cursor:pointer;background:#2f6a8a;color:#fff;border-radius:10px;padding:6px 12px;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:3px;flex:none;min-height:20px}
+.frCb.off{background:#cfdae0;color:#3f5a6a;cursor:default}.frCb svg{width:14px;height:14px}
+.frSh{flex:1;overflow-y:auto;padding:6px 8px 6px;display:flex;flex-direction:column;gap:4px}
+.frShelf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;min-height:52px;padding:18px 8px 3px;border-bottom:6px solid rgba(190,225,240,.95);position:relative}
+.frLab{position:absolute;left:10px;top:3px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#3f6680}
+.frEmpty{font-size:12px;color:#4f7088;font-style:italic;padding-bottom:10px}
+.frT{all:unset;cursor:pointer;position:relative;width:46px;height:46px;display:flex;align-items:flex-end;justify-content:center}.frT svg{width:40px;height:40px;filter:drop-shadow(0 3px 2px rgba(40,60,80,.25))}
+.frN{position:absolute;right:-2px;top:0;background:#2f6a8a;color:#fff;border-radius:9px;font-size:12px;font-weight:800;padding:0 6px}
+.frDrw{display:flex;gap:8px}.frDrw .frShelf{flex:1;border:3px solid #fff;border-radius:10px}
+.frBag{width:200px;background:#fff8ec;border-radius:20px;padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;min-height:0}
+.frBh{font-weight:800;color:#5e3b22;font-size:15px}.frBh small{font-size:12px;color:#6a5a48;margin-left:4px}
+.frBg{display:flex;flex-wrap:wrap;gap:6px;overflow-y:auto}
+.frBt{all:unset;cursor:pointer;position:relative;width:42px;height:42px;border-radius:12px;background:#f6e6c8;display:flex;align-items:center;justify-content:center}.frBt svg{width:32px;height:32px}.frBt.no{opacity:.45}.frBt .frN{background:#a86a32}
+.frMsg{flex:1;font-size:12px;color:#5a4a38;line-height:1.3;display:flex;align-items:flex-end}
+.frClose{all:unset;cursor:pointer;background:#2f6a8a;color:#fff;text-align:center;border-radius:14px;padding:9px 0;font-weight:800;font-size:15px}
+@media (orientation:portrait){html body #bag.ward #bagPanel.frP{flex-direction:column!important;height:min(700px,calc(100vh - 40px))!important;max-height:calc(100vh - 40px)!important;overflow:hidden}.frBag{width:auto;flex:none}.frBg{max-height:100px}.frRec{grid-template-columns:minmax(0,1fr)}.frMsg{min-height:16px}}
+#ckRing{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(84px + env(safe-area-inset-top));z-index:45;display:flex;align-items:center;gap:10px;background:rgba(255,248,236,.96);border-radius:999px;padding:6px 16px 6px 6px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-family:Nunito,Fredoka,sans-serif;pointer-events:none}
+#ckRing.hide{display:none}#ckRing b{display:block;font-size:15px;color:#1f3a4a}#ckRing small{font-size:12px;color:#4f6a7a}
+`;document.head.appendChild(st);
+ const r=document.createElement('div');r.id='ckRing';r.className='hide';r.innerHTML='<svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="#fff" stroke="#e3ecf1" stroke-width="6"/><circle id="ckArc" cx="26" cy="26" r="21" fill="none" stroke="#2f6a8a" stroke-width="6" stroke-linecap="round" stroke-dasharray="131.9" stroke-dashoffset="0" transform="rotate(-90 26 26)"/><text id="ckSec" x="26" y="31" text-anchor="middle" font-size="15" font-weight="800" fill="#1f3a4a" font-family="Nunito,sans-serif">8</text></svg><div><b id="ckName"></b><small id="ckStep"></small></div>';document.body.appendChild(r)})();
+
+function frRender(){const W=WARD;if(!W)return;W.tab=W.tab||'rec';const st=stSlots(),cl=lvl('cooking'),stv=stoveIdx()>=0;
+ const tabs=`<div class="frTabs"><button class="frTab${W.tab==='rec'?' on':''}" data-a="frtab" data-v="rec">What can I make?</button><button class="frTab${W.tab==='ing'?' on':''}" data-a="frtab" data-v="ing">Inside the fridge<small>${st.length}/${FR_SLOTS}</small></button></div>`;
+ let body;
+ if(W.tab==='rec'){body=`<div class="frRec">${recList().map(r=>{const lk=r.lv>cl,ok=recOk(r),cls=lk?' lock':ok?'':' miss';
+   const chips=r.need.map(([k,n])=>{const h=Math.min(ingHave(k),n),g=h>=n;return`<span class="frCh">${(k==='fish'?FISHSVG:icon(k)).replace('<svg','<svg width="20" height="20"')}<span style="color:${g?'#2f8a4a':'#c8463a'}">${n>1||!g?h+'/'+n:'✓'}</span></span>`}).join(' ');
+   const miss=r.need.filter(([k,n])=>ingHave(k)<n).map(([k,n])=>ingName(k,n));
+   const status=lk?`Learn at Cooking level ${r.lv}`:!ok?'Need: '+miss.join(', '):!stv?'You need a stove':'You have everything';
+   const btn=lk?`<span class="frCb off"><svg viewBox="0 0 48 48"><rect x="12" y="22" width="24" height="18" rx="4" fill="#3f5a6a"/><path d="M17 22v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#3f5a6a" stroke-width="4"/></svg>Lv ${r.lv}</span>`:ok&&stv?`<button class="frCb" data-a="frcook" data-v="${r.k}">Cook</button>`:`<span class="frCb off">${ok?'No stove':'Missing'}</span>`;
+   return`<div class="frRc${cls}"><div class="frRi">${icon(r.k)}</div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div class="frRn">${esc(recName(r))}</div><div style="display:flex;gap:5px;flex-wrap:wrap">${chips}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:4px"><span class="frRm">${esc(status)}</span>${btn}</div></div></div>`}).join('')}</div>`}
+ else{const grp=k=>{const it=ITEMS[k];if(!it)return'meal';if(it.kind==='fish')return'fish';if(it.kind==='fruit'||k==='gr_carrots'||k==='gr_apples')return'crisp';if(it.kind==='drink'||k==='gr_milk'||k==='gr_eggs'||k==='gr_cheese')return'dairy';return'meal'};
+  const tiles=g=>{const t=st.map((s,i)=>grp(s.k)===g?`<button class="frT" data-a="frtake" data-v="${i}" aria-label="${esc(ITEMS[s.k].n)}">${icon(s.k)}${s.n>1?`<span class="frN">${s.n}</span>`:''}</button>`:'').join('');return t||'<span class="frEmpty">Empty</span>'};
+  body=`<div class="frSh"><div class="frShelf"><span class="frLab">Dairy and drinks</span>${tiles('dairy')}</div><div class="frShelf"><span class="frLab">Meals and bakery</span>${tiles('meal')}</div>
+   <div class="frDrw"><div class="frShelf" style="background:rgba(170,215,190,.45)"><span class="frLab" style="color:#2f6a44">Crisper</span>${tiles('crisp')}</div><div class="frShelf" style="background:rgba(150,190,225,.45)"><span class="frLab">Fish drawer</span>${tiles('fish')}</div></div></div>`}
+ const bag=S.inv.map((s,i)=>ITEMS[s.k]?`<button class="frBt${frFood(s.k)?'':' no'}" data-a="frput" data-v="${i}" aria-label="${esc(ITEMS[s.k].n)}">${icon(s.k)}${s.n>1?`<span class="frN">${s.n}</span>`:''}</button>`:'').join('');
+ const msg=W.msg||(W.tab==='rec'?'Recipes use food from the fridge first, then your bag.':'Tap food to grab it. Tap food in your bag to put it away.');
+ const P=$('bagPanel');P.classList.remove('wardP');P.classList.add('frP');
+ P.innerHTML=`<div class="frMain">${tabs}<div class="frBox"><div class="frLight"></div>${body}</div></div><div class="frBag"><div class="frBh">Your bag<small>${S.inv.length}/${MAXSLOTS}</small></div><div class="frBg">${bag}</div><div class="frMsg">${esc(msg)}</div><button class="frClose" data-a="wardclose">Close the fridge</button></div>`;
+ modalKind='bag';if(!bagOpen){bagOpen=true;const b=$('bag');b.classList.remove('hide','open');b.classList.add('ward');dotsWipe(true,320,()=>{b.classList.add('open')})}}
+wardRender=(o=>function(){if(WARD&&WARD.fr)return frRender();return o.apply(this,arguments)})(wardRender);
+wardEnd=(o=>function(){$('bagPanel').classList.remove('frP');return o.apply(this,arguments)})(wardEnd);
+Object.assign(H,{frtab:v=>{if(!WARD)return;WARD.tab=v;WARD.msg='';sfx('pop');frRender()},
+ frtake:v=>{if(!WARD)return;WARD.msg='';wardMove('w'+v)},
+ frput:v=>{if(!WARD)return;const s=S.inv[+v];if(s&&!frFood(s.k)){WARD.msg=ITEMS[s.k].kind==='tool'?'Keep your rod in your bag.':'Only food and drinks go in the fridge.';sfx('no');frRender();return}WARD.msg='';wardMove('b'+v)},
+ frcook:v=>cookStart(v)});
+
+/* ---- the stove opens the same recipe screen ---- */
+function openKitchen(i){WARD={i,sel:null,pg:0,fr:true,tab:'rec',stove:1};frRender()}
+openCook=function(){const i=stoveIdx();if(i<0){toast('You need a stove to cook.');return}openKitchen(i)};
+
+/* ---- the cooking scene: walk to the counter, chop, walk to the stove, cook. Can't be left until it's done. ---- */
+let CK=null;const CK_T=8;
+function furnFront(i,dist){const it=S.house[i],r=(it.r|0)*Math.PI/2,F=FURNBY[it.k]||{},d=((F.d||1)*.5)+(dist||.55);return[it.x+Math.sin(r)*d,it.z+Math.cos(r)*d]}
+function cookStart(k){const r=RECIPES.find(x=>x.k===k);if(!r||r.lv>lvl('cooking')||!recOk(r)||CK)return;const si=stoveIdx();if(si<0){toast('You need a stove to cook.');return}
+ for(const[ik,n]of r.need)ingUse(ik,n);save();if(Net.on)setTimeout(netPush,0);
+ const fi=WARD&&!WARD.stove?WARD.i:null;CK={r,t:0,step:'Getting ingredients'};closeModal();
+ const sp=furnFront(si,.5),cx=fi!=null?furnFront(fi,.45):[me.x,me.z],mid=[(cx[0]+sp[0])/2+(sp[1]-cx[1])*.18,(cx[1]+sp[1])/2-(sp[0]-cx[0])*.18];
+ const face=(p)=>Math.atan2(p[0]-me.x,p[1]-me.z),sx=S.house[si].x,sz=S.house[si].z;
+ $('ckName').textContent='Cooking '+recName(r);$('ckRing').classList.remove('hide');sfx('pop');
+ holdCine(.6,()=>{CK.step='Chopping';cine={pts:[mid],sp:1.4,cb:()=>{holdCine(2.2,()=>{CK.step='At the stove';cine={pts:[sp],sp:1.4,cb:()=>{const want=Math.atan2(sx-me.x,sz-me.z);CK.step='Cooking';holdCine(Math.max(1.5,CK_T-CK.t-.2),()=>cookDone(),want)}}},face(mid)+Math.PI*.15)}}},face(mid))}
+function cookDone(){if(!CK)return;const r=CK.r;CK=null;$('ckRing').classList.add('hide');
+ const two=Math.random()<.15*(lvl('cooking')-1),where=frStore(r.k);if(two)frStore(r.k);
+ const before=recList().filter(x=>x.lv<=lvl('cooking')).length;xp('cooking',3);const now=recList().filter(x=>x.lv<=lvl('cooking'));
+ S.needs.energy=Math.max(0,S.needs.energy-3);sfx('yay');buzz(30);save();if(Net.on)setTimeout(netPush,0);
+ toast(`${two?'Perfect! You made two':'You made'} ${recName(r)}! ${where==='fridge'?'It\'s in the fridge.':where==='bag'?'The fridge is full, so it\'s in your bag.':''}`);
+ if(now.length>before)setTimeout(()=>{sfx('yay');toast(`New recipe: ${now.slice(before).map(recName).join(', ')}!`)},2600)}
+netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(!CK)return;CK.t+=dt;const left=Math.max(0,CK_T-CK.t),u=Math.min(1,CK.t/CK_T);
+ const a=$('ckArc');if(a)a.setAttribute('stroke-dashoffset',String(131.9*u));$('ckSec').textContent=String(Math.ceil(left));$('ckStep').textContent=CK.step;
+ if(!cine&&CK){/* safety: if the scene was cut short, finish anyway */CK.t+=dt*3;if(CK.t>CK_T+2)cookDone()}})(netUpdate);
+// no other buttons while the scene plays
+getAct=(o=>function(){if(CK)return null;return o.apply(this,arguments)})(getAct);
+openBag=(o=>function(){if(CK)return;return o.apply(this,arguments)})(openBag);
+window.__ck={start:cookStart,state:()=>CK,recipes:recList,have:ingHave};
 
 /* ================= Pool (8-ball) — top-down, two players: pass & play on one phone, or with your partner on two phones ================= */
 let PL=null;const PLR=.026,PLW=1,PLH=.5,PLPK=[[-1.01,-.51,.06],[1.01,-.51,.06],[-1.01,.51,.06],[1.01,.51,.06],[0,-.54,.052],[0,.54,.052]];
