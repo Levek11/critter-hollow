@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 3:04PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 3:17PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -5621,7 +5621,9 @@ function movieRoom(lv){const[W,D]=bizRoomWH('movie',lv);
   g.add(mesh(box(scW+.3,2.0,.1),dark,-W/2+sw/2,2.1,-D/2+.08),mesh(new THREE.PlaneGeometry(scW,1.75),new THREE.MeshBasicMaterial({map:scr}),-W/2+sw/2,2.1,-D/2+.14));
   if(lv<=3)for(const s of[-1,1]){const cu=mesh(box(.5,3.2,.2),M('#8a1e2e'),-W/2+sw/2+s*(scW/2+.15),1.6,-D/2+.2);g.add(cu)}
   const rows=lv>=5?2:Math.min(4,Math.floor((D-4.2)/1.1)+1),per=lv>=5?Math.floor((sw-1)/.95):Math.floor((sw-1)/.62);
-  for(let r=0;r<rows;r++){const z=-D/2+2.4+r*(lv>=5?1.5:1.1);for(let i=0;i<per;i++){const x=-W/2+.7+i*((sw-1.4)/Math.max(1,per-1));seat(x,z,lv>=5);if(lv>=5&&i%2)g.add(mesh(cyl(.12,.12,.4,10),wood,x+.48,.2,z))}obs.push({x0:-W/2,x1:px-.3,z0:z-.45,z1:z+.4})}
+  /* the far left and right columns are left empty: aisles down both sides so you can walk up to the screen */
+  const sxAt=i=>-W/2+.7+i*((sw-1.4)/Math.max(1,per-1)),i0=per>3?1:0,i1=per>3?per-2:per-1;
+  for(let r=0;r<rows;r++){const z=-D/2+2.4+r*(lv>=5?1.5:1.1);for(let i=i0;i<=i1;i++){const x=sxAt(i);seat(x,z,lv>=5);if(lv>=5&&i%2&&i<i1)g.add(mesh(cyl(.12,.12,.4,10),wood,x+.48,.2,z))}obs.push({x0:sxAt(i0)-(lv>=5?.45:.33),x1:sxAt(i1)+(lv>=5?.45:.33),z0:z-.45,z1:z+.4})}
   if(lv>=4)for(let i=0;i<4;i++)g.add(mesh(sph(.06,6,5),glowL(),-W/2+.6+i*(sw-1.2)/3,.05,-D/2+1.6))}
  // concession / ticket counter (right back) with the worker
  const cx=W/2-2.2,cz=-D/2+1.4;g.add(mesh(box(3.0,1.0,.75),lv>=4?M('#2b2b30'):M('#8a1e2e'),cx,.5,cz),mesh(box(3.1,.08,.85),gold,cx,1.04,cz));
@@ -5641,7 +5643,7 @@ function movieRoom(lv){const[W,D]=bizRoomWH('movie',lv);
  if(lv>=3){const r=mesh(new THREE.TorusGeometry(lv>=4?1.1:.8,.06,8,40),glowL(),lx,3.4,.9);r.rotation.x=Math.PI/2;g.add(r);if(lv>=5){const r2=mesh(new THREE.TorusGeometry(.6,.05,8,30),glowL(),lx,3.2,.9);r2.rotation.x=Math.PI/2;g.add(r2)}}
  poster(W/2-.06,D/2-1.0,3,-Math.PI/2);poster(px+.12,D/2-1.4,1,Math.PI/2);
  for(const x of[W/2-.6]){const f=makePlant(lv>=5?'olive':'fiddle');f.position.set(x,0,D/2-.6);g.add(f);circ.push({x,z:D/2-.6,r:.45})}
- return{g,W,D,obs,circ,wx:cx,wz:cz-.75,wy:0}}
+ return{g,W,D,obs,circ,wx:cx,wz:cz-.75,wy:0,scr:[-W/2+Math.min(6.6,W*.46)/2,-D/2+1.25]}}
 BIZ_SHELL.movie=movieShell;BIZ_ROOM.movie=movieRoom;BIZ_ROOMWH.movie=lv=>[[12,13,14,15,16][lv-1],[8,9,9,10,11][lv-1]];
 MAPICON.movie=()=>`<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1.5" fill="#6a1e28" stroke="#fff" stroke-width="1.4"/><path d="M3 9l16-5 1 3.5L4 12z" fill="#2b2b30" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 13v6l5-3z" fill="#fff"/></svg>`;
 
@@ -5934,7 +5936,7 @@ var BIZTASKS={
   TK('games','Tidy the game room','Collect the pool balls.','collect',[.7,.55],{lv:3,maxLv:3,g:COL('🎱',8)}),
   TK('fountain','Clean the lobby fountain','Stay by the fountain while it\'s scrubbed.','timed',[.1,.1],{lv:4,secs:10}),
   TK('chandelier','Dust the chandelier','Stay under the chandelier.','timed',[.1,.0],{lv:4,secs:8})],
- movie:[TK('projector','Check the projector','Stay in Screen 1 while it warms up.','timed',[-.6,.1],{secs:10}),
+ movie:[TK('projector','Check the projector','Stay by the screen while it warms up.','timed',[-.6,.1],{secs:10,scr:1}),
   TK('popcorn','Clean the popcorn machine','Stay at the counter while it\'s cleaned.','timed',[.55,-.6],{secs:10}),
   TK('posters','Hang new movie posters','Tap the poster frame.','tap',[.9,.6]),
   TK('spills','Pick up dropped popcorn','Collect all the popcorn.','collect',[-.6,.4],{g:COL('🍿',10)}),
@@ -5987,7 +5989,7 @@ function tkBoard(t){const b=bizOf(t),L=tkToday(t);let body;
 
 /* ---- markers, spots and doing the tasks ---- */
 function tkSpot(t,k){const I=INT[t];if(!I)return null;const key=t+k.id+I.lv;I._sp=I._sp||{};if(I._sp[key])return I._sp[key];
- const bx=I.W/2-1,bz=I.D/2-1,x0=k.at[0]*bx,z0=k.at[1]*bz,free=(x,z)=>Math.abs(x)<I.W/2-.6&&z>-I.D/2+.6&&z<I.D/2-.7&&!(I.obs||[]).some(o=>x>o.x0-.45&&x<o.x1+.45&&z>o.z0-.45&&z<o.z1+.45)&&!(I.circ||[]).some(c=>Math.hypot(x-c.x,z-c.z)<c.r+.45);
+ const bx=I.W/2-1,bz=I.D/2-1,x0=k.scr&&I.scr?I.scr[0]:k.at[0]*bx,z0=k.scr&&I.scr?I.scr[1]:k.at[1]*bz,free=(x,z)=>Math.abs(x)<I.W/2-.6&&z>-I.D/2+.6&&z<I.D/2-.7&&!(I.obs||[]).some(o=>x>o.x0-.45&&x<o.x1+.45&&z>o.z0-.45&&z<o.z1+.45)&&!(I.circ||[]).some(c=>Math.hypot(x-c.x,z-c.z)<c.r+.45);
  let best=[x0,z0];if(!free(x0,z0)){let f=null;for(let r=.3;r<5&&!f;r+=.3)for(let a=0;a<16&&!f;a++){const x=x0+Math.cos(a/16*Math.PI*2)*r,z=z0+Math.sin(a/16*Math.PI*2)*r;if(free(x,z))f=[x,z]}if(f)best=f}
  return I._sp[key]=best}
 const tkMarkTex=canvasTex(64,64,(c,w,h)=>{c.fillStyle='#d9a441';c.beginPath();c.arc(32,32,28,0,7);c.fill();c.strokeStyle='#fff6dc';c.lineWidth=5;c.stroke();c.fillStyle='#fff';c.font='900 40px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('!',32,35)});
