@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 7:24AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 7:52AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -4803,8 +4803,8 @@ function bowlShell(lv,name){const W=[8,9.5,11,12,13][lv-1],D=[5.5,6,7,7.5,8][lv-
 /* automatic doors open for anyone who walks up, then close behind them — and walk you straight in */
 var _adz=null;const _adKey=()=>!!(keys.ArrowUp||keys.KeyW||keys.ArrowLeft||keys.ArrowRight||keys.KeyA||keys.KeyD||(joy.id!=null&&Math.hypot(joy.x,joy.y)>.25));
 function autoDoorTick(){const pz=_adz;_adz=loc==='town'?me.z:null;for(const t of BIZ_KEYS){const r=DOORRIG[t];if(!r||!r.auto)continue;const f=bizDoorFace(t),near=(x,z)=>Math.abs(x-f.x)<1.6&&z>f.z-1.2&&z<f.z+2.3;
- let on=bizOpenNow(t)&&((loc==='town'&&near(me.x,me.z))||Object.values(Net.partners).some(p=>p.loc==='town'&&near(p.x,p.z))||NB.some(n=>n.loc==='town'&&near(n.x,n.z)));
- const Dd=BIZDOOR[t];if(Dd&&pz!=null&&loc==='town'&&bizOpenNow(t)&&!busy()&&!doorFx&&Math.abs(me.x-Dd.x)<.95&&me.z<Dd.z+.45&&me.z>Dd.z-1.3&&Math.cos(me.rot)<-.6&&_adKey()){_adz=null;autoEnter(t);return}
+ let on=(bizOf(t)&&bizOf(t).em?isOwner(t):bizOpenNow(t))&&((loc==='town'&&near(me.x,me.z))||Object.values(Net.partners).some(p=>p.loc==='town'&&near(p.x,p.z))||NB.some(n=>n.loc==='town'&&near(n.x,n.z)));
+ const Dd=BIZDOOR[t];if(Dd&&pz!=null&&loc==='town'&&(bizOf(t)&&bizOf(t).em?isOwner(t):bizOpenNow(t))&&!busy()&&!doorFx&&Math.abs(me.x-Dd.x)<.95&&me.z<Dd.z+.45&&me.z>Dd.z-1.3&&Math.cos(me.rot)<-.6&&_adKey()){_adz=null;autoEnter(t);return}
  if(on&&!r._ao){r._ao=1;rigSet(r,true)}else if(!on&&r._ao&&!(doorFx&&doorFx.r===r)){r._ao=0;rigSet(r,false)}}}
 
 /* walking through an automatic door: no handle to pull, just stroll straight in */
@@ -5056,7 +5056,7 @@ const bowlFee=()=>isOwner('bowl')?BIZ_CFG.bowlFee.owner:BIZ_CFG.bowlFee.guest;
 function laneBusy(i){for(const id in Net.partners){const p=Net.partners[id];if(p&&p.loc==='bowl'&&(p.bw|0)===i+1)return true}return false}
 function freeLane(pref){const I=INT.bowl;if(pref!=null&&!laneBusy(pref)&&!laneNb(pref))return pref;let f=I.lanes.find(L=>!laneBusy(L.i)&&!laneNb(L.i));if(!f)f=I.lanes.find(L=>!laneBusy(L.i));return f?f.i:null}
 function partnerInAlley(){return Object.entries(Net.partners).find(([id,p])=>p&&p.loc==='bowl')}
-function bowlMenu(pref){if(BG)return;if(!bizOpenNow('bowl')){say(workerName('bowl'),[`Sorry, we're closed! We open at ${fmtH(BIZ_CFG.hours[bizOf('bowl').lv-1][0])}.`]);return}
+function bowlMenu(pref){if(BG)return;if(!bizOpenNow('bowl')){const bb=bizOf('bowl');say(workerName('bowl'),[bb&&bb.em?`Sorry, the lanes are down until we fix an emergency!`:`Sorry, we're closed! We open at ${fmtH((BIZ_CFG.hours[bb.lv-1]||[8])[0])}.`]);return}
  const lane=freeLane(pref),fee=bowlFee(),pa=partnerInAlley();
  openModal('talk',`<h2>Bowl a game</h2><p class="sub">${BIZ_CFG.bowlFrames} frames · ${fee} bells each${isOwner('bowl')?" (owner's price)":''} · You have ${S.bells.toLocaleString()}</p>
   ${lane==null?'<p class="note">All lanes are in use right now.</p>':''}
@@ -5949,20 +5949,20 @@ bizDayProfit=function(c,t){const lv=c.plv||c.lv||1,mx=BIZ_CFG.profit[lv-1]||0;le
  return Math.round(mx*f*(1+bizTourism(t)))};
 bizCredit=function(){for(const t of BIZ_KEYS){const b=bizOf(t);if(!b||bizCrediting[t])continue;const pd=b.pd|0,due=pd&&pd<S.day&&(b.paid|0)!==pd,mine=b.own===MYID()&&pd<S.day;if(!due&&!mine)continue;
  bizCrediting[t]=true;bizWrite(t,c=>{if(!c)return;let ch=false;const p=c.pd|0;
-  if(p&&p<S.day&&(c.paid|0)!==p){const amt=bizDayProfit(c,t);c.acct=(c.acct|0)+amt;c.paid=p;c.lastPay={d:p,amt};ch=true}
-  if(c.own===MYID()&&(c.pd|0)<S.day){bizGenTasks(c,t,S.day);c.pd=S.day;c.plv=c.lv;ch=true}
+  if(p&&p<S.day&&(c.paid|0)!==p){const amt=c.em?0:bizDayProfit(c,t);c.acct=(c.acct|0)+amt;c.paid=p;c.lastPay={d:p,amt};ch=true}
+  if(c.own===MYID()&&(c.pd|0)<S.day){bizGenTasks(c,t,S.day);emRoll(c,t,S.day);c.pd=S.day;c.plv=c.lv;ch=true}
   return ch?c:undefined}).then(()=>{bizCrediting[t]=false;tkMarkRefresh()})}};
 
 /* ---- the owner's task board at the worker ---- */
 function tkBoard(t){const b=bizOf(t),L=tkToday(t);let body;
- if(b.lv>=5)body='<p class="note">Fully automated! There\'s no daily work at Level 5. It earns its full profit every day you play.</p>';
+ if(b.em)body=emNote(t);else if(b.lv>=5)body='<p class="note">Fully automated! There\'s no daily work at Level 5. It earns its full profit every day you play.</p>';
  else if((b.open|0)===S.day)body='<p class="note">Today is opening day, so there\'s no work. Tomorrow you\'ll get your first list.</p>';
  else if(!L)body='<p class="note">Today\'s list isn\'t ready yet. Check back in a moment!</p>';
  else{const dn=L.filter(x=>x.done).length;body=`<p class="sub">${dn} of ${L.length} done · each one adds ${Math.round(70/L.length)}% to today's profit</p>`+L.map(x=>{const k=tkDef(t,x.id);if(!k)return'';return`<div class="tkrow${x.done?' done':''}"><span class="tkck">${x.done?'✓':''}</span><div><b>${esc(k.n)}${x.co?' <small>(from yesterday)</small>':''}</b><small>${esc(tkHowOf(t,k,x.done))}</small></div></div>`}).join('')+(dn<L.length?'<p class="note">Look for the gold <b>!</b> around the store.</p>':'<p class="note">All done today. Great work!</p>')}
- openModal('talk',`<h2>Today's Work</h2><p class="sub">${esc(b.name)} · Level ${b.lv}</p>${body}${t==='bowl'?'<button class="b big" data-a="bowlstart">Bowl a game</button>':''}${t==='grocery'?'<button class="b big" data-a="grocshop">Shop the shelves</button>':''}<button class="b big alt" data-a="close">Thanks!</button>`)}
+ openModal('talk',`<h2>Today's Work</h2><p class="sub">${esc(b.name)} · Level ${b.lv}</p>${body}${t==='bowl'&&!b.em?'<button class="b big" data-a="bowlstart">Bowl a game</button>':''}${t==='grocery'&&!b.em?'<button class="b big" data-a="grocshop">Shop the shelves</button>':''}<button class="b big alt" data-a="close">Thanks!</button>`)}
 {const _wt=workerTalk;workerTalk=function(t){if(!isOwner(t))return _wt.apply(this,arguments);const n=workerName(t),b=bizOf(t),L=tkToday(t);sfx('pop');
  const left=L?L.filter(x=>!x.done).length:0,lp=b.lastPay;
- const line=b.lv>=5?`Everything runs itself now, boss. Enjoy!`:(b.open|0)===S.day?`It's opening day! Nothing to do today, so look around.`:left?`Here's today's list. ${left} thing${left>1?'s':''} still to do!`:`We're all caught up today!`;
+ const line=b.em?`Boss, we have an emergency! ${(emDef(t)||[,'Something broke'])[1]}. Please fix it at the red ! as soon as you can.`:b.lv>=5?`Everything runs itself now, boss. Enjoy!`:(b.open|0)===S.day?`It's opening day! Nothing to do today, so look around.`:left?`Here's today's list. ${left} thing${left>1?'s':''} still to do!`:`We're all caught up today!`;
  say(n,[`Welcome back, boss!`,lp&&lp.amt?`We made ${lp.amt.toLocaleString()} bells last time. It's in our account at the Town Bank.`:`Our profits go into ${b.name}'s account at the Town Bank.`,line],()=>tkBoard(t))}}
 
 /* ---- markers, spots and doing the tasks ---- */
@@ -6032,7 +6032,7 @@ icon=(o=>function(k){const it=ITEMS[k];if(it&&it.kind==='supply')return`<svg vie
  for(const t in add)if(BIZTASKS[t])BIZTASKS[t].push(...add[t])}
 var errAvail=(k,t)=>k.kind!=='errand'||(k.from!==t&&!!bizOf(k.from));
 // supplier can't be reached for the rest of today: gone, or already closed for the night
-function errBlocked(k){const b=bizOf(k.from);if(!b)return true;if(bizOpenNow(k.from))return false;const hr=BIZ_CFG.hours[b.lv-1];return!!hr&&S.mins/60>=hr[1]}
+function errBlocked(k){const b=bizOf(k.from);if(!b||b.em)return true;if(bizOpenNow(k.from))return false;const hr=BIZ_CFG.hours[b.lv-1];return!!hr&&S.mins/60>=hr[1]}
 var errHave=k=>k.need.every(([i,n])=>countItem(i)>=n);
 function tkHowOf(t,k,done){if(k.kind!=='errand')return k.how;const b=bizOf(k.from),nm=b?b.name:bizTypeName(k.from);
  const parts=k.need.map(([i,n])=>`${n>1?n+'× ':''}${ITEMS[i].n}${done?'':` (${Math.min(countItem(i),n)}/${n})`}`).join(', ');
@@ -6043,7 +6043,7 @@ var errNeed=()=>{const need={};for(const t of BIZ_KEYS){if(!isOwner(t))continue;
 function errDeliver(t,k){if(errHave(k)){for(const[i,n]of k.need)removeItem(i,n);save();tkDone(t,k.id);return}
  sfx('pop');openModal('talk',`<h2>${esc(k.n)}</h2><p class="sub">${esc(tkHowOf(t,k))}</p>${k.need.map(([i,n])=>{const h=Math.min(countItem(i),n);return`<div class="row"><div class="ico">${icon(i)}</div><div class="nm"><b>${esc(ITEMS[i].n)}</b> <small>${h} of ${n}</small></div>${h>=n?'<span class="tkck" style="background:#d9a441">✓</span>':''}</div>`}).join('')}<button class="b big alt" data-a="close">Okay!</button>`)}
 // the supplier's worker hands over task-only supplies (free), whoever owns that business
-{const _wt=workerTalk;workerTalk=function(t){const need=errNeed(),give=Object.keys(need).filter(i=>SUPPLY[i]&&SUPPLY[i].from===t);if(!give.length)return _wt.apply(this,arguments);
+{const _wt=workerTalk;workerTalk=function(t){const need=errNeed(),give=bizOf(t)&&bizOf(t).em?[]:Object.keys(need).filter(i=>SUPPLY[i]&&SUPPLY[i].from===t);if(!give.length)return _wt.apply(this,arguments);
  const n=workerName(t),self=this,args=arguments,inv=S.inv.map(s=>({k:s.k,n:s.n}));let fits=true;
  for(const i of give)for(let j=0;j<need[i];j++){const s=inv.find(x=>x.k===i&&x.n<10);if(s)s.n++;else if(inv.length<MAXSLOTS)inv.push({k:i,n:1});else fits=false}
  sfx('pop');if(!fits){say(n,[`I have something for your errand, but your bag is full! Make some room and come back.`],()=>_wt.apply(self,args));return}
@@ -6061,9 +6061,52 @@ var errFixT=0;function errFix(){for(const t of BIZ_KEYS){if(!isOwner(t))continue
 netUpdate=(o=>function(dt,T){const r=o.apply(this,arguments);try{errFixT+=dt;if(errFixT>4){errFixT=0;errFix()}}catch(e){console.error(e)}return r})(netUpdate);
 window.__err={need:errNeed,fix:errFix,blocked:errBlocked,how:tkHowOf};
 
+/* ---- Phase 5: Level 5 emergencies ----
+   Each owner-played day, every Level 5 business (already automated) has a 10% chance of an emergency, set for a random
+   time between 8 AM and 1 PM. While it lasts the business serves no customers, pays $0 for any day it's still broken at
+   the end, and (Hotel) the tourism bonus stops. Only the owner is told and only the owner can fix it: stand at the red
+   "!" for a 60-second countdown. It persists across days and sessions until fixed. */
+var EM_SECS=60;
+var EMERG={
+ grocery:[['freezer','The freezer broke down','The ice cream is melting!',[.9,-.3]],['register','The registers crashed','Nobody can check out.',[-.7,.55]],['pipe','A pipe burst in the back','There\'s water all over the floor.',[-.5,-.85]]],
+ hotel:[['boiler','The boiler broke','There\'s no hot water for the guests.',[0,-.8]],['fuse','The lobby lights blew a fuse','The whole lobby is dark.',[.6,-.6]],['leak','A sink is leaking in Room 1','Water is dripping everywhere.',[-.75,-.6]]],
+ movie:[['projector','The projector burned out','The movie stopped in the middle!',[-.6,.1]],['sound','The speakers went silent','Nobody can hear the movie.',[-.6,-.2]],['popcorn','The popcorn machine is smoking','Concessions are shut down.',[.55,-.6]]],
+ water:[['pump','The wave pump stopped','The wave pool is flat.',[.3,-.4]],['filter','The main filter clogged','The pool water is turning cloudy.',[.85,-.1]],['slide','The slide pump failed','The slide has no water.',[.35,-.45]]],
+ clothes:[['ac','The air conditioning broke','It\'s way too hot to shop.',[.3,-.2]],['register','The register crashed','Nobody can pay for anything.',[.6,-.8]],['sprinkler','A sprinkler went off','The new arrivals are getting wet!',[0,.5]]],
+ bowl:[['pinsetter','A pinsetter jammed','The lanes are stuck.',[.5,-.9]],['score','The scoring system crashed','The screens are all blank.',[.2,-.3]],['return','The ball return broke','Nobody can get their ball back.',[-.8,.3]]]};
+const emOf=t=>{const b=bizOf(t);return b&&b.em||null};
+const emDef=t=>{const e=emOf(t);return e&&(EMERG[t]||[]).find(x=>x[0]===e.id)||null};
+var bizHoursOpen=bizOpenNow;bizOpenNow=function(t){if(emOf(t))return false;return bizHoursOpen.apply(this,arguments)};
+bizTourism=(o=>function(t){if(t!=='hotel'&&emOf('hotel'))return 0;return o.apply(this,arguments)})(bizTourism);
+// rolled when the owner's new day starts (only on days they play)
+function emRoll(c,t,day){if((c.lv|0)<5||(c.plv|0)<5||c.em||(c.open|0)===day||!EMERG[t]||S.mins>13*60)return;
+ c.emS=Math.random()<.1?{d:day,at:Math.max(8*60,Math.floor(S.mins))+Math.floor(Math.random()*(13*60-Math.max(8*60,Math.floor(S.mins))))}:null}
+function emNote(t){const d=emDef(t);return`<p class="note" style="background:#fbe0d8;border-radius:12px;padding:8px 12px"><b>Emergency: ${esc(d?d[1]:'Something broke')}.</b> ${esc(d?d[2]:'')} Stand at the red <b>!</b> for ${EM_SECS} seconds to fix it. Until then we can't serve anyone, and we won't earn anything today.</p>`}
+let emBusy=null,emT=0,emMark=null,emMarkKey='';
+const emMarkTex=canvasTex(64,64,(c,w,h)=>{c.fillStyle='#d24a3c';c.beginPath();c.arc(32,32,28,0,7);c.fill();c.strokeStyle='#fff6dc';c.lineWidth=5;c.stroke();c.fillStyle='#fff';c.font='900 40px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('!',32,35)});
+function emSpot(t){const d=emDef(t);return d?tkSpot(t,{id:'em_'+d[0],at:d[3]}):null}
+function emNear(){const t=loc;if(!BIZ_KEYS.includes(t)||!isOwner(t)||!emOf(t))return null;const p=emSpot(t);return p&&Math.hypot(me.x-p[0],me.z-p[1])<1.3?t:null}
+function emFixed(t){bizWrite(t,c=>{if(!c||!c.em)return;c.em=null;return c}).then(ok=>{if(!ok)return;sfx('yay');buzz(30);toast(`Fixed! ${bizOf(t).name} is back in business.`);save()})}
+getAct=(o=>function(){if(!emBusy&&!tkBusy&&!cine){const t=emNear();if(t){const d=emDef(t);return{l:'Fix it',f:()=>{emBusy={t,T:0};tkRing(0,d[1])}}}}return o.apply(this,arguments)})(getAct);
+netUpdate=(o=>function(dt,T){const r=o.apply(this,arguments);try{
+ if(emBusy){const B=emBusy,p=emSpot(B.t);if(loc!==B.t||!p||!emOf(B.t)||Math.hypot(me.x-p[0],me.z-p[1])>1.9){emBusy=null;tkRing(null);if(emOf(B.t))toast('Stay close until the repair is finished.')}
+  else{B.T+=dt;const left=Math.ceil(EM_SECS-B.T);tkRing(Math.min(1,B.T/EM_SECS),`Fixing… ${Math.max(0,left)}s`);if(B.T>=EM_SECS){emBusy=null;tkRing(null);emFixed(B.t)}}}
+ // red marker inside the broken business (owner only)
+ {const t=loc,I=INT[t],on=I&&BIZ_KEYS.includes(t)&&isOwner(t)&&emOf(t),key=on?t+I.lv+emOf(t).id:'';
+  if(key!==emMarkKey||(emMark&&!emMark.parent&&on)){emMarkKey=key;if(emMark&&emMark.parent)emMark.parent.remove(emMark);emMark=null;
+   if(on){const p=emSpot(t);if(p){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emMarkTex,depthTest:false,transparent:true}));s.scale.set(.6,.6,.6);s.position.set(p[0],1.7,p[1]);s.renderOrder=21;I.g.add(s);emMark=s}}}
+  if(emMark)emMark.position.y=1.7+Math.sin(performance.now()/200)*.1}
+ emT+=dt;if(emT>1){emT=0;for(const t of BIZ_KEYS){if(!isOwner(t))continue;const c=bizOf(t);if(!c)continue;
+  if(c.emS){const s=c.emS;if((s.d|0)!==S.day||S.mins>13*60||c.em)bizWrite(t,x=>{if(!x||!x.emS)return;x.emS=null;return x});
+   else if(S.mins>=s.at){const pool=EMERG[t]||[],d=pool[Math.floor(Math.random()*pool.length)];if(d)bizWrite(t,x=>{if(!x||!x.emS||x.em)return;x.emS=null;x.em={id:d[0],d:S.day};return x})}}
+  if(c.em&&!modalKind&&!cine&&$('dlg').classList.contains('hide')){S.emSeen=S.emSeen||{};const k=c.em.id+':'+c.em.d;if(S.emSeen[t]!==k){S.emSeen[t]=k;save();const d=emDef(t);sfx('no');buzz(60);
+    openModal('talk',`<h2>Emergency at ${esc(c.name)}!</h2><p class="sub">${esc(d?d[1]:'Something broke')}. ${esc(d?d[2]:'')}</p><p class="note">${esc(c.name)} is closed until you fix it. Head over and stand at the red <b>!</b> for ${EM_SECS} seconds. If it's still broken at the end of the day, it won't earn anything.</p><button class="b big" data-a="close">I'm on my way!</button>`);break}}}}
+}catch(e){console.error(e)}return r})(netUpdate);
+window.__em={def:emDef,spot:emSpot,busy:()=>emBusy,fixed:emFixed,roll:emRoll,mark:()=>emMark};
+
 /* ---- menu: how many are left (no details) ---- */
 {const _om=openMenu;openMenu=function(){_om.apply(this,arguments);if(modalKind!=='menu')return;document.querySelectorAll('#sheet .mybiz').forEach(row=>{const nm=row.querySelector('b').textContent,t=BIZ_KEYS.find(k=>isOwner(k)&&bizOf(k).name===nm);if(!t)return;const b=bizOf(t),L=tkToday(t);
-  let st;if(b.lv>=5)st='Fully automated';else if((b.open|0)===S.day)st='Opening day: no work today';else if(!L)st='Getting today\'s list ready…';else{const left=L.filter(x=>!x.done).length;st=left?`${left} of ${L.length} task${L.length>1?'s':''} left today`:'All tasks done today ✓'}
+  let st;if(b.em)st='⚠️ Emergency! Visit to fix it';else if(b.lv>=5)st='Fully automated';else if((b.open|0)===S.day)st='Opening day: no work today';else if(!L)st='Getting today\'s list ready…';else{const left=L.filter(x=>!x.done).length;st=left?`${left} of ${L.length} task${L.length>1?'s':''} left today`:'All tasks done today ✓'}
   row.querySelector('span').textContent=`${bizTypeName(t)} · Level ${b.lv} · ${st}`})}}
 {const st=document.createElement('style');st.textContent=`
 .tkrow{display:flex;gap:10px;align-items:flex-start;background:var(--paper2,#fff4dc);border-radius:14px;padding:8px 12px;margin:6px 0}.tkrow div{display:flex;flex-direction:column}.tkrow small{opacity:.75}.tkrow.done{opacity:.55}.tkrow.done b{text-decoration:line-through}
@@ -6147,7 +6190,7 @@ function grocRender(){const b=bizOf('grocery'),own=isOwner('grocery'),open=bizOp
  $('gsBox').innerHTML=`<div class="gsShelf"><div class="gsTop"><div class="gsSign">${esc(b?b.name:'Grocery Store')}</div><div class="gsWal"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d9a441" stroke="#8a5a1e" stroke-width="2"/></svg>${S.bells.toLocaleString()} bells</div></div>
   <div class="gsRow">${GROC.slice(0,4).map(tile).join('')}</div><div class="gsRow">${GROC.slice(4).map(tile).join('')}</div></div>
   <div class="gsBask"><div class="gsBh"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#33503d" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-2 11H6z"/><path d="M8 9l4-5 4 5"/></svg>Your basket<button class="gsX" data-g="x" aria-label="Close">×</button></div>
-  <div class="gsList">${list||`<p class="gsNote">${grocMsg||(open?'Tap anything on the shelves to drop it in your basket.':`We're closed right now. We open at ${fmtH(BIZ_CFG.hours[(b?b.lv:1)-1][0])}.`)}</p>`}</div>
+  <div class="gsList">${list||`<p class="gsNote">${grocMsg||(open?'Tap anything on the shelves to drop it in your basket.':b&&b.em?'We\'re closed until an emergency is fixed.':`We're closed right now. We open at ${fmtH((BIZ_CFG.hours[(b?b.lv:1)-1]||[8])[0])}.`)}</p>`}</div>
   <div class="gsLine top"><span>Bag slots</span><span>${Math.max(0,slots)} of ${MAXSLOTS} used</span></div>
   ${own&&cnt?`<div class="gsLine off"><span>Owner 50% off</span><span>−${(full-tot).toLocaleString()}</span></div>`:''}
   <div class="gsLine tot"><span>Total</span><span>${tot.toLocaleString()} bells</span></div>
@@ -6162,8 +6205,12 @@ closeModal=(o=>function(){if(modalKind==='groc'){grocClose();return}return o.app
 Object.assign(H,{grocshop:()=>grocShop()});
 /* the grocer: customers go straight to the shelves; the owner gets a Shop button on the work board */
 {const _wt=workerTalk;workerTalk=function(t){if(t!=='grocery'||isOwner(t))return _wt.apply(this,arguments);const n=workerName(t),b=bizOf(t),nm=S.me.name;sfx('pop');
- if(!bizOpenNow(t)){say(n,[`Sorry, ${nm}, we're closed! We open at ${fmtH(BIZ_CFG.hours[b.lv-1][0])}.`]);return}
+ if(!bizOpenNow(t)){say(n,[`Sorry, ${nm}, we're closed! We open at ${fmtH((BIZ_CFG.hours[b.lv-1]||[8])[0])}.`]);return}
  say(n,[[`Welcome to ${b.name}, ${nm}! Grab a basket and look around.`,`Hi ${nm}! Everything's fresh today.`,`Welcome in! Tap anything on the shelves to add it.`][Math.floor(Math.random()*3)]],grocShop)}}
+
+/* customers during a Level 5 emergency: the worker explains and nothing else opens (owners go through the normal path) */
+if(TV2){const _wt=workerTalk;workerTalk=function(t){const b=bizOf(t);if(!b||!b.em||isOwner(t))return _wt.apply(this,arguments);sfx('pop');
+ say(workerName(t),[`Sorry, ${S.me.name}! We had a problem and we're closed until it's fixed. Please come back later!`])}}
 
 
 /* ================= Test layouts (mayor → "Test layouts") =================
