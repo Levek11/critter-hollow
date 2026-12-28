@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 3:29PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 3:31PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -8878,11 +8878,9 @@ buildMyHouse=(o=>function(){if(EXTSW&&CURHOME===2&&!h2In){h2Build();return}
 // "for sale" lots
 function h2SignTex(){return canvasTex(256,160,(g,w,h)=>{g.fillStyle='#fff6e2';g.fillRect(0,0,w,h);g.strokeStyle='#c0392b';g.lineWidth=10;g.strokeRect(8,8,w-16,h-16);
  g.fillStyle='#c0392b';g.font='bold 50px sans-serif';g.textAlign='center';g.fillText('FOR SALE',w/2,72);g.fillStyle='#5b3a1e';g.font='bold 30px sans-serif';g.fillText('100,000 bells',w/2,122)})}
-function h2Signs(){for(const s of H2SIGNS){town.remove(s.g);const i=boxes.indexOf(s.b);if(i>=0)boxes.splice(i,1)}H2SIGNS.length=0;if(S.h2)return;
- const tex=h2SignTex(),wood=M('#8a5a32');h2LotTrees();H2LOTS.forEach((lot,i)=>{const g=new THREE.Group(),sx=lot.x+2.2,sz=lot.zf-1;
-  for(const dx of[-.42,.42]){const p=new THREE.Mesh(new THREE.BoxGeometry(.09,1.25,.09),wood);p.position.set(dx,.62,0);g.add(p)}
-  const bd=new THREE.Mesh(new THREE.BoxGeometry(1.08,.68,.06),[wood,wood,wood,wood,new THREE.MeshLambertMaterial({map:tex}),wood]);bd.position.y=1.02;g.add(bd);
-  g.position.set(sx,0,sz);town.add(g);const b={x0:sx-.55,x1:sx+.55,z0:sz-.12,z1:sz+.12};boxes.push(b);H2SIGNS.push({g,b,i,x:sx,z:sz})});bendAll()}
+function h2Signs(){for(const s of H2SIGNS){if(s.g)town.remove(s.g);const i=s.b?boxes.indexOf(s.b):-1;if(i>=0)boxes.splice(i,1)}H2SIGNS.length=0;if(S.h2)return;
+ /* no FOR SALE signs: an unsold lot is just its tree. You can still look at it by the tree, on the map, or at Town Hall */
+ h2LotTrees();H2LOTS.forEach((lot,i)=>{H2SIGNS.push({g:null,b:null,i,x:lot.x,z:lot.zf-2.4})})}
 // an unsold lot has a tree in the middle; buying it clears the tree and lays the path to the door
 let h2TreesDone=0,h2PathDone=0;
 function h2LotTrees(){if(h2TreesDone)return;h2TreesDone=1;H2LOTS.forEach(l=>makeTree(tc(l.x),tc(l.zf-3.1),'round'));if(WINTER&&typeof refreshTrees==='function')setTimeout(refreshTrees,0)}
