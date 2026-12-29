@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 9:45PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 9:47PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -7990,12 +7990,18 @@ getAct=(o=>function(){if(CK)return null;return o.apply(this,arguments)})(getAct)
 openBag=(o=>function(){if(CK)return;return o.apply(this,arguments)})(openBag);
 window.__ck={start:cookStart,state:()=>CK,recipes:recList,have:ingHave};
 
+(function(){const st=document.createElement('style');st.textContent=`
+#ckRing.center{left:50%!important;top:50%!important;transform:translate(-50%,-50%);flex-direction:column;gap:6px;padding:18px 26px;border-radius:26px;text-align:center}
+#ckRing.center svg{width:110px;height:110px}#ckRing.center b{font-size:18px}#ckRing.center small{font-size:14px}
+#shBlock{position:fixed;inset:0;z-index:44;background:rgba(20,16,12,.18)}#shBlock.hide{display:none}`;document.head.appendChild(st);
+ const b=document.createElement('div');b.id='shBlock';b.className='hide';const stop=e=>{e.preventDefault();e.stopPropagation()};
+ for(const ev of['pointerdown','pointerup','pointermove','touchstart','touchmove','touchend','click','mousedown','mouseup','wheel'])b.addEventListener(ev,stop,{passive:false});document.body.appendChild(b)})();
 /* Hazel's shifts: a 15-second work stretch with the same countdown ring as cooking and business tasks.
    You stay put while you work. If the clock moves during the shift (nobody else awake), the ring shows the time ticking forward. */
 let SH=null;const SH_T=15;
 function shiftRun(label,done){const from=S.mins,span=partnersAwake().length?0:Math.min(180,1439-from);SH={t:0,from,span,done,label,hud:0};
- cine={pts:[],wait:1e9,cb:null,face:me.rot};$('ckName').textContent='Working a shift';$('ckStep').textContent=label;$('ckRing').classList.remove('hide');sfx('pop')}
-function shiftEnd(){const H0=SH;SH=null;cine=null;$('ckRing').classList.add('hide');S.mins=H0.from;/* the shift's own code moves the clock 3 hours from where it started */H0.done&&H0.done()}
+ cine={pts:[],wait:1e9,cb:null,face:me.rot};$('ckName').textContent='Working a shift';$('ckStep').textContent=label;$('ckRing').classList.add('center');$('ckRing').classList.remove('hide');$('shBlock').classList.remove('hide');sfx('pop')}
+function shiftEnd(){const H0=SH;SH=null;cine=null;$('ckRing').classList.add('hide');$('ckRing').classList.remove('center');$('shBlock').classList.add('hide');S.mins=H0.from;/* the shift's own code moves the clock 3 hours from where it started */H0.done&&H0.done()}
 netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(!SH)return;SH.t+=dt;const u=Math.min(1,SH.t/SH_T);
  if(SH.span){S.mins=SH.from+SH.span*u;SH.hud+=dt;if(SH.hud>.2){SH.hud=0;try{hud()}catch(e){}}}
  const a=$('ckArc');if(a)a.setAttribute('stroke-dashoffset',String(131.9*u));$('ckSec').textContent=String(Math.max(0,Math.ceil(SH_T-SH.t)));
@@ -8003,6 +8009,7 @@ netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(!SH)return;SH.t+=dt;cons
 getAct=(o=>function(){if(SH)return null;return o.apply(this,arguments)})(getAct);
 openBag=(o=>function(){if(SH)return;return o.apply(this,arguments)})(openBag);
 window.__sh={state:()=>SH};
+addEventListener('keydown',e=>{if(SH){e.preventDefault();e.stopImmediatePropagation()}},true);
 
 /* ================= Pool (8-ball) — top-down, two players: pass & play on one phone, or with your partner on two phones ================= */
 let PL=null;const PLR=.026,PLW=1,PLH=.5,PLPK=[[-1.01,-.51,.06],[1.01,-.51,.06],[-1.01,.51,.06],[1.01,.51,.06],[0,-.54,.052],[0,.54,.052]];
