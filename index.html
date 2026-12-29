@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 29 8:45AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 29 8:56AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -5319,7 +5319,7 @@ function groceryShell(lv,name){const W=[6.2,7.2,8.4,9.6,10.4][lv-1],D=[4.8,5.2,5
  let H,rig;add(uvBox(W+.3,B,D+.3,1.4),stoneD,0,B/2,0);
  const hinged=(w,mat,y=B)=>({x:0,y,z:FZ,w,h:2.05,arch:0,depth:.1,mat,glowZ:FZ+.055,extras:(hg,ww,hh,dd)=>{hg.add(mesh(box(ww-.3,hh*.55,.02),glowWin(),ww/2,hh*.6,dd+.012),mesh(box(.04,hh*.2,.05),gold,ww*.84,hh*.46,dd+.05))}});
  const slide=(frame,w=1.7,h=2.25)=>({slide:1,frame,x:0,y:B,z:FZ,w,h,arch:0,depth:.1,mat:frame,glowZ:FZ+.055});
- if(lv===1){H=2.8;add(uvBox(W,H,D,1.4),hMat('planks','#9a6a42'),0,B+H/2,0);
+ if(lv===1){H=3.15;add(uvBox(W,H,D,1.4),hMat('planks','#9a6a42'),0,B+H/2,0);
   const rs=new THREE.Shape();rs.moveTo(-W/2-.45,0);rs.lineTo(0,2.1);rs.lineTo(W/2+.45,0);rs.lineTo(-W/2-.45,0);add(new THREE.ExtrudeGeometry(rs,{depth:D+.7,bevelEnabled:false}),hMat('slate','#2f6a4a'),0,B+H,-D/2-.35);
   const gs=new THREE.Shape();gs.moveTo(-W/2+.05,0);gs.lineTo(0,1.95);gs.lineTo(W/2-.05,0);gs.lineTo(-W/2+.05,0);add(new THREE.ShapeGeometry(gs),hMat('planks','#9a6a42'),0,B+H,FZ+.01);
   add(uvBox(.55,1.5,.55,1),hMat('stone','#a86e5c'),W/2-1.2,B+H+1.2,-D/4);add(box(.65,.12,.65),M('#6a5a4a'),W/2-1.2,B+H+1.95,-D/4);
