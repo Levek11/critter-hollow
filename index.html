@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 10:49PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 10:53PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -4450,7 +4450,7 @@ function netUpdate(dt,T){
   p.phase=p.moving?p.phase+dt*12:p.phase*.85;const sw=Math.sin(p.phase)*.7*(p.moving?1:0);
   if(p.hp){if(p.hpk!==p.hp){p.hpk=p.hp;p.hpT=0}p.hpT+=dt}else p.hpk=0;
   {const u=Math.min(1,(p.hpT||0)/HOPD),e=u*u*(3-2*u),hy=p.hp?(p.hp===1?e:1-e)*SEATY+Math.sin(Math.PI*u)*.38:null;
-  g.position.set(p.x,hy!=null?hy:p.st?SEATY:p.loc==='town'?groundY(p.x,p.z):(p.ty||0),p.z)}if(p.sf!==(p.sfk||'')){p.sfk=p.sf;c.ch.setFish(p.sf?fishLook(FISH.find(x=>x.k===p.sf)):null)}g.rotation.y=p.rot;c.set(p.sf?'showoff':p.st?(p.st===2?'sitdrink':'siteat'):p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
+  g.position.set(p.x,hy!=null?hy:p.st?SEATY:p.loc==='town'?groundY(p.x,p.z):(p.ty||0),p.z)}if(p.sf!==(p.sfk||'')){p.sfk=p.sf;c.ch.setFish(p.sf?(typeof dishLook==='function'&&ITEMS[p.sf]&&ITEMS[p.sf].kind!=='fish'?dishLook(p.sf):fishLook(FISH.find(x=>x.k===p.sf))):null)}g.rotation.y=p.rot;c.set(p.sf?'showoff':p.st?(p.st===2?'sitdrink':'siteat'):p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
   p.bob.visible=!!p.f&&p.loc===loc&&loc==='town'&&c.ch.castU()>=1;if(p.f){p.bob.position.set(p.f[0],WY+.05+(p.f[2]?-.18:Math.sin(T*3)*.02),p.f[1])}}
  if(!Net.on)return;
  Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,cl:S.me&&S.me.cl||'',bw:BG?BG.lane+1:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank','clothes','bowl'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'&&!meal.hop?(meal.pose==='sitdrink'?2:1):0,hp:meal&&meal.hop?(meal.hop.up?1:2):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0,sf:SHOW&&SHOW.phase!=='fly'?SHOW.f.k:'',zz:(SLP.on||(typeof ZZ!=='undefined'&&ZZ.on))?1:0,y:Math.round((me.y||0)*100)/100,is:introSelf()?1:0,hm:(typeof CURHOME!=='undefined'&&CURHOME===2&&loc==='home')?2:1,zy:(typeof ZZ!=='undefined'&&ZZ.on&&ZZ.yy!=null)?Math.round(ZZ.yy*100)/100:null,zp:(typeof ZZ!=='undefined'&&ZZ.on&&me.crit)?Math.round(me.crit.g.rotation.x*100)/100:0,sy:(typeof SIT!=='undefined'&&SIT.on&&SIT.yy!=null)?Math.round(SIT.yy*100)/100:null};
@@ -8037,12 +8037,25 @@ function cookStart(k,pick){const r=RECIPES.find(x=>x.k===k);if(!r||r.lv>lvl('coo
  const atStove=()=>{CK.step='Prepping';holdCine(3,()=>{CK.step='Cooking';sfx('pop');holdCine(Math.max(1.5,CK_T-CK.t-.2),()=>cookDone(),want())},want()+.35)};
  const d=Math.hypot(sp[0]-me.x,sp[1]-me.z);
  if(d<.25)holdCine(.4,atStove,want());else{CK.step='Heading to the stove';cine={pts:[sp],sp:1.4,cb:atStove}}}
+/* show off the finished dish, like a fresh catch */
+const DISHLINE={slices:"Crisp, sweet, and sliced with love. Sometimes simple is best!",grilled:"Grilled to perfection, little stripes and everything!",
+ d_bfast:"Eggs and toast. The most important plate of the day!",d_grill:"Golden and crunchy, gooey in the middle. Careful, the cheese is hot!",
+ d_scram:"Fluffy as a cloud. Okay, a very yellow cloud.",d_oj:"Freshly squeezed! It's sunshine in a glass.",d_smooth:"Blended smooth as a sunset, and twice as sweet!",
+ stew:"Baked low and slow in apple cider. The whole house smells amazing!",d_ftoast:"Golden, crispy, and just a little bit fancy. Ooh la la!",
+ d_icecof:"Iced, smooth, and strong enough to keep me going all day!",pie:"Flaky crust, warm apples… this one deserves a windowsill!",
+ d_omelet:"Folded just right, and only a little cheese escaped!",d_calam:"Crispy rings from the sea! Who knew squid could be this fancy?",
+ d_soup:"Warm and cozy. Good for the eyes, or so they say!",d_ocake:"Zesty, fluffy, and bright as an orange. Somebody save me a slice!",
+ d_chowder:"Thick, creamy, and full of the sea. Perfect for a chilly night!",d_salmon:"A royal plate for a royal fish. Fit for a king!"};
+const _dl={};function dishLook(k){const b=dishBase(k);if(!_dl[b]){let v=icon(b);if(!/^<svg/.test(v))return null;v=v.replace(/^<svg/,'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"');_dl[b]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v)}return{img:_dl[b],s:.8,sh:'dish'}}
+function dishShow(dk,two,after){SHOW={f:{k:dk,n:ITEMS[dk].n,p:0},dish:1};document.body.classList.add('showoff');me.crit.ch.setFish(dishLook(dk));cine={pts:[],wait:1e9,cb:null,face:0};
+ const n=ITEMS[dk].n,an=/^[AEIOU]/.test(n)?'an':'a',line=DISHLINE[dishBase(dk)]||'Mmm, it smells wonderful!';
+ setTimeout(()=>{if(!SHOW)return;sfx('yay');say(S.me.name,[`${two?'Perfect! I made two of them! ':''}I made ${two?'':an+' '}*${n}*!\n${line}`],()=>{SHOW=null;document.body.classList.remove('showoff');if(cine&&cine.wait>1e8)cine=null;me.crit.ch.talk(false);after&&after()});me.crit.ch.talk(true);setTimeout(()=>me.crit.ch.talk(false),1600)},450)}
 function cookDone(){if(!CK)return;const r=CK.r,dk=CK.key||r.k;CK=null;$('ckRing').classList.add('hide');
  const two=Math.random()<.15*(lvl('cooking')-1),where=frStore(dk);if(two)frStore(dk);
  const before=recList().filter(x=>x.lv<=lvl('cooking')).length;xp('cooking',3);const now=recList().filter(x=>x.lv<=lvl('cooking'));
- S.needs.energy=Math.max(0,S.needs.energy-3);sfx('yay');buzz(30);save();if(Net.on)setTimeout(netPush,0);
- toast(`${two?'Perfect! You made two':'You made'} ${ITEMS[dk].n}! ${where==='fridge'?'It\'s in the fridge.':where==='bag'?'The fridge is full, so it\'s in your bag.':''}`);
- if(now.length>before)setTimeout(()=>{sfx('yay');toast(`New recipe: ${now.slice(before).map(recName).join(', ')}!`)},2600)}
+ S.needs.energy=Math.max(0,S.needs.energy-3);buzz(30);save();if(Net.on)setTimeout(netPush,0);
+ dishShow(dk,two,()=>{if(where==='fridge')toast('It\'s in the fridge.');else if(where==='bag')toast(hasFridge()?'The fridge is full, so it\'s in your bag.':'It\'s in your bag.');else toast('No room! Make some space in your bag.');
+  if(now.length>before)setTimeout(()=>{sfx('yay');toast(`New recipe: ${now.slice(before).map(recName).join(', ')}!`)},1800)})}
 netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(!CK)return;CK.t+=dt;const left=Math.max(0,CK_T-CK.t),u=Math.min(1,CK.t/CK_T);
  const a=$('ckArc');if(a)a.setAttribute('stroke-dashoffset',String(131.9*u));$('ckSec').textContent=String(Math.ceil(left));$('ckStep').textContent=CK.step;
  if(!cine&&CK){/* safety: if the scene was cut short, finish anyway */CK.t+=dt*3;if(CK.t>CK_T+2)cookDone()}})(netUpdate);
