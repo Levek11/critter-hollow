@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 9:47PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 9:51PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -2133,6 +2133,8 @@ const DISH=[{k:'slices',n:'Apple Slices',need:[['apple',1]],fill:20,p:150,c:'#f6
 DISH.forEach(d=>ITEMS[d.k]={n:d.n,p:d.p,kind:'dish',c:d.c,fill:d.fill});
 const SK=[['fishing','Fishing'],['foraging','Foraging'],['cooking','Cooking'],['charm','Friendliness'],['work','Work']];
 const LVX=[0,8,25,55,100];
+/* Hazel's shop job: 4 xp a shift, so promotions after 4, 10, 16 and 24 shifts */
+const LVXW=[0,16,40,64,96],LVT=k=>k==='work'?LVXW:LVX;
 const TITLES=['Shop Helper','Stock Keeper','Cashier','Assistant Manager','Shop Manager'];
 const FRL=[[0,'Stranger'],[3,'Acquaintance'],[8,'Friend'],[20,'Good friend'],[40,'Best friend']];const FRTOP=FRL.length-1,FRMAX=50;
 const LIKEW={dish:'home-cooked food',fish:'fish',furn:'furniture',fruit:'fruit'};
@@ -2231,7 +2233,7 @@ if(window.__CH_TITLE){S=Object.assign(fresh(),{me:{name:'Guest',c:'waddle',o:0},
 S.townV=TOWNV;S.gift=S.gift||{};S.needs=S.needs||{hunger:100,energy:100};S.sk=S.sk||{};if(!S.fr||typeof S.fr!=='object')S.fr={};S.seenFr=S.seenFr||{};if(S.pd==null)S.pd=S.day||1;S.favor=S.favor||{};S.favDay=S.favDay||{};S.knowLike=S.knowLike||{};S.talked=S.talked||{};S.gave=S.gave||{};
 S.homeLv=S.homeLv||0;S.cafe=S.cafe||{d:0,c:0};if(typeof S.newcomer==='number')S.newcomer=S.newcomer>=0?'pepper':null;if(S.newcomer===undefined)S.newcomer=null;S.wall=S.wall||0;S.floor=S.floor||0;S.hstyle=S.hstyle||'cottage';
 {let ref=0;S.inv=(S.inv||[]).filter(it=>{if(OLDFURN[it.k]){ref+=OLDFURN[it.k]*(it.n||1);return false}return true});S.house=(S.house||[]).filter(it=>FURNBY[it.k]);if(ref){S.bells=(S.bells||0)+ref;S.furnRefund=ref}}
-const lvl=k=>{const x=S.sk[k]||0;let l=1;while(l<5&&x>=LVX[l])l++;return l};
+const lvl=k=>{const x=S.sk[k]||0,T=LVT(k);let l=1;while(l<5&&x>=T[l])l++;return l};
 const frLv=n=>{const p=S.fr[n]||0;let i=0;while(i<FRL.length-1&&p>=FRL[i+1][0])i++;return i};
 const room=()=>SIZES[S.homeLv]||SIZES[0];
 function save(){if(window.__CH_TITLE)return;S.pos={x:me.x,z:me.z,loc,hr:typeof homeRoom==='string'?homeRoom:'living'};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof netPush==='function')netPush()}
@@ -3642,7 +3644,7 @@ function openMenu(armed){openModal('menu',`<h2>Menu</h2><p class="sub">${esc(S.m
 
 const pay=()=>[400,500,650,800,1000][Math.min(5,Math.max(1,lvl('work')))-1];/* Shop Helper 400 up to Shop Manager 1,000 */
 function openStats(){const nb=x=>`<div class="stat"><div class="top"><span>${x[0]}</span><b>${x[1]}</b></div>${x[2]!=null?`<div class="bar"><b style="width:${x[2]}%"></b></div>`:''}</div>`;
- const sk=SK.map(([k,n])=>{const L=lvl(k),x=S.sk[k]||0,pct=L>=5?100:Math.round((x-LVX[L-1])/(LVX[L]-LVX[L-1])*100);return nb([n,'Level '+L,pct])}).join('');
+ const sk=SK.map(([k,n])=>{const L=lvl(k),x=S.sk[k]||0,pct=L>=5?100:Math.round((x-LVT(k)[L-1])/(LVT(k)[L]-LVT(k)[L-1])*100);return nb([n,'Level '+L,pct])}).join('');
  const fr=NB.map(n=>{const L=frLv(n.n),p=S.fr[n.n]||0,pct=L>=FRTOP?100:Math.round((p-FRL[L][0])/(FRL[L+1][0]-FRL[L][0])*100),f=favorLive(n);return nb([esc(n.n)+' '+hearts(L)+'<br><small>Loves '+likeTxt(n)+(f?' · wants '+favName(f.k,f.q):'')+'</small>',FRL[L][1],pct])}).join('');
  openModal('stats',`<h2>${esc(S.me.name)}</h2><p class="sub">Hazel's ${TITLES[lvl('work')-1]} · ${SIZES[S.homeLv][2]}</p>
  <h3>Needs</h3>${nb(['Food',Math.round(S.needs.hunger)+'%',S.needs.hunger])}${nb(['Energy',Math.round(S.needs.energy)+'%',S.needs.energy])}
@@ -3825,7 +3827,7 @@ const H={
  eat:()=>{const s=S.inv[bagSel];if(!s)return;const it=ITEMS[s.k];
   if(it.en){if(S.needs.hunger>=97&&S.needs.energy>=97){toast("You're full!");return}const[f,e]=consume(s.k);removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;sfx('pop');toast(`Yum! ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`);save();hud();openBag();return}
   if(S.needs.hunger>=97){toast("You're full!");return}const add=Math.round(it.fill*(it.kind==='dish'&&!CAFE.some(c=>c.k===s.k)?1+.1*(lvl('cooking')-1):1));S.needs.hunger=Math.min(100,S.needs.hunger+add);removeItem(s.k,1);if(!S.inv[bagSel]||S.inv[bagSel].k!==s.k)bagSel=-1;sfx('pop');toast(`Yum! +${add} food`);save();hud();openBag()},
- shift:()=>{closeModal();(typeof shiftRun==='function'?shiftRun:fade)('Stocking shelves…',()=>{if(S.shiftDay!==S.day){S.shiftDay=S.day;S.shiftN=0}S.shiftN++;const p=pay();addBells(p);if(!partnersAwake().length){S.mins=Math.min(S.mins+180,1439);netClock()}S.needs.energy=Math.max(0,S.needs.energy-25);S.needs.hunger=Math.max(0,S.needs.hunger-15);xp('work',4);save();setTimeout(()=>say('Hazel',[['Great work today, dear!','You sorted every shelf. Wonderful!',"Customers loved you. Well, one customer. But they loved you a lot."][Math.floor(Math.random()*3)],`Here's your pay: *${p.toLocaleString()} bells*.`]),900)})},
+ shift:()=>{closeModal();(typeof shiftRun==='function'?shiftRun:fade)('Stocking shelves…',()=>{if(S.shiftDay!==S.day){S.shiftDay=S.day;S.shiftN=0}S.shiftN++;const p=pay();addBells(p);if(!partnersAwake().length){S.mins=Math.min(S.mins+180,1439);netClock()}S.needs.energy=Math.max(0,S.needs.energy-25);S.needs.hunger=Math.max(0,S.needs.hunger-15);const wl0=lvl('work');xp('work',4);const wl1=lvl('work');save();setTimeout(()=>say('Hazel',[['Great work today, dear!','You sorted every shelf. Wonderful!',"Customers loved you. Well, one customer. But they loved you a lot."][Math.floor(Math.random()*3)],`Here's your pay: *${p.toLocaleString()} bells*.`,...(wl1>wl0?[[`You know, I've been watching you work, and I'm truly impressed.`,`I have to say, you've become one of my very best helpers.`,`Honestly, I don't know how I ran this shop without you.`][wl1-2]||`You've really outdone yourself.`,`So I'm promoting you to *${TITLES[wl1-1]}*!`,`Starting next shift, you'll earn *${pay().toLocaleString()} bells* a shift. Congratulations, dear!`]:[])]),900)})},
  mapsel:v=>{mapSel=mapSel===v?null:v;const y=$('sheet').scrollTop;openMap();$('sheet').scrollTop=y},
  hstyle:v=>{const st=HSTYLES[v];if(!st||st.unlock>S.homeLv)return;S.hstyle=v;buildMyHouse();sfx('pop');save();openHouseUp();toast('Your house is now '+(/^[AEIOU]/.test(st.n)?'an ':'a ')+st.n+' house!')},
  mhouse:()=>openHouseUp(),mlab:()=>openLabPicker(),lablv:v=>{labPickLv=+v;openLabPicker()},labgo:v=>labEnter(v),mhback:()=>mayorMenu(),
