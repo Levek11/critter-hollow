@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 10:44PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 10:49PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -8025,16 +8025,18 @@ function openKitchen(i){WARD={i,sel:null,pg:0,fr:true,tab:'rec',stove:1};frRende
 openCook=function(){const i=stoveIdx();if(i<0){toast('You need a stove to cook.');return}openKitchen(i)};
 
 /* ---- the cooking scene: walk to the counter, chop, walk to the stove, cook. Can't be left until it's done. ---- */
-let CK=null;const CK_T=8;
+let CK=null;const CK_T=10;
 function furnFront(i,dist){const it=S.house[i],r=(it.r|0)*Math.PI/2,F=FURNBY[it.k]||{},d=((F.d||1)*.5)+(dist||.55);return[it.x+Math.sin(r)*d,it.z+Math.cos(r)*d]}
 function cookStart(k,pick){const r=RECIPES.find(x=>x.k===k);if(!r||r.lv>lvl('cooking')||!recOk(r)||CK)return;const si=stoveIdx();if(si<0){toast('You need a stove to cook.');return}
  const used=[];for(const[ik,n]of r.need)used.push(...(ik==='fish'?ingUse(ik,n,pick?pick.slice():null).map(x=>'F:'+x):ingUse(ik,n)));save();if(Net.on)setTimeout(netPush,0);
  const fishUsed=used.filter(x=>x.startsWith('F:')).map(x=>x.slice(2)).sort(),dk=fishUsed.length&&ITEMS[r.k+'@'+fishUsed.join('+')]?r.k+'@'+fishUsed.join('+'):r.k;
- const fi=WARD&&!WARD.stove?WARD.i:null;CK={r,key:dk,t:0,step:'Getting ingredients'};closeModal();
- const sp=furnFront(si,.5),cx=fi!=null?furnFront(fi,.45):[me.x,me.z],mid=[(cx[0]+sp[0])/2+(sp[1]-cx[1])*.18,(cx[1]+sp[1])/2-(sp[0]-cx[0])*.18];
- const face=(p)=>Math.atan2(p[0]-me.x,p[1]-me.z),sx=S.house[si].x,sz=S.house[si].z;
+ CK={r,key:dk,t:0,step:'Getting ready'};closeModal();
+ /* everything happens at the stove: walk over, prep at the stovetop, then cook */
+ const sp=furnFront(si,.5),sx=S.house[si].x,sz=S.house[si].z,want=()=>Math.atan2(sx-me.x,sz-me.z);
  $('ckName').textContent='Cooking '+recName(r);$('ckRing').classList.remove('hide');sfx('pop');
- holdCine(.6,()=>{CK.step='Chopping';cine={pts:[mid],sp:1.4,cb:()=>{holdCine(2.2,()=>{CK.step='At the stove';cine={pts:[sp],sp:1.4,cb:()=>{const want=Math.atan2(sx-me.x,sz-me.z);CK.step='Cooking';holdCine(Math.max(1.5,CK_T-CK.t-.2),()=>cookDone(),want)}}},face(mid)+Math.PI*.15)}}},face(mid))}
+ const atStove=()=>{CK.step='Prepping';holdCine(3,()=>{CK.step='Cooking';sfx('pop');holdCine(Math.max(1.5,CK_T-CK.t-.2),()=>cookDone(),want())},want()+.35)};
+ const d=Math.hypot(sp[0]-me.x,sp[1]-me.z);
+ if(d<.25)holdCine(.4,atStove,want());else{CK.step='Heading to the stove';cine={pts:[sp],sp:1.4,cb:atStove}}}
 function cookDone(){if(!CK)return;const r=CK.r,dk=CK.key||r.k;CK=null;$('ckRing').classList.add('hide');
  const two=Math.random()<.15*(lvl('cooking')-1),where=frStore(dk);if(two)frStore(dk);
  const before=recList().filter(x=>x.lv<=lvl('cooking')).length;xp('cooking',3);const now=recList().filter(x=>x.lv<=lvl('cooking'));
