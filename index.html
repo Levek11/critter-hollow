@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 3:57PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 5:06PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -5328,7 +5328,7 @@ function groceryShell(lv,name){const W=[6.2,7.2,8.4,9.6,10.4][lv-1],D=[4.8,5.2,5
   for(const sx of[-1,1]){win(sx*(W/2-1.35),B+1.35,1.6,1.6,green);banner(sx*1.55,B+2.6,'#2f6a4a','#8fd060');lantern(sx*(W/2-.4),B+2.1);flowerBox(sx*(W/2-1.35),FZ+.45,1.6)}
   carts(W/2-.5,FZ+1.3,3)}
  else if(lv===4){H=4.0;add(uvBox(W,H,D,1.6),hMat('planks','#7a4a2c'),0,B+H/2,0);
-  for(const sx of[-1,1]){const bk=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#6a3a30';c.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=-1;x<5;x++){c.fillStyle=['#a8563f','#9a4e3a','#b0664e','#904636'][(x*3+y*5+8)%4];c.fillRect(x*32+(y%2)*16+1,y*16+1,30,14)}},[1.2,H/1.6]);add(uvBox(1.6,H+.2,D+.1,1.4),new THREE.MeshLambertMaterial({map:bk}),sx*(W/2-.8),B+H/2+.1,0)}
+  for(const sx of[-1,1]){const bk=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#6a3a30';c.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=-1;x<5;x++){c.fillStyle=['#a8563f','#9a4e3a','#b0664e','#904636'][(x*3+y*5+8)%4];c.fillRect(x*32+(y%2)*16+1,y*16+1,30,14)}},[1.2,H/1.6]);add(uvBox(1.64,H+.2,D+.1,1.4),new THREE.MeshLambertMaterial({map:bk}),sx*(W/2-.78),B+H/2+.1,0)}
   // curved roof sweeping over a tall glass front
   const cs=new THREE.Shape();cs.moveTo(-W/2-.3,0);cs.quadraticCurveTo(0,1.6,W/2+.3,0);cs.lineTo(W/2+.3,-.3);cs.quadraticCurveTo(0,1.3,-W/2-.3,-.3);cs.lineTo(-W/2-.3,0);
   add(new THREE.ExtrudeGeometry(cs,{depth:D+.8,bevelEnabled:false}),M('#5a3a24'),0,B+H+.35,-D/2-.4);add(box(W,1.2,D),hMat('planks','#7a4a2c'),0,B+H+.5,0);
@@ -5341,7 +5341,7 @@ function groceryShell(lv,name){const W=[6.2,7.2,8.4,9.6,10.4][lv-1],D=[4.8,5.2,5
   for(const sx of[-1,1]){flowerBox(sx*(gw/2-.9),FZ+.45,1.6);lantern(sx*(W/2-.6),B+2.3);for(const z of[FZ+1.2])add(cyl(.08,.08,.6,10),M('#3a3a40'),sx*1.6,.3,z)}
   carts(-W/2+.6,FZ+1.3,3);carts(W/2-.6,FZ+1.3,2)}
  else{H=4.4;add(uvBox(W,H,D,1.6),hMat('stone','#ece0c8'),0,B+H/2,0);
-  for(const sx of[-1,1]){const bk=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#6a3a30';c.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=-1;x<5;x++){c.fillStyle=['#a8563f','#9a4e3a','#b0664e','#904636'][(x*3+y*5+8)%4];c.fillRect(x*32+(y%2)*16+1,y*16+1,30,14)}},[1.2,H/1.6]);add(uvBox(1.3,H+.5,D+.1,1.4),new THREE.MeshLambertMaterial({map:bk}),sx*(W/2-.65),B+(H+.5)/2,0)}
+  for(const sx of[-1,1]){const bk=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#6a3a30';c.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=-1;x<5;x++){c.fillStyle=['#a8563f','#9a4e3a','#b0664e','#904636'][(x*3+y*5+8)%4];c.fillRect(x*32+(y%2)*16+1,y*16+1,30,14)}},[1.2,H/1.6]);add(uvBox(1.34,H+.5,D+.1,1.4),new THREE.MeshLambertMaterial({map:bk}),sx*(W/2-.63),B+(H+.5)/2,0)}
   // glass arch on top
   const gaW=W-3.2,as=new THREE.Shape();as.moveTo(-gaW/2,0);as.lineTo(-gaW/2,.5);as.quadraticCurveTo(0,2.3,gaW/2,.5);as.lineTo(gaW/2,0);as.lineTo(-gaW/2,0);
   add(new THREE.ExtrudeGeometry(as,{depth:.5,bevelEnabled:false}),navy,0,B+H,FZ-.55);const gm=glowWin();add(new THREE.ShapeGeometry((()=>{const s=new THREE.Shape();s.moveTo(-gaW/2+.25,0);s.lineTo(-gaW/2+.25,.45);s.quadraticCurveTo(0,2.0,gaW/2-.25,.45);s.lineTo(gaW/2-.25,0);s.lineTo(-gaW/2+.25,0);return s})(),20),gm,0,B+H,FZ-.03);
@@ -5576,7 +5576,7 @@ function movieShell(lv,name){const W=[6.6,8,9.4,10.6,11.4][lv-1],D=[5,5.6,6.2,6.
   rig=doors(1.5,M('#5a2a22'));add(box(1.9,2.4,.1),gold,0,B+1.17,FZ-.02);
   for(const sx of[-1,1]){poster(sx*(W/2-1.3),B+1.3,sx>0?1:0);pot(sx*(W/2-.4),FZ+.5,true)}}
  else if(lv===3){H=3.9;add(uvBox(W,H,D,1.4),new THREE.MeshLambertMaterial({map:brickTex('#9a4a3a')}),0,B+H/2,0);
-  for(const sx of[-1,1])add(uvBox(1.3,H+.6,D+.1,1.4),hMat('stone','#a89c88'),sx*(W/2-.65),B+(H+.6)/2,0);
+  for(const sx of[-1,1])add(uvBox(1.34,H+.6,D+.1,1.4),hMat('stone','#a89c88'),sx*(W/2-.63),B+(H+.6)/2,0);
   add(box(W-2.6,.5,.5),hMat('stone','#a89c88'),0,B+H+.25,FZ-.2);
   // big arched window over the marquee and the film reel up top
   {const s=new THREE.Shape(),aw=2.6;s.moveTo(-aw/2,0);s.lineTo(-aw/2,.7);s.absarc(0,.7,aw/2,Math.PI,0,true);s.lineTo(aw/2,0);s.lineTo(-aw/2,0);const f=add(new THREE.ShapeGeometry(s,16),M('#6a4a30'),0,B+2.85,FZ+.04);f.scale.set(1.12,1.08,1);add(new THREE.ShapeGeometry(s,16),glowWin(),0,B+2.85,FZ+.07);for(let i=-2;i<=2;i++)add(box(.05,1.6,.04),M('#6a4a30'),i*.45,B+3.55,FZ+.1)}
@@ -5596,7 +5596,7 @@ function movieShell(lv,name){const W=[6.6,8,9.4,10.6,11.4][lv-1],D=[5,5.6,6.2,6.
   // golden deco tower with the film reel and stepped fins
   add(box(3.0,H+2.6,1.2),M('#e8d4a0'),0,B+(H+2.6)/2,FZ-.3);for(const sx of[-1,1])for(let i=0;i<3;i++)add(box(.22,H+2.0-i*.6,.3),gold,sx*(.6+i*.38),B+(H+2.0-i*.6)/2,FZ+.35);
   reel(0,B+H+1.75,FZ+.32,.65,gold);for(let i=0;i<4;i++)add(box(3.2-i*.6,.15,1.3),gold,0,B+H+2.65+i*.15,FZ-.3);
-  for(const sx of[-1,1]){add(box(.2,H+.4,.2),gold,sx*(W/2-.1),B+(H+.4)/2,FZ+.05);const sl=add(new THREE.CylinderGeometry(.05,.5,5,10,1,true),new THREE.MeshBasicMaterial({color:'#fff6cc',transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}),sx*(W/2-.8),B+H+2.8,-D/4);sl.rotation.z=sx*.35}
+  for(const sx of[-1,1]){add(box(.24,H+.4,.2),gold,sx*(W/2-.08),B+(H+.4)/2,FZ+.05);const sl=add(new THREE.CylinderGeometry(.05,.5,5,10,1,true),new THREE.MeshBasicMaterial({color:'#fff6cc',transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}),sx*(W/2-.8),B+H+2.8,-D/4);sl.rotation.z=sx*.35}
   marquee(B+2.75,W-2.2,M('#2b2238'));nameSign(B+2.75,Math.min(3.8,W-3.0),{bg:'#2b2238',edge:'#d9a441',fg:'#e8c060'},.42,FZ+.92);
   rig=doors(1.8,M('#2b2238'));add(box(2.2,2.45,.1),gold,0,B+1.2,FZ-.02);
   for(const sx of[-1,1]){win(sx*(W/2-1.5),B+1.35,1.4,1.5,gold);poster(sx*(W/2-2.65),B+1.3,sx>0?4:2,gold);
@@ -5716,7 +5716,7 @@ function waterShell(lv,name){const W=[7,8.6,10,11.4,12.4][lv-1],D=[4.6,5,5.4,5.8
   for(const s of[-1,1]){const p=makePlant('palm');p.scale.setScalar(1.5);p.position.set(s*(W/2+.35),0,FZ+.4);g.add(p)}
   slideTube(add,W/2-1.8,back-1.2,4.8,'#3a8ad8',2.0,1.1);slideTube(add,-W/2+1.8,back-1.0,4.4,'#e2503f',1.6,1.0);slideTube(add,0,back-1.6,5.2,'#f2c230',1.2,1.2)}
  else{H=4.2;add(uvBox(W,H,D,1.4),hMat('plaster','#efe2c4'),0,B+H/2,0);add(box(W+.3,.3,D+.3),gold,0,B+H+.15,0);
-  for(const sx of[-1,1]){add(uvBox(1.6,H+1.4,1.4,1.2),hMat('plaster','#efe2c4'),sx*(W/2-.8),B+(H+1.4)/2,FZ-.4);add(box(1.9,.25,1.7),gold,sx*(W/2-.8),B+H+1.5,FZ-.4);lantern(sx*(W/2-1.9),B+2.2);for(let r=0;r<2;r++)win(sx*(W/2-.8),B+1.6+r*1.8,.8,1.1,gold,FZ+.3)}
+  for(const sx of[-1,1]){add(uvBox(1.64,H+1.4,1.4,1.2),hMat('plaster','#efe2c4'),sx*(W/2-.78),B+(H+1.4)/2,FZ-.4);add(box(1.9,.25,1.7),gold,sx*(W/2-.8),B+H+1.5,FZ-.4);lantern(sx*(W/2-1.9),B+2.2);for(let r=0;r<2;r++)win(sx*(W/2-.8),B+1.6+r*1.8,.8,1.1,gold,FZ+.3)}
   {const s=new THREE.Shape(),aw=4.6;s.moveTo(-aw/2,0);s.lineTo(-aw/2,.6);s.absarc(0,.6,aw/2,Math.PI,0,true);s.lineTo(aw/2,0);s.lineTo(-aw/2,0);add(new THREE.ExtrudeGeometry(s,{depth:.3,bevelEnabled:false}),M('#efe2c4'),0,B+H,FZ-.3)}
   waveSign(B+H+1.4,2.8,FZ+.05);
   rig=doors(2.4,M('#2b4a6a'));add(box(2.8,2.7,.1),gold,0,B+1.32,FZ-.02);nameSign(B+3.0,3.4,{bg:'#1f6fb8',edge:'#d9a441',fg:'#ffffff'},.45,FZ+.14);
