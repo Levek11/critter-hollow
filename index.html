@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 5:06PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 8:45PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -5781,7 +5781,7 @@ MAPICON.water=()=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill=
 
 /* ===== Universal business system (new town only; the original town keeps its old rules) =====
    Six businesses, one owner each, bought and upgraded at Town Hall from shared savings. Each player must get their
-   newest business to Level 3 before buying another. Profits go into each business's own account at the Town Bank:
+   newest business to Level 3 before buying another. Profits wait at each business's register until the owner collects them in person:
    paid for every day the owner plays, settled once that day is over (30% base at Levels 1-4 until daily tasks
    exist; 100% at Level 5). Opening day pays the base. All numbers live in BIZ_CFG so they can be tuned. */
 if(TV2){
@@ -5831,7 +5831,7 @@ bizBuy=function(){if(bizBusy||!bizDraft)return;const{t,name}=bizDraft,c=BIZ_CFG.
   bizWrite(t,cur=>{if(cur&&cur.own)return;return{own:me0,on:S.me.name,name,lv:1,plv:1,pd:S.day,paid:0,acct:0,w,at:S.day,ts:Date.now(),open:S.day,tk:{d:S.day,list:[]}}}).then(ok=>{bizBusy=false;
    if(!ok){bankAdd(c);toast('Someone just opened that business. The bells went back into savings.');openBizList();return}
    save();hud();bizChanged();closeModal();bizDraft=null;
-   bizCutscene(t,null,oldTrees,[`${name} is open!`,`${BIZ_TYPES[t].n} · Level 1`],()=>say(MAYOR,[`Congratulations! ${name} is open for business!`,`${ROSTER[w].name} will run it for you. It has its own account at the Town Bank, and its profits go there every day you play.`,`Today is opening day, so there's no work to do. Enjoy it!`,`To buy another business, get ${name} to Level ${BIZ_CFG.unlockLv} first.`]))})})};
+   bizCutscene(t,null,oldTrees,[`${name} is open!`,`${BIZ_TYPES[t].n} · Level 1`],()=>say(MAYOR,[`Congratulations! ${name} is open for business!`,`${ROSTER[w].name} will run it for you. Each day you play, its earnings pile up at the register. Ask ${ROSTER[w].name} for them whenever you stop by.`,`Today is opening day, so there's no work to do. Enjoy it!`,`To buy another business, get ${name} to Level ${BIZ_CFG.unlockLv} first.`]))})})};
 // upgrades: paid from savings (bizJoint), only by the owner; the new level earns more from the next played day (plv)
 {const _ou=openBizUpgrade;openBizUpgrade=function(pick){_ou.apply(this,arguments);if(modalKind!=='bizup')return;
   const n=document.querySelector('#sheet .note');if(n)n.textContent=n.textContent.replace('The higher daily profit starts tomorrow.','The higher profit starts on the next day you play.')}}
@@ -5854,17 +5854,7 @@ bizCredit=function(){for(const t of BIZ_KEYS){const b=bizOf(t);if(!b||bizCrediti
  const lp=b.lastPay;say(n,[`Welcome back, boss!`,lp&&lp.amt?`${b.name} made ${lp.amt.toLocaleString()} bells last time. It's all in our account at the Town Bank.`:`Our profits go straight into ${b.name}'s account at the Town Bank.`],()=>openModal('talk',`<h2>${esc(n)}</h2><p class="sub">${esc(b.name)} · Level ${b.lv}</p>${t==='bowl'?'<button class="b big" data-a="bowlstart">Bowl a game</button>':''}<button class="b big alt" data-a="close">Bye!</button>`))}}
 bizCollect=function(){};
 
-/* ---- Town Bank: business accounts (only here, never from the menu) ---- */
-openBank=(o=>function(){o.apply(this,arguments);if(modalKind!=='bank')return;const sh=$('sheet'),own=BIZ_KEYS.filter(t=>bizOf(t)),d=document.createElement('div');
- d.innerHTML=`<h3>Business accounts</h3>`+(own.length?own.map(t=>{const b=bizOf(t),a=b.acct|0,m=Math.min(bankAmt,a);return`<div class="bankrow"><div><small>${esc(b.name)} · ${esc(bizTypeName(t))}</small><b>${a.toLocaleString()}</b></div></div>
-  <div class="obtn"><button class="b alt" data-a="bizmv" data-v="${t}|${m}" ${a<1?'disabled':''}>Move ${m.toLocaleString()} to savings</button><button class="b alt" data-a="bizmv" data-v="${t}|${a}" ${a<1?'disabled':''}>Move all</button></div>`}).join('')
-  :'<p class="note">No businesses yet. Every business gets its own account here, and its profits land in it each day.</p>');
- const last=sh.querySelectorAll('.obtn');if(last.length)sh.insertBefore(d,last[last.length-1]);else sh.appendChild(d)})(openBank);
-var bizMoving=false;
-H.bizmv=v=>{if(bizMoving)return;const[t,n]=String(v).split('|'),amt=n|0;if(!bizOf(t)||amt<1)return;bizMoving=true;
- bizWrite(t,c=>{if(!c||(c.acct|0)<amt)return;c.acct=(c.acct|0)-amt;return c}).then(ok=>{if(!ok){bizMoving=false;toast("Couldn't move that. Try again.");openBank();return}
-  bankAdd(amt).then(()=>{bizMoving=false;sfx('coin');buzz(20);toast(`${amt.toLocaleString()} bells moved into town savings.`);if(modalKind==='bank')openBank()})})};
-
+/* (no business accounts at the bank: earnings wait at the register and the attendant hands them over in person) */
 mayorMenu=(o=>function(){o.apply(this,arguments);const b=document.querySelector('#sheet [data-a="mbizopen"]');if(b)b.textContent='Buy a business'})(mayorMenu);
 /* ---- Menu: a short look at your own businesses (no task details or money here) ---- */
 openMenu=(o=>function(){o.apply(this,arguments);if(modalKind!=='menu')return;const mine=BIZ_KEYS.filter(t=>isOwner(t));const anchor=document.querySelector('#sheet [data-a="clothes"]')||document.querySelector('#sheet [data-a="look"]');if(!anchor)return;
@@ -5993,7 +5983,12 @@ function tkBoard(t){const b=bizOf(t),L=tkToday(t);let body;
 {const _wt=workerTalk;workerTalk=function(t){if(!isOwner(t))return _wt.apply(this,arguments);const n=workerName(t),b=bizOf(t),L=tkToday(t);sfx('pop');
  const left=L?L.filter(x=>!x.done).length:0,lp=b.lastPay;
  const line=b.em?`Boss, we have an emergency! ${(emDef(t)||[,'Something broke'])[1]}. Please fix it at the red ! as soon as you can.`:b.lv>=5?`Everything runs itself now, boss. Enjoy!`:(b.open|0)===S.day?`It's opening day! Nothing to do today, so look around.`:left?`Here's today's list. ${left} thing${left>1?'s':''} still to do!`:`We're all caught up today!`;
- say(n,[`Welcome back, boss!`,lp&&lp.amt?`We made ${lp.amt.toLocaleString()} bells last time. It's in our account at the Town Bank.`:`Our profits go into ${b.name}'s account at the Town Bank.`,line],()=>tkBoard(t))}}
+ const till=b.acct|0;
+ if(till>0){/* hand over everything saved at the register, in person */say(n,[`Welcome back, boss!`,`Here are your earnings: ${till.toLocaleString()} bells!`],()=>{if(bizPaying)return;bizPaying=true;
+   bizWrite(t,c=>{if(!c||(c.acct|0)<1)return;c.acct=0;return c}).then(ok=>{bizPaying=false;if(!ok){toast("Couldn't hand that over. Try again.");return}
+    addBells(till);sfx('coin');buzz(25);save();hud();toast(`+${till.toLocaleString()} bells from ${b.name}!`);say(n,[line],()=>tkBoard(t))})});return}
+ say(n,[`Welcome back, boss!`,lp&&lp.amt?`Nothing at the register yet. Last time we made ${lp.amt.toLocaleString()} bells, so check back after today!`:`Our earnings will be waiting at the register. Just ask me when you stop by!`,line],()=>tkBoard(t))}}
+var bizPaying=false;
 
 /* ---- markers, spots and doing the tasks ---- */
 function tkSpot(t,k){const I=INT[t];if(!I)return null;const key=t+k.id+I.lv;I._sp=I._sp||{};if(I._sp[key])return I._sp[key];
