@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 10:32PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 10:38PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -7906,9 +7906,22 @@ const RSVG={
  d_smooth:'<path d="M14 14h20l-3 28H17z" fill="#f4a0b4" stroke="#b85a72" stroke-width="2" stroke-linejoin="round"/><path d="M15 20h18" stroke="#fff" stroke-width="2"/><path d="M27 14l5-9" stroke="#5aa0d8" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="15" r="4" fill="#f0922a"/>',
  d_soup:'<path d="M7 24h34c0 10-8 16-17 16S7 34 7 24z" fill="#5a9ad8" stroke="#2f5a8a" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="4" fill="#f08a2a"/><path d="M19 15c-2-3 2-4 0-7M27 15c-2-3 2-4 0-7" stroke="#b8b0a2" stroke-width="2" fill="none" stroke-linecap="round"/>'};
 for(const r of RECIPES)if(r.n&&!ITEMS[r.k])ITEMS[r.k]={n:r.n,p:typeof r.p==='function'?r.p():r.p,kind:r.kind||'dish',c:r.c,fill:r.fill,en:r.en||0};
-icon=(o=>function(k){if(RSVG[k])return`<svg viewBox="0 0 48 48">${RSVG[k]}</svg>`;return o.apply(this,arguments)})(icon);
+/* a cooked dish is worth twice what Waddle pays for its ingredients.
+   Dishes made with "any fish" remember which fish went in (Cider-Baked Red Snapper, Grilled Minnow…), so their value follows the catch. */
+const FISHK=Object.keys(ITEMS).filter(k=>ITEMS[k].kind==='fish');
+const ingVal=(k,n)=>(ITEMS[k]?ITEMS[k].p:0)*n;
+const anyFishN=r=>r.need.filter(([k])=>k==='fish').reduce((a,[,n])=>a+n,0);
+const fixedVal=r=>r.need.filter(([k])=>k!=='fish').reduce((a,[k,n])=>a+ingVal(k,n),0);
+const FISHNAME={grilled:f=>`Grilled ${ITEMS[f].n}`,stew:f=>`Cider-Baked ${ITEMS[f].n}`};
+for(const r of RECIPES){const base=ITEMS[r.k];if(!base)continue;const nf=anyFishN(r);
+ if(!nf){base.p=2*fixedVal(r);continue}
+ const combos=nf===1?FISHK.map(f=>[f]):FISHK.flatMap((a,i)=>FISHK.slice(i).map(b=>[a,b]));
+ for(const fs of combos){const key=r.k+'@'+fs.join('+');if(ITEMS[key])continue;
+  ITEMS[key]=Object.assign({},base,{n:nf===1&&FISHNAME[r.k]?FISHNAME[r.k](fs[0]):base.n,p:2*(fixedVal(r)+fs.reduce((a,f)=>a+ITEMS[f].p,0)),base:r.k})}}
+const dishBase=k=>String(k).split('@')[0];
+icon=(o=>function(k){if(typeof k==='string'&&k.includes('@'))k=k.split('@')[0];if(RSVG[k])return`<svg viewBox="0 0 48 48">${RSVG[k]}</svg>`;return o.call(this,k)})(icon);
 const FISHSVG='<svg viewBox="0 0 40 24"><path d="M3 12Q14 1 26 8L37 3 35 12 37 21 26 16Q14 23 3 12Z" fill="#6fa8d8" stroke="#2f4a6a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10" cy="11" r="1.6" fill="#2b2320"/></svg>';
-const MEALK=new Set([...RECIPES.map(r=>r.k),...CAFE.map(c=>c.k)]);const isMeal=k=>MEALK.has(k);
+const MEALK=new Set([...RECIPES.map(r=>r.k),...CAFE.map(c=>c.k)]);const isMeal=k=>MEALK.has(dishBase(k));
 const recList=()=>RECIPES.filter(r=>!r.gr||TV2);
 const recName=r=>ITEMS[r.k].n;
 const isFish=k=>ITEMS[k]&&ITEMS[k].kind==='fish';
@@ -7920,10 +7933,11 @@ const ingHave=k=>frHas(k)+bagHas(k);
 const ingName=(k,n)=>k==='fish'?(n>1?'fish':'fish (any kind)'):ITEMS[k]?ITEMS[k].n:k;
 const recOk=r=>r.need.every(([k,n])=>ingHave(k)>=n);
 const stoveIdx=()=>(S.house||[]).findIndex(it=>it.k==='stove'||(FURNBY[it.k]&&FURNBY[it.k].stv));
-function ingUse(k,n){// fridge first (cheapest fish first), then the bag
- const fs=S.fstash=S.fstash||[];
- while(n>0&&hasFridge()){let j=-1;if(k==='fish'){let best=1e9;fs.forEach((x,i)=>{if(isFish(x)&&ITEMS[x].p<best){best=ITEMS[x].p;j=i}})}else j=fs.indexOf(k);if(j<0)break;fs.splice(j,1);n--}
- while(n>0){if(k==='fish'){const st=S.inv.filter(x=>isFish(x.k)).sort((a,b)=>ITEMS[a.k].p-ITEMS[b.k].p)[0];if(!st)break;removeItem(st.k,1)}else{if(!countItem(k))break;removeItem(k,1)}n--}}
+function ingUse(k,n){// fridge first (cheapest fish first), then the bag; returns what was used
+ const fs=S.fstash=S.fstash||[],used=[];
+ while(n>0&&hasFridge()){let j=-1;if(k==='fish'){let best=1e9;fs.forEach((x,i)=>{if(isFish(x)&&ITEMS[x].p<best){best=ITEMS[x].p;j=i}})}else j=fs.indexOf(k);if(j<0)break;used.push(fs[j]);fs.splice(j,1);n--}
+ while(n>0){if(k==='fish'){const st=S.inv.filter(x=>isFish(x.k)).sort((a,b)=>ITEMS[a.k].p-ITEMS[b.k].p)[0];if(!st)break;used.push(st.k);removeItem(st.k,1)}else{if(!countItem(k))break;used.push(k);removeItem(k,1)}n--}
+ return used}
 function frStore(k){if(!hasFridge())return addItem(k)?'bag':null;const sl=stSlotsFor(S.fstash||[]);if(sl.some(t=>t.k===k&&t.n<10)||sl.length<32){(S.fstash=S.fstash||[]).push(k);return'fridge'}if(addItem(k))return'bag';return null}
 function stSlotsFor(arr){const out=[],at={};for(const k of arr){if(!ITEMS[k])continue;const j=at[k];if(j!=null&&out[j].n<10)out[j].n++;else{at[k]=out.length;out.push({k,n:1})}}return out}
 
@@ -8004,17 +8018,18 @@ openCook=function(){const i=stoveIdx();if(i<0){toast('You need a stove to cook.'
 let CK=null;const CK_T=8;
 function furnFront(i,dist){const it=S.house[i],r=(it.r|0)*Math.PI/2,F=FURNBY[it.k]||{},d=((F.d||1)*.5)+(dist||.55);return[it.x+Math.sin(r)*d,it.z+Math.cos(r)*d]}
 function cookStart(k){const r=RECIPES.find(x=>x.k===k);if(!r||r.lv>lvl('cooking')||!recOk(r)||CK)return;const si=stoveIdx();if(si<0){toast('You need a stove to cook.');return}
- for(const[ik,n]of r.need)ingUse(ik,n);save();if(Net.on)setTimeout(netPush,0);
- const fi=WARD&&!WARD.stove?WARD.i:null;CK={r,t:0,step:'Getting ingredients'};closeModal();
+ const used=[];for(const[ik,n]of r.need)used.push(...(ik==='fish'?ingUse(ik,n).map(x=>'F:'+x):ingUse(ik,n)));save();if(Net.on)setTimeout(netPush,0);
+ const fishUsed=used.filter(x=>x.startsWith('F:')).map(x=>x.slice(2)).sort(),dk=fishUsed.length&&ITEMS[r.k+'@'+fishUsed.join('+')]?r.k+'@'+fishUsed.join('+'):r.k;
+ const fi=WARD&&!WARD.stove?WARD.i:null;CK={r,key:dk,t:0,step:'Getting ingredients'};closeModal();
  const sp=furnFront(si,.5),cx=fi!=null?furnFront(fi,.45):[me.x,me.z],mid=[(cx[0]+sp[0])/2+(sp[1]-cx[1])*.18,(cx[1]+sp[1])/2-(sp[0]-cx[0])*.18];
  const face=(p)=>Math.atan2(p[0]-me.x,p[1]-me.z),sx=S.house[si].x,sz=S.house[si].z;
  $('ckName').textContent='Cooking '+recName(r);$('ckRing').classList.remove('hide');sfx('pop');
  holdCine(.6,()=>{CK.step='Chopping';cine={pts:[mid],sp:1.4,cb:()=>{holdCine(2.2,()=>{CK.step='At the stove';cine={pts:[sp],sp:1.4,cb:()=>{const want=Math.atan2(sx-me.x,sz-me.z);CK.step='Cooking';holdCine(Math.max(1.5,CK_T-CK.t-.2),()=>cookDone(),want)}}},face(mid)+Math.PI*.15)}}},face(mid))}
-function cookDone(){if(!CK)return;const r=CK.r;CK=null;$('ckRing').classList.add('hide');
- const two=Math.random()<.15*(lvl('cooking')-1),where=frStore(r.k);if(two)frStore(r.k);
+function cookDone(){if(!CK)return;const r=CK.r,dk=CK.key||r.k;CK=null;$('ckRing').classList.add('hide');
+ const two=Math.random()<.15*(lvl('cooking')-1),where=frStore(dk);if(two)frStore(dk);
  const before=recList().filter(x=>x.lv<=lvl('cooking')).length;xp('cooking',3);const now=recList().filter(x=>x.lv<=lvl('cooking'));
  S.needs.energy=Math.max(0,S.needs.energy-3);sfx('yay');buzz(30);save();if(Net.on)setTimeout(netPush,0);
- toast(`${two?'Perfect! You made two':'You made'} ${recName(r)}! ${where==='fridge'?'It\'s in the fridge.':where==='bag'?'The fridge is full, so it\'s in your bag.':''}`);
+ toast(`${two?'Perfect! You made two':'You made'} ${ITEMS[dk].n}! ${where==='fridge'?'It\'s in the fridge.':where==='bag'?'The fridge is full, so it\'s in your bag.':''}`);
  if(now.length>before)setTimeout(()=>{sfx('yay');toast(`New recipe: ${now.slice(before).map(recName).join(', ')}!`)},2600)}
 netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(!CK)return;CK.t+=dt;const left=Math.max(0,CK_T-CK.t),u=Math.min(1,CK.t/CK_T);
  const a=$('ckArc');if(a)a.setAttribute('stroke-dashoffset',String(131.9*u));$('ckSec').textContent=String(Math.ceil(left));$('ckStep').textContent=CK.step;
