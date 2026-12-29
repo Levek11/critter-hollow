@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 29 7:46AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 29 7:51AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -3280,6 +3280,22 @@ function talkOcclude(dt,on){if(!on){if(talkHidden.size){for(const o of talkHidde
   for(const t of tg){if(segDist(b,cam,t)<b.r*.85){keep.add(o);break}}});
  for(const o of talkHidden)if(!keep.has(o)){o.visible=true;talkHidden.delete(o)}
  for(const o of keep)if(o.visible||talkHidden.has(o)){o.visible=false;talkHidden.add(o)}}
+/* while showing off a catch or a dish, hide anything (furniture, plants, other critters) standing between the camera and the player — this screen only */
+const showHidden=new Set();let showOccT=0;
+function showOcclude(dt,on){if(!on){if(showHidden.size){for(const o of showHidden)o.visible=true;showHidden.clear()}return}
+ if((showOccT-=dt)>0)return;showOccT=.12;const root=loc==='town'?town:loc==='home'?home:INT[loc]&&INT[loc].g;if(!root)return;
+ const cam=camera.position,tg=[.3,.8,1.3,1.8].map(y=>new THREE.Vector3(me.x,(loc==='town'?groundY(me.x,me.z):0)+y,me.z)),keep=new Set();
+ const crits=[...NB.map(n=>n.c&&n.c.g),...Object.values(Net.partners).map(p=>p.crit&&p.crit.g),INT[loc]&&INT[loc].npc&&INT[loc].npc.g].filter(g=>g&&g!==me.crit.g);
+ const cset=new Set(crits);
+ for(const g of crits){if(!g.parent)continue;g.getWorldPosition(_tv);const b={x:_tv.x,y:_tv.y+.7,z:_tv.z};if(tg.some(t=>segDist(b,cam,t)<.75))keep.add(g)}
+ root.traverse(o=>{if(o===root||!(o.isMesh||o.isGroup)||o.isInstancedMesh)return;if(o.parent!==root&&!(o.parent&&o.parent.parent===root))return;
+  const top=o.parent===root?o:o.parent;if(top===me.crit.g||cset.has(top)||(top.userData&&top.userData.noHide))return;
+  if(!o.userData.bs){_bx.setFromObject(o);if(_bx.isEmpty()){o.userData.bs={r:1e9};return}_bx.getBoundingSphere(_sph);o.userData.bs={x:_sph.center.x,y:_sph.center.y,z:_sph.center.z,r:_sph.radius,top:_bx.max.y,x0:_bx.min.x,x1:_bx.max.x,z0:_bx.min.z,z1:_bx.max.z}}
+  const b=o.userData.bs;if(b.r>4)return;
+  if(b.z1<me.z-.1&&b.z0<me.z)return;/* behind the player: part of the backdrop */
+  for(const t of tg){if(segDist(b,cam,t)<b.r*.85){keep.add(o);break}}});
+ for(const o of showHidden)if(!keep.has(o)){o.visible=true;showHidden.delete(o)}
+ for(const o of keep)if(o.visible||showHidden.has(o)){o.visible=false;showHidden.add(o)}}
 function speakerFor(name){if(typeof BIZ_KEYS!=='undefined'&&BIZ_KEYS)for(const t of BIZ_KEYS)if(bizOf(t)&&INT[t]&&workerName(t)===name)return INT[t].npc;if(name==='Hazel')return hazel;if(name==='Rocco')return INT.bank&&INT.bank.npc;if(name===MAYOR)return mayorOut()&&loc==='town'?MT.c:INT.hall&&INT.hall.npc;if(name===BARISTA)return INT.cafe&&INT.cafe.npc;const nb=NB.find(n=>n.n===name);return nb?nb.c:null}
 function lip(name,text){if(talker){talker.ch.talk(false)}clearTimeout(talkTO);talker=speakerFor(name);if(!talker)return;talkCam=talker;talker.ch.setExpr('happy');talker.ch.talk(true);const w=talker;talkTO=setTimeout(()=>{w.ch.talk(false)},Math.min(3200,400+String(text).length*38))}
 function unlip(){clearTimeout(talkTO);if(talker){talker.ch.talk(false);talker.ch.setExpr('neutral')}talker=null}
@@ -4329,6 +4345,7 @@ function update(dt,T){
  // camera
  typeTick(dt);if(talkCam&&$('dlg').classList.contains('hide')&&!['talk','bag','shopitem'].includes(modalKind))talkCam=null;
  talkOcclude(dt,!!(talkCam&&talkCam.g&&talkCam.g.parent&&camInit));
+ showOcclude(dt,!!(SHOW&&SHOW.phase!=='fly'&&camInit));
  if(CUTS){cutCam()}
  else if(BG&&!BG.hold&&BG.step!=='wait'&&loc==='bowl'&&INT.bowl){const Ln=INT.bowl.lanes[BG.lane],P=innerWidth<innerHeight,bv=BG.anim?BG.anim.res.st[Math.min(BG.anim.res.st.length-1,Math.floor(BG.anim.t*60))].b[1]:0,f=clamp((bv-2)/7,0,1);camT.set(Ln.x,0,Ln.zF-(P?7.5:8)-f*2.5);camP.set(Ln.x,(P?4.4:3.7)-f*1.5,Ln.zF+(P?6.4:4.3)-f*6.5)}
  else if(creating){const L=innerWidth>innerHeight?1.9:0;camT.set(me.x+L*.82+(L?.12:0),L?.82:-.9,me.z);camP.set(me.x+L*.82+(L?.12:0),L?2.2:2.6,me.z+(L?4.2:6.8))}
