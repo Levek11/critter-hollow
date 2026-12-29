@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 9:07PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 9:31PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -7954,8 +7954,12 @@ function frRender(){const W=WARD;if(!W)return;W.tab=W.tab||'rec';const st=stSlot
 wardRender=(o=>function(){if(WARD&&WARD.fr)return frRender();return o.apply(this,arguments)})(wardRender);
 wardEnd=(o=>function(){$('bagPanel').classList.remove('frP');return o.apply(this,arguments)})(wardEnd);
 Object.assign(H,{frtab:v=>{if(!WARD)return;WARD.tab=v;WARD.msg='';sfx('pop');frRender()},
- frtake:v=>{if(!WARD)return;WARD.msg='';wardMove('w'+v)},
- frput:v=>{if(!WARD)return;const s=S.inv[+v];if(s&&!frFood(s.k)){WARD.msg=ITEMS[s.k].kind==='tool'?'Keep your rod in your bag.':'Only food and drinks go in the fridge.';sfx('no');frRender();return}WARD.msg='';wardMove('b'+v)},
+ /* one at a time: each tap moves a single item */
+ frtake:v=>{if(!WARD)return;const sl=stSlots()[+v];if(!sl)return;if(!addItem(sl.k)){WARD.msg='Your bag is full!';sfx('no');frRender();return}
+  const j=S.fstash.lastIndexOf(sl.k);if(j>=0)S.fstash.splice(j,1);WARD.msg=`Took 1 ${ITEMS[sl.k].n}.`;sfx('pop');save();if(Net.on)setTimeout(netPush,0);frRender()},
+ frput:v=>{if(!WARD)return;const s=S.inv[+v];if(!s)return;if(!frFood(s.k)){WARD.msg=ITEMS[s.k].kind==='tool'?'Keep your rod in your bag.':'Only food and drinks go in the fridge.';sfx('no');frRender();return}
+  const sl=stSlotsFor(S.fstash||[]);if(!sl.some(t=>t.k===s.k&&t.n<10)&&sl.length>=FR_SLOTS){WARD.msg='The fridge is full!';sfx('no');frRender();return}
+  const k=s.k;removeItem(k,1);(S.fstash=S.fstash||[]).push(k);WARD.msg=`Put 1 ${ITEMS[k].n} in the fridge.`;sfx('pop');save();if(Net.on)setTimeout(netPush,0);frRender()},
  frcook:v=>cookStart(v)});
 
 /* ---- the stove opens the same recipe screen ---- */
