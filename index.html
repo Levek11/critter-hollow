@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 10:13PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 10:21PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -7867,21 +7867,40 @@ phAct=(o=>function(){const a=o.apply(this,arguments);if(a&&a.l==='Go outside'&&h
    Cooking: pick a dish -> a short kitchen scene (walk to the counter, then the stove) with a countdown ring you can't leave.
    Ingredients come from the fridge first, then the bag. The dish goes into the fridge (or the bag if the fridge is full).
    Recipes unlock with Cooking level. Grocery recipes only exist in the new town (the old town has no grocery store). ===== */
+const FP=k=>ITEMS[k]?ITEMS[k].p:500;
 const RECIPES=[
  {k:'slices',lv:1,need:[['apple',1]]},
  {k:'grilled',lv:1,need:[['fish',1]]},
  {k:'d_bfast',n:'Breakfast Plate',lv:1,need:[['gr_eggs',1],['gr_bread',1]],fill:45,p:260,c:'#f2b632',gr:1},
  {k:'d_grill',n:'Grilled Cheese',lv:1,need:[['gr_bread',1],['gr_cheese',1]],fill:40,p:250,c:'#e8b45a',gr:1},
+ {k:'d_scram',n:'Scrambled Eggs',lv:1,need:[['gr_eggs',2],['gr_milk',1]],fill:35,p:300,c:'#f6d24a',gr:1},
+ {k:'d_oj',n:'Orange Juice',lv:1,need:[['orange',2]],fill:10,en:12,p:240,c:'#f39a2a',kind:'drink'},
  {k:'d_smooth',n:'Fruit Smoothie',lv:2,need:[['apple',1],['orange',1],['gr_milk',1]],fill:30,en:15,p:280,c:'#f4a0b4',gr:1,kind:'drink'},
  {k:'stew',lv:2,need:[['fish',1],['apple',2]]},
+ {k:'d_ftoast',n:'French Toast',lv:2,need:[['gr_bread',1],['gr_eggs',1],['gr_milk',1]],fill:45,p:330,c:'#d9a056',gr:1},
+ {k:'d_icecof',n:'Iced Coffee',lv:2,need:[['gr_coffee',1],['gr_milk',1]],fill:5,en:28,p:300,c:'#8a5a3a',gr:1,kind:'drink'},
  {k:'pie',lv:3,need:[['apple',3]]},
- {k:'d_soup',n:'Carrot Soup',lv:4,need:[['gr_carrots',2],['gr_milk',1],['gr_bread',1]],fill:70,p:520,c:'#f08a2a',gr:1}];
+ {k:'d_omelet',n:'Cheese Omelet',lv:3,need:[['gr_eggs',2],['gr_cheese',1],['gr_carrots',1]],fill:55,p:420,c:'#f2c94a',gr:1},
+ {k:'d_calam',n:'Fried Calamari',lv:3,need:[['squid',1],['gr_eggs',1],['gr_bread',1],['lemon',1]],fill:50,p:()=>Math.round(FP('squid')*1.3+200),c:'#e8b45a',gr:1},
+ {k:'d_soup',n:'Carrot Soup',lv:4,need:[['gr_carrots',2],['gr_milk',1],['gr_bread',1]],fill:70,p:520,c:'#f08a2a',gr:1},
+ {k:'d_ocake',n:'Orange Cake',lv:4,need:[['orange',2],['gr_eggs',2],['gr_milk',1]],fill:55,en:8,p:620,c:'#f3a64a',gr:1},
+ {k:'d_chowder',n:'Seafood Chowder',lv:4,need:[['fish',2],['gr_milk',1],['gr_carrots',1],['gr_bread',1]],fill:80,p:900,c:'#efe2c4',gr:1},
+ {k:'d_salmon',n:'Grilled Salmon Plate',lv:5,need:[['kingsalmon',1],['lemon',1],['gr_carrots',1]],fill:85,en:10,p:()=>Math.round(FP('kingsalmon')*1.3+250),c:'#f08a6a',gr:1}];
 const RSVG={
+ d_scram:'<ellipse cx="24" cy="30" rx="20" ry="9" fill="#f4efe6" stroke="#b8ab96" stroke-width="2"/><circle cx="17" cy="27" r="6" fill="#f6d24a"/><circle cx="26" cy="25" r="6.5" fill="#f8de6a"/><circle cx="31" cy="30" r="5.5" fill="#f2c63a"/><circle cx="21" cy="31" r="5" fill="#f8de6a"/>',
+ d_oj:'<path d="M14 12h20l-3 30H17z" fill="#f39a2a" stroke="#b8641a" stroke-width="2" stroke-linejoin="round"/><path d="M15 18h18" stroke="#fff" stroke-width="2"/><circle cx="33" cy="12" r="6" fill="#f6b14a" stroke="#b8641a" stroke-width="1.5"/><path d="M33 7v10M28 12h10" stroke="#fbd28a" stroke-width="1.5"/>',
+ d_ftoast:'<ellipse cx="24" cy="34" rx="20" ry="8" fill="#f4efe6" stroke="#b8ab96" stroke-width="2"/><rect x="9" y="17" width="20" height="16" rx="5" fill="#d9a056" stroke="#a86a32" stroke-width="2" transform="rotate(-8 19 25)"/><rect x="19" y="15" width="20" height="16" rx="5" fill="#e6b26a" stroke="#a86a32" stroke-width="2" transform="rotate(8 29 23)"/><path d="M22 16c2 6 6 8 10 9" stroke="#8a4a1e" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ d_icecof:'<path d="M14 12h20l-3 30H17z" fill="#a8774e" stroke="#6a4224" stroke-width="2" stroke-linejoin="round"/><path d="M15 16h18v5H15z" fill="#e8d6bc"/><rect x="18" y="24" width="6" height="6" rx="1.5" fill="#dff1fa" opacity=".9"/><rect x="25" y="28" width="6" height="6" rx="1.5" fill="#dff1fa" opacity=".9"/><path d="M27 12l6-9" stroke="#5aa0d8" stroke-width="3" stroke-linecap="round"/>',
+ d_omelet:'<ellipse cx="24" cy="32" rx="20" ry="9" fill="#f4efe6" stroke="#b8ab96" stroke-width="2"/><path d="M8 30c2-11 30-11 32 0z" fill="#f2c94a" stroke="#c99a22" stroke-width="2"/><circle cx="18" cy="26" r="2" fill="#f08a2a"/><circle cx="27" cy="24" r="2" fill="#f08a2a"/><path d="M14 29h20" stroke="#f8e07a" stroke-width="2"/>',
+ d_calam:'<ellipse cx="24" cy="32" rx="20" ry="9" fill="#f4efe6" stroke="#b8ab96" stroke-width="2"/><circle cx="16" cy="27" r="5" fill="none" stroke="#e0a64a" stroke-width="3.5"/><circle cx="26" cy="25" r="5" fill="none" stroke="#d99a3a" stroke-width="3.5"/><circle cx="31" cy="31" r="4.5" fill="none" stroke="#e8b45a" stroke-width="3.5"/><path d="M12 33l5 3 3-5z" fill="#f6e04a"/>',
+ d_ocake:'<path d="M8 24h32v14a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#f6e2c4" stroke="#b8865a" stroke-width="2"/><path d="M8 24c0-6 32-6 32 0v4c-4 3-6-1-8 2-2-3-5 1-8-1-3 2-5-2-8 0-3-2-5 2-8-1z" fill="#f3a64a" stroke="#c97a2a" stroke-width="2"/><circle cx="24" cy="17" r="4" fill="#f08a2a"/><path d="M24 13l2-4" stroke="#5f9a48" stroke-width="2"/>',
+ d_chowder:'<path d="M7 24h34c0 10-8 16-17 16S7 34 7 24z" fill="#e9e2d4" stroke="#8a7a66" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="4" fill="#f6efe0"/><circle cx="18" cy="23.5" r="2" fill="#f08a2a"/><circle cx="29" cy="24.5" r="2" fill="#f4b0a0"/><circle cx="24" cy="22.5" r="1.8" fill="#9ac46a"/><path d="M19 15c-2-3 2-4 0-7M27 15c-2-3 2-4 0-7" stroke="#b8b0a2" stroke-width="2" fill="none" stroke-linecap="round"/>',
+ d_salmon:'<ellipse cx="24" cy="32" rx="20" ry="9" fill="#f4efe6" stroke="#b8ab96" stroke-width="2"/><path d="M10 29c4-8 20-9 24-3-4 6-20 7-24 3z" fill="#f08a6a" stroke="#c45a3a" stroke-width="2"/><path d="M15 27l4 3M20 25l4 4M25 25l3 3" stroke="#f8c0a8" stroke-width="1.8"/><path d="M34 33a5 5 0 0 1 8-2l-8 4z" fill="#f2d84a" stroke="#c9a422" stroke-width="1.5"/><circle cx="34" cy="26" r="2" fill="#f08a2a"/>',
  d_bfast:'<ellipse cx="24" cy="30" rx="20" ry="9" fill="#f4efe6" stroke="#b8ab96" stroke-width="2"/><ellipse cx="18" cy="28" rx="7" ry="5" fill="#fff"/><circle cx="18" cy="28" r="3" fill="#f2b632"/><rect x="26" y="22" width="12" height="10" rx="3" fill="#d9a056" stroke="#a86a32" stroke-width="1.5"/>',
  d_grill:'<path d="M8 30l16-14 16 14z" fill="#e8b45a" stroke="#a86a32" stroke-width="2" stroke-linejoin="round"/><path d="M12 28l12-10 12 10" fill="none" stroke="#f2c94a" stroke-width="4"/><path d="M8 34l16-14 16 14-16 4z" fill="#d9a056" stroke="#a86a32" stroke-width="2" stroke-linejoin="round"/>',
  d_smooth:'<path d="M14 14h20l-3 28H17z" fill="#f4a0b4" stroke="#b85a72" stroke-width="2" stroke-linejoin="round"/><path d="M15 20h18" stroke="#fff" stroke-width="2"/><path d="M27 14l5-9" stroke="#5aa0d8" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="15" r="4" fill="#f0922a"/>',
  d_soup:'<path d="M7 24h34c0 10-8 16-17 16S7 34 7 24z" fill="#5a9ad8" stroke="#2f5a8a" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="4" fill="#f08a2a"/><path d="M19 15c-2-3 2-4 0-7M27 15c-2-3 2-4 0-7" stroke="#b8b0a2" stroke-width="2" fill="none" stroke-linecap="round"/>'};
-for(const r of RECIPES)if(r.n&&!ITEMS[r.k])ITEMS[r.k]={n:r.n,p:r.p,kind:r.kind||'dish',c:r.c,fill:r.fill,en:r.en||0};
+for(const r of RECIPES)if(r.n&&!ITEMS[r.k])ITEMS[r.k]={n:r.n,p:typeof r.p==='function'?r.p():r.p,kind:r.kind||'dish',c:r.c,fill:r.fill,en:r.en||0};
 icon=(o=>function(k){if(RSVG[k])return`<svg viewBox="0 0 48 48">${RSVG[k]}</svg>`;return o.apply(this,arguments)})(icon);
 const FISHSVG='<svg viewBox="0 0 40 24"><path d="M3 12Q14 1 26 8L37 3 35 12 37 21 26 16Q14 23 3 12Z" fill="#6fa8d8" stroke="#2f4a6a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10" cy="11" r="1.6" fill="#2b2320"/></svg>';
 const MEALK=new Set([...RECIPES.map(r=>r.k),...CAFE.map(c=>c.k)]);const isMeal=k=>MEALK.has(k);
@@ -7916,7 +7935,8 @@ html body #bag.ward #bagPanel.frP{box-sizing:border-box!important;top:50%;bottom
 .frRc.miss{opacity:.82}.frRc.lock{opacity:.7}
 .frRi{width:50px;height:50px;border-radius:14px;background:linear-gradient(#eaf6fc,#d4ebf6);display:flex;align-items:center;justify-content:center;flex:none}.frRi svg{width:40px;height:40px}
 .frRn{font-weight:800;color:#1f3a4a;font-size:14px;line-height:1.1}.frRm{font-size:11px;color:#4f6a7a;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.frCh{display:inline-flex;align-items:center;gap:1px;font-size:12px;font-weight:800}.frCh svg{width:20px;height:20px}
+.frCh{display:inline-flex;align-items:center;gap:1px;font-size:12px;font-weight:800}.frCh svg,.frCh img{width:20px!important;height:20px!important;object-fit:contain}
+.frT img{width:40px;height:40px;object-fit:contain}.frBt img{width:32px;height:32px;object-fit:contain}.frRi img{width:40px;height:40px;object-fit:contain}
 .frCb{all:unset;cursor:pointer;background:#2f6a8a;color:#fff;border-radius:10px;padding:6px 12px;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:3px;flex:none;min-height:20px}
 .frCb.off{background:#cfdae0;color:#3f5a6a;cursor:default}.frCb svg{width:14px;height:14px}
 .frSh{flex:1;overflow-y:auto;padding:6px 8px 6px;display:flex;flex-direction:column;gap:4px}
