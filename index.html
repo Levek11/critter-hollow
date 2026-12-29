@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 29 9:00AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 29 9:05AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -5929,7 +5929,7 @@ var BIZTASKS={
   TK('display','Restyle the front display','Match the outfit pieces.','match',[-.3,.8],{lv:3,g:MATCH(['👗','👜','👠','🧣'])}),
   TK('lights','Check the spotlight bulbs','Tap to swap the dim bulbs.','tap',[.3,-.2],{lv:4})],
  bowl:[TK('oil','Oil the lanes','Stay at the lane while the oiler runs.','timed',[-.3,-.6],{secs:12}),
-  TK('pins','Reset the fallen pins','Collect all the pins.','collect',[0,-.9],{g:COL('🎳',10)}),
+  TK('pins','Reset the fallen pins','Tap each fallen pin to stand it back up.','pins',[0,-.9]),
   TK('shoes','Sort the rental shoes','Put each pair on the right shelf.','sort',[.7,.5],{g:SORT([['🔴','Small'],['🟡','Medium'],['🔵','Large']],[['🔴',0],['🟡',1],['🔵',2],['🔴',0],['🔵',2],['🟡',1],['🔵',2],['🔴',0]])}),
   TK('balls','Rack the bowling balls','Match the balls by color.','match',[-.8,.3],{g:MATCH(['🔴','🟢','🔵','🟣'])}),
   TK('score','Reboot the scoreboard','Tap to restart the screens.','tap',[.2,-.3]),
@@ -6054,6 +6054,25 @@ function tkGame(t,k){const G=k.g||{};let html='',hook;
   html=`<div class="tkg-cards">${cards.map((e,i)=>`<button class="tkg-card" data-i="${i}"><span>${e}</span></button>`).join('')}</div><p class="note">Flip two cards to find a match.</p>`;
   hook=sh=>sh.querySelectorAll('.tkg-card').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('up'))return;b.classList.add('up');sfx('pop');open.push(b);if(open.length<2)return;const[a,c]=open;open=[];
    if(cards[a.dataset.i]===cards[c.dataset.i]){a.classList.add('got');c.classList.add('got');got++;sfx('coin');if(got===G.e.length)setTimeout(()=>tkWin(t,k),350)}else{lock=true;setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');lock=false},650)}})}
+ else if(k.kind==='pins'){/* close-up of the pin deck: tap each fallen pin and it hops back to its spot in the triangle */
+  if(!document.getElementById('pinCss')){const st=document.createElement('style');st.id='pinCss';st.textContent=`
+.pinDeck{position:relative;width:min(100%,440px);height:min(250px,48vh);margin:6px auto 4px;border-radius:14px;overflow:hidden;background:linear-gradient(#2a2026 0 16%,#3a3a42 16% 100%)}
+.pinDeck .lane{position:absolute;inset:16% 0 0 0;clip-path:polygon(31% 0,69% 0,90% 100%,10% 100%);background:repeating-linear-gradient(90deg,#e6c08a 0 5%,#ddb67e 5% 10%)}
+.pinDeck .lane:after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(60,30,10,.35),rgba(255,255,255,0) 40%)}
+.pinDeck .back{position:absolute;left:0;right:0;top:0;height:16%;background:linear-gradient(#1e1a22,#2c3e78);border-bottom:3px solid #d9a441}
+.pinB{position:absolute;width:9%;height:34%;margin:0;padding:0;border:0;background:none;transform-origin:50% 85%;transition:left .38s cubic-bezier(.3,1.4,.5,1),top .38s cubic-bezier(.3,1.4,.5,1),transform .38s cubic-bezier(.3,1.4,.5,1);-webkit-tap-highlight-color:transparent}
+.pinB svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.pinB.down{cursor:pointer}.pinB.down svg{animation:pinWob 1.6s ease-in-out infinite}
+@keyframes pinWob{0%,100%{filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}50%{filter:drop-shadow(0 0 5px #ffe08a) drop-shadow(0 3px 2px rgba(0,0,0,.35))}}`;document.head.appendChild(st)}
+  const PIN='<svg viewBox="0 0 20 50"><path d="M10 1C13 1 14 4 13.5 8 13 11 11.6 13 11.8 16 12 20 17 26 17 34 17 42 14 48 10 49 6 48 3 42 3 34 3 26 8 20 8.2 16 8.4 13 7 11 6.5 8 6 4 7 1 10 1Z" fill="#fbfaf6" stroke="#a8a49a" stroke-width="1"/><rect x="7.6" y="12.4" width="4.8" height="1.3" fill="#c8463a"/><rect x="7.6" y="14.6" width="4.8" height="1.3" fill="#c8463a"/><ellipse cx="7.5" cy="30" rx="1.6" ry="7" fill="#fff" opacity=".8"/></svg>';
+  /* the 10-pin triangle, head pin nearest you; back rows sit higher and a little smaller */
+  const rows=[[66,0],[54,1],[43,2],[33,3]],slots=[];rows.forEach(([y,r])=>{const sc=1-r*.08;for(let i=0;i<=r;i++)slots.push({x:50+(i-r/2)*14*sc,y,s:sc})});
+  const down=new Set();while(down.size<6+Math.floor(Math.random()*5))down.add(Math.floor(Math.random()*10));
+  const fall=[];for(const i of down){let x,y,tries=0;do{x=14+Math.random()*64;y=74+Math.random()*19;tries++}while(tries<80&&fall.some(f=>Math.abs(f.x-x)<15&&Math.abs(f.y-y)<9));fall.push({i,x,y,r:(Math.random()<.5?-1:1)*(70+Math.random()*30)})}
+  const at=(sl,sc,r,up)=>`left:${sl.x-4.5}%;top:${sl.y-29}%;transform:rotate(${r}deg) scale(${sc});z-index:${(up?0:100)+Math.round(sl.y)}`;
+  let left=down.size;
+  html=`<div class="pinDeck"><div class="back"></div><div class="lane"></div>${slots.map((sl,i)=>{const f=fall.find(q=>q.i===i);return`<button class="pinB${f?' down':''}" data-i="${i}" aria-label="${f?'Fallen pin':'Pin'}" style="${f?at({x:f.x,y:f.y},sl.s,f.r):at(sl,sl.s,0,1)}">${PIN}</button>`}).join('')}</div><p class="note">Tap the fallen pins. <b class="tkg-left">${left}</b> to go.</p>`;
+  hook=sh=>sh.querySelectorAll('.pinB.down').forEach(b=>b.onclick=()=>{if(!b.classList.contains('down'))return;const sl=slots[+b.dataset.i];b.classList.remove('down');b.setAttribute('style',at(sl,sl.s,0,1));b.setAttribute('aria-label','Pin');left--;sfx(left?'pop':'coin');buzz(10);sh.querySelector('.tkg-left').textContent=left;if(!left)setTimeout(()=>tkWin(t,k),450)})}
  else{const n=G.n||8;let left=n;const pos=[];for(let i=0;i<n;i++){let x,y,tries=0;do{x=6+Math.random()*80;y=6+Math.random()*76;tries++}while(tries<40&&pos.some(p=>Math.hypot(p[0]-x,p[1]-y)<14));pos.push([x,y])}
   html=`<div class="tkg-field">${pos.map((p,i)=>`<button class="tkg-pick" style="left:${p[0]}%;top:${p[1]}%;transform:rotate(${(Math.random()*40-20)|0}deg)">${G.e}</button>`).join('')}</div><p class="note">Tap them all! <b class="tkg-left">${n}</b> left.</p>`;
   hook=sh=>sh.querySelectorAll('.tkg-pick').forEach(b=>b.onclick=()=>{if(b.classList.contains('gone'))return;b.classList.add('gone');left--;sfx('coin');sh.querySelector('.tkg-left').textContent=left;if(!left)setTimeout(()=>tkWin(t,k),250)})}
