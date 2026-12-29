@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 28 10:28PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 28 10:30PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -6055,7 +6055,7 @@ icon=(o=>function(k){const it=ITEMS[k];if(it&&it.kind==='supply')return`<svg vie
   movie:[E('sodarun','Restock the soda fountain','grocery',[['gr_soda',2]],[.75,-.6]),E('uniform','Replace an usher\'s uniform','clothes',[['sp_uniform',1]],[.6,.5])],
   hotel:[E('bfast','Restock breakfast ingredients','grocery',[['gr_eggs',1],['gr_bread',1],['gr_milk',1]],[-.7,.6]),E('coffee','Refill the lobby coffee','grocery',[['gr_coffee',1]],[.3,.5]),
    E('passes','Get waterpark passes for guests','water',[['sp_passes',1]],[.6,-.5]),E('uniform','Replace a bellhop\'s uniform','clothes',[['sp_uniform',1]],[-.3,.6])],
-  water:[E('snack','Stock the snack stand','grocery',[['gr_soda',1],['gr_apples',2]],[-.7,.5]),E('uniform','Replace a lifeguard\'s uniform','clothes',[['sp_uniform',1]],[-.6,-.3]),
+  water:[E('snack','Stock the snack stand','grocery',[['gr_soda',1],['gr_cheese',1]],[-.7,.5]),E('uniform','Replace a lifeguard\'s uniform','clothes',[['sp_uniform',1]],[-.6,-.3]),
    E('towels','Pick up fresh towels','hotel',[['sp_towels',1]],[-.5,.6])],
   bowl:[E('sodabowl','Stock the cooler','grocery',[['gr_soda',1]],[.8,-.1]),E('shirts','Get new staff shirts','clothes',[['sp_uniform',1]],[.6,.6])],
   grocery:[E('posters','Put up movie posters','movie',[['sp_posters',1]],[.7,.6]),E('coupons','Hand out bowling coupons','bowl',[['sp_coupons',1]],[-.6,.6])],
@@ -6163,6 +6163,8 @@ var GROC=[
  {k:'gr_cheese',n:'Cheese',cost:110,fill:22,kind:'dish',c:'#f2c94a',svg:'<path d="M6 34l30-18 6 8v14H6z" fill="#f2c94a"/><path d="M6 34l30-18 6 8z" fill="#f8dc72"/><circle cx="18" cy="34" r="2.5" fill="#d9a430"/><circle cx="30" cy="31" r="3" fill="#d9a430"/>'},
  {k:'gr_carrots',n:'Carrots',cost:50,fill:10,kind:'dish',c:'#f08a2a',svg:'<path d="M14 18l6 24 6-24z" fill="#f08a2a"/><path d="M24 20l6 22 6-22z" fill="#f59a3a"/><path d="M20 18c-3-6-1-10 0-11 1 3 3 6 0 11zM30 20c0-6 4-9 5-9 0 3-1 7-5 9z" fill="#5f9a48"/>'},
  {k:'gr_coffee',n:'Coffee beans',cost:150,en:20,kind:'drink',c:'#7a4a2c',svg:'<path d="M12 12h24l3 28H9z" fill="#7a4a2c"/><rect x="12" y="8" width="24" height="5" rx="2" fill="#5a3420"/><ellipse cx="24" cy="27" rx="6" ry="8" fill="#3a2418"/>'}];
+/* the store doesn't sell fruit that grows on the town's trees (old Apples stay usable if you already have some) */
+var GSHELF=()=>GROC.filter(g=>g.k!=='gr_apples');
 var GROCBY={};GROC.forEach(g=>{GROCBY[g.k]=g;ITEMS[g.k]={n:g.n,p:Math.round(g.cost*.3),kind:g.kind,c:g.c,fill:g.fill||0,en:g.en||0,gr:1}});
 var grocSvg=(k,s)=>`<svg viewBox="0 0 48 48"${s?` width="${s}" height="${s}"`:''} aria-hidden="true">${GROCBY[k].svg}</svg>`;
 icon=(o=>function(k){if(GROCBY[k])return grocSvg(k);return o.apply(this,arguments)})(icon);
@@ -6219,7 +6221,7 @@ function grocRender(){const b=bizOf('grocery'),own=isOwner('grocery'),open=bizOp
  const list=GROC.filter(g=>grocQ[g.k]).map(g=>`<div class="gsLi">${grocSvg(g.k)}<span>${esc(g.n)}</span><b>×${grocQ[g.k]}</b><button data-g="sub" data-v="${g.k}" aria-label="One less ${esc(g.n)}">−</button></div>`).join('');
  const btn=!open?'Closed right now':!cnt?'Basket is empty':tot>S.bells?'Not enough bells':`Check out · ${tot.toLocaleString()}`;
  $('gsBox').innerHTML=`<div class="gsShelf"><div class="gsTop"><div class="gsSign">${esc(b?b.name:'Grocery Store')}</div><div class="gsWal"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d9a441" stroke="#8a5a1e" stroke-width="2"/></svg>${S.bells.toLocaleString()} bells</div></div>
-  <div class="gsRow">${GROC.slice(0,4).map(tile).join('')}</div><div class="gsRow">${GROC.slice(4).map(tile).join('')}</div></div>
+  <div class="gsRow">${GSHELF().slice(0,4).map(tile).join('')}</div><div class="gsRow">${GSHELF().slice(4).map(tile).join('')}</div></div>
   <div class="gsBask"><div class="gsBh"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#33503d" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-2 11H6z"/><path d="M8 9l4-5 4 5"/></svg>Your basket<button class="gsX" data-g="x" aria-label="Close">×</button></div>
   <div class="gsList">${list||`<p class="gsNote">${grocMsg||(open?'Tap anything on the shelves to drop it in your basket.':b&&b.em?'We\'re closed until an emergency is fixed.':`We're closed right now. We open at ${fmtH((BIZ_CFG.hours[(b?b.lv:1)-1]||[8])[0])}.`)}</p>`}</div>
   <div class="gsLine top"><span>Bag slots</span><span>${Math.max(0,slots)} of ${MAXSLOTS} used</span></div>
