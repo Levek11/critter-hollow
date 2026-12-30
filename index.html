@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 30 3:02PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 30 3:08PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -4201,7 +4201,8 @@ function navPath(x0,z0,x1,z1){if(!NAV)buildNav();const ci=x=>Math.max(0,Math.min
  // thin out: keep turns only
  const out=[];for(let q=0;q<pts.length;q++){const a=pts[q-1]||[x0,z0],b=pts[q],c=pts[q+1];if(!c||Math.sign(b[0]-a[0])!==Math.sign(c[0]-b[0])||Math.sign(b[1]-a[1])!==Math.sign(c[1]-b[1]))out.push(b)}out.push([x1,z1]);return out}
 /* ---- neighbors visit buildings: walk to a door, go in, do something for a while, come back out ---- */
-const NBLOCS=['town','cafe','shop','hall','bank','clothes','bowl'],VISITS=['cafe','shop','hall','bank','clothes','bowl'];
+const LOCL=['town','home','cafe','hall','shop','bank','clothes','bowl','grocery','movie','water','hotel'];
+const NBLOCS=['town','cafe','shop','hall','bank','clothes','bowl','grocery','movie','water','hotel'],VISITS=['cafe','shop','hall','bank','clothes','bowl','grocery','movie','water','hotel'];
 const visitDoor=k=>k==='cafe'?CAFEDOOR:k==='shop'?SHOPDOOR:k==='hall'?HALLDOOR:k==='bank'?BANKDOOR:BIZDOOR[k];
 /* where neighbors wander: open businesses are the new hot spots, so the bank and town hall get fewer visits */
 const introSelf=()=>!S.me||!S.me.c||S.introShop===0||S.introShop===1||S.introShop===2;
@@ -4210,7 +4211,7 @@ function pickVisit(){const w={cafe:asleep()?0:3,shop:3,hall:2,bank:2};let biz=0;
  if(typeof BIZ_KEYS!=='undefined')for(const t of BIZ_KEYS)if(bizOf(t)&&bizOpenNow(t)&&INT[t]&&BIZDOOR[t]){w[t]=t==='bowl'?7:6;biz++}
  if(biz){w.hall=.6;w.bank=.6;w.shop=2}
  if(introShopBusy())delete w.shop;if(INTROHALL)delete w.hall;let tot=0;for(const k in w)tot+=w[k];let r=Math.random()*tot;for(const k in w){r-=w[k];if(r<=0)return k}return'cafe'}
-function setNbLoc(nb,k){if(nb.loc===k)return;nb.loc=k;const par=k==='town'?town:k==='shop'?INT.shop.f1:INT[k].g;par.add(nb.c.g);if(k==='town')nb.pose=null}
+function setNbLoc(nb,k){if(nb.loc===k)return;nb.loc=k;const par=k==='town'?town:k==='shop'?(INT.shop&&INT.shop.f1):(INT[k]&&INT[k].g);if(par)par.add(nb.c.g);else if(nb.c.g.parent)nb.c.g.parent.remove(nb.c.g);if(k==='town')nb.pose=null}
 function cafeSeatFree(st){if(meal&&meal.st&&meal.st.x===st.x&&meal.st.z===st.z)return false;if(Object.values(Net.partners).some(p=>p.loc==='cafe'&&Math.hypot(p.x-st.x,p.z-st.z)<.7))return false;return!NB.some(o=>o.v&&o.v.seat&&o.v.seat.x===st.x&&o.v.seat.z===st.z)}
 function planInside(nb,k){const I=INT[k],ez=I.D/2-.35,v=nb.v;v.stage='in';v.pts=[];v.stay=rnd(18,40);v.face=null;v.sitPose=null;v.seat=null;
  if(typeof bizPlanInside==='function'&&BIZ_KEYS.includes(k)){bizPlanInside(nb,k);v.stage='walkin';return}
@@ -4312,7 +4313,7 @@ function update(dt,T){
   nbLockTick(nb);
   if(nb.talk){const want=Math.atan2(me.x-nb.x,me.z-nb.z);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}
   else if(Net.host&&nbHeldBy(nb)){/* your partner is talking with them: the routine pauses right here (no timers run) and picks up where it left off */nbHeldPos(nb);const p=Net.partners[nbHeldBy(nb)];if(p&&p.loc===nb.loc){const want=Math.atan2(p.x-nb.x,p.z-nb.z);let d=want-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*8)}}
-  else if(Net.on&&!Net.host&&Net.npc[nb.n]){const t=Net.npc[nb.n],nl=NBLOCS[t[3]|0]||'town';if(nl!==nb.loc){setNbLoc(nb,nl);nb.x=t[0];nb.z=t[1]}nb.pose=t[4]===1?'siteat':t[4]===2?'sitdrink':t[4]===3?'sit':t[4]===4?'fishing':null;{const dk=t[5]?VISITS[t[5]-1]:null;if(dk!==nb.drSync){if(nb.drSync)rigSet(doorRigOf(nb.drSync),false);if(dk)rigSet(doorRigOf(dk),true);nb.drSync=dk}}const dx=t[0]-nb.x,dz=t[1]-nb.z,dd=Math.hypot(dx,dz);if(dd>3){nb.x=t[0];nb.z=t[1]}else{nb.x+=dx*Math.min(1,dt*8);nb.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10)}
+  else if(Net.on&&(!Net.host||npcResync())&&Net.npc[nb.n]){const t=Net.npc[nb.n],nl=NBLOCS[t[3]|0]||'town';if(nl!==nb.loc){setNbLoc(nb,nl);nb.x=t[0];nb.z=t[1]}nb.pose=t[4]===1?'siteat':t[4]===2?'sitdrink':t[4]===3?'sit':t[4]===4?'fishing':null;{const dk=t[5]?VISITS[t[5]-1]:null;if(dk!==nb.drSync){if(nb.drSync)rigSet(doorRigOf(nb.drSync),false);if(dk)rigSet(doorRigOf(dk),true);nb.drSync=dk}}const dx=t[0]-nb.x,dz=t[1]-nb.z,dd=Math.hypot(dx,dz);if(dd>3){nb.x=t[0];nb.z=t[1]}else{nb.x+=dx*Math.min(1,dt*8);nb.z+=dz*Math.min(1,dt*8)}mv=dd>.03;let d=t[2]-nb.rot;d=Math.atan2(Math.sin(d),Math.cos(d));nb.rot+=d*Math.min(1,dt*10)}
   else if(nb.dr)mv=npcDoorTick(nb,dt);
   else if(nb.loc!=='town')mv=nbInside(nb,dt);
   else if(nb.v&&(nb.v.t+=dt)>90){nb.v=null;nb.path=null}
@@ -4453,12 +4454,19 @@ function makeTag(name){const c=document.createElement('canvas');c.width=256;c.he
 function setStatus(){const n=$('net'),ps=Object.values(Net.partners);
  n.innerHTML=Net.on?(ps.length?`<i class="on"></i> With ${esc(ps.map(p=>p.name).join(' & '))}`:`<i></i> Town ${esc(Net.code)} · just you`):'<i></i> Solo';}
 $('net').onclick=()=>{if(S.me&&!busy())openMenu(false)};
-function onLive(all){all=all||{};const ids=Object.keys(all).filter(k=>all[k]&&all[k].n).sort();Net.host=ids.filter(k=>k!==Net.pid).every(k=>k>Net.pid);
+/* who runs the neighbors: the lowest player id that is actually awake. A phone that stops sending (locked, backgrounded) is skipped,
+   and a phone coming back first catches up to the neighbors' current spots before it takes over again */
+function npcResync(){return Date.now()<(Net.resync||0)}
+function npcWatch(){if(!Net.on)return;const now=Date.now();
+ if(!Net.host&&Net.npcAt&&now-Net.npcAt>6000&&now-(Net.takeT||0)>6000){Net.takeT=now;Net.host=true;Net.took=1}
+ if(!Net.host&&!Net.npcAt&&Net.liveAt&&now-Net.liveAt>6000){Net.host=true;Net.took=1}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Net.on){Net.resync=Date.now()+2500;Net.lastLive='';Net.npcAt=Date.now()}});
+function onLive(all){all=all||{};Net.liveAt=Net.liveAt||Date.now();const ids=Object.keys(all).filter(k=>all[k]&&all[k].n).sort();const was=Net.host;Net.host=ids.filter(k=>k!==Net.pid).every(k=>k>Net.pid);if(Net.took&&!Net.host){Net.took=0;Net.npcAt=Date.now()}if(Net.host&&!was&&Net.npcAt&&Date.now()-Net.npcAt<3000)Net.resync=Date.now()+1500;
  const seen={};for(const id of ids){if(id===Net.pid)continue;const d=all[id];seen[id]=1;let p=Net.partners[id];const dc=d.c||LEG[d.sp]||'gus',look=[dc,d.o|0,d.n,d.cl||''].join('|');
   if(!p||p.look!==look){if(p){scene.remove(p.crit.g)}if(!p)toast(`${d.n} is here!`);const crit=addSil(makeKit(dc,outfitArg(dc,d.o,d.cl)),'#a9bcd6');const tg=makeTag(d.n);tg.position.y=2.25;tg.scale.set(1.6/crit.g.scale.x,.4/crit.g.scale.x,1);crit.g.add(tg);bendAll();scene.add(crit.g);
    const bob=bobber.clone();bob.visible=false;scene.add(bob);
    p=Net.partners[id]={crit,look,c:dc,name:d.n,x:d.x,z:d.z,rot:d.r,phase:0,bob:p?p.bob:bob};if(p.bob!==bob)scene.remove(bob)}
-  if(d.zz&&!p.zz&&p.tx!=null)toast(`${d.n} is in bed. Head to bed when you're ready!`);Object.assign(p,{is:d.is|0,zz:d.zz|0,c:dc,tx:d.x,tz:d.z,trot:d.r,loc:['town','home','cafe','hall','shop','bank','clothes','bowl'][d.l|0]||'town',bw:d.bw|0,hr:['living','left','right'][d.hr|0]||'living',fl:(d.hr|0)+1,moving:!!d.m,ty:+d.y||0,f:d.f||0,sf:d.sf||'',st:d.st|0,name:d.n,hm:d.hm|0||1,zy:d.zy==null?null:+d.zy,zp:+d.zp||0,sy:d.sy==null?null:+d.sy})}
+  if(d.zz&&!p.zz&&p.tx!=null)toast(`${d.n} is in bed. Head to bed when you're ready!`);Object.assign(p,{is:d.is|0,zz:d.zz|0,c:dc,tx:d.x,tz:d.z,trot:d.r,loc:d.l==null?'town':(LOCL[d.l|0]||'away'),bw:d.bw|0,hr:['living','left','right'][d.hr|0]||'living',fl:(d.hr|0)+1,moving:!!d.m,ty:+d.y||0,f:d.f||0,sf:d.sf||'',st:d.st|0,name:d.n,hm:d.hm|0||1,zy:d.zy==null?null:+d.zy,zp:+d.zp||0,sy:d.sy==null?null:+d.sy})}
  if(modalKind==='creator'&&cStep===0)drawCreator();
  for(const id in Net.partners)if(!seen[id]){const p=Net.partners[id];scene.remove(p.crit.g);scene.remove(p.bob);toast(`${p.name} left town.`);delete Net.partners[id]}
  setStatus()}
@@ -4472,10 +4480,11 @@ function netUpdate(dt,T){
   g.position.set(p.x,hy!=null?hy:p.st?psy:p.loc==='town'?groundY(p.x,p.z):(p.ty||0),p.z)}if(p.sf!==(p.sfk||'')){p.sfk=p.sf;if(p.sf&&typeof holdDish==='function'&&ITEMS[p.sf]&&ITEMS[p.sf].kind!=='fish')holdDish(c.ch,p.sf);else c.ch.setFish(p.sf?fishLook(FISH.find(x=>x.k===p.sf)):null)}g.rotation.y=p.rot;c.set(p.sf?'showoff':p.st?(p.st===2?'sitdrink':'siteat'):p.f?'fishing':p.moving?'walk':'idle');if(g.visible)c.tick(dt,T);
   p.bob.visible=!!p.f&&p.loc===loc&&loc==='town'&&c.ch.castU()>=1;if(p.f){p.bob.position.set(p.f[0],WY+.05+(p.f[2]?-.18:Math.sin(T*3)*.02),p.f[1])}}
  if(!Net.on)return;
- Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,cl:S.me&&S.me.cl||'',bw:BG?BG.lane+1:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:['town','home','cafe','hall','shop','bank','clothes','bowl'].indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'&&!meal.hop?(meal.pose==='sitdrink'?2:1):0,hp:meal&&meal.hop?(meal.hop.up?1:2):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0,sf:SHOW&&SHOW.phase!=='fly'?SHOW.f.k:'',zz:(SLP.on||(typeof ZZ!=='undefined'&&ZZ.on))?1:0,y:Math.round((me.y||0)*100)/100,is:introSelf()?1:0,hm:(typeof CURHOME!=='undefined'&&CURHOME===2&&loc==='home')?2:1,zy:(typeof ZZ!=='undefined'&&ZZ.on&&ZZ.yy!=null)?Math.round(ZZ.yy*100)/100:null,zp:(typeof ZZ!=='undefined'&&ZZ.on&&me.crit)?Math.round(me.crit.g.rotation.x*100)/100:0,sy:(typeof SIT!=='undefined'&&SIT.on&&SIT.yy!=null)?Math.round(SIT.yy*100)/100:null};
+ Net.t+=dt;if(Net.t>=.1){Net.t=0;const L={n:S.me?S.me.name:'',c:S.me&&S.me.c||'',o:S.me?S.me.o|0:0,cl:S.me&&S.me.cl||'',bw:BG?BG.lane+1:0,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,r:Math.round(me.rot*100)/100,l:LOCL.indexOf(loc)<0?99:LOCL.indexOf(loc),hr:loc==='home'?['living','left','right'].indexOf(homeRoom):loc==='shop'?shopFloor-1:0,m:me.speed>0?1:0,st:meal&&!cine&&meal.pose!=='walk'&&meal.pose!=='up'&&!meal.hop?(meal.pose==='sitdrink'?2:1):0,hp:meal&&meal.hop?(meal.hop.up?1:2):0,f:F.on?[Math.round(F.x*100)/100,Math.round(F.z*100)/100,F.state==='bite'?1:0]:0,sf:SHOW&&SHOW.phase!=='fly'?SHOW.f.k:'',zz:(SLP.on||(typeof ZZ!=='undefined'&&ZZ.on))?1:0,y:Math.round((me.y||0)*100)/100,is:introSelf()?1:0,hm:(typeof CURHOME!=='undefined'&&CURHOME===2&&loc==='home')?2:1,zy:(typeof ZZ!=='undefined'&&ZZ.on&&ZZ.yy!=null)?Math.round(ZZ.yy*100)/100:null,zp:(typeof ZZ!=='undefined'&&ZZ.on&&me.crit)?Math.round(me.crit.g.rotation.x*100)/100:0,sy:(typeof SIT!=='undefined'&&SIT.on&&SIT.yy!=null)?Math.round(SIT.yy*100)/100:null};
   const j=JSON.stringify(L);if(S.me&&j!==Net.lastLive){Net.lastLive=j;Net.base.child('live/'+Net.pid).set(L)}}
- if(Net.host){Net.clockT+=dt;if(Net.clockT>3){Net.clockT=0;netClock()}
-  Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100,Math.max(0,NBLOCS.indexOf(nb.loc||'town')),nb.pose==='siteat'?1:nb.pose==='sitdrink'?2:nb.pose==='sit'?3:nb.pose==='fishing'?4:0,nb.dr?VISITS.indexOf(nb.dr.k)+1:0];if(mayorOut())o.Mayor=[Math.round(MT.x*100)/100,Math.round(MT.z*100)/100,Math.round(MT.rot*100)/100];Net.base.child('npcs').set(o)}}}
+ npcWatch();
+ if(Net.host&&!npcResync()){Net.clockT+=dt;if(Net.clockT>3){Net.clockT=0;netClock()}
+  Net.npcT+=dt;if(Net.npcT>=.2){Net.npcT=0;const o={};for(const nb of NB)o[nb.n]=[Math.round(nb.x*100)/100,Math.round(nb.z*100)/100,Math.round(nb.rot*100)/100,Math.max(0,NBLOCS.indexOf(nb.loc||'town')),nb.pose==='siteat'?1:nb.pose==='sitdrink'?2:nb.pose==='sit'?3:nb.pose==='fishing'?4:0,nb.dr?VISITS.indexOf(nb.dr.k)+1:0];o._by=Net.pid;o._t=Math.floor(Date.now()/1000);/* heartbeat, so a quiet town still counts as alive */if(mayorOut())o.Mayor=[Math.round(MT.x*100)/100,Math.round(MT.z*100)/100,Math.round(MT.rot*100)/100];Net.base.child('npcs').set(o)}}}
 function claimChar(c){const old=S.me&&S.me.c;if(!Net.on)return Promise.resolve(true);
  return Net.base.child('claims/'+c).transaction(v=>(v==null||v===Net.pid)?Net.pid:undefined).then(r=>{if(!r.committed)return false;if(old&&old!==c)Net.base.child('claims/'+old).transaction(v=>v===Net.pid?null:undefined);return true}).catch(()=>true)}
 function netInit(){
@@ -4496,7 +4505,7 @@ function netInit(){
   base.child('shared').on('value',x=>{const v=x.val();if(v&&JSON.stringify(v)!==Net.lastSh)applyShared(v)});
   base.child('clock').on('value',x=>{const v=x.val();if(!v||!v.at)return;if(!CLK||v.at!==CLK.at||v.mins!==CLK.mins||v.day!==CLK.day){CLK=v;S.clk=v;clockTick();if(SLP.on&&S.mins>=400&&S.mins<500)sleepWake()}});
   base.child('live').on('value',x=>onLive(x.val()));
-  base.child('npcs').on('value',x=>{Net.npc=x.val()||{}});base.child('mlock').on('value',x=>{Net.mlock=x.val()});base.child('nlock').on('value',x=>{Net.nlock=x.val()||{}});
+  base.child('npcs').on('value',x=>{Net.npc=x.val()||{};if(Net.npc._by===Net.pid)return;Net.npcAt=Date.now();/* someone else is running the neighbors again: a stand-in host steps back */if(Net.took&&Net.npc._by){Net.took=0;Net.host=false}});base.child('mlock').on('value',x=>{Net.mlock=x.val()});base.child('nlock').on('value',x=>{Net.nlock=x.val()||{}});
   base.child('bank').on('value',x=>{Net.bank=x.val()|0;if(modalKind==='bank')openBank()});
   base.child('shopTry').on('value',x=>{const v=x.val();if(v&&v.by!==Net.pid&&DECOR[v.k]&&Math.abs(Date.now()-(v.at||0))<8000){if(loc==='shop')tryDecor(v.k,v.n||'Your partner')}else if(!v&&tryD&&tryD.remote)endTry(true)});
   base.child('shopSold').on('value',x=>{const v=x.val()||{},t=v[S.day]||{},sold=soldToday();let ch=false;for(const k in t)if(!sold.includes(k)){sold.push(k);ch=true}
