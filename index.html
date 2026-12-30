@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 30 2:57PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 30 3:02PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -3912,6 +3912,8 @@ function frFade(){if(!S.me||S.frDay===S.pd)return;const d0=S.frDay||S.pd;S.frDay
  if(ch)save()}
 // favors: friends sometimes ask for something
 const FAVOR={fruit:[['apple',2],['orange',2],['lemon',2],['apple',3]],fish:[['fish',1],['fish',2]],dish:[['apple',3],['orange',2]],furn:[['lemon',2],['orange',3]]};
+/* what a neighbor asks for; once the Grocery Store is open, sometimes a Fruit Smoothie */
+function favPick(nb){if(typeof bizOf==='function'&&bizOf('grocery')&&ITEMS.d_smooth&&Math.random()<.25)return['d_smooth',1];const P=FAVOR[nb.likes]||FAVOR.fruit;return P[Math.floor(Math.random()*P.length)]}
 const favName=(k,q)=>k==='fish'?(q>1?q+' fish':'a fish'):(q>1?q+' '+ITEMS[k].n.toLowerCase()+(/s$/.test(ITEMS[k].n)?'':'s'):'a '+ITEMS[k].n.toLowerCase());
 const favHave=f=>f.k==='fish'?S.inv.filter(x=>ITEMS[x.k].kind==='fish').reduce((a,x)=>a+x.n,0):S.inv.filter(x=>x.k===f.k).reduce((a,x)=>a+x.n,0);
 function favorLive(nb){const f=S.favor[nb.n];if(f&&S.pd-f.day>3){delete S.favor[nb.n];save();return null}return f||null}
@@ -4069,7 +4071,7 @@ function talk(nb){nb.talk=true;const nm=S.me.name,fill=t=>t.replace(/\{n\}/g,nm)
  if(S.talked[nb.n]!==S.day){S.talked[nb.n]=S.day;addFr(nb,lvl('charm')>=3?2:1);xp('charm',1);save()}
  S.seenFr[nb.n]=S.pd;
  const old=S.favor[nb.n];if(old&&S.pd-old.day>3){delete S.favor[nb.n];lines.push(`Oh, about that ${favName(old.k,old.q)} I asked for. Don't worry, I sorted it out!`)}
- else if(!S.favor[nb.n]&&frLv(nb.n)>=2&&S.favDay[nb.n]!==S.day){S.favDay[nb.n]=S.day;if(Math.random()<.4){const P=(FAVOR[nb.likes]||FAVOR.fruit),[k,q]=P[Math.floor(Math.random()*P.length)];S.favor[nb.n]={k,q,day:S.pd};lines.push(`Say, ${nm}, could you do me a favor? I'd love ${favName(k,q)}. No rush!`);save()}}
+ else if(!S.favor[nb.n]&&frLv(nb.n)>=2&&S.favDay[nb.n]!==S.day){S.favDay[nb.n]=S.day;if(Math.random()<.4){const[k,q]=favPick(nb);S.favor[nb.n]={k,q,day:S.pd};lines.push(`Say, ${nm}, could you do me a favor? I'd love ${favName(k,q)}. No rush!`);save()}}
  sfx('pop');say(nb.n,lines.map(fill),()=>talkMenu(nb))}
 /* picking something up: crouch, lift it overhead for a beat, then it pops into the bag */
 let picking=0;const pickAnims=[];
@@ -8692,7 +8694,7 @@ netUpdate=(o=>function(dt,T){o.apply(this,arguments);try{niShopGuard();niTick(dt
 talk=(o=>function(nb){if(S.met&&!S.met[nb.n]&&!NI.nb){NI.nb=nb;niTalk(nb);return}
  const w=S.met?niWant(nb):null,nm=S.me.name;if(w&&w!=='mile')S.want.m[nb.n]=null;
  const r=o.apply(this,arguments);
- if(w==='favor'&&!S.favor[nb.n]){const P=(FAVOR[nb.likes]||FAVOR.fruit),[k,q]=P[Math.floor(Math.random()*P.length)];S.favor[nb.n]={k,q,day:S.pd};dlgQ.push(`Oh! ${nm}, I was hoping I'd run into you! Could you do me a favor? I'd love ${favName(k,q)}. No rush!`);save()}
+ if(w==='favor'&&!S.favor[nb.n]){const[k,q]=favPick(nb);S.favor[nb.n]={k,q,day:S.pd};dlgQ.push(`Oh! ${nm}, I was hoping I'd run into you! Could you do me a favor? I'd love ${favName(k,q)}. No rush!`);save()}
  if(w==='mile'){const lv=S.mgift[nb.n];if(S.inv.length>=MAXSLOTS){dlgQ.push(`I have a special present for you, but your pockets are full! Come find me when you have room.`)}
   else{const f=mileGift(lv);delete S.mgift[nb.n];for(const t of mileLines(nb,lv,f))dlgQ.push(t);const d=dlgDone;dlgDone=()=>{addItem(f.k);save();sfx('yay');toast(f.n+' is in your bag.');if(d)d()};save()}}
  if(w==='gift'){if(S.inv.length>=MAXSLOTS){dlgQ.push(`I have a little something for you, but your pockets look full! Come find me when you have room.`);S.want.m[nb.n]='gift'}
