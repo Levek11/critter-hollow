@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 30 1:41PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 30 1:46PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -8189,13 +8189,13 @@ netUpdate=(o=>function(){o.apply(this,arguments);if(S.me&&!S.frMig2&&S.house){S.
 
 /* ---- Bowling Alley snack bar (Level 3+): self-order, pay, hop on a stool and eat ---- */
 var SNACK=[
- {k:'sn_soda',n:'Fountain Soda',cost:100,fill:5,en:12,kind:'drink',c:'#c8463a'},
- {k:'sn_nachos',n:'Nachos',cost:220,fill:25,kind:'dish',c:'#f2b83a'},
- {k:'sn_pizza',n:'Pizza Slice',cost:260,fill:35,kind:'dish',c:'#e8a83c'}];
+ {k:'sn_soda',n:'Fountain Soda',cost:140,fill:5,en:12,kind:'drink',c:'#c8463a'},
+ {k:'sn_nachos',n:'Nachos',cost:280,fill:25,kind:'dish',c:'#f2b83a'},
+ {k:'sn_pizza',n:'Pizza',cost:360,fill:50,kind:'dish',c:'#e8a83c'}];
 SNACK.forEach(d=>{if(!ITEMS[d.k])ITEMS[d.k]={n:d.n,p:Math.round(d.cost*.3),kind:d.kind,c:d.c,fill:d.fill||0,en:d.en||0}});
 RSVG.sn_soda='<rect x="15" y="12" width="18" height="30" rx="3" fill="#c8463a" stroke="#7a1e18" stroke-width="2"/><rect x="15" y="20" width="18" height="6" fill="#fff"/><rect x="13" y="9" width="22" height="5" rx="2" fill="#f4ead8" stroke="#7a1e18" stroke-width="1.5"/><rect x="25" y="2" width="3" height="10" fill="#f6d36a"/>';
 RSVG.sn_nachos='<path d="M6 30h36l-4 12H10z" fill="#c8463a" stroke="#7a1e18" stroke-width="2"/><path d="M10 30l5-14 5 14zM18 30l6-16 6 16zM27 30l5-13 5 13z" fill="#f6c84a" stroke="#b8801a" stroke-width="1.5"/><path d="M12 27q8-6 24 0" fill="none" stroke="#f9a825" stroke-width="3" stroke-linecap="round"/>';
-RSVG.sn_pizza='<path d="M24 42L8 10q16-6 32 0z" fill="#f6d36a" stroke="#b8801a" stroke-width="2"/><path d="M8 10q16-6 32 0l-2 4q-14-5-28 0z" fill="#d99a48"/><circle cx="20" cy="20" r="3" fill="#c8463a"/><circle cx="28" cy="22" r="3" fill="#c8463a"/><circle cx="24" cy="30" r="2.6" fill="#c8463a"/>';
+RSVG.sn_pizza='<circle cx="24" cy="24" r="19" fill="#d99a48" stroke="#8a5a1c" stroke-width="2"/><circle cx="24" cy="24" r="15.5" fill="#f6d36a"/><path d="M24 8.5V39.5M8.5 24H39.5M13 13l22 22M35 13L13 35" stroke="#d9a441" stroke-width="1.2"/><g fill="#c8463a"><circle cx="19" cy="15" r="2.6"/><circle cx="30" cy="17" r="2.6"/><circle cx="15" cy="26" r="2.6"/><circle cx="26" cy="27" r="2.6"/><circle cx="33" cy="29" r="2.6"/><circle cx="21" cy="33" r="2.6"/></g>';
 let snCart=[],snSel=null;const SN_MAX=4,snOwn=()=>typeof isOwner==='function'&&isOwner('bowl'),snP=d=>snOwn()?Math.round(d.cost/2):d.cost,snCost=()=>snCart.reduce((a,k)=>a+snP(SNACK.find(d=>d.k===k)),0);
 function snackNear(){const I=INT.bowl;if(loc!=='bowl'||!I||!I.snack)return false;const s=I.snack;return me.x<s.sx+1.9&&Math.abs(me.z-s.sz)<1.6}
 function openSnack(){modalKind='cafe';const tot=snCost(),left=S.bells-tot,el=$('cafeT');
@@ -8217,12 +8217,14 @@ function openSnack(){modalKind='cafe';const tot=snCost(),left=S.bells-tot,el=$('
 function snFood(k){const g=new THREE.Group(),Mt=c=>new THREE.MeshStandardMaterial({color:c,roughness:.6});
  if(k==='sn_soda'){g.add(mesh(cyl(.07,.055,.2,14),Mt('#c8463a'),0,.1,0,false),mesh(cyl(.072,.072,.06,14),Mt('#ffffff'),0,.12,0,false),mesh(cyl(.075,.075,.015,14),Mt('#f4ead8'),0,.205,0,false),mesh(cyl(.008,.008,.12,6),Mt('#f6d36a'),.02,.26,0,false))}
  else if(k==='sn_nachos'){g.add(mesh(box(.26,.05,.18),Mt('#c8463a'),0,.025,0,false));for(let i=0;i<9;i++){const ch=mesh(new THREE.ConeGeometry(.045,.02,3),Mt('#f6c84a'),-.08+(i%3)*.08,.06+Math.floor(i/3)*.012,-.05+Math.floor(i/3)*.05,false);ch.rotation.set(Math.PI/2*.2,i,0);g.add(ch)}g.add(mesh(cyl(.035,.03,.04,10),Mt('#f9a825'),.08,.07,.05,false))}
- else{g.add(mesh(cyl(.14,.12,.015,18),Mt('#fbf7ef'),0,.008,0,false));const sh=new THREE.Shape();sh.moveTo(0,-.1);sh.lineTo(.08,.08);sh.quadraticCurveTo(0,.11,-.08,.08);sh.lineTo(0,-.1);const sl=mesh(new THREE.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:false}),[Mt('#f6d36a'),Mt('#d99a48')],0,.035,0,false);sl.rotation.x=-Math.PI/2;g.add(sl);for(const[x,z]of[[0,.02],[.025,-.03],[-.025,-.02]])g.add(mesh(cyl(.016,.016,.006,10),Mt('#c8463a'),x,.04,z,false))}
+ else{/* a whole pizza on a round tray */g.add(mesh(cyl(.21,.2,.012,24),Mt('#b8bcc2'),0,.006,0,false),mesh(cyl(.19,.19,.03,24),Mt('#d99a48'),0,.027,0,false),mesh(cyl(.165,.165,.034,24),Mt('#f6d36a'),0,.029,0,false));
+  for(let i=0;i<4;i++){const c=mesh(box(.33,.002,.006),Mt('#c8902a'),0,.047,0,false);c.rotation.y=i*Math.PI/4;g.add(c)}
+  for(let i=0;i<9;i++){const a=i*2.4,r=.04+.11*((i*7)%9)/9;g.add(mesh(cyl(.022,.022,.008,12),Mt('#c8463a'),Math.cos(a)*r,.05,Math.sin(a)*r,false))}}
  return g}
 function snackMeal(items){const I=INT.bowl,s=I&&I.snack;if(!s)return false;
  const busy=([x,z])=>Object.values(Net.partners).some(p=>p.loc==='bowl'&&Math.hypot(p.x-x,p.z-z)<.6);
  const free=s.stools.filter(t=>!busy(t)).sort((a,b)=>Math.hypot(a[0]-me.x,a[1]-me.z)-Math.hypot(b[0]-me.x,b[1]-me.z));if(!free.length)return false;
- const[x,z]=free[0],ax=x+.75,food=items.map((k,i)=>{const m=snFood(k);m.position.set(s.sx+.22,s.top,z+(i-(items.length-1)/2)*.2);I.g.add(m);return m});
+ const[x,z]=free[0],ax=x+.75,food=items.map((k,i)=>{const m=snFood(k);m.position.set(s.sx+.22,s.top,z+(i-(items.length-1)/2)*.28);I.g.add(m);return m});
  const per=clamp(6.5/items.length,1.6,3.5);
  meal={st:{x,z,sx:ax,az:z,s:-1},items,food,i:-1,t:0,per,pose:'walk',gain:[0,0],g:I.g,face:-Math.PI/2,seatY:SNACK_SY};
  walkTo([[ax,z]],()=>{meal.pose='hop';meal.hop={t:0,x0:ax,x1:x,z,up:1};me.rot=-Math.PI/2},2.6);return true}
