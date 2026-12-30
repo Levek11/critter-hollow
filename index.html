@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 30 1:46PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 30 2:53PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -6203,9 +6203,11 @@ var GROC=[
  {k:'gr_eggs',n:'Eggs',cost:90,fill:18,kind:'dish',c:'#ead8b8',svg:'<rect x="5" y="26" width="38" height="12" rx="4" fill="#b8a07a"/><ellipse cx="13" cy="24" rx="6" ry="8" fill="#fbf2e2"/><ellipse cx="24" cy="23" rx="6" ry="8" fill="#ead8b8"/><ellipse cx="35" cy="24" rx="6" ry="8" fill="#fbf2e2"/>'},
  {k:'gr_cheese',n:'Cheese',cost:110,fill:22,kind:'dish',c:'#f2c94a',svg:'<path d="M6 34l30-18 6 8v14H6z" fill="#f2c94a"/><path d="M6 34l30-18 6 8z" fill="#f8dc72"/><circle cx="18" cy="34" r="2.5" fill="#d9a430"/><circle cx="30" cy="31" r="3" fill="#d9a430"/>'},
  {k:'gr_carrots',n:'Carrots',cost:50,fill:10,kind:'dish',c:'#f08a2a',svg:'<path d="M14 18l6 24 6-24z" fill="#f08a2a"/><path d="M24 20l6 22 6-22z" fill="#f59a3a"/><path d="M20 18c-3-6-1-10 0-11 1 3 3 6 0 11zM30 20c0-6 4-9 5-9 0 3-1 7-5 9z" fill="#5f9a48"/>'},
+ {k:'gr_tomato',n:'Tomato',cost:60,fill:8,kind:'dish',c:'#e0402c',lv:2,svg:'<circle cx="24" cy="28" r="14" fill="#e0402c"/><ellipse cx="19" cy="23" rx="4" ry="2.5" fill="#f48a7a"/><path d="M24 14l-6-3 4 5-6 1 7 1-2 5 3-5 3 5-2-5 7-1-6-1 4-5z" fill="#4f9a3a"/>'},
  {k:'gr_coffee',n:'Coffee beans',cost:150,en:20,kind:'drink',c:'#7a4a2c',svg:'<path d="M12 12h24l3 28H9z" fill="#7a4a2c"/><rect x="12" y="8" width="24" height="5" rx="2" fill="#5a3420"/><ellipse cx="24" cy="27" rx="6" ry="8" fill="#3a2418"/>'}];
 /* the store doesn't sell fruit that grows on the town's trees (old Apples stay usable if you already have some) */
-var GSHELF=()=>GROC.filter(g=>g.k!=='gr_apples');
+/* tomatoes join the shelf once the store reaches Level 2 */
+var GSHELF=()=>GROC.filter(g=>g.k!=='gr_apples'&&(!g.lv||((typeof bizOf==='function'&&bizOf('grocery')&&bizOf('grocery').lv)||1)>=g.lv));
 var GROCBY={};GROC.forEach(g=>{GROCBY[g.k]=g;ITEMS[g.k]={n:g.n,p:Math.round(g.cost*.3),kind:g.kind,c:g.c,fill:g.fill||0,en:g.en||0,gr:1}});
 var grocSvg=(k,s)=>`<svg viewBox="0 0 48 48"${s?` width="${s}" height="${s}"`:''} aria-hidden="true">${GROCBY[k].svg}</svg>`;
 icon=(o=>function(k){if(GROCBY[k])return grocSvg(k);return o.apply(this,arguments)})(icon);
@@ -7950,7 +7952,7 @@ var DishKit=(function(){
    case'pie':{plate();const tri=[[-.16,.04],[.1,-.1],[.12,.08]];add(ext(tri,.055,.008),[m.crust,m.fill],0,.04,0);add(ext([[.1,-.1],[.12,.08],[.135,-.02]],.07,.012),m.crust,0,.04,0);
      for(let i=0;i<3;i++){add(B(.24-i*.05,.008,.012),m.crustD||m.toastD,-.03+i*.03,.105,-.03+i*.04,0,.42);add(B(.012,.008,.15-i*.035),m.toastD,-.06+i*.06,.105,0,0,-.1)}
      add(S(.04),m.cream,.03,.13,0,0,0,0,1,.7,1);add(S(.028),m.cream,.03,.16,0,0,0,0,1,.85,1);add(new T.ConeGeometry(.012,.03,10),m.cream,.03,.185,0);break}
-   case'd_bfast':{plate();fried(-.07,.07,1.2);fried(.07,.09,1.2);for(let i=0;i<2;i++){add(B(.16,.012,.036),m.bacon,-.03+i*.01,.042+i*.012,-.04+i*.045,0,.3);add(B(.16,.013,.01),m.fat,-.03+i*.01,.043+i*.012,-.04+i*.045,0,.3)}
+   case'd_bfast':{plate();add(C(.035,.03,.1,16),m.orangeIn,.15,.08,-.11);add(C(.04,.034,.12,16),m.glass,.15,.09,-.11);fried(-.07,.07,1.2);fried(.07,.09,1.2);for(let i=0;i<2;i++){add(B(.16,.012,.036),m.bacon,-.03+i*.01,.042+i*.012,-.04+i*.045,0,.3);add(B(.16,.013,.01),m.fat,-.03+i*.01,.043+i*.012,-.04+i*.045,0,.3)}
      add(ext([[-.06,-.05],[.06,-.05],[0,.07]],.025,.01),[m.toast,m.toastD],.1,.06,-.06,.5,0,-.2);[[-.12,-.06],[-.1,-.1],[-.14,-.02],[-.08,-.02]].forEach(([x,z])=>add(B(.03,.026,.03),m.fry,x,.05,z,0,x*20));break}
    case'd_smooth':{glass(.24,.072,m.pink,.2);add(new T.SphereGeometry(.074,22,10,0,Math.PI*2,0,Math.PI/2),m.glass,0,.24);add(C(.08,.08,.012,24),m.glass,0,.24);strawb(-.01,.27,0,1.2);berry(.03,.265,.02);berry(.035,.26,-.02,.014);
      const st=sub(.035,.3,0);st.rotation.z=-.3;for(let i=0;i<6;i++)add(C(.009,.009,.03,10),i%2?m.strawR:m.straw,0,-.075+i*.03,0,0,0,0,1,1,1,st);break}
@@ -7979,9 +7981,20 @@ var DishKit=(function(){
      for(const[x,z,r]of[[-.12,.07,.5],[0,.1,0],[.11,.07,-.4],[-.13,-.05,2.2],[.12,-.06,-2.4]])wedge(g,x,.07,z,r,-.3,.9);leaf(-.01,.12,0,.4,.8);leaf(.02,.12,0,-.6,.8);break}
    case'd_chowder':{plate(.2);bowl(.14,.15);add(C(.128,.128,.006,28),m.chow,0,.13);for(const[x,z]of[[-.05,.03],[.04,-.04],[.02,.06],[-.06,-.05],[.07,.03]])add(B(.022,.018,.022),m.carrot,x,.137,z,.3,x*40);
      for(const[x,z]of[[0,0],[-.07,0],[.06,-.07]])add(S(.02),m.fishW,x,.137,z,0,0,0,1.2,.6,1);chives(7,.1,.14);add(B(.1,.1,.03),m.bread,.12,.08,-.11,-.2,.3,.2);add(B(.085,.085,.032),m.breadIn,.12,.08,-.11,-.2,.3,.2);break}
+   case'd_pizza':{add(C(.21,.2,.012,32),m.tray||(m.tray=m.M('#b8bcc2',.35)),0,.006);add(C(.19,.19,.035,32),m.toast,0,.03);add(TOR(.185,.018),m.toast,0,.048,0,Math.PI/2);add(C(.165,.165,.038,32),m.cheese,0,.032);
+     for(let i=0;i<10;i++){const a=i*2.4,r=.03+.12*((i*7)%10)/10;add(S(.026,10,8),m.cheese,Math.cos(a)*r,.05,Math.sin(a)*r,0,0,0,1,.35,1)}
+     for(let i=0;i<9;i++){const a=i*2.1+.4,r=.05+.1*((i*5)%9)/9;add(C(.014,.014,.004,10),m.toastD,Math.cos(a)*r,.054,Math.sin(a)*r)}
+     for(let i=0;i<4;i++)add(B(.34,.006,.006),m.toastD,0,.055,0,0,i*Math.PI/4);leaf(.03,.058,.02,.5,.6);leaf(-.06,.058,-.05,-.8,.6);break}
+   case'd_tira':{plate();const q=sub(0,.04,0,.5);const L=(y,h,mt)=>add(B(.17,h,.13),mt,0,y+h/2,0,0,0,0,1,1,1,q);L(0,.03,m.tiraS||(m.tiraS=m.M('#c8915a',.7)));L(.03,.025,m.cream);L(.055,.03,m.tiraS);L(.085,.025,m.cream);
+     add(B(.172,.008,.132),m.tiraC||(m.tiraC=m.M('#6a3e22',.8)),0,.114,0,0,0,0,1,1,1,q);for(const[x,z]of[[-.04,-.02],[.03,.03],[.05,-.03]])add(S(.012,8,6),m.coffee,x,.122,z,0,0,0,1,.5,1,q);leaf(.13,.045,.06,.4,.8);break}
+   case'd_tacos':{plate();const taco=(x,z,ry)=>{const q=sub(x,.112,z,ry);
+       const sh=new T.Mesh(extV(arc(.075,Math.PI,2*Math.PI,18),.07,.008),m.crumb);sh.castShadow=true;q.add(sh);
+       for(const dx of[-.05,-.017,.017,.05])add(S(.018,8,6),m.leafL,dx,.006,0,0,0,0,1.1,.7,1.5,q);
+       add(B(.1,.018,.04),m.fishW,0,.012,0,0,0,0,1,1,1,q);for(const dx of[-.035,0,.035])add(S(.012,8,6),m.tomato,dx,.022,.012*(dx>0?1:-1),0,0,0,1,1,1,q)};
+     taco(-.07,0,.25);taco(.07,.03,-.25);lemonW(0,.05,.13,0,0,.9);break}
    default:return null}
   return g}
- return{build,has:k=>['slices','d_oj','pie','d_bfast','d_smooth','d_grill','d_icecof','d_ftoast','d_scram','d_soup','d_omelet','d_ocake','d_calam','d_salmon','grilled','stew','d_chowder'].includes(k)}})();
+ return{build,has:k=>['d_pizza','d_tira','d_tacos','slices','d_oj','pie','d_bfast','d_smooth','d_grill','d_icecof','d_ftoast','d_scram','d_soup','d_omelet','d_ocake','d_calam','d_salmon','grilled','stew','d_chowder'].includes(k)}})();
 window.DishKit=DishKit;
 
 /* ===== Fridge screen (style R2): "What can I make?" + "Inside the fridge", bag on the side.
@@ -7989,25 +8002,33 @@ window.DishKit=DishKit;
    Ingredients come from the fridge first, then the bag. The dish goes into the fridge (or the bag if the fridge is full).
    Recipes unlock with Cooking level. Grocery recipes only exist in the new town (the old town has no grocery store). ===== */
 const FP=k=>ITEMS[k]?ITEMS[k].p:500;
+/* the cookbook: two new recipes per Cooking level */
 const RECIPES=[
- {k:'slices',lv:1,need:[['apple',1]]},
- {k:'grilled',lv:1,need:[['fish',1]]},
- {k:'d_bfast',n:'Breakfast Plate',lv:1,need:[['gr_eggs',1],['gr_bread',1]],fill:45,p:260,c:'#f2b632',gr:1},
- {k:'d_grill',n:'Grilled Cheese',lv:1,need:[['gr_bread',1],['gr_cheese',1]],fill:40,p:250,c:'#e8b45a',gr:1},
- {k:'d_scram',n:'Scrambled Eggs',lv:1,need:[['gr_eggs',2],['gr_milk',1]],fill:35,p:300,c:'#f6d24a',gr:1},
- {k:'d_oj',n:'Orange Juice',lv:1,need:[['orange',2]],fill:10,en:12,p:240,c:'#f39a2a',kind:'drink'},
- {k:'d_smooth',n:'Fruit Smoothie',lv:2,need:[['apple',1],['orange',1],['gr_milk',1]],fill:30,en:15,p:280,c:'#f4a0b4',gr:1,kind:'drink'},
- {k:'stew',lv:2,need:[['fish',1],['apple',2]]},
- {k:'d_ftoast',n:'French Toast',lv:2,need:[['gr_bread',1],['gr_eggs',1],['gr_milk',1]],fill:45,p:330,c:'#d9a056',gr:1},
- {k:'d_icecof',n:'Iced Coffee',lv:2,need:[['gr_coffee',1],['gr_milk',1]],fill:5,en:28,p:300,c:'#8a5a3a',gr:1,kind:'drink'},
- {k:'pie',lv:3,need:[['apple',3]]},
- {k:'d_omelet',n:'Cheese Omelet',lv:3,need:[['gr_eggs',2],['gr_cheese',1],['gr_carrots',1]],fill:55,p:420,c:'#f2c94a',gr:1},
- {k:'d_calam',n:'Fried Calamari',lv:3,need:[['squid',1],['gr_eggs',1],['gr_bread',1],['lemon',1]],fill:50,p:()=>Math.round(FP('squid')*1.3+200),c:'#e8b45a',gr:1},
- {k:'d_soup',n:'Carrot Soup',lv:4,need:[['gr_carrots',2],['gr_milk',1],['gr_bread',1]],fill:70,p:520,c:'#f08a2a',gr:1},
- {k:'d_ocake',n:'Orange Cake',lv:4,need:[['orange',2],['gr_eggs',2],['gr_milk',1]],fill:55,en:8,p:620,c:'#f3a64a',gr:1},
- {k:'d_chowder',n:'Seafood Chowder',lv:4,need:[['fish',2],['gr_milk',1],['gr_carrots',1],['gr_bread',1]],fill:80,p:900,c:'#efe2c4',gr:1},
- {k:'d_salmon',n:'Grilled Salmon Plate',lv:5,need:[['kingsalmon',1],['lemon',1],['gr_carrots',1]],fill:85,en:10,p:()=>Math.round(FP('kingsalmon')*1.3+250),c:'#f08a6a',gr:1}];
+ {k:'d_smooth',n:'Fruit Smoothie',lv:1,need:[['apple',1],['orange',1],['gr_milk',1]],fill:30,en:15,c:'#f4a0b4',gr:1,kind:'drink'},
+ {k:'d_bfast',n:'Breakfast Plate',lv:1,need:[['gr_eggs',1],['gr_bread',1],['orange',1]],fill:45,en:5,c:'#f2b632',gr:1},
+ {k:'d_icecof',n:'Iced Coffee',lv:2,need:[['gr_coffee',1],['gr_milk',1]],fill:5,en:28,c:'#8a5a3a',gr:1,kind:'drink'},
+ {k:'pie',lv:2,need:[['apple',3],['gr_bread',1]],gr:1},
+ {k:'d_pizza',n:'Cheese Pizza',lv:3,need:[['gr_bread',1],['gr_cheese',1],['gr_tomato',1]],fill:55,c:'#e8a83c',gr:1},
+ {k:'d_tira',n:'Tiramisu',lv:3,need:[['gr_coffee',1],['gr_eggs',1],['gr_cheese',1]],fill:40,en:12,c:'#b8865a',gr:1},
+ {k:'d_tacos',n:'Fish Tacos',lv:4,need:[['bass',1],['gr_bread',1],['gr_tomato',1],['lemon',1]],fill:60,c:'#e8c070',gr:1},
+ {k:'d_calam',n:'Fried Calamari',lv:4,need:[['squid',1],['gr_eggs',1],['gr_bread',1],['lemon',1]],fill:50,c:'#e8b45a',gr:1},
+ {k:'d_chowder',n:'Seafood Chowder',lv:5,price:2000,need:[['trout',2],['gr_milk',1],['gr_carrots',1],['gr_bread',1]],fill:80,c:'#efe2c4',gr:1},
+ {k:'d_salmon',n:'Grilled Salmon Plate',lv:5,need:[['kingsalmon',1],['lemon',1],['gr_carrots',1]],fill:85,en:10,c:'#f08a6a',gr:1}];
+/* retired recipes: no longer cookable, but dishes already made keep working and selling */
+const RECIPES_OLD=[
+ {k:'slices',need:[['apple',1]]},{k:'grilled',need:[['fish',1]]},{k:'stew',need:[['fish',1],['apple',2]]},
+ {k:'d_grill',n:'Grilled Cheese',need:[['gr_bread',1],['gr_cheese',1]],fill:40,c:'#e8b45a'},
+ {k:'d_scram',n:'Scrambled Eggs',need:[['gr_eggs',2],['gr_milk',1]],fill:35,c:'#f6d24a'},
+ {k:'d_oj',n:'Orange Juice',need:[['orange',2]],fill:10,en:12,c:'#f39a2a',kind:'drink'},
+ {k:'d_ftoast',n:'French Toast',need:[['gr_bread',1],['gr_eggs',1],['gr_milk',1]],fill:45,c:'#d9a056'},
+ {k:'d_omelet',n:'Cheese Omelet',need:[['gr_eggs',2],['gr_cheese',1],['gr_carrots',1]],fill:55,c:'#f2c94a'},
+ {k:'d_soup',n:'Carrot Soup',need:[['gr_carrots',2],['gr_milk',1],['gr_bread',1]],fill:70,c:'#f08a2a'},
+ {k:'d_ocake',n:'Orange Cake',need:[['orange',2],['gr_eggs',2],['gr_milk',1]],fill:55,en:8,c:'#f3a64a'},
+ {k:'d_chowder',need:[['fish',2],['gr_milk',1],['gr_carrots',1],['gr_bread',1]]}];
 const RSVG={
+ d_pizza:'<circle cx="24" cy="26" r="18" fill="#d99a48" stroke="#8a5a1c" stroke-width="2"/><circle cx="24" cy="26" r="14.5" fill="#f6d36a"/><path d="M24 11.5v29M9.5 26h29M14 16l20 20M34 16L14 36" stroke="#d9a441" stroke-width="1.2"/><g fill="#e0503a" opacity=".55"><circle cx="18" cy="20" r="3"/><circle cx="30" cy="22" r="2.6"/><circle cx="21" cy="31" r="2.8"/><circle cx="31" cy="31" r="2.4"/></g>',
+ d_tira:'<path d="M8 22l16-8 16 8v14l-16 8-16-8z" fill="#f4e6cc" stroke="#8a5a32" stroke-width="2" stroke-linejoin="round"/><path d="M8 22l16 8 16-8M24 30v14" stroke="#8a5a32" stroke-width="1.5" fill="none"/><path d="M8 27l16 8 16-8" stroke="#a8743e" stroke-width="3" fill="none"/><path d="M8 22l16-8 16 8-16 8z" fill="#7a4a2c"/>',
+ d_tacos:'<path d="M5 34a12 12 0 0 1 24 0z" fill="#f2c870" stroke="#b8862a" stroke-width="2"/><path d="M19 34a12 12 0 0 1 24 0z" fill="#f6d488" stroke="#b8862a" stroke-width="2"/><path d="M8 33q9-9 18 0M22 33q9-9 18 0" stroke="#7ab84a" stroke-width="3" fill="none"/><circle cx="14" cy="29" r="2" fill="#e0402c"/><circle cx="30" cy="28" r="2" fill="#e0402c"/><path d="M33 16a5 5 0 0 1 8 2l-8 3z" fill="#f2d84a"/>',
  stew:'<ellipse cx="24" cy="32" rx="20" ry="9" fill="#f4efe6" stroke="#b8ab96" stroke-width="2"/><path d="M8 29c5-9 21-9 25-2l6-4-1 7 1 7-6-4c-4 7-20 6-25-4z" fill="#d9a056" stroke="#a86a32" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="28" r="1.6" fill="#3a2418"/><path d="M19 26l3 5M24 25l3 6" stroke="#f2cf8a" stroke-width="2" stroke-linecap="round"/><circle cx="36" cy="36" r="3" fill="#d93a32"/><circle cx="12" cy="36" r="2.5" fill="#e2453a"/>',
  d_scram:'<ellipse cx="24" cy="30" rx="20" ry="9" fill="#f4efe6" stroke="#b8ab96" stroke-width="2"/><circle cx="17" cy="27" r="6" fill="#f6d24a"/><circle cx="26" cy="25" r="6.5" fill="#f8de6a"/><circle cx="31" cy="30" r="5.5" fill="#f2c63a"/><circle cx="21" cy="31" r="5" fill="#f8de6a"/>',
  d_oj:'<path d="M14 12h20l-3 30H17z" fill="#f39a2a" stroke="#b8641a" stroke-width="2" stroke-linejoin="round"/><path d="M15 18h18" stroke="#fff" stroke-width="2"/><circle cx="33" cy="12" r="6" fill="#f6b14a" stroke="#b8641a" stroke-width="1.5"/><path d="M33 7v10M28 12h10" stroke="#fbd28a" stroke-width="1.5"/>',
@@ -8022,7 +8043,8 @@ const RSVG={
  d_grill:'<path d="M8 30l16-14 16 14z" fill="#e8b45a" stroke="#a86a32" stroke-width="2" stroke-linejoin="round"/><path d="M12 28l12-10 12 10" fill="none" stroke="#f2c94a" stroke-width="4"/><path d="M8 34l16-14 16 14-16 4z" fill="#d9a056" stroke="#a86a32" stroke-width="2" stroke-linejoin="round"/>',
  d_smooth:'<path d="M14 14h20l-3 28H17z" fill="#f4a0b4" stroke="#b85a72" stroke-width="2" stroke-linejoin="round"/><path d="M15 20h18" stroke="#fff" stroke-width="2"/><path d="M27 14l5-9" stroke="#5aa0d8" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="15" r="4" fill="#f0922a"/>',
  d_soup:'<path d="M7 24h34c0 10-8 16-17 16S7 34 7 24z" fill="#5a9ad8" stroke="#2f5a8a" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="4" fill="#f08a2a"/><path d="M19 15c-2-3 2-4 0-7M27 15c-2-3 2-4 0-7" stroke="#b8b0a2" stroke-width="2" fill="none" stroke-linecap="round"/>'};
-for(const r of RECIPES)if(r.n&&!ITEMS[r.k])ITEMS[r.k]={n:r.n,p:typeof r.p==='function'?r.p():r.p,kind:r.kind||'dish',c:r.c,fill:r.fill,en:r.en||0};
+for(const r of [...RECIPES,...RECIPES_OLD])if(r.n&&!ITEMS[r.k])ITEMS[r.k]={n:r.n,p:0,kind:r.kind||'dish',c:r.c,fill:r.fill,en:r.en||0};
+
 /* a cooked dish is worth twice what Waddle pays for its ingredients.
    Dishes made with "any fish" remember which fish went in (Cider-Baked Red Snapper, Grilled Minnow…), so their value follows the catch. */
 const FISHK=Object.keys(ITEMS).filter(k=>ITEMS[k].kind==='fish');
@@ -8031,15 +8053,16 @@ const dishVal=v=>Math.round(2.5*v/10)*10;
 const anyFishN=r=>r.need.filter(([k])=>k==='fish').reduce((a,[,n])=>a+n,0);
 const fixedVal=r=>r.need.filter(([k])=>k!=='fish').reduce((a,[k,n])=>a+ingVal(k,n),0);
 const FISHNAME={grilled:f=>`Grilled ${ITEMS[f].n}`,stew:f=>`Cider-Baked ${ITEMS[f].n}`};
-for(const r of RECIPES){const base=ITEMS[r.k];if(!base)continue;const nf=anyFishN(r);
- if(!nf){base.p=dishVal(fixedVal(r));continue}
+const ACTIVEK=new Set(RECIPES.map(r=>r.k));
+for(const r of [...RECIPES,...RECIPES_OLD]){const base=ITEMS[r.k];if(!base)continue;const nf=anyFishN(r),old=RECIPES_OLD.includes(r);
+ if(!nf){if(!(old&&ACTIVEK.has(r.k)))base.p=r.price||dishVal(fixedVal(r));continue}/* a set price wins over the 2.5x rule */
  const combos=nf===1?FISHK.map(f=>[f]):FISHK.flatMap((a,i)=>FISHK.slice(i).map(b=>[a,b]));
  for(const fs of combos){const key=r.k+'@'+fs.join('+');if(ITEMS[key])continue;
   ITEMS[key]=Object.assign({},base,{n:nf===1&&FISHNAME[r.k]?FISHNAME[r.k](fs[0]):base.n,p:dishVal(fixedVal(r)+fs.reduce((a,f)=>a+ITEMS[f].p,0)),base:r.k})}}
 const dishBase=k=>String(k).split('@')[0];
 icon=(o=>function(k){if(typeof k==='string'&&k.includes('@'))k=k.split('@')[0];if(RSVG[k])return`<svg viewBox="0 0 48 48">${RSVG[k]}</svg>`;return o.call(this,k)})(icon);
 const FISHSVG='<svg viewBox="0 0 40 24"><path d="M3 12Q14 1 26 8L37 3 35 12 37 21 26 16Q14 23 3 12Z" fill="#6fa8d8" stroke="#2f4a6a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10" cy="11" r="1.6" fill="#2b2320"/></svg>';
-const MEALK=new Set([...RECIPES.map(r=>r.k),...CAFE.map(c=>c.k)]);const isMeal=k=>MEALK.has(dishBase(k));
+const MEALK=new Set([...RECIPES.map(r=>r.k),...RECIPES_OLD.map(r=>r.k),...CAFE.map(c=>c.k)]);const isMeal=k=>MEALK.has(dishBase(k));
 const recList=()=>RECIPES.filter(r=>!r.gr||TV2);
 const recName=r=>ITEMS[r.k].n;
 const isFish=k=>ITEMS[k]&&ITEMS[k].kind==='fish';
@@ -8155,14 +8178,15 @@ function cookStart(k,pick){const r=RECIPES.find(x=>x.k===k);if(!r||r.lv>lvl('coo
  const d=Math.hypot(sp[0]-me.x,sp[1]-me.z);
  if(d<.25)holdCine(.4,atStove,want());else{CK.step='Heading to the stove';cine={pts:[sp],sp:1.4,cb:atStove}}}
 /* show off the finished dish, like a fresh catch */
-const DISHLINE={slices:"Crisp, sweet, and sliced with love. Sometimes simple is best!",grilled:"Grilled to perfection, little stripes and everything!",
+const DISHLINE={d_pizza:"Bubbly, cheesy, and golden all over. Somebody call the bowling alley!",d_tira:"A little coffee, a little cream… a whole lot of fancy!",
+ d_tacos:"Sea bass, fresh tomato and a squeeze of lemon. Taco night!",d_chowder:"Thick, creamy, and loaded with trout. Perfect for a chilly night!",slices:"Crisp, sweet, and sliced with love. Sometimes simple is best!",grilled:"Grilled to perfection, little stripes and everything!",
  d_bfast:"Eggs and toast. The most important plate of the day!",d_grill:"Golden and crunchy, gooey in the middle. Careful, the cheese is hot!",
  d_scram:"Fluffy as a cloud. Okay, a very yellow cloud.",d_oj:"Freshly squeezed! It's sunshine in a glass.",d_smooth:"Blended smooth as a sunset, and twice as sweet!",
  stew:"Baked low and slow in apple cider. The whole house smells amazing!",d_ftoast:"Golden, crispy, and just a little bit fancy. Ooh la la!",
  d_icecof:"Iced, smooth, and strong enough to keep me going all day!",pie:"Flaky crust, warm apples… this one deserves a windowsill!",
  d_omelet:"Folded just right, and only a little cheese escaped!",d_calam:"Crispy rings from the sea! Who knew squid could be this fancy?",
  d_soup:"Warm and cozy. Good for the eyes, or so they say!",d_ocake:"Zesty, fluffy, and bright as an orange. Somebody save me a slice!",
- d_chowder:"Thick, creamy, and full of the sea. Perfect for a chilly night!",d_salmon:"A royal plate for a royal fish. Fit for a king!"};
+ d_salmon:"A royal plate for a royal fish. Fit for a king!"};
 (()=>{const st=document.createElement('style');st.textContent='body.dishshow #labRoom{display:none!important}';document.head.appendChild(st)})();
 const _dl={};function dishLook(k){const b=dishBase(k);if(!_dl[b]&&typeof SHOWSVG!=='undefined'&&SHOWSVG[b])_dl[b]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(SHOWSVG[b]);if(!_dl[b]){let v=icon(b);if(!/^<svg/.test(v))return null;v=v.replace(/^<svg/,'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"');_dl[b]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v)}return{img:_dl[b],s:1,sh:'dish'}}
 /* hold the 3D dish up, plate tipped toward the camera */
