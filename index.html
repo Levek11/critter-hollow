@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 30 10:46PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 30 10:51PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -4303,7 +4303,7 @@ function update(dt,T){
  const c=me.crit,sw=Math.sin(me.phase)*.7*Math.min(1,me.speed*1.5);
  c.g.position.set(me.x,Math.abs(Math.sin(me.phase))*.06*me.speed+(me.y||0),me.z);c.g.rotation.y=creating?Math.sin(T*.9)*.7:me.rot;
  doorFxTick(dt);rigTick(dt);autoDoorTick();cutTick(dt);if(BG){bowlKeys(dt);bowlAnimTick(dt);if(BG&&BG.msgT>0){BG.msgT-=dt;if(BG.msgT<=0)bowlUI()}}mealTick(dt);fallTick(dt);leafTick(dt);pickTick(dt);if(loc==='shop'&&!cine&&me.x>4.6&&me.x<6.4&&me.z<-1.4)shopStairs();const seated=meal&&meal.pose!=='walk'&&meal.pose!=='up'&&!cine;
- c.set(SHOW&&SHOW.phase!=='fly'?'showoff':(typeof BG!=='undefined'&&BG&&BG.sitting)?'sit':creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?(meal.hop?'idle':meal.pose):F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');c.tick(dt,T);c.g.position.y=seated?(meal.hopY!=null?meal.hopY:(meal.seatY||SEATY)):groundY(me.x,me.z)+(me.y||0);
+ c.set(SHOW&&SHOW.phase!=='fly'?'showoff':(typeof BG!=='undefined'&&BG&&BG.sitting)?'sit':creating?'wave':picking>.22?'pickup':shaking>0?'shake':pulling?'pull':seated?(meal.hop?'idle':meal.pose):F.on?'fishing':me.speed>.7?'run':me.speed>.05?'walk':'idle');if(window.__eatPose&&!seated)c.set(window.__eatPose);c.tick(dt,T);c.g.position.y=seated?(meal.hopY!=null?meal.hopY:(meal.seatY||SEATY)):groundY(me.x,me.z)+(me.y||0);
  const sl=asleep();
  updateMayor(dt,T);
  for(const nb of NB){const g=nb.c.g;nb.loc=nb.loc||'town';g.visible=!sl&&nb.loc===loc&&(loc!=='shop'||shopFloor===1);if(sl){if(nb.loc!=='town'){setNbLoc(nb,'town')}nb.v=null;nb.fish=null;nb.path=null;nb.pose=null;nb.dr=null;nb.x=nb.door.x;nb.z=nb.door.z+.6;if(nb.bob)nb.bob.visible=false;continue}
@@ -8323,6 +8323,23 @@ setTimeout(fixBellsOnce,2500);
 function fixCookOnce(){try{if(S.me&&S.me.c&&!S.me.fixCk1){S.me.fixCk1=1;S.sk=S.sk||{};S.sk.cooking=0;save();if(Net.on)setTimeout(netPush,0)}}catch(e){console.error(e)}}
 applyPlayer=(o=>function(){const r=o.apply(this,arguments);fixCookOnce();return r})(applyPlayer);
 setTimeout(fixCookOnce,2600);
+
+/* ---- eating or drinking from the bag: the bag closes, the character eats (or sips) for a few seconds with a ring timer, then the gains show ---- */
+let EAT=null;const EAT_T=4.5;
+function eatStart(i){const s=S.inv[i];if(!s||EAT)return;const k=s.k,it=ITEMS[k];if(!it)return;
+ const drink=it.kind==='drink';removeItem(k,1);bagSel=-1;save();closeModal();
+ EAT={k,t:0,drink};cine={pts:[],wait:1e9,cb:null,face:me.rot};window.__eatPose=drink?'drinking':'eating';
+ $('ckName').textContent=(drink?'Drinking ':'Eating ')+it.n;$('ckStep').textContent=drink?'Sip, sip…':'Munch, munch…';$('ckRing').classList.remove('hide','center');sfx('pop')}
+function eatEnd(){const E0=EAT;EAT=null;window.__eatPose=null;if(cine&&cine.wait>1e8)cine=null;$('ckRing').classList.add('hide');
+ const it=ITEMS[E0.k];let f=0,e=0;
+ if(it.en){[f,e]=consume(E0.k)}else{const add=Math.round((it.fill||0)*(it.kind==='dish'&&!CAFE.some(c=>c.k===E0.k)?1+.1*(lvl('cooking')-1):1));const before=S.needs.hunger;S.needs.hunger=Math.min(100,S.needs.hunger+add);f=add}
+ sfx('yay');toast(`${E0.drink?'Refreshing!':'Yum!'} ${[f?'+'+f+' food':'',e?'+'+e+' energy':''].filter(Boolean).join(' · ')||'Delicious.'}`);save();hud();if(Net.on)setTimeout(netPush,0)}
+netUpdate=(o=>function(dt,T){o.apply(this,arguments);if(!EAT)return;EAT.t+=dt;const u=Math.min(1,EAT.t/EAT_T);
+ const a=$('ckArc');if(a)a.setAttribute('stroke-dashoffset',String(131.9*u));$('ckSec').textContent=String(Math.max(0,Math.ceil(EAT_T-EAT.t)));if(u>=1)eatEnd()})(netUpdate);
+H.eat=()=>{if(bagSel<0)return;eatStart(bagSel)};
+getAct=(o=>function(){if(EAT)return null;return o.apply(this,arguments)})(getAct);
+openBag=(o=>function(){if(EAT)return;return o.apply(this,arguments)})(openBag);
+window.__eat={state:()=>EAT};
 
 /* ================= Pool (8-ball) — top-down, two players: pass & play on one phone, or with your partner on two phones ================= */
 let PL=null;const PLR=.026,PLW=1,PLH=.5,PLPK=[[-1.01,-.51,.06],[1.01,-.51,.06],[-1.01,.51,.06],[1.01,.51,.06],[0,-.54,.052],[0,.54,.052]];
