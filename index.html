@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 31 11:17AM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 31 12:28PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -5699,7 +5699,9 @@ getAct=(o=>function(){if(loc==='movie'&&INT.movie&&INT.movie.arcs&&typeof openAr
 function waveTex(bg){return canvasTex(256,128,(c,w,h)=>{c.fillStyle=bg||'#1f6fb8';c.fillRect(0,0,w,h);c.strokeStyle='#ffffff';c.lineWidth=8;c.strokeRect(6,6,w-12,h-12);
  c.fillStyle='#ffffff';c.beginPath();c.moveTo(40,96);c.bezierCurveTo(60,30,150,10,190,50);c.bezierCurveTo(150,34,120,60,140,80);c.bezierCurveTo(160,92,190,80,210,72);c.bezierCurveTo(190,104,120,110,40,96);c.fill();
  c.fillStyle=bg||'#1f6fb8';c.beginPath();c.arc(150,64,14,0,7);c.fill()})}
-function slideTube(add,x,z,h,col,turns=1.5,r=1.1,y0=0,tr=.22){const pts=[];const n=40;for(let i=0;i<=n;i++){const t=i/n,a=t*turns*Math.PI*2;pts.push(new THREE.Vector3(x+Math.cos(a)*r,y0+h*(1-t)+.3,z+Math.sin(a)*r))}
+function slideTube(add,x,z,h,col,turns=1.5,r=1.1,y0=0,tr=.22,endPt=null){const pts=[];const n=40;for(let i=0;i<=n;i++){const t=i/n,a=t*turns*Math.PI*2;pts.push(new THREE.Vector3(x+Math.cos(a)*r,y0+h*(1-t)+.3,z+Math.sin(a)*r))}
+ /* a run-out chute that drops riders into the pool */
+ if(endPt){const L=pts[pts.length-1],ex=endPt[0],ez=endPt[1];pts.push(new THREE.Vector3(L.x+(ex-L.x)*.5,Math.max(.55,L.y*.6),L.z+(ez-L.z)*.5),new THREE.Vector3(ex,.2,ez))}
  const cu=new THREE.CatmullRomCurve3(pts);add(new THREE.TubeGeometry(cu,80,tr,14,false),M(col),0,0,0);return cu}
 function waterShell(lv,name){const W=[7,8.6,10,11.4,12.4][lv-1],D=[4.6,5,5.4,5.8,6.2][lv-1],B=.25,g=new THREE.Group(),FZ=D/2;
  const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o};
@@ -5783,19 +5785,19 @@ function waterRoom(lv){const[W,D]=bizRoomWH('water',lv);
  const lounger=(x,z,ry=0)=>{const l=new THREE.Group();l.add(mesh(box(.6,.1,1.6),white,0,.32,0),mesh(box(.6,.08,.6),white,0,.5,-.6).rotateX(-.6));for(const[a,b]of[[-.25,-.7],[.25,-.7],[-.25,.7],[.25,.7]])l.add(mesh(box(.05,.3,.05),M('#9aa2ad'),a,.15,b));l.position.set(x,0,z);l.rotation.y=ry;g.add(l);obs.push({x0:x-.4,x1:x+.4,z0:z-.85,z1:z+.85})};
  const umbrella=(x,z,c1,c2)=>{add(cyl(.03,.03,2.0,6),white,x,1.0,z);const t=canvasTex(128,32,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?c2:c1;c.fillRect(i*16,0,16,h)}});add(new THREE.ConeGeometry(1.0,.45,16,1,true),new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide}),x,2.1,z);circ.push({x,z,r:.15})};
  /* rider-sized slides: tube 3x wider (0.66) and a bit taller */
- const slide=(x,z,h,col,turns,r)=>{h*=1.2;r=r+.25;const T=.66;slideTube(add,x,z,h,col,turns,r,0,T);add(box(1.8,.18,1.8),M('#c8b898'),x+r,h+.3,z);for(const[a,b]of[[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])add(cyl(.08,.08,h+.3,6),M('#3a8ad8'),x+r+a,(h+.3)/2,z+b);obs.push({x0:x-r-T-.2,x1:x+r+1.1,z0:z-r-T-.2,z1:z+r+T+.2})};
+ const slide=(x,z,h,col,turns,r,end)=>{h*=1.2;r=r+.25;const T=.66;slideTube(add,x,z,h,col,turns,r,end?.5:0,T,end);add(box(1.8,.18,1.8),M('#c8b898'),x+r,h+.3,z);for(const[a,b]of[[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])add(cyl(.08,.08,h+.3,6),M('#3a8ad8'),x+r+a,(h+.3)/2,z+b);obs.push({x0:x-r-T-.2,x1:x+r+1.1,z0:z-r-T-.2,z1:z+r+T+.2})};
  const cabana=(x,z)=>{for(const[a,b]of[[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]])add(cyl(.06,.06,2,6),wood,x+a,1,z+b);add(new THREE.ConeGeometry(1.3,.8,4),M('#c9a06a'),x,2.35,z,0,Math.PI/4,0);add(box(1.2,.3,1.0),white,x,.25,z-.1);obs.push({x0:x-.8,x1:x+.8,z0:z-.8,z1:z+.8})};
  // ticket booth by the gate (front left) with the worker
  const bx=-W/2+1.7,bz=D/2-2.3;add(box(2.0,.62,.7),M('#2f8a8a'),bx,.31,bz);add(box(2.1,.08,.8),white,bx,.66,bz);/* low counter so the attendant shows above it */for(const s of[-1,1])add(cyl(.05,.05,1.94,6),white,bx+s*.95,1.63,bz-.3);
  {const t=canvasTex(128,48,(c,w,h)=>{c.fillStyle='#1f6fb8';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='700 26px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('TICKETS',w/2,h/2+2)});add(new THREE.PlaneGeometry(1.4,.5),new THREE.MeshBasicMaterial({map:t}),bx,2.55,bz-.3)}
  obs.push({x0:bx-1.1,x1:bx+1.1,z0:bz-1.3,z1:bz+.42});
  // main pool + slide (all levels)
- const px=lv>=4?-W/6:0,pz=-D/2+3.2;pool(px,pz,lv>=2?3.2:2.6,1.8);slide(px+(lv>=2?3.0:2.4),pz-1.6,lv>=3?2.8:2.2,'#f2c230',1.2,.8);
+ const px=lv>=4?-W/6:0,pz=-D/2+3.2;pool(px,pz,lv>=2?3.2:2.6,1.8);slide(px+(lv>=2?3.0:2.4),pz-1.6,lv>=3?2.8:2.2,'#f2c230',1.2,.8,[px+(lv>=2?1.9:1.4),pz-.4]);
  for(let i=0;i<3;i++)lounger(-W/2+1+i*1.0,pz+.2,0);umbrella(-W/2+2.0,pz-1.3,'#e2503f','#ffffff');
  if(lv>=2){// mushroom fountain + a second slide
   const fx=W/2-2.4,fz=D/2-3.0;add(cyl(1.1,1.1,.1,24),water,fx,.07,fz);add(cyl(.12,.15,1.8,10),M('#d9c9a8'),fx,.9,fz);add(new THREE.SphereGeometry(.9,18,10,0,Math.PI*2,0,Math.PI/2),M('#e2503f'),fx,1.75,fz);
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2,d=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.6,4),new THREE.MeshLambertMaterial({color:'#bfe6f6',transparent:true,opacity:.6}));d.position.set(fx+Math.cos(a)*.95,.95,fz+Math.sin(a)*.95);g.add(d)}circ.push({x:fx,z:fz,r:1.15});
-  slide(-W/2+2.2,-D/2+1.6,2.6,'#e2503f',1.0,.8);umbrella(W/2-1.0,pz-.6,'#3a8ad8','#ffffff')}
+  slide(-W/2+2.2,-D/2+1.6,2.6,'#e2503f',1.0,.8,[px-2.1,pz-.5]);umbrella(W/2-1.0,pz-.6,'#3a8ad8','#ffffff')}
  if(lv>=3){// lazy river along the right, rock waterfall, a wooden bridge and floating rings
   const rx=W/2-1.0;add(box(1.4,.1,D-4.0),water,rx,.08,-.6);for(const s of[-1,1])add(box(.12,.16,D-4.0),rim,rx+s*.75,.08,-.6);obs.push({x0:rx-.85,x1:rx+.85,z0:-.6-(D-4.0)/2,z1:-.6+(D-4.0)/2});
   for(let i=0;i<3;i++){const r=add(new THREE.TorusGeometry(.3,.1,8,16),M('#f2c230'),rx,.18,-D/2+3+i*2.2,-Math.PI/2)}
@@ -5803,7 +5805,7 @@ function waterRoom(lv){const[W,D]=bizRoomWH('water',lv);
   add(box(1.0,.12,2.0),wood,rx,.45,D/2-3.2);for(const s of[-1,1])add(box(.06,.4,2.0),wood,rx+s*.5,.7,D/2-3.2);palm(W/2-.6,D/2-1.2);palm(-W/2+.6,-D/2+1.2,1.5)}
  if(lv>=4){// wave pool and cabanas
   const wx=W/6+1,wz=-D/2+3.4;pool(wx,wz,3.0,2.0);for(let i=0;i<4;i++){const w=add(new THREE.TorusGeometry(2.2-i*.4,.04,6,40,Math.PI),new THREE.MeshBasicMaterial({color:'#ffffff'}),wx,.16,wz-.6,-Math.PI/2)}
-  cabana(-W/2+1.4,D/2-4.6);cabana(W/2-3.6,D/2-1.6);slide(wx+3.0,wz-1.4,3.4,'#3a8ad8',1.6,.9)}
+  cabana(-W/2+1.4,D/2-4.6);cabana(W/2-3.6,D/2-1.6);slide(wx+3.0,wz-1.4,3.4,'#3a8ad8',1.6,.9,[wx+1.7,wz-.6])}
  if(lv>=5){// the multi-level slide tower in the back middle
   const tx=0,tz=-D/2+1.6;for(let i=0;i<3;i++){add(box(2.4-i*.4,.2,1.8-i*.3),M('#c8b898'),tx,1.4+i*1.4,tz);for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])add(cyl(.08,.08,1.4,8),M('#3a8ad8'),tx+a*(1.1-i*.2),.7+i*1.4,tz+b*(.8-i*.15))}
   add(cyl(.45,.45,1.0,12),M('#efe2c4'),tx,4.9,tz);add(new THREE.ConeGeometry(.6,.7,12),M('#2f5a8a'),tx,5.75,tz);slideTube(add,tx+1.8,tz+.6,4.4,'#e2503f',1.6,.9);slideTube(add,tx-1.8,tz+.6,4.0,'#8a5ad8',1.4,.9);obs.push({x0:tx-1.4,x1:tx+1.4,z0:tz-1.0,z1:tz+1.0});
