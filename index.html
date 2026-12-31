@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 30 4:20PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 30 10:08PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -4999,7 +4999,7 @@ function bowlRoom(lv){const[W,D]=bizRoomWH('bowl',lv),N=BIZ_CFG.lanes[lv-1],cosm
   if(!(s<0&&lv>=3)){const pt=canvasTex(96,128,(c,w,h)=>{c.fillStyle='#2c3e78';c.fillRect(0,0,w,h);c.fillStyle='#fbfaf6';c.beginPath();c.ellipse(48,80,16,26,0,0,7);c.fill();c.beginPath();c.ellipse(48,42,9,14,0,0,7);c.fill();c.fillStyle='#c8463a';c.fillRect(38,52,20,5)});const fr=mesh(box(.06,1.05,.85),M('#8a5a3b'),s*(W/2-.03),2.1,zF+2.2,false);const pm=mesh(new THREE.PlaneGeometry(.7,.9),new THREE.MeshBasicMaterial({map:pt}),s*(W/2-.07),2.1,zF+2.2,false);pm.rotation.y=-s*Math.PI/2;g.add(fr,pm)}}
  if(neonL)for(const s of[-1,1]){g.add(mesh(box(.04,.05,D),glow(cosmic?'#ff7ad9':'#b48aff'),s*(W/2-.03),3.3,0,false),mesh(box(.04,.05,D),glow(cosmic?'#5fd0ff':'#ff7ad9'),s*(W/2-.03),.9,0,false))}
  // pendant lamps (not at L5, which has the disco ball)
- if(!cosmic){const lc=neonL?'#6a3fb0':'#2c3e78';for(let x=-W/2+2;x<=W/2-1.5;x+=3.2)lampP(x,-4.5,lc);lampP(lx,lz-.4,lc)}
+ /* hanging lamps removed */
  // ---- L5: stars, planet, disco ball ----
  if(cosmic){const st=glow('#ffe08a'),st2=glow('#7ad9ff');for(let i=0;i<60;i++){const x=-W/2+.3+((i*37)%100)/100*(W-.6),y=3.2+((i*53)%100)/100*.75;g.add(mesh(new THREE.CircleGeometry(.04+((i*13)%5)*.01,5),i%3?st:st2,x,y,-D/2+.03,false))}
   for(const s of[-1,1])for(let i=0;i<18;i++){const z=-D/2+1+((i*41)%100)/100*(D-2),y=2.0+((i*29)%100)/100*1.8;const m2=mesh(new THREE.CircleGeometry(.05,5),i%2?st:st2,s*(W/2-.03),y,z,false);m2.rotation.y=-s*Math.PI/2;g.add(m2)}
@@ -6029,7 +6029,9 @@ var bizPaying=false;
 
 /* ---- markers, spots and doing the tasks ---- */
 function tkSpot(t,k){const I=INT[t];if(!I)return null;const key=t+k.id+I.lv;I._sp=I._sp||{};if(I._sp[key])return I._sp[key];
- const bx=I.W/2-1,bz=I.D/2-1,x0=k.scr&&I.scr?I.scr[0]:k.at[0]*bx,z0=k.scr&&I.scr?I.scr[1]:k.at[1]*bz,free=(x,z)=>Math.abs(x)<I.W/2-.6&&z>-I.D/2+.6&&z<I.D/2-.7&&!(I.obs||[]).some(o=>x>o.x0-.45&&x<o.x1+.45&&z>o.z0-.45&&z<o.z1+.45)&&!(I.circ||[]).some(c=>Math.hypot(x-c.x,z-c.z)<c.r+.45);
+ const bx=I.W/2-1,bz=I.D/2-1;let x0=k.scr&&I.scr?I.scr[0]:k.at[0]*bx,z0=k.scr&&I.scr?I.scr[1]:k.at[1]*bz,free=(x,z)=>Math.abs(x)<I.W/2-.6&&z>-I.D/2+.6&&z<I.D/2-.7&&!(I.obs||[]).some(o=>x>o.x0-.45&&x<o.x1+.45&&z>o.z0-.45&&z<o.z1+.45)&&!(I.circ||[]).some(c=>Math.hypot(x-c.x,z-c.z)<c.r+.45);
+ /* bowling: jobs out by the pins go in the side aisle (the right one, which stays open at every level) so they're always reachable */
+ if(I.lanes&&I.lanes.length&&z0<I.zF){const L=I.lanes,lx0=Math.min(...L.map(l=>l.x))-BWL.pitch/2,lx1=Math.max(...L.map(l=>l.x))+BWL.pitch/2;if(x0>lx0-.5&&x0<lx1+.5)x0=(lx1+I.W/2)/2}
  let best=[x0,z0];if(!free(x0,z0)){let f=null;for(let r=.3;r<5&&!f;r+=.3)for(let a=0;a<16&&!f;a++){const x=x0+Math.cos(a/16*Math.PI*2)*r,z=z0+Math.sin(a/16*Math.PI*2)*r;if(free(x,z))f=[x,z]}if(f)best=f}
  return I._sp[key]=best}
 const tkMarkTex=canvasTex(64,64,(c,w,h)=>{c.fillStyle='#d9a441';c.beginPath();c.arc(32,32,28,0,7);c.fill();c.strokeStyle='#fff6dc';c.lineWidth=5;c.stroke();c.fillStyle='#fff';c.font='900 40px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('!',32,35)});
