@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 31 12:28PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 31 12:37PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -8374,6 +8374,78 @@ function fwTick(dt){const want=loc==='town'&&fwActive();
   f.g.attributes.position.needsUpdate=true}}
 netUpdate=(o=>function(dt,T){o.apply(this,arguments);fwTick(Math.min(dt,.1))})(netUpdate);
 window.__fw={tick:fwTick,spawn:fwSpawn,state:FW};
+
+/* ---- Waterpark slide ride: talk to the attendant, pay, and ride a waterslide in first person (15 s) ---- */
+var SLIDE_FEE={guest:100,owner:50};
+const slideFee=()=>isOwner('water')?SLIDE_FEE.owner:SLIDE_FEE.guest;
+let SR=null;
+function slideMenu(){const fee=slideFee();
+ openModal('talk',`<h2>Ride the big slide</h2><p class="sub">${fee} bells a ride${isOwner('water')?" (owner's price)":''} · You have ${S.bells.toLocaleString()}</p>
+  <p class="note">Climb to the top and whoosh all the way down into the pool!</p>
+  <button class="b big" data-a="slidego" ${S.bells>=fee?'':'disabled'}>Ride! (${fee} bells)</button><button class="b big alt" data-a="close">Maybe later</button>`)}
+Object.assign(H,{slidego:()=>{const fee=slideFee();if(S.bells<fee){toast("You don't have enough bells.");return}addBells(-fee);sfx('coin');save();hud();closeModal();slideRide()},slidemenu:()=>{closeModal();slideMenu()}});
+/* the attendant offers a ride (guests); owners get a button on their menu */
+{const _wt=workerTalk;workerTalk=function(t){if(t!=='water'||isOwner(t)||(bizOf(t)&&bizOf(t).em))return _wt.apply(this,arguments);
+ const n=workerName(t),b=bizOf(t),nm=S.me.name;sfx('pop');
+ say(n,[[`Welcome to ${b.name}, ${nm}! The big slide is open. Want to take a ride?`,`Hi ${nm}! Water's perfect today. Ready to go down the slide?`][Math.floor(Math.random()*2)]],()=>slideMenu())}}
+openModal=(o=>function(k,html){if(k==='talk'&&loc==='water'&&isOwner('water')&&/<h2>Today's Work<\/h2>|data-a="bizcollect"/.test(html)&&!/slidemenu/.test(html))html=html.replace(/(<button class="b big alt" data-a="close")/,'<button class="b big alt" data-a="slidemenu">Ride the slide</button>$1');return o.call(this,k,html)})(openModal);
+
+function slideRide(){if(SR)return;ARC_ON=true;document.body.classList.add('arcOn');
+ const el=document.createElement('div');el.id='slideRide';el.style.cssText='position:fixed;inset:0;z-index:60;background:#000;touch-action:none';
+ const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';el.appendChild(cv);
+ const fx=document.createElement('div');fx.style.cssText='position:absolute;inset:0;pointer-events:none;background:#000;opacity:1;transition:opacity .6s';el.appendChild(fx);
+ const lab=document.createElement('div');lab.style.cssText='position:absolute;left:50%;top:14%;transform:translateX(-50%);font:700 26px Fredoka,Nunito,sans-serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);pointer-events:none;transition:opacity .4s';lab.textContent='Ready…';el.appendChild(lab);
+ const skip=document.createElement('button');skip.textContent='Skip';skip.style.cssText='position:absolute;right:18px;top:16px;font:700 16px Fredoka,Nunito,sans-serif;padding:8px 16px;border-radius:999px;border:0;background:rgba(255,255,255,.85);color:#1f3a4a';el.appendChild(skip);
+ document.body.appendChild(el);
+ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(72,1,.05,400);
+ sc.background=new THREE.Color('#9fd8ff');sc.fog=new THREE.Fog('#bfe6ff',60,220);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x88a8c0,.9));const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(30,60,20);sc.add(sun);
+ /* the slide's path: a drop, a big spiral, an S-bend, then a final drop into the pool */
+ const P=[];P.push(new THREE.Vector3(0,26,0),new THREE.Vector3(0,25.6,-4),new THREE.Vector3(0,22.5,-11));
+ for(let i=0;i<=26;i++){const a=i/26*Math.PI*2.4,r=9;P.push(new THREE.Vector3(-r+Math.cos(a)*r,22-i*.42,-14-Math.sin(a)*r))}
+ const L0=P[P.length-1];P.push(new THREE.Vector3(L0.x-4,L0.y-1.5,L0.z-8),new THREE.Vector3(L0.x+4,L0.y-3,L0.z-16),new THREE.Vector3(L0.x-3,L0.y-4.6,L0.z-25),new THREE.Vector3(L0.x+1,L0.y-6.4,L0.z-33),new THREE.Vector3(L0.x+1,L0.y-8.4,L0.z-40),new THREE.Vector3(L0.x+1,.4,L0.z-46));
+ const curve=new THREE.CatmullRomCurve3(P,false,'catmullrom',.4),SEG=420,RAD=1.5,ARC=16;
+ /* open half-pipe with red/white bands, plus a sheet of water along the bottom */
+ const frames=[],up0=new THREE.Vector3(0,1,0);
+ for(let i=0;i<=SEG;i++){const u=i/SEG,c=curve.getPointAt(u),t=curve.getTangentAt(u),b=new THREE.Vector3().crossVectors(t,up0).normalize(),n=new THREE.Vector3().crossVectors(b,t).normalize();frames.push({c,t,b,n})}
+ const mk=(rad,a0,a1,colFn)=>{const pos=[],col=[],idx=[];for(let i=0;i<=SEG;i++){const f=frames[i];for(let j=0;j<=ARC;j++){const th=a0+(a1-a0)*j/ARC,p=f.c.clone().addScaledVector(f.b,Math.sin(th)*rad).addScaledVector(f.n,-Math.cos(th)*rad);pos.push(p.x,p.y,p.z);const cc=colFn(i,j);col.push(cc.r,cc.g,cc.b)}}
+  for(let i=0;i<SEG;i++)for(let j=0;j<ARC;j++){const a=i*(ARC+1)+j,b=a+ARC+1;idx.push(a,b,a+1,b,b+1,a+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g};
+ const red=new THREE.Color('#e8503f'),white=new THREE.Color('#fff4ec'),wa=new THREE.Color('#6fd0f6'),wb=new THREE.Color('#bff0ff');
+ sc.add(new THREE.Mesh(mk(RAD,-Math.PI*.52,Math.PI*.52,i=>Math.floor(i/10)%2?white:red),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})));
+ const wet=new THREE.Mesh(mk(RAD-.04,-Math.PI*.22,Math.PI*.22,(i,j)=>(Math.floor(i/3)+j)%5===0?wb:wa),new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.75,side:THREE.DoubleSide}));sc.add(wet);
+ for(let i=0;i<=SEG;i+=14){const f=frames[i];if(f.c.y<2)continue;const leg=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,f.c.y-RAD,8),new THREE.MeshLambertMaterial({color:'#3a8ad8'}));leg.position.set(f.c.x,(f.c.y-RAD)/2,f.c.z);sc.add(leg)}
+ /* the park below: deck, pool, a few loungers, umbrellas and palms */
+ const deck=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({color:'#e2c48e'}));deck.rotation.x=-Math.PI/2;sc.add(deck);
+ const end=curve.getPointAt(1),pool=new THREE.Mesh(new THREE.CylinderGeometry(14,14,.3,48),new THREE.MeshLambertMaterial({color:'#4fc6f2'}));pool.position.set(end.x,.05,end.z-9);sc.add(pool);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(14.2,.5,8,48),new THREE.MeshLambertMaterial({color:'#f4ead8'}));rim.rotation.x=Math.PI/2;rim.position.set(end.x,.2,end.z-9);sc.add(rim);
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ for(let i=0;i<26;i++){const x=rnd(-70,60),z=rnd(-110,20);if(Math.hypot(x-end.x,z-end.z+9)<18)continue;const k=Math.random();
+  if(k<.45){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,7,7),new THREE.MeshLambertMaterial({color:'#9a6a3a'}));tr.position.set(x,3.5,z);sc.add(tr);for(let a=0;a<5;a++){const lf=new THREE.Mesh(new THREE.SphereGeometry(2.2,8,6),new THREE.MeshLambertMaterial({color:'#4f9a3a'}));lf.scale.set(1.4,.25,.6);lf.position.set(x+Math.cos(a*1.26)*1.6,7,z+Math.sin(a*1.26)*1.6);lf.rotation.y=-a*1.26;sc.add(lf)}}
+  else if(k<.75){const um=new THREE.Mesh(new THREE.ConeGeometry(2.4,1,12),new THREE.MeshLambertMaterial({color:['#e2503f','#f2c230','#3a8ad8'][i%3]}));um.position.set(x,3.2,z);sc.add(um);const po=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,3.2,6),new THREE.MeshLambertMaterial({color:'#fff'}));po.position.set(x,1.6,z);sc.add(po)}
+  else{const lp=new THREE.Mesh(new THREE.CylinderGeometry(rnd(4,8),rnd(4,8),.25,28),new THREE.MeshLambertMaterial({color:'#6fd0f6'}));lp.position.set(x,.08,z);sc.add(lp)}}
+ /* other slides in the distance */
+ for(const[x,z,c]of[[-40,-60,'#f2c230'],[30,-80,'#3a8ad8'],[-60,-20,'#8acb5a']]){const pts=[];for(let i=0;i<=30;i++){const a=i/30*Math.PI*3;pts.push(new THREE.Vector3(x+Math.cos(a)*4,18-i*.55,z+Math.sin(a)*4))}sc.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),90,1.1,10),new THREE.MeshLambertMaterial({color:c})));const tw=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,19,8),new THREE.MeshLambertMaterial({color:'#d9c9a8'}));tw.position.set(x,9.5,z);sc.add(tw)}
+ const size=()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
+ const T0=1.2,TR=12,TS=1.8,TOT=T0+TR+TS;let t=0,last=performance.now(),done=false,splashed=false;
+ const finish=()=>{if(done)return;done=true;fx.style.transition='opacity .5s';fx.style.background='#fff';fx.style.opacity='1';
+  setTimeout(()=>{cancelAnimationFrame(SR&&SR.raf);removeEventListener('resize',size);R.dispose();try{R.forceContextLoss()}catch(e){}el.remove();SR=null;ARC_ON=false;document.body.classList.remove('arcOn');camInit=false;
+   say(workerName('water'),[['Splash! How was the ride?','Whoa, nice splash! Come back anytime!','Wheee! That looked like fun!'][Math.floor(Math.random()*3)]])},550)};
+ skip.onclick=e=>{e.stopPropagation();finish()};
+ const tick=(now,mdt)=>{SR.raf=requestAnimationFrame(tick);if(window.__slideManual&&mdt==null)return;const dt=mdt!=null?mdt:Math.min(.05,(now-last)/1000);last=now;t+=dt;
+  if(t<.15)fx.style.opacity='0';
+  let u=0;if(t<T0)lab.textContent='Ready…';else{const k=Math.min(1,(t-T0)/TR);u=Math.min(.999,.02+.98*(.3*k+.7*k*k));lab.style.opacity=t<T0+1.2?'1':'0';if(!SR.go){SR.go=1;lab.textContent='Wheeee!';sfx('pop')}}
+  const f=curve.getPointAt(Math.min(.999,u)),ta=curve.getTangentAt(Math.min(.999,u)),b=new THREE.Vector3().crossVectors(ta,up0).normalize(),n=new THREE.Vector3().crossVectors(b,ta).normalize();
+  const ahead=curve.getPointAt(Math.min(1,u+.045)),bend=curve.getTangentAt(Math.min(1,u+.03)).clone().sub(ta),lean=Math.max(-.5,Math.min(.5,bend.dot(b)*4));
+  const eye=f.clone().addScaledVector(n,-RAD+1.15).addScaledVector(b,-lean*.6);
+  if(t>=T0+TR){/* the splash: drop under the water, then up */const s=(t-T0-TR)/TS;if(!splashed){splashed=true;sfx('yay');lab.textContent='SPLASH!';lab.style.opacity='1'}
+   const end=curve.getPointAt(1);cam.position.set(end.x,.4+Math.sin(Math.min(1,s)*Math.PI)*-1.2,end.z-2-s*3);cam.up.set(0,1,0);cam.lookAt(end.x,.4-s*.5,end.z-12);sc.background.set(s<.6?'#3aa6d8':'#9fd8ff');fx.style.background='#5ac8f2';fx.style.opacity=String(Math.max(0,.55-Math.abs(s-.4)));
+   if(t>=TOT)finish()}
+  else{cam.position.copy(eye);cam.up.copy(n).addScaledVector(b,lean).normalize();cam.lookAt(ahead.clone().addScaledVector(n,-RAD+.5));}
+  wet.material.opacity=.65+Math.sin(t*20)*.08;R.render(sc,cam)};
+ SR={raf:requestAnimationFrame(tick),step:d=>tick(performance.now(),d)};}
+window.__slide={ride:slideRide,menu:slideMenu,step:d=>SR&&SR.step(d)};
 
 /* ================= Pool (8-ball) — top-down, two players: pass & play on one phone, or with your partner on two phones ================= */
 let PL=null;const PLR=.026,PLW=1,PLH=.5,PLPK=[[-1.01,-.51,.06],[1.01,-.51,.06],[-1.01,.51,.06],[1.01,.51,.06],[0,-.54,.052],[0,.54,.052]];
