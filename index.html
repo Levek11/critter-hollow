@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 30 10:27PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 30 10:42PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -8843,6 +8843,68 @@ function bankInterest(){if(!S.me||!S.me.c||!S.day)return;
  Net.base.child('bankI').transaction(v=>{v=v|0;prev=v;if(v===S.day)return;return S.day}).then(r=>{if(!r.committed||!prev)return;const n=pay(1);if(n>0)bankAdd(n).then(ok=>{if(ok)toast(`The bank paid ${n.toLocaleString()} bells of interest on your savings!`)})}).catch(()=>{})}
 setInterval(()=>{try{bankInterest()}catch(e){}},5000);
 openBank=(o=>function(){const r=o.apply(this,arguments);try{const n=document.querySelector('#modal .note');if(n&&!document.getElementById('bkInt')){const p=document.createElement('p');p.id='bkInt';p.className='note';p.innerHTML=`<b>Interest:</b> savings grow by 5% every morning.`;n.after(p)}}catch(e){}return r})(openBank);
+
+/* ---- Bank: Rocco's teller window (design option A) — pick Deposit or Withdraw, type an amount, then Rocco confirms ---- */
+(()=>{const st=document.createElement('style');st.textContent=`
+#bankT{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(30,20,12,.45);font-family:Fredoka,Nunito,sans-serif;opacity:0;transition:opacity .2s}
+#bankT.open{opacity:1}#bankT.hide{display:none}
+#bkP{width:min(820px,94vw);height:min(360px,92vh);box-sizing:border-box;padding:12px 14px;background:#3a2a20;border-radius:24px;display:flex;gap:12px;box-shadow:0 14px 40px rgba(0,0,0,.4);transform:translateY(16px);transition:transform .2s}
+#bankT.open #bkP{transform:none}
+.bkL{width:34%;min-width:220px;display:flex;flex-direction:column;gap:9px}
+.bkTell{display:flex;align-items:flex-end;gap:8px}.bkTell svg{width:64px;height:64px;flex:none}
+.bkSay{flex:1;background:#fff6e8;border-radius:16px 16px 16px 4px;padding:7px 11px;color:#4a3420;font-size:14px;line-height:1.3}
+.bkBal{background:#fff6e8;border-radius:18px;padding:10px 13px;display:flex;flex-direction:column;gap:6px}
+.bkRow{display:flex;justify-content:space-between;align-items:center}.bkRow span{font-size:13.5px;color:#7a6248;font-weight:600}.bkRow b{font-size:21px;color:#4a3420}
+.bkRow.s b{color:#2f6a4a}.bkLine{height:2px;background:#eadcc4}
+.bkChip{align-self:flex-start;background:#e4f2dc;color:#2f6a4a;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.bkNote{margin:0;color:#e8d8bc;font-size:12.5px;line-height:1.35}
+.bkR{flex:1;min-width:0;background:#fff6e8;border-radius:20px;border:4px solid #c8a06a;padding:10px 12px;display:flex;gap:12px;position:relative}
+.bkX{all:unset;cursor:pointer;position:absolute;top:-12px;right:-12px;width:36px;height:36px;border-radius:50%;background:#c8463a;color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #8a2a22}
+.bkM{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+.bkSeg{display:flex;background:#efe2ca;border-radius:999px;padding:4px}
+.bkSeg button{all:unset;cursor:pointer;flex:1;text-align:center;padding:7px 0;border-radius:999px;font-size:15.5px;font-weight:700;color:#7a6248}
+.bkSeg button.on.d{background:#2f6a4a;color:#fff6e0}.bkSeg button.on.w{background:#2f6a8a;color:#fff6e0}
+.bkAmt{background:#fff;border-radius:16px;border:2px solid #e6d6bc;padding:8px 13px;display:flex;flex-direction:column}
+.bkAmt span{font-size:12.5px;color:#7a6248;font-weight:600}.bkAmt b{font-size:32px;color:#4a3420;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkAmt b small{font-size:17px;color:#9a8268}
+.bkQ{display:flex;gap:8px}
+.bkK{all:unset;box-sizing:border-box;cursor:pointer;height:42px;border-radius:12px;background:#fff;border:2px solid #e6d6bc;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:600;color:#4a3420;-webkit-tap-highlight-color:transparent}
+.bkK:active{background:#f6ead4}.bkQ .bkK{flex:1;font-size:14.5px}
+.bkGo{all:unset;cursor:pointer;margin-top:auto;text-align:center;border-radius:16px;padding:11px 0;font-size:18px;font-weight:700;color:#fff6e0;background:#2f6a4a;box-shadow:0 4px 0 #1f4a32}
+.bkGo.w{background:#2f6a8a;box-shadow:0 4px 0 #1f4a6a}.bkGo[disabled]{opacity:.45;pointer-events:none}
+.bkPad{width:40%;max-width:210px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-content:center}
+@media (orientation:portrait){#bkP{flex-direction:column;height:auto;max-height:94vh;overflow:auto}.bkL{width:auto}.bkR{flex-direction:column}.bkPad{width:auto;max-width:none}}`;document.head.appendChild(st)})();
+const bkEl=document.createElement('div');bkEl.id='bankT';bkEl.className='hide';bkEl.innerHTML='<div id="bkP"></div>';document.body.appendChild(bkEl);
+let bkMode='dep',bkAmt=0,bkBusy=false;
+const BK_FACE='<svg viewBox="0 0 78 78" aria-hidden="true"><circle cx="39" cy="42" r="30" fill="#9a9aa2"/><path d="M14 22l10 14M64 22l-10 14" stroke="#6a6a72" stroke-width="9" stroke-linecap="round"/><path d="M12 42q27-14 54 0q-8 12-27 12t-27-12z" fill="#3a3a42"/><circle cx="28" cy="43" r="4.5" fill="#fff"/><circle cx="50" cy="43" r="4.5" fill="#fff"/><circle cx="28" cy="43" r="2.2" fill="#1d1a1a"/><circle cx="50" cy="43" r="2.2" fill="#1d1a1a"/><ellipse cx="39" cy="56" rx="5" ry="3.5" fill="#1d1a1a"/><path d="M33 63q6 4 12 0" stroke="#1d1a1a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const bkMax=()=>bkMode==='dep'?S.bells:bankVal();
+function bkRender(){const wv=S.bells,bv=bankVal(),dep=bkMode==='dep',f=n=>n.toLocaleString();bkAmt=Math.min(bkAmt,bkMax());
+ const keys=['1','2','3','4','5','6','7','8','9','00','0','⌫'];
+ $('bkP').innerHTML=`<div class="bkL"><div class="bkTell">${BK_FACE}<div class="bkSay">Hi ${esc(S.me&&S.me.name||'there')}! What can I do for you today?</div></div>
+  <div class="bkBal"><div class="bkRow"><span>Your wallet</span><b>${f(wv)}</b></div><div class="bkLine"></div><div class="bkRow s"><span>Town savings</span><b>${f(bv)}</b></div><span class="bkChip">Grows 5% every morning</span></div>
+  <p class="bkNote">Savings are shared by both of you. House upgrades and businesses are paid from savings.</p></div>
+ <div class="bkR"><button class="bkX" data-a="bkclose" aria-label="Close">×</button><div class="bkM">
+  <div class="bkSeg"><button class="d${dep?' on':''}" data-a="bkmode" data-v="dep">Deposit</button><button class="w${dep?'':' on'}" data-a="bkmode" data-v="wd">Withdraw</button></div>
+  <div class="bkAmt"><span>${dep?'From your wallet into savings':'Out of town savings'}</span><b>${f(bkAmt)} <small>bells</small></b></div>
+  <div class="bkQ"><button class="bkK" data-a="bkhalf">Half</button><button class="bkK" data-a="bkall">All of it</button></div>
+  <button class="bkGo${dep?'':' w'}" data-a="bkgo" ${bkAmt>0&&!bkBusy?'':'disabled'}>${dep?'Deposit':'Withdraw'} ${f(bkAmt)} bells</button></div>
+  <div class="bkPad">${keys.map(k=>`<button class="bkK" data-a="bkkey" data-v="${k}" aria-label="${k==='⌫'?'Delete':k}">${k}</button>`).join('')}</div></div>`}
+openBank=function(){const first=modalKind!=='bank';modalKind='bank';if(first){bkMode=S.bells>0?'dep':'wd';bkAmt=0;bkBusy=false}bkRender();
+ if(bkEl.classList.contains('hide')){bkEl.classList.remove('hide');requestAnimationFrame(()=>requestAnimationFrame(()=>bkEl.classList.add('open')))}};
+function bkClose(){bkEl.classList.remove('open');setTimeout(()=>{if(!bkEl.classList.contains('open'))bkEl.classList.add('hide')},220);if(modalKind==='bank')modalKind=null}
+closeModal=(o=>function(){if(modalKind==='bank'){bkClose();return}return o.apply(this,arguments)})(closeModal);
+bkEl.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!bkEl.contains(b))return;e.stopPropagation();const a=b.dataset.a,v=b.dataset.v;
+ if(a==='bkclose'){sfx('pop');bkClose();return}
+ if(a==='bkmode'){bkMode=v;sfx('pop');bkRender();return}
+ if(a==='bkhalf'){bkAmt=Math.floor(bkMax()/2);sfx('pop');bkRender();return}
+ if(a==='bkall'){bkAmt=bkMax();sfx('pop');bkRender();return}
+ if(a==='bkkey'){if(v==='⌫')bkAmt=Math.floor(bkAmt/10);else bkAmt=Math.min(bkMax(),v==='00'?bkAmt*100:bkAmt*10+(+v));sfx('pop');bkRender();return}
+ if(a==='bkgo'){const amt=Math.min(bkAmt,bkMax());if(amt<1||bkBusy)return;bkBusy=true;const dep=bkMode==='dep',n=amt.toLocaleString();
+  const done=(ok,lines)=>{bkBusy=false;save();hud();bkClose();bkAmt=0;setTimeout(()=>say('Rocco',lines),260);if(ok)sfx('coin')};
+  if(dep){S.bells-=amt;hud();bankAdd(amt).then(ok=>{if(!ok)S.bells+=amt;
+    done(ok,ok?[`Thank you! Your *${n} bells* have been deposited.`,`Town savings are now *${bankVal().toLocaleString()} bells*. They'll keep growing every morning!`]:["Hmm, I couldn't reach the vault just now. Please try again in a moment."])})}
+  else bankAdd(-amt).then(ok=>{if(ok)S.bells+=amt;
+    done(ok,ok?[`As you wish! Here are your *${n} bells*.`,`That leaves *${bankVal().toLocaleString()} bells* in town savings. Spend them wisely!`]:["Oh dear, there aren't enough bells in savings for that."])});
+  return}});
 
 // ---- sit on anything sittable: couches, armchairs, dining chairs, benches, sectionals, island stools ----
 const SIT={on:false,anim:false,yy:null,pose:null};
