@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 31 11:05PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Jan 1 1:43PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -7180,7 +7180,7 @@ const RF_TYPE=n=>{n=(n||'').toLowerCase();if(/bed|suite|primary/.test(n))return'
 const RF_HR=[0,3,2,1],RF_BACK=[0,3,2,1];   // home rotation r (r*90°) ↔ editor rotation index; the mapping is its own inverse
 function rfObst(P,l){const o=[];for(const w of P.walls){if(w[0]!==l)continue;const hor=Math.abs(w[2]-w[4])<.01;for(const[a,b]of(w[5]||[])){const c=hor?w[2]:w[1];o.push(hor?{x0:a,x1:b,z0:c-.95,z1:c+.95}:{x0:c-.95,x1:c+.95,z0:a,z1:b})}}
  if(l===0)o.push({x0:P.door[0],x1:P.door[1],z0:P.D/2-1.5,z1:P.D/2+1});
- for(const st of P.stairsAll||(P.stairs?[P.stairs]:[]))if(P.rooms.some(r=>r.l===1)){o.push({x0:st.x0-.15,x1:st.x1+.15,z0:st.zb-.15,z1:st.zt+.15});o.push(...(typeof peEnds==='function'?peEnds(st):[]).filter((e,i)=>i===l))}
+ for(const st of P.stairsAll||(P.stairs?[P.stairs]:[]))if(P.rooms.some(r=>r.l===1)){const core={x0:st.x0,x1:st.x1,z0:st.zb,z1:st.zt};o.push({x0:st.x0-.15,x1:st.x1+.15,z0:st.zb-.15,z1:st.zt+.15,st:core});o.push(...(typeof peEnds==='function'?peEnds(st):[]).filter((e,i)=>i===l).map(e=>Object.assign({},e,{st:core})))}
  for(const v of P.voids||[])if(l===1)o.push(v);for(const pl of P.pools||[])if((pl.l||0)===l)o.push({x0:pl.x0-.3,x1:pl.x1+.3,z0:pl.z0-.3,z1:pl.z1+.3})
  return o}
 const rfDim=(it,r)=>r%2?[it.d,it.w]:[it.w,it.d];
@@ -7613,7 +7613,7 @@ function phRender(){if(typeof houseObjs!=='undefined')houseObjs=[];while(furnG.c
  L.objs=[];for(const it of S.house){const g=makeFurn(it.k);g.position.set(it.x,0,it.z);g.rotation.y=(it.r|0)*Math.PI/2;L.FG[it.l?1:0].add(g);L.objs.push(g)}}
 function phFits(k,r,l,x,z,skip){const P=PHS.P,f=phRect(k,r,x,z),m=.06,rm=labRoomAt(PHS,l,x,z);if(!rm)return false;
  if(f.x0<rm.x0+m||f.x1>rm.x1-m||f.z0<rm.z0+m||f.z1>rm.z1-m)return false;
- if(rfObst(P,l).some(o=>peOv(f,o)))return false;const flat=!!(FURNBY[k]&&FURNBY[k].flat);
+ /* the stairs' clearance only matters in the room the stairs are in: don't let it reach through a wall into the next room */if(rfObst(P,l).some(o=>(!o.st||peOv(o.st,rm))&&peOv(f,o)))return false;const flat=!!(FURNBY[k]&&FURNBY[k].flat);
  for(let i=0;i<S.house.length;i++){if(i===skip)continue;const it=S.house[i];if((it.l|0)!==l)continue;if(flat||(FURNBY[it.k]&&FURNBY[it.k].flat))continue;if(peOv(f,phRect(it.k,it.r|0,it.x,it.z),.02))return false}
  return true}
 function phLv(){return me.y>(PHS?PHS.FH:2.8)*.5?1:0}
@@ -7887,7 +7887,7 @@ function pieceRects(k,r,x,z){const F=FURNBY[k];if(!F||!(F.cdesk||F.lshape))retur
 const rectsHit=(A,B,m)=>A.some(a=>B.some(b=>peOv(a,b,m)));
 phFits=function(k,r,l,x,z,skip){const P=PHS.P,f=phRect(k,r,x,z),e=.001,rm=labRoomAt(PHS,l,x,z);if(!rm)return false;
  if(f.x0<rm.x0-e||f.x1>rm.x1+e||f.z0<rm.z0-e||f.z1>rm.z1+e)return false;const mine=pieceRects(k,r,x,z);
- if(rfObst(P,l).some(o=>mine.some(a=>peOv(a,o,-.01))))return false;const flat=!!(FURNBY[k]&&FURNBY[k].flat);
+ /* the stairs' clearance only counts in the room the stairs are in, never through a wall */if(rfObst(P,l).some(o=>(!o.st||peOv(o.st,rm))&&mine.some(a=>peOv(a,o,-.01))))return false;const flat=!!(FURNBY[k]&&FURNBY[k].flat);
  for(let i=0;i<S.house.length;i++){if(i===skip)continue;const it=S.house[i];if((it.l|0)!==l)continue;if(flat||(FURNBY[it.k]&&FURNBY[it.k].flat))continue;if(rectsHit(mine,pieceRects(it.k,it.r|0,it.x,it.z),-.01))return false}
  return true};
 phBlocked=function(x,z){if(labBlocked(x,z))return true;if(labStairAt(LAB,x,z))return false;const l=LAB.lv,r=.26;
