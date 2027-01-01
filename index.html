@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 31 4:55PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 31 7:10PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -6120,7 +6120,7 @@ icon=(o=>function(k){const it=ITEMS[k];if(it&&it.kind==='supply')return`<svg vie
   grocery:[E('posters','Put up movie posters','movie',[['sp_posters',1]],[.7,.6]),E('coupons','Hand out bowling coupons','bowl',[['sp_coupons',1]],[-.6,.6])],
   clothes:[E('promo','Waterpark pass giveaway','water',[['sp_passes',1]],[.5,.6]),E('posterc','Put up movie posters','movie',[['sp_posters',1]],[-.5,.6])]};
  for(const t in add)if(BIZTASKS[t])BIZTASKS[t].push(...add[t])}
-var errAvail=(k,t)=>k.kind!=='errand'||(k.from!==t&&!!bizOf(k.from)&&(!k.cook||/* pizza run: tomatoes on the shelf (Grocery L2) and the Cheese Pizza recipe unlocked (Cooking L3) */((bizOf('grocery').lv|0)>=2&&lvl('cooking')>=3)));
+var errAvail=(k,t)=>k.kind!=='errand'||(k.from!==t&&!!bizOf(k.from)&&(!k.cook||/* pizza run: a grocery store (tomatoes) and the Cheese Pizza recipe unlocked (Cooking L3) */(lvl('cooking')>=3)));
 // supplier can't be reached for the rest of today: gone, or already closed for the night
 function errBlocked(k){const b=bizOf(k.from);if(!b||b.em)return true;if(bizOpenNow(k.from))return false;const hr=BIZ_CFG.hours[b.lv-1];return!!hr&&S.mins/60>=hr[1]}
 var errHave=k=>k.need.every(([i,n])=>countItem(i)>=n);
@@ -6221,7 +6221,7 @@ var GROC=[
  {k:'gr_eggs',n:'Eggs',cost:90,fill:18,kind:'dish',c:'#ead8b8',svg:'<rect x="5" y="26" width="38" height="12" rx="4" fill="#b8a07a"/><ellipse cx="13" cy="24" rx="6" ry="8" fill="#fbf2e2"/><ellipse cx="24" cy="23" rx="6" ry="8" fill="#ead8b8"/><ellipse cx="35" cy="24" rx="6" ry="8" fill="#fbf2e2"/>'},
  {k:'gr_cheese',n:'Cheese',cost:110,fill:22,kind:'dish',c:'#f2c94a',svg:'<path d="M6 34l30-18 6 8v14H6z" fill="#f2c94a"/><path d="M6 34l30-18 6 8z" fill="#f8dc72"/><circle cx="18" cy="34" r="2.5" fill="#d9a430"/><circle cx="30" cy="31" r="3" fill="#d9a430"/>'},
  {k:'gr_carrots',n:'Carrots',cost:50,fill:10,kind:'dish',c:'#f08a2a',svg:'<path d="M14 18l6 24 6-24z" fill="#f08a2a"/><path d="M24 20l6 22 6-22z" fill="#f59a3a"/><path d="M20 18c-3-6-1-10 0-11 1 3 3 6 0 11zM30 20c0-6 4-9 5-9 0 3-1 7-5 9z" fill="#5f9a48"/>'},
- {k:'gr_tomato',n:'Tomato',cost:60,fill:8,kind:'dish',c:'#e0402c',lv:2,svg:'<circle cx="24" cy="28" r="14" fill="#e0402c"/><ellipse cx="19" cy="23" rx="4" ry="2.5" fill="#f48a7a"/><path d="M24 14l-6-3 4 5-6 1 7 1-2 5 3-5 3 5-2-5 7-1-6-1 4-5z" fill="#4f9a3a"/>'},
+ {k:'gr_tomato',n:'Tomato',cost:60,fill:8,kind:'dish',c:'#e0402c',svg:'<circle cx="24" cy="28" r="14" fill="#e0402c"/><ellipse cx="19" cy="23" rx="4" ry="2.5" fill="#f48a7a"/><path d="M24 14l-6-3 4 5-6 1 7 1-2 5 3-5 3 5-2-5 7-1-6-1 4-5z" fill="#4f9a3a"/>'},
  {k:'gr_coffee',n:'Coffee beans',cost:150,en:20,kind:'drink',c:'#7a4a2c',svg:'<path d="M12 12h24l3 28H9z" fill="#7a4a2c"/><rect x="12" y="8" width="24" height="5" rx="2" fill="#5a3420"/><ellipse cx="24" cy="27" rx="6" ry="8" fill="#3a2418"/>'}];
 /* the store doesn't sell fruit that grows on the town's trees (old Apples stay usable if you already have some) */
 /* tomatoes join the shelf once the store reaches Level 2 */
