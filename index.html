@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 31 7:45PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 31 7:47PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -3283,16 +3283,16 @@ function talkOcclude(dt,on){if(!on){if(talkHidden.size){for(const o of talkHidde
 /* while showing off a catch or a dish, hide anything (furniture, plants, other critters) standing between the camera and the player — this screen only */
 const showHidden=new Set();let showOccT=0;
 function showOcclude(dt,on){if(!on){if(showHidden.size){for(const o of showHidden)o.visible=true;showHidden.clear()}return}
- if((showOccT-=dt)>0)return;showOccT=.12;const root=loc==='town'?town:loc==='home'?home:INT[loc]&&INT[loc].g;if(!root)return;
+ if((showOccT-=dt)>0)return;showOccT=.12;/* a player house (or test house) keeps its furniture in its own per-floor groups */const roots=typeof LAB!=='undefined'&&LAB&&LAB.FG&&LAB.g&&LAB.g.parent?LAB.FG:[loc==='town'?town:loc==='home'?home:INT[loc]&&INT[loc].g].filter(Boolean);if(!roots.length)return;
  const cam=camera.position,tg=[.3,.8,1.3,1.8].map(y=>new THREE.Vector3(me.x,(loc==='town'?groundY(me.x,me.z):0)+y,me.z)),keep=new Set();
  const crits=[...NB.map(n=>n.c&&n.c.g),...Object.values(Net.partners).map(p=>p.crit&&p.crit.g),INT[loc]&&INT[loc].npc&&INT[loc].npc.g].filter(g=>g&&g!==me.crit.g);
  const cset=new Set(crits);
  for(const g of crits){if(!g.parent)continue;g.getWorldPosition(_tv);const b={x:_tv.x,y:_tv.y+.7,z:_tv.z};if(tg.some(t=>segDist(b,cam,t)<.75))keep.add(g)}
- root.traverse(o=>{if(o===root||!(o.isMesh||o.isGroup)||o.isInstancedMesh)return;if(o.parent!==root&&!(o.parent&&o.parent.parent===root))return;
+ for(const root of roots)root.traverse(o=>{if(o===root||!(o.isMesh||o.isGroup)||o.isInstancedMesh)return;if(o.parent!==root&&!(o.parent&&o.parent.parent===root))return;
   const top=o.parent===root?o:o.parent;if(top===me.crit.g||cset.has(top)||(top.userData&&top.userData.noHide))return;
   if(!o.userData.bs){_bx.setFromObject(o);if(_bx.isEmpty()){o.userData.bs={r:1e9};return}_bx.getBoundingSphere(_sph);o.userData.bs={x:_sph.center.x,y:_sph.center.y,z:_sph.center.z,r:_sph.radius,top:_bx.max.y,x0:_bx.min.x,x1:_bx.max.x,z0:_bx.min.z,z1:_bx.max.z}}
   const b=o.userData.bs;if(b.r>4)return;
-  if(b.z1<me.z-.1&&b.z0<me.z)return;/* behind the player: part of the backdrop */
+  {/* behind the player (on the far side from the camera, whichever way the camera faces): part of the backdrop */const dx=cam.x-me.x,dz=cam.z-me.z,dl=Math.hypot(dx,dz)||1,ux=dx/dl,uz=dz/dl;const far=Math.max((b.x0-me.x)*ux+(b.z0-me.z)*uz,(b.x1-me.x)*ux+(b.z0-me.z)*uz,(b.x0-me.x)*ux+(b.z1-me.z)*uz,(b.x1-me.x)*ux+(b.z1-me.z)*uz);if(far<.1)return}
   for(const t of tg){if(segDist(b,cam,t)<b.r*.85){keep.add(o);break}}});
  for(const o of showHidden)if(!keep.has(o)){o.visible=true;showHidden.delete(o)}
  for(const o of keep)if(o.visible||showHidden.has(o)){o.visible=false;showHidden.add(o)}}
