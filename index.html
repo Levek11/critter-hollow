@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 31 7:43PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 31 7:45PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -6059,7 +6059,7 @@ function tkMarkRefresh(){const t=loc,I=INT[t];const L=I&&BIZ_KEYS.includes(t)&&i
 function tkNear(){if(!BIZ_KEYS.includes(loc)||!isOwner(loc))return null;const L=tkToday(loc);if(!L)return null;for(const x of L){if(x.done)continue;const k=tkDef(loc,x.id),p=k&&tkSpot(loc,k);if(p&&Math.hypot(me.x-p[0],me.z-p[1])<1.3)return k}return null}
 let tkBusy=null; // {t,k,T,secs}
 function tkDone(t,id){bizWrite(t,c=>{if(!c||!c.tk||(c.tk.d|0)!==S.day)return;const L=tkList(c);const x=L.find(x=>x.id===id&&!x.done);if(!x)return;x.done=1;c.tk.list=L;return c}).then(ok=>{if(!ok)return;sfx('yay');buzz(25);const L=tkToday(t)||[],left=L.filter(x=>!x.done).length;
- toast(left?`Done! ${left} task${left>1?'s':''} left today.`:`🎉 Congratulations! You've completed all the daily tasks at ${bizOf(t).name}!`);tkMarkRefresh();save()})}
+ toast(left?`Done! ${left} task${left>1?'s':''} left today.`:`Congrats! You've completed all the daily tasks at ${bizOf(t).name}!`);tkMarkRefresh();save()})}
 function tkStart(k){const t=loc;if(tkBusy)return;
  /* quick jobs still take a couple of seconds (errand drop-offs stay instant) */
  if(k.kind==='errand'){errDeliver(t,k);return}
