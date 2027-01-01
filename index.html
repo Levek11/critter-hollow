@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 31 8:57PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 31 9:06PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -5710,10 +5710,21 @@ getAct=(o=>function(){if(loc==='movie'&&INT.movie&&INT.movie.arcs&&typeof openAr
 function waveTex(bg){return canvasTex(256,128,(c,w,h)=>{c.fillStyle=bg||'#1f6fb8';c.fillRect(0,0,w,h);c.strokeStyle='#ffffff';c.lineWidth=8;c.strokeRect(6,6,w-12,h-12);
  c.fillStyle='#ffffff';c.beginPath();c.moveTo(40,96);c.bezierCurveTo(60,30,150,10,190,50);c.bezierCurveTo(150,34,120,60,140,80);c.bezierCurveTo(160,92,190,80,210,72);c.bezierCurveTo(190,104,120,110,40,96);c.fill();
  c.fillStyle=bg||'#1f6fb8';c.beginPath();c.arc(150,64,14,0,7);c.fill()})}
-function slideTube(add,x,z,h,col,turns=1.5,r=1.1,y0=0,tr=.22,endPt=null){const pts=[];const n=40;for(let i=0;i<=n;i++){const t=i/n,a=t*turns*Math.PI*2;pts.push(new THREE.Vector3(x+Math.cos(a)*r,y0+h*(1-t)+.3,z+Math.sin(a)*r))}
+function slideTube(add,x,z,h,col,turns=1.5,r=1.1,y0=0,tr=.22,endPt=null,open=false){const pts=[];const n=40;for(let i=0;i<=n;i++){const t=i/n,a=t*turns*Math.PI*2;pts.push(new THREE.Vector3(x+Math.cos(a)*r,y0+h*(1-t)+.3,z+Math.sin(a)*r))}
  /* a run-out chute that drops riders into the pool */
  if(endPt){const L=pts[pts.length-1],ex=endPt[0],ez=endPt[1];pts.push(new THREE.Vector3(L.x+(ex-L.x)*.5,Math.max(.55,L.y*.6),L.z+(ez-L.z)*.5),new THREE.Vector3(ex,.2,ez))}
- const cu=new THREE.CatmullRomCurve3(pts);add(new THREE.TubeGeometry(cu,80,tr,14,false),M(col),0,0,0);return cu}
+ const cu=new THREE.CatmullRomCurve3(pts);
+ if(!open){add(new THREE.TubeGeometry(cu,80,tr,14,false),M(col),0,0,0);return cu}
+ /* an open-top flume (a half pipe) so riders can be seen going down */
+ const N=90,S=12,pos=[],idx=[],up=new THREE.Vector3(0,1,0),rimA=[],rimB=[];
+ for(let i=0;i<=N;i++){const u=i/N,P=cu.getPointAt(u),t=cu.getTangentAt(u),sd=new THREE.Vector3().crossVectors(t,up).normalize(),dn=new THREE.Vector3().crossVectors(sd,t).normalize().negate();
+  for(let j=0;j<=S;j++){const th=j/S*Math.PI,q=P.clone().addScaledVector(sd,Math.cos(th)*tr).addScaledVector(dn,Math.sin(th)*tr);pos.push(q.x,q.y,q.z)}
+  rimA.push(P.clone().addScaledVector(sd,tr));rimB.push(P.clone().addScaledVector(sd,-tr))}
+ for(let i=0;i<N;i++)for(let j=0;j<S;j++){const a=i*(S+1)+j,b=a+S+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+ const mat=new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide});add(geo,mat,0,0,0);
+ const lip=M('#ffffff');for(const R of[rimA,rimB])add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(R),N,.06,6,false),lip,0,0,0);
+ return cu}
 function waterShell(lv,name){const W=[7,8.6,10,11.4,12.4][lv-1],D=[4.6,5,5.4,5.8,6.2][lv-1],B=.25,g=new THREE.Group(),FZ=D/2;
  const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o};
  const glowWin=()=>{const m=new THREE.MeshLambertMaterial({color:'#ffd98a',emissive:'#000000'});winMats.push(m);return m};
@@ -5792,11 +5803,11 @@ function waterRoom(lv){const[W,D]=bizRoomWH('water',lv);
  // a wooden fence + palms painted along the back so it feels outdoors
  for(let x=-W/2+.4;x<=W/2-.4;x+=.5)add(box(.1,1.2,.08),wood,x,.6,-D/2+.12);add(box(W,.08,.1),wood,0,1.0,-D/2+.15);
  const palm=(x,z,s=1.3)=>{const p=makePlant('palm');p.scale.setScalar(s);p.position.set(x,0,z);g.add(p);circ.push({x,z,r:.5})};
- const pool=(x,z,rx,rz,deep)=>{add(new THREE.CylinderGeometry(1,1,.12,40),rim,x,.06,z).scale.set(rx+.25,1,rz+.25);const w=add(new THREE.CircleGeometry(1,40),water,x,.13,z,-Math.PI/2);w.scale.set(rx,rz,1);circ.push({x,z,r:Math.min(rx,rz)+.15});if(rx!==rz){const k=Math.round(Math.abs(rx-rz)/Math.min(rx,rz)*2);for(let i=1;i<=k;i++){const f=i/(k+1)*2-1;circ.push({x:x+(rx>rz?f*(rx-rz):0),z:z+(rz>rx?f*(rz-rx):0),r:Math.min(rx,rz)+.15})}}};
+ const slides=[],pools=[];const pool=(x,z,rx,rz,deep)=>{pools.push({x,z,rx,rz});add(new THREE.CylinderGeometry(1,1,.12,40),rim,x,.06,z).scale.set(rx+.25,1,rz+.25);const w=add(new THREE.CircleGeometry(1,40),water,x,.13,z,-Math.PI/2);w.scale.set(rx,rz,1);circ.push({x,z,r:Math.min(rx,rz)+.15});if(rx!==rz){const k=Math.round(Math.abs(rx-rz)/Math.min(rx,rz)*2);for(let i=1;i<=k;i++){const f=i/(k+1)*2-1;circ.push({x:x+(rx>rz?f*(rx-rz):0),z:z+(rz>rx?f*(rz-rx):0),r:Math.min(rx,rz)+.15})}}};
  const lounger=(x,z,ry=0)=>{const l=new THREE.Group();l.add(mesh(box(.6,.1,1.6),white,0,.32,0),mesh(box(.6,.08,.6),white,0,.5,-.6).rotateX(-.6));for(const[a,b]of[[-.25,-.7],[.25,-.7],[-.25,.7],[.25,.7]])l.add(mesh(box(.05,.3,.05),M('#9aa2ad'),a,.15,b));l.position.set(x,0,z);l.rotation.y=ry;g.add(l);obs.push({x0:x-.4,x1:x+.4,z0:z-.85,z1:z+.85})};
  const umbrella=(x,z,c1,c2)=>{add(cyl(.03,.03,2.0,6),white,x,1.0,z);const t=canvasTex(128,32,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?c2:c1;c.fillRect(i*16,0,16,h)}});add(new THREE.ConeGeometry(1.0,.45,16,1,true),new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide}),x,2.1,z);circ.push({x,z,r:.15})};
  /* rider-sized slides: tube 3x wider (0.66) and a bit taller */
- const slide=(x,z,h,col,turns,r,end)=>{h*=1.2;r=r+.25;const T=.66;slideTube(add,x,z,h,col,turns,r,end?.5:0,T,end);add(box(1.8,.18,1.8),M('#c8b898'),x+r,h+.3,z);for(const[a,b]of[[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])add(cyl(.08,.08,h+.3,6),M('#3a8ad8'),x+r+a,(h+.3)/2,z+b);obs.push({x0:x-r-T-.2,x1:x+r+1.1,z0:z-r-T-.2,z1:z+r+T+.2})};
+ const slide=(x,z,h,col,turns,r,end)=>{h*=1.2;r=r+.25;const T=.66;const cu=slideTube(add,x,z,h,col,turns,r,end?.5:0,T,end,true);slides.push({cu,R:T,px:x+r,pz:z,top:h+.39,ob:{x0:x-r-T-.2,x1:x+r+1.1,z0:z-r-T-.2,z1:z+r+T+.2}});add(box(1.8,.18,1.8),M('#c8b898'),x+r,h+.3,z);for(const[a,b]of[[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])add(cyl(.08,.08,h+.3,6),M('#3a8ad8'),x+r+a,(h+.3)/2,z+b);obs.push({x0:x-r-T-.2,x1:x+r+1.1,z0:z-r-T-.2,z1:z+r+T+.2})};
  const cabana=(x,z)=>{for(const[a,b]of[[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]])add(cyl(.06,.06,2,6),wood,x+a,1,z+b);add(new THREE.ConeGeometry(1.3,.8,4),M('#c9a06a'),x,2.35,z,0,Math.PI/4,0);add(box(1.2,.3,1.0),white,x,.25,z-.1);obs.push({x0:x-.8,x1:x+.8,z0:z-.8,z1:z+.8})};
  // ticket booth by the gate (front left) with the worker
  const bx=-W/2+1.7,bz=D/2-2.3;add(box(2.0,.62,.7),M('#2f8a8a'),bx,.31,bz);add(box(2.1,.08,.8),white,bx,.66,bz);/* low counter so the attendant shows above it */for(const s of[-1,1])add(cyl(.05,.05,1.94,6),white,bx+s*.95,1.63,bz-.3);
@@ -5825,7 +5836,18 @@ function waterRoom(lv){const[W,D]=bizRoomWH('water',lv);
  // more loungers and umbrellas along the front as the park grows
  for(let i=0;i<Math.min(lv+1,5);i++){const x=-W/2+4.2+i*1.1;if(x>W/2-4)break;lounger(x,D/2-1.6,Math.PI)}
  if(lv>=3){palm(-W/2+.7,pz+2.4);palm(0,D/2-3.4,1.2)}
- return{g,W,D,obs,circ,wx:bx,wz:bz-.75,wy:0}}
+ /* a ladder up to each slide's deck, on whichever side has room to stand */
+ const ok=(x,z)=>Math.abs(x)<W/2-.8&&z>-D/2+.8&&z<D/2-1.3&&!obs.some(b=>x>b.x0-.3&&x<b.x1+.3&&z>b.z0-.3&&z<b.z1+.3)&&!circ.some(c=>(x-c.x)**2+(z-c.z)**2<(c.r+.3)**2);
+ const lad=M('#f4f1e8');
+ for(const S of slides){const o=S.ob,cands=[[1,0,o.x1+.35-S.px],[0,1,o.z1+.35-S.pz],[0,-1,S.pz-o.z0+.35],[-1,0,S.px-o.x0+.35]];
+  const tries=[];for(const sh of[0,.7,-.7,1.4,-1.4])for(const c of cands)tries.push([...c,sh]);
+  for(const[dx,dz,dist,sh]of tries){const bx2=S.px+dx*dist+dz*sh,bz2=S.pz+dz*dist+dx*sh;if(!ok(bx2,bz2))continue;
+   const cl=Math.max(-.7,Math.min(.7,sh)),ex=S.px+dx*.9+dz*cl,ez=S.pz+dz*.9+dx*cl;S.lad={bx:bx2,bz:bz2,ex,ez};
+   const len=Math.hypot(bx2-ex,bz2-ez),L=Math.hypot(len,S.top),ang=Math.atan2(len,S.top),lg=new THREE.Group();lg.position.set((bx2+ex)/2,S.top/2,(bz2+ez)/2);lg.rotation.y=Math.atan2(bx2-ex,bz2-ez);
+   const inner=new THREE.Group();inner.rotation.x=-ang;lg.add(inner);
+   for(const sx of[-.28,.28])inner.add(mesh(box(.06,L,.06),lad,sx,0,0));for(let k=1;k<L/.32;k++)inner.add(mesh(box(.56,.05,.06),lad,0,-L/2+k*.32,0));g.add(lg);
+   obs.push({x0:Math.min(bx2,ex)-.35,x1:Math.max(bx2,ex)+.35,z0:Math.min(bz2,ez)-.35,z1:Math.max(bz2,ez)+.35});break}}
+ return{g,W,D,obs,circ,wx:bx,wz:bz-.75,wy:0,slides,pools}}
 BIZ_SHELL.water=waterShell;BIZ_ROOM.water=waterRoom;BIZ_ROOMWH.water=lv=>[[14,16,18,20,22][lv-1],[10,11,12,13,14][lv-1]];
 MAPICON.water=()=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1f6fb8" stroke="#fff" stroke-width="1.5"/><path d="M4 15c3-6 9-8 13-5-3-.5-5 1-4 3 1 1.5 4 1 6 0-2 3-8 4-15 2z" fill="#fff"/></svg>`;
 
@@ -8728,6 +8750,9 @@ const VISLINES={
  clothes:[n=>`Oh, I don't live here! I'm just visiting for the day. Everyone back home is talking about ${n}.`,
   n=>`Just passing through! I heard ${n} had the cutest outfits around, so I had to see for myself.`,
   n=>`I'm only visiting. Critter Hollow has the best little shops, so I take the train in on my days off.`],
+ water:[n=>`Just visiting! Those slides at ${n} are the best around. I've gone down three times already!`,
+  n=>`I don't live here, I came for the slides! Don't tell anyone, but I scream the whole way down.`,
+  n=>`Visiting for the day! Nothing beats a splash on a sunny afternoon.`],
  bowl:[n=>`Me? I'm just visiting for the attractions! There's nothing like ${n} where I live.`,
   n=>`I came all the way from the next town over just to bowl here. Don't tell my friends, but I'm terrible!`,
   n=>`Just visiting! My cousin told me ${n} was a must-see. They were right.`]};
@@ -8751,6 +8776,7 @@ function visSpawn(t){visClear();const I=INT[t],b=bizOf(t);if(!I||!b||!bizOpenNow
   VIS.list.push({id,n:ROSTER[id].name,loc:t,v:null,pose:null,k,x:sp.x,z:sp.z,rot:k.g.rotation.y,tg:null,face:sp.face||null,wait:1+rnd()*5,hx:rnd()*9})}
 
  if(t==='bowl')for(const v of VIS.list)if(rnd()<.6)visLane(v,true);
+ if(t==='water')for(const v of VIS.list)if(rnd()<.5)v.wait=.3;
  VIS.t=t;if(typeof bendAll==='function')bendAll()}
 function visLane(v,now){const I=INT.bowl;if(!I||!I.lanes)return false;const fl=I.lanes.filter(L=>!laneTaken(L.i)&&!laneNb(L.i)&&!VIS.list.some(o=>o!==v&&o.v&&o.v.lane===L.i));if(!fl.length)return false;
  const L=fl[Math.floor(Math.random()*fl.length)],zF=L.zF,cor=zF+3.7,sx=L.x+1.05;v.tg=null;v.face=null;
@@ -8763,9 +8789,10 @@ function visBowlTick(v,dt){const w=v.v;
  const st=Math.min(dd,1.3*dt);v.x+=dx/dd*st;v.z+=dz/dd*st;let d=Math.atan2(dx,dz)-v.rot;d=Math.atan2(Math.sin(d),Math.cos(d));v.rot+=d*Math.min(1,dt*10);return true}
 function visTick(dt,T){if(!VIS.t)return;if(loc!==VIS.t){visClear();return}const I=INT[loc];if(!I)return;
  for(const v of VIS.list){let mv=false,want=null;
+  if(v.sl){visSlideTick(v,dt,T);continue}
   if(v.v){mv=visBowlTick(v,dt);v.k.g.position.set(v.x,0,v.z);v.k.g.rotation.y=v.rot;v.k.set(v.pose&&!mv?v.pose:mv?'walk':'idle');v.k.tick(dt,T+v.hx);continue}
   if(VIS.talk===v)want=Math.atan2(me.x-v.x,me.z-v.z);
-  else if(v.wait>0){v.wait-=dt;if(v.face)want=Math.atan2(v.face.x-v.x,v.face.z-v.z);if(v.wait<=0){if(loc==='bowl'&&Math.random()<.5&&visLane(v,false))continue;const sp=visSpot(I,loc,Math.random);if(sp){v.tg=sp;v.face=null}else v.wait=2}}
+  else if(v.wait>0){v.wait-=dt;if(v.face)want=Math.atan2(v.face.x-v.x,v.face.z-v.z);if(v.wait<=0){if(loc==='bowl'&&Math.random()<.5&&visLane(v,false))continue;if(loc==='water'&&Math.random()<.55&&visSlide(v))continue;const sp=visSpot(I,loc,Math.random);if(sp){v.tg=sp;v.face=null}else v.wait=2}}
   else if(v.tg){const dx=v.tg.x-v.x,dz=v.tg.z-v.z,d=Math.hypot(dx,dz);
    if(d<.08){v.face=v.tg.face||null;v.tg=null;v.wait=3+Math.random()*6}
    else{const s=Math.min(d,1.05*dt),nx=v.x+dx/d*s,nz=v.z+dz/d*s;
@@ -8780,9 +8807,43 @@ function visTalk(v){sfx('pop');VIS.talk=v;v.tg=null;const b=bizOf(VIS.t),L=VISLI
 netUpdate=(o=>function(dt,T){o.apply(this,arguments);try{visTick(dt,T)}catch(e){console.error(e)}})(netUpdate);
 applyLoc=(o=>function(){const r=o.apply(this,arguments);try{if(INT[loc]&&bizOf(loc)){if(VIS.t!==loc)visSpawn(loc)}else if(VIS.t)visClear()}catch(e){console.error(e)}return r})(applyLoc);
 buildBizInterior=(o=>function(t){const old=INT[t]&&INT[t].g;const r=o.apply(this,arguments);if(VIS.t===t&&INT[t]&&INT[t].g!==old)visSpawn(t);return r})(buildBizInterior);
-bizAct=(o=>function(){const r=o.apply(this,arguments);if(r&&r.l==='Talk')return r;if(VIS.t===loc){let best=null,bd=1.7;for(const v of VIS.list){if(v.v)continue;const d=Math.hypot(me.x-v.x,me.z-v.z);if(d<bd){bd=d;best=v}}if(best)return{l:'Talk',f:()=>visTalk(best)}}return r})(bizAct);
-blocked=(o=>function(x,z,self){if(o.apply(this,arguments))return true;if(!self&&VIS.t===loc)for(const v of VIS.list)if((x-v.x)**2+(z-v.z)**2<CHG&&(me.x-v.x)**2+(me.z-v.z)**2>=CHG)return true;return false})(blocked);
+bizAct=(o=>function(){const r=o.apply(this,arguments);if(r&&r.l==='Talk')return r;if(VIS.t===loc){let best=null,bd=1.7;for(const v of VIS.list){if(v.v||v.sl)continue;const d=Math.hypot(me.x-v.x,me.z-v.z);if(d<bd){bd=d;best=v}}if(best)return{l:'Talk',f:()=>visTalk(best)}}return r})(bizAct);
+blocked=(o=>function(x,z,self){if(o.apply(this,arguments))return true;if(!self&&VIS.t===loc)for(const v of VIS.list)if(!(v.sl&&v.sl.st!=='walk')&&(x-v.x)**2+(z-v.z)**2<CHG&&(me.x-v.x)**2+(me.z-v.z)**2>=CHG)return true;return false})(blocked);
 laneNb=(o=>function(i){return o.apply(this,arguments)||(VIS.t==='bowl'?VIS.list.find(v=>v.v&&v.v.lane===i&&v.v.stage!=='walkout'):undefined)})(laneNb);
+
+/* ---- water park: visitors climb a ladder, ride a slide and splash into the pool ---- */
+var SPLASH=[];
+function visSlide(v){const I=INT.water;if(!I||!I.slides)return false;const fr=I.slides.filter(S=>S.lad&&!VIS.list.some(o=>o!==v&&o.sl&&o.sl.S===S&&o.sl.st!=='swim'&&o.sl.st!=='splash'));if(!fr.length)return false;
+ const S=fr[Math.floor(Math.random()*fr.length)],L=S.lad;
+ /* only if the walk to the ladder is clear */
+ const d=Math.hypot(L.bx-v.x,L.bz-v.z),n=Math.ceil(d/.3);for(let i=1;i<n-2;i++){const x=v.x+(L.bx-v.x)*i/n,z=v.z+(L.bz-v.z)*i/n;if(!visFree(I,x,z,.1))return false}
+ v.tg=null;v.face=null;v.sl={S,st:'walk',t:0,y:0};return true}
+function visSplash(x,z){const I=INT.water;if(!I)return;const g=new THREE.Group();g.position.set(x,.16,z);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.2,.32,24),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.9,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;g.add(ring);
+ const drops=[];for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.05+Math.random()*.04,6,4),new THREE.MeshBasicMaterial({color:i%3?'#ffffff':'#bfe9ff',transparent:true,opacity:.95}));const a=Math.random()*6.28,sp=.8+Math.random()*1.2;m.userData.v=new THREE.Vector3(Math.cos(a)*sp,2.2+Math.random()*1.6,Math.sin(a)*sp);g.add(m);drops.push(m)}
+ I.g.add(g);if(typeof bendAll==='function')bendAll();SPLASH.push({g,ring,drops,t:0});if(loc==='water'&&Math.hypot(me.x-x,me.z-z)<9)sfx('pop')}
+function visSplashTick(dt){for(let i=SPLASH.length-1;i>=0;i--){const s=SPLASH[i];s.t+=dt;const k=s.t/1.1;
+ s.ring.scale.setScalar(1+k*5);s.ring.material.opacity=Math.max(0,.9*(1-k));
+ for(const m of s.drops){m.userData.v.y-=9*dt;m.position.addScaledVector(m.userData.v,dt);if(m.position.y<0){m.visible=false}}
+ if(k>=1){if(s.g.parent)s.g.parent.remove(s.g);SPLASH.splice(i,1)}}}
+function visSlideTick(v,dt,T){const w=v.sl,S=w.S,L=S.lad,I=INT.water;let pose='idle',y=0;w.t+=dt;
+ const walkTo=(tx,tz,sp)=>{const dx=tx-v.x,dz=tz-v.z,dd=Math.hypot(dx,dz);if(dd<.05)return true;const st=Math.min(dd,sp*dt);v.x+=dx/dd*st;v.z+=dz/dd*st;let d=Math.atan2(dx,dz)-v.rot;d=Math.atan2(Math.sin(d),Math.cos(d));v.rot+=d*Math.min(1,dt*10);return false};
+ if(w.st==='walk'){pose='walk';if(walkTo(L.bx,L.bz,1.2)){w.st='climb';w.t=0}}
+ else if(w.st==='climb'){/* up the ladder, facing it */const u=Math.min(1,w.t/2.4);pose='walk';v.x=L.bx+(L.ex-L.bx)*u;v.z=L.bz+(L.ez-L.bz)*u;y=S.top*u;v.rot=Math.atan2(L.ex-L.bx,L.ez-L.bz);if(u>=1){w.st='deck';w.t=0}}
+ else if(w.st==='deck'){y=S.top;const p0=S.cu.getPointAt(0);pose='walk';if(walkTo(p0.x,p0.z,1)){w.st='sit';w.t=0}}
+ else if(w.st==='sit'){y=S.top;pose='sit';const t0=S.cu.getTangentAt(.01);let d=Math.atan2(t0.x,t0.z)-v.rot;d=Math.atan2(Math.sin(d),Math.cos(d));v.rot+=d*Math.min(1,dt*6);if(w.t>.7){w.st='ride';w.t=0;w.len=S.cu.getLength();w.u=0}}
+ else if(w.st==='ride'){/* down the flume, sitting in the bottom of the half pipe */pose='sit';const sp=Math.min(6.5,2.2+w.t*3.2);w.u=Math.min(1,w.u+sp*dt/w.len);
+  const P=S.cu.getPointAt(w.u),t=S.cu.getTangentAt(w.u);v.x=P.x;v.z=P.z;y=P.y-S.R+.06;v.rot=Math.atan2(t.x,t.z);
+  if(w.u>=1){w.st='splash';w.t=0;visSplash(P.x,P.z);w.ex=null}}
+ else if(w.st==='splash'){pose='idle';y=-.5+Math.max(0,.35-w.t)*.6+Math.sin(T*3+v.hx)*.04;if(w.t>1.3){w.st='swim';w.t=0}}
+ else if(w.st==='swim'){pose='walk';y=-.45+Math.sin(T*4+v.hx)*.04;
+  if(!w.ex){/* climb out at the nearest free spot on the pool's edge */const P=(I.pools||[]).reduce((b,p)=>{const d=Math.hypot((v.x-p.x)/p.rx,(v.z-p.z)/p.rz);return!b||d<b.d?{p,d}:b},null);
+   if(P){const p=P.p,a0=Math.atan2((v.z-p.z)/p.rz,(v.x-p.x)/p.rx);for(let k=0;k<24&&!w.ex;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.26,x=p.x+Math.cos(a)*(p.rx+.55),z=p.z+Math.sin(a)*(p.rz+.55);if(visFree(I,x,z,.2))w.ex={x,z,ix:p.x+Math.cos(a)*(p.rx-.15),iz:p.z+Math.sin(a)*(p.rz-.15)}}}
+   if(!w.ex){const sp=visSpot(I,'water',Math.random);w.ex=sp?{x:sp.x,z:sp.z,ix:v.x,iz:v.z}:{x:v.x,z:v.z,ix:v.x,iz:v.z}}}
+  if(!w.out){if(walkTo(w.ex.ix,w.ex.iz,.75)){w.out=1;w.t=0}}
+  else{const u=Math.min(1,w.t/.6);y=-.45*(1-u);walkTo(w.ex.x,w.ex.z,1.2);if(u>=1&&Math.hypot(w.ex.x-v.x,w.ex.z-v.z)<.06){v.sl=null;v.wait=2+Math.random()*4;y=0}}}
+ v.k.g.position.set(v.x,y,v.z);v.k.g.rotation.y=v.rot;v.k.set(pose);v.k.tick(dt,T+v.hx)}
+netUpdate=(o=>function(dt,T){o.apply(this,arguments);try{visSplashTick(dt)}catch(e){}})(netUpdate);
 
 // ---- First meetings: each neighbor spots a new player, an "!" pops up, they run over and introduce themselves (once per neighbor, per player) ----
 const NI={nb:null,ph:'',t:0,cool:3,bub:null};
