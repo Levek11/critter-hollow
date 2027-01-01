@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Dec 31 9:06PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Dec 31 11:05PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -5715,7 +5715,8 @@ function slideTube(add,x,z,h,col,turns=1.5,r=1.1,y0=0,tr=.22,endPt=null,open=fal
  if(endPt){const L=pts[pts.length-1],ex=endPt[0],ez=endPt[1];pts.push(new THREE.Vector3(L.x+(ex-L.x)*.5,Math.max(.55,L.y*.6),L.z+(ez-L.z)*.5),new THREE.Vector3(ex,.2,ez))}
  const cu=new THREE.CatmullRomCurve3(pts);
  if(!open){add(new THREE.TubeGeometry(cu,80,tr,14,false),M(col),0,0,0);return cu}
- /* an open-top flume (a half pipe) so riders can be seen going down */
+ return halfPipe(add,cu,tr,col)}
+function halfPipe(add,cu,tr,col){/* an open-top flume (a half pipe) so riders can be seen going down */
  const N=90,S=12,pos=[],idx=[],up=new THREE.Vector3(0,1,0),rimA=[],rimB=[];
  for(let i=0;i<=N;i++){const u=i/N,P=cu.getPointAt(u),t=cu.getTangentAt(u),sd=new THREE.Vector3().crossVectors(t,up).normalize(),dn=new THREE.Vector3().crossVectors(sd,t).normalize().negate();
   for(let j=0;j<=S;j++){const th=j/S*Math.PI,q=P.clone().addScaledVector(sd,Math.cos(th)*tr).addScaledVector(dn,Math.sin(th)*tr);pos.push(q.x,q.y,q.z)}
@@ -5809,6 +5810,7 @@ function waterRoom(lv){const[W,D]=bizRoomWH('water',lv);
  /* rider-sized slides: tube 3x wider (0.66) and a bit taller */
  const slide=(x,z,h,col,turns,r,end)=>{h*=1.2;r=r+.25;const T=.66;const cu=slideTube(add,x,z,h,col,turns,r,end?.5:0,T,end,true);slides.push({cu,R:T,px:x+r,pz:z,top:h+.39,ob:{x0:x-r-T-.2,x1:x+r+1.1,z0:z-r-T-.2,z1:z+r+T+.2}});add(box(1.8,.18,1.8),M('#c8b898'),x+r,h+.3,z);for(const[a,b]of[[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])add(cyl(.08,.08,h+.3,6),M('#3a8ad8'),x+r+a,(h+.3)/2,z+b);obs.push({x0:x-r-T-.2,x1:x+r+1.1,z0:z-r-T-.2,z1:z+r+T+.2})};
  const cabana=(x,z)=>{for(const[a,b]of[[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]])add(cyl(.06,.06,2,6),wood,x+a,1,z+b);add(new THREE.ConeGeometry(1.3,.8,4),M('#c9a06a'),x,2.35,z,0,Math.PI/4,0);add(box(1.2,.3,1.0),white,x,.25,z-.1);obs.push({x0:x-.8,x1:x+.8,z0:z-.8,z1:z+.8})};
+ /* Level 3+: the Lazy River Loop layout */if(lv>=3)return wpLoop(lv,{W,D,g,add,obs,circ,slides,pools,pool,lounger,umbrella,slide,cabana,palm,wood,white,water,rim});
  // ticket booth by the gate (front left) with the worker
  const bx=-W/2+1.7,bz=D/2-2.3;add(box(2.0,.62,.7),M('#2f8a8a'),bx,.31,bz);add(box(2.1,.08,.8),white,bx,.66,bz);/* low counter so the attendant shows above it */for(const s of[-1,1])add(cyl(.05,.05,1.94,6),white,bx+s*.95,1.63,bz-.3);
  {const t=canvasTex(128,48,(c,w,h)=>{c.fillStyle='#1f6fb8';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='700 26px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('TICKETS',w/2,h/2+2)});add(new THREE.PlaneGeometry(1.4,.5),new THREE.MeshBasicMaterial({map:t}),bx,2.55,bz-.3)}
@@ -5836,6 +5838,12 @@ function waterRoom(lv){const[W,D]=bizRoomWH('water',lv);
  // more loungers and umbrellas along the front as the park grows
  for(let i=0;i<Math.min(lv+1,5);i++){const x=-W/2+4.2+i*1.1;if(x>W/2-4)break;lounger(x,D/2-1.6,Math.PI)}
  if(lv>=3){palm(-W/2+.7,pz+2.4);palm(0,D/2-3.4,1.2)}
+ addLadders(g,W,D,obs,circ,slides);
+ return{g,W,D,obs,circ,wx:bx,wz:bz-.75,wy:0,slides,pools}}
+BIZ_SHELL.water=waterShell;BIZ_ROOM.water=waterRoom;BIZ_ROOMWH.water=lv=>[[14,16,22,24,26][lv-1],[10,11,15,16,17][lv-1]];
+MAPICON.water=()=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1f6fb8" stroke="#fff" stroke-width="1.5"/><path d="M4 15c3-6 9-8 13-5-3-.5-5 1-4 3 1 1.5 4 1 6 0-2 3-8 4-15 2z" fill="#fff"/></svg>`;
+
+function addLadders(g,W,D,obs,circ,slides){
  /* a ladder up to each slide's deck, on whichever side has room to stand */
  const ok=(x,z)=>Math.abs(x)<W/2-.8&&z>-D/2+.8&&z<D/2-1.3&&!obs.some(b=>x>b.x0-.3&&x<b.x1+.3&&z>b.z0-.3&&z<b.z1+.3)&&!circ.some(c=>(x-c.x)**2+(z-c.z)**2<(c.r+.3)**2);
  const lad=M('#f4f1e8');
@@ -5847,9 +5855,42 @@ function waterRoom(lv){const[W,D]=bizRoomWH('water',lv);
    const inner=new THREE.Group();inner.rotation.x=-ang;lg.add(inner);
    for(const sx of[-.28,.28])inner.add(mesh(box(.06,L,.06),lad,sx,0,0));for(let k=1;k<L/.32;k++)inner.add(mesh(box(.56,.05,.06),lad,0,-L/2+k*.32,0));g.add(lg);
    obs.push({x0:Math.min(bx2,ex)-.35,x1:Math.max(bx2,ex)+.35,z0:Math.min(bz2,ez)-.35,z1:Math.max(bz2,ez)+.35});break}}
+}
+/* ---- Level 3+ water park: the Lazy River Loop ---- */
+function wpLoop(lv,o){const{W,D,g,add,obs,circ,slides,pools,pool,lounger,umbrella,slide,cabana,palm,wood,white,water,rim}=o;
+ const sand=M('#ecd6a2'),rock=M('#a88f6e'),rockD=M('#8d7558'),foam=new THREE.MeshLambertMaterial({color:'#ffffff',transparent:true,opacity:.75});
+ const rectPool=(x,z,w,d,col)=>{add(box(w+.5,.12,d+.5),rim,x,.06,z);const wm=col?new THREE.MeshLambertMaterial({color:col,emissive:'#1a6a8a',emissiveIntensity:.22}):water;add(new THREE.PlaneGeometry(w,d),wm,x,.13,z,-Math.PI/2);obs.push({x0:x-w/2-.2,x1:x+w/2+.2,z0:z-d/2-.2,z1:z+d/2+.2});pools.push({x,z,rx:w/2,rz:d/2})};
+ const GAPS=[];const channel=(x0,z0,x1,z1,wd=1.4)=>{const cx=(x0+x1)/2,cz=(z0+z1)/2,lx=Math.abs(x1-x0)||wd,lz=Math.abs(z1-z0)||wd;add(box(lx+.3,.12,lz+.3),rim,cx,.06,cz);add(box(lx,.02,lz),water,cx,.13,cz);
+  const bx0=cx-lx/2-.15,bx1=cx+lx/2+.15,bz0=cz-lz/2-.15,bz1=cz+lz/2+.15;pools.push({x:cx,z:cz,rx:lx/2,rz:lz/2,river:1});
+  /* leave walkable gaps where a bridge crosses */const along=lx>lz?'x':'z',gs=GAPS.filter(q=>along==='x'?Math.abs(q.z-cz)<1&&q.x>bx0&&q.x<bx1:Math.abs(q.x-cx)<1&&q.z>bz0&&q.z<bz1).map(q=>along==='x'?q.x:q.z).sort((a,b)=>a-b);
+  let a=along==='x'?bx0:bz0;const e=along==='x'?bx1:bz1;for(const c of[...gs,null]){const stop=c==null?e:c-.65;if(stop>a)obs.push(along==='x'?{x0:a,x1:stop,z0:bz0,z1:bz1}:{x0:bx0,x1:bx1,z0:a,z1:stop});if(c!=null)a=c+.65}};
+ const bridge=(x,z,along)=>{/* a flat boardwalk over the river you can walk across */const gg=new THREE.Group();gg.position.set(x,0,z);gg.rotation.y=along==='x'?Math.PI/2:0;for(let i=0;i<7;i++){const t=i/6-.5;gg.add(mesh(box(1.25,.06,.3),wood,0,.16,t*2.1))}for(const sx of[-.66,.66]){for(let i=0;i<4;i++){const t=i/3-.5;gg.add(mesh(box(.07,.42,.07),M('#6a4228'),sx,.37,t*2.0))}gg.add(mesh(box(.07,.07,2.2),M('#6a4228'),sx,.58,0))}g.add(gg);return gg};
+ const ring=(x,z,c)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.32,.11,8,18),M(c));t.rotation.x=-Math.PI/2;t.position.set(x,.2,z);g.add(t)};
+ const mushroom=(x,z,c='#e2503f',s=1)=>{add(cyl(1.1*s,1.1*s,.1,24),water,x,.07,z);add(cyl(.12*s,.15*s,1.8*s,10),M('#d9c9a8'),x,.9*s,z);add(new THREE.SphereGeometry(.9*s,18,10,0,Math.PI*2,0,Math.PI/2),M(c),x,1.75*s,z);for(let i=0;i<10;i++){const a=i/10*Math.PI*2,d=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.6*s,4),new THREE.MeshLambertMaterial({color:'#bfe6f6',transparent:true,opacity:.6}));d.position.set(x+Math.cos(a)*.95*s,.95*s,z+Math.sin(a)*.95*s);g.add(d)}circ.push({x,z,r:1.15*s})};
+ const rocks=(x,z,n=5,wf=true)=>{for(let i=0;i<n;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.55+Math.random()*.35,0),i%2?rock:rockD);r.position.set(x+(i-n/2)*.55,.3+(i%3)*.35,z+(i%2)*.3);r.rotation.set(i,i*2,0);g.add(r)}if(wf){const f=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.3),foam);f.position.set(x,.75,z+.75);g.add(f)}obs.push({x0:x-n*.3-.3,x1:x+n*.3+.3,z0:z-.6,z1:z+.9})};
+ const hut=(x,z,c1,c2,label)=>{add(box(2.2,1.0,1.2),M('#f4ecd8'),x,.5,z);add(box(2.4,.1,1.4),M('#8a5a36'),x,1.05,z);const t=canvasTex(128,32,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?c2:c1;c.fillRect(i*16,0,16,h)}});add(box(2.5,.5,1.6),new THREE.MeshLambertMaterial({map:t}),x,2.05,z);for(const a of[-1.1,1.1])add(cyl(.05,.05,1.0,6),white,x+a,1.5,z+.6);
+  if(label){const tt=canvasTex(160,40,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#1f6fb8';c.font='700 24px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(label,w/2,h/2+2)});add(new THREE.PlaneGeometry(1.6,.4),new THREE.MeshBasicMaterial({map:tt}),x,2.05,z+.81)}obs.push({x0:x-1.3,x1:x+1.3,z0:z-.8,z1:z+.8})};
+ const tower=(x,z,w,d,h,col='#c8b898')=>{add(box(w,.2,d),M(col),x,h,z);for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])add(cyl(.09,.09,h,8),M('#3a8ad8'),x+a*(w/2-.15),h/2,z+b*(d/2-.15));obs.push({x0:x-w/2-.1,x1:x+w/2+.1,z0:z-d/2-.1,z1:z+d/2+.1})};
+ const flume=(pts,col)=>{const cu=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));halfPipe(add,cu,.6,col);for(let i=1;i<pts.length-1;i++){const p=pts[i];if(p[1]>.8)add(cyl(.07,.07,p[1]-.5,6),M('#3a8ad8'),p[0],(p[1]-.5)/2,p[2])}return cu};
+ const hottub=(x,z)=>{add(cyl(1.25,1.25,.5,28),M('#c9b9a0'),x,.25,z);add(cyl(1.0,1.0,.05,28),new THREE.MeshLambertMaterial({color:'#7fd6f2',emissive:'#1a6a8a',emissiveIntensity:.3}),x,.5,z);for(let i=0;i<9;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.07,6,4),foam);b.position.set(x+Math.cos(i*2.3)*.6*Math.random(),.55,z+Math.sin(i*2.3)*.6*Math.random());g.add(b)}circ.push({x,z,r:1.3})};
+const hotSpot=(x,z)=>hottub(x,z);
+ const waves=(x0,x1,z,n)=>{for(let i=0;i<n;i++)add(box(x1-x0-.6,.03,.12),foam,(x0+x1)/2,.16,z-i*.9)};
+ // ticket booth + gate path (same in every layout)
+ const bx=-W/2+1.7,bz=D/2-2.3;add(box(2.0,.62,.7),M('#2f8a8a'),bx,.31,bz);add(box(2.1,.08,.8),white,bx,.66,bz);for(const s of[-1,1])add(cyl(.05,.05,1.94,6),white,bx+s*.95,1.63,bz-.3);
+ {const t=canvasTex(128,48,(c,w,h)=>{c.fillStyle='#1f6fb8';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='700 26px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('TICKETS',w/2,h/2+2)});add(new THREE.PlaneGeometry(1.4,.5),new THREE.MeshBasicMaterial({map:t}),bx,2.55,bz-.3)}
+ obs.push({x0:bx-1.1,x1:bx+1.1,z0:bz-1.3,z1:bz+.42});
+  const x0=-7.4,x1=7.4,z0=-6.2,z1=2.4;GAPS.push({x:0,z:z1},{x:x0,z:-1.8},{x:x1,z:-1.8});channel(x0,z0,x1,z0);channel(x0,z1,x1,z1);channel(x0,z0,x0,z1);channel(x1,z0,x1,z1);
+  pool(-1.6,-2.0,3.2,1.7);slide(2.6,-3.8,3.2,'#e2503f',1.4,.8,[.6,-2.2]);slide(-6.0,-4.6,2.4,'#f2c230',1.0,.7,[-3.6,-2.6]);
+  bridge(0,z1,'z');bridge(x0,-1.8,'x');bridge(x1,-1.8,'x');
+  for(const[x,z,c]of[[-4,z1,'#ff5a7a'],[4.2,z1,'#f2c230'],[x1,-4,'#3fae5a'],[x0,-4.4,'#7a5be0'],[2,z0,'#ff5a7a'],[-3,z0,'#f2c230']])ring(x,z,c);
+  mushroom(5.0,-.4,'#3a8ad8',.8);umbrella(4.6,1.2,'#e2503f','#ffffff');for(const x of[-9.6])for(const z of(lv>=5?[-1,1,3]:[-3,-1,1]))lounger(x,z,Math.PI/2);
+  for(const x of[-3.6,-2.6,2.6,3.6])lounger(x,5.0,Math.PI);hut(8.4,5.2,'#f2c230','#ffffff','SNACKS');cabana(9.6,-4.6);if(lv<4)cabana(9.6,-1.6);else cabana(5.7,5.2)
+ if(lv>=4){/* a third slide that drops riders straight into the lazy river, and a hot tub */
+  slide(9.4,.4,2.8,'#3a8ad8',1.2,.8,[x1,.2]);for(const[x,z]of[[-6.2,5.2]])hotSpot(x,z)}
+ if(lv>=5){/* a fourth slide into the river on the left, a rock waterfall over the back stretch, more shade */
+  slide(-11.2,-6.0+1.9,2.8,'#8a5ad8',1.2,.8,[x0,-4.2]);rocks(-.6,-7.5,5);palm(11.6,6.6);palm(-3.6,-7.6,1.2);umbrella(-5.6,1.0,'#3fae5a','#ffffff')}
+ addLadders(g,W,D,obs,circ,slides);
  return{g,W,D,obs,circ,wx:bx,wz:bz-.75,wy:0,slides,pools}}
-BIZ_SHELL.water=waterShell;BIZ_ROOM.water=waterRoom;BIZ_ROOMWH.water=lv=>[[14,16,18,20,22][lv-1],[10,11,12,13,14][lv-1]];
-MAPICON.water=()=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1f6fb8" stroke="#fff" stroke-width="1.5"/><path d="M4 15c3-6 9-8 13-5-3-.5-5 1-4 3 1 1.5 4 1 6 0-2 3-8 4-15 2z" fill="#fff"/></svg>`;
 
 /* ===== Universal business system (new town only; the original town keeps its old rules) =====
    Six businesses, one owner each, bought and upgraded at Town Hall from shared savings. Each player must get their
