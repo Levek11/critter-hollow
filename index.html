@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Jan 1 1:43PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Jan 1 5:48PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -2543,6 +2543,12 @@ function doorRig(parent,o){const{x,y,z,w,h,arch,depth,mat}=o,hinge=new THREE.Gro
    p.add(mesh(box(.03,h*.35,.05),M('#d9d9d9'),s*.1,h*.5,depth/2+.05,false));hinge.add(p);P.push([p,s])}
   hinge.userData.pose=e=>{for(const[p,s]of P)p.position.x=s*e*w*.48};hinge.userData.auto=1;parent.add(hinge);
   const gm=new THREE.MeshBasicMaterial({color:'#ffd86a',fog:false}),glow=new THREE.Mesh(new THREE.PlaneGeometry(w-.02,h-.01),gm);glow.position.set(x,y+h/2,o.glowZ);glow.visible=false;parent.add(glow);return{hinge,glow,w,h,auto:1}}
+ /* double doors: two half doors hinged at the outside edges that part from the centre */
+ if(o.double){hinge.position.set(x,y,z);const hw=w/2,H=[];
+  for(const sd of[-1,1]){const hg=new THREE.Group();hg.position.x=sd*hw;const sg=new THREE.BoxGeometry(hw,h,depth);sg.translate(-sd*hw/2,h/2,depth/2);const sl=new THREE.Mesh(sg,mat);sl.castShadow=true;sl.receiveShadow=true;hg.add(sl);
+   o.extrasHalf&&o.extrasHalf(hg,-sd,hw,h,depth);hinge.add(hg);H.push([hg,sd])}
+  hinge.userData.pose=e=>{for(const[hg,sd]of H)hg.rotation.y=sd*e*1.7};hinge.userData.halves=H;parent.add(hinge);
+  const gm=new THREE.MeshBasicMaterial({color:'#ffd86a',fog:false}),glow=new THREE.Mesh(new THREE.PlaneGeometry(w-.02,h-.01),gm);glow.position.set(x,y+h/2,o.glowZ);glow.visible=false;parent.add(glow);return{hinge,glow,w,h}}
  let sg;if(arch){sg=new THREE.ExtrudeGeometry(archShape(w,h),{depth,bevelEnabled:false});const uv=sg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/w+.5,uv.getY(i)/h);sg.translate(w/2,0,0)}
  else{sg=new THREE.BoxGeometry(w,h,depth);sg.translate(w/2,h/2,depth/2)}
  const slab=new THREE.Mesh(sg,mat);slab.castShadow=true;slab.receiveShadow=true;hinge.add(slab);
@@ -3421,10 +3427,10 @@ const BANKP=TV2?TL2.BANKP:{x:26,z:-27.8},BANKDOOR=TV2?TL2.BANKDOOR:{x:26,z:-23.2
  // corner shrubs
  for(const[x,z]of[[-w/2-.3,FZ-.2],[w/2+.3,FZ-.2]]){add(sph(.6,12,10),M('#5f9a48'),x,.5,z).scale.y=.85;for(let i=0;i<6;i++){const a=i*1.1;add(sph(.07,6,5),M('#fffaf0'),x+Math.cos(a)*.45,.55+Math.sin(i*2.3)*.15,z+Math.sin(a)*.45)}}
  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
- const bankRig={x:0,y:B,z:FZ,w:1.4,h:2.05,arch:0,depth:.1,mat:M('#7a4a2a'),glowZ:FZ+.055,extras:(hg,w,h,dd)=>{hg.add(mesh(box(.03,h-.1,.02),M('#3e2616'),w/2,h/2,dd+.01));for(const a of[-.12,.12])hg.add(mesh(cyl(.025,.025,.34,6),gold,w/2+a,h*.5,dd+.04));for(const[a,b]of[[-.35,1.45],[.35,1.45],[-.35,.55],[.35,.55]])hg.add(mesh(box(.5,.7,.02),M('#8a5a36'),w/2+a,b,dd+.012))}};
+ const bankRig={x:0,y:B,z:FZ,w:1.4,h:2.05,arch:0,depth:.1,mat:M('#7a4a2a'),glowZ:FZ+.055,double:1,extrasHalf:(hg,d,hw,h,dd)=>{/* d points from the hinge toward the centre */hg.add(mesh(box(.015,h-.1,.02),M('#3e2616'),d*(hw-.008),h/2,dd+.01));hg.add(mesh(cyl(.025,.025,.34,6),gold,d*(hw-.12),h*.5,dd+.04));for(const b of[1.45,.55])hg.add(mesh(box(.5,.7,.02),M('#8a5a36'),d*(hw-.35),b,dd+.012))}};
  const out=mergeStatic(g);DOORRIG.bank=doorRig(out,bankRig);out.userData.occ=1;town.add(out);
  // brighten the porch wall and door while the lanterns are lit
- {const dw=bankRig.w/2,dh=B+bankRig.h,top=h+B-.1;porchLit(out,[[rectGeo(1.5-dw,top-B),-(1.5+dw)/2,(top+B)/2,FZ+.012],[rectGeo(1.5-dw,top-B),(1.5+dw)/2,(top+B)/2,FZ+.012],[rectGeo(2*dw,top-dh),0,(top+dh)/2,FZ+.012],[rectGeo(bankRig.w,bankRig.h),bankRig.w/2,bankRig.h/2,bankRig.depth+.026,DOORRIG.bank.hinge]])}
+ {const dw=bankRig.w/2,dh=B+bankRig.h,top=h+B-.1;porchLit(out,[[rectGeo(1.5-dw,top-B),-(1.5+dw)/2,(top+B)/2,FZ+.012],[rectGeo(1.5-dw,top-B),(1.5+dw)/2,(top+B)/2,FZ+.012],[rectGeo(2*dw,top-dh),0,(top+dh)/2,FZ+.012],...DOORRIG.bank.hinge.userData.halves.map(([hg,sd])=>[rectGeo(bankRig.w/2,bankRig.h),-sd*bankRig.w/4,bankRig.h/2,bankRig.depth+.026,hg])])}
  boxes.push({x0:BANKP.x-w/2-.15,x1:BANKP.x+w/2+.15,z0:BANKP.z-d/2-.15,z1:BANKP.z+FZ+.45},{x0:BANKP.x-2.05,x1:BANKP.x-1.45,z0:BANKP.z+FZ,z1:BANKP.z+PZ+.3},{x0:BANKP.x+1.45,x1:BANKP.x+2.05,z0:BANKP.z+FZ,z1:BANKP.z+PZ+.3});
  for(const x of[-w/2-.3,w/2+.3])circles.push({x:BANKP.x+x,z:BANKP.z+FZ-.2,r:.6});
  // props: stone bench (front right) and a $ banner pole (front left)
