@@ -529,7 +529,7 @@ input[type=text]{width:100%;font:700 17px Nunito,sans-serif;padding:10px 14px;bo
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script>var BUILD_ID='Jan 1 7:19PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
+<script>var BUILD_ID='Jan 1 9:25PM';window.onerror=function(m,u,l,c,er){try{if(window.__chUp||window.__chErr)return;window.__chErr=1;var d=document.getElementById('bootErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'bootErr'}));d.style.cssText='position:fixed;left:12px;right:12px;top:45%;z-index:99;background:#fff6e0;color:#5a3a22;border-radius:16px;padding:14px;font:600 15px sans-serif;text-align:center';d.innerHTML='Critter Hollow had trouble starting.<br><small>'+String(m).slice(0,140)+' ('+String(u||'').split('/').pop()+':'+l+')<br>'+String(er&&er.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:[^ ]*\//g,'').slice(0,220)+'</small><br><button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;border-radius:12px;border:0;background:#4f8a3e;color:#fff;font:700 15px sans-serif">Try again</button>'}catch(e){}}</script>
 <script>/* ===== Save files: 3 slots, each its own town. Runs before the game; holds the game back until a file is picked. =====
    ch_slot<n>       saved game for file n (the game itself always plays from critterHollow_v1)
    ch_slot<n>_room  that file's town code
@@ -5547,6 +5547,7 @@ function hotelRoom(lv){const[W,D]=bizRoomWH('hotel',lv);
  const fireplace=(x,z,stone)=>{g.add(mesh(box(2.0,stone?3.6:1.5,.6),stone?hMat('stone','#8a8478'):M('#7a4a3a'),x,stone?1.8:.75,z),mesh(box(1.0,.8,.1),M('#1c1410'),x,.5,z+.31),mesh(box(2.2,.12,.7),wood,x,1.55,z+.05));const fl=new THREE.MeshBasicMaterial({color:'#ff9a3a'});for(const[dx,s]of[[-.15,.8],[.12,1],[0,1.2]])g.add(mesh(new THREE.ConeGeometry(.12*s,.36*s,8),fl,x+dx,.3+.18*s,z+.25));obs.push({x0:x-1.05,x1:x+1.05,z0:z-.35,z1:z+.4})};
  /* no chandeliers in the hotel */const chand=()=>{};
  const plant=(x,z,k)=>{const f=makePlant(k);f.position.set(x,0,z);g.add(f);circ.push({x,z,r:.45})};
+ /* Level 2: Twin Wings layout */if(lv===2)return hotelLayout('A',{g,W,D,obs,circ,wood,gold,dark,sofa,chair,table,rug,fireplace,plant,wallC});
  // guest room in the back-left corner behind a partition with a doorway
  const gw=Math.min(4.6,W*.42),gd=Math.min(3.6,D*.42),px=-W/2+gw,pz=-D/2+gd,pw=lv>=4?M('#e9dcc2'):M(wallC[0]);
  g.add(mesh(box(.15,3.2,gd),pw,px,1.6,-D/2+gd/2),mesh(box(.3,3.2,.3),wood,px,1.6,pz));g.add(mesh(box(gw-1.4,.9,.15),pw,-W/2+(gw-1.4)/2,.45,pz),mesh(box(gw-1.4,.06,.22),wood,-W/2+(gw-1.4)/2,.92,pz));
@@ -5582,6 +5583,32 @@ function hotelRoom(lv){const[W,D]=bizRoomWH('hotel',lv);
  return{g,W,D,obs,circ,wx:dx,wz:dz-.75,wy:0}}
 BIZ_SHELL.hotel=hotelShell;BIZ_ROOM.hotel=hotelRoom;BIZ_ROOMWH.hotel=lv=>[[10,11,12,14,16][lv-1],[8,9,10,11,12][lv-1]];
 MAPICON.hotel=()=>`<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="6" rx="1.5" fill="#8a2a3a" stroke="#fff" stroke-width="1.4"/><rect x="3" y="7" width="3" height="13" fill="#8a2a3a" stroke="#fff" stroke-width="1.2"/><rect x="7" y="8.5" width="5" height="3" rx="1.2" fill="#fff"/><rect x="18" y="16" width="3" height="4" fill="#8a2a3a" stroke="#fff" stroke-width="1.2"/></svg>`;
+
+
+/* ---- Level 2 hotel: Twin Wings (Room 1 and Room 2 in the back corners, desk between, lounge and dining out front) ---- */
+function hotelLayout(V,o){const{g,W,D,obs,circ,wood,gold,dark,sofa,chair,table,rug,fireplace,plant,wallC}=o;const pw=M(wallC[0]);
+ const sign=(txt,x,y,z,ry)=>{const t=canvasTex(128,48,(c,w,h)=>{c.fillStyle='#2b2b30';c.fillRect(0,0,w,h);c.fillStyle='#e8c060';c.font='700 26px Fredoka, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,w/2,h/2+2)});const m=mesh(new THREE.PlaneGeometry(.7,.26),new THREE.MeshBasicMaterial({map:t}),x,y,z);m.rotation.y=ry;g.add(m)};
+ /* a wall segment from (x0,z0) to (x1,z1), full height or low */const wall=(x0,z0,x1,z1,h)=>{/* walls that face the camera stay low so you can see over them */if(h==null)h=Math.abs(z1-z0)<.01?.95:3.2;const L=Math.hypot(x1-x0,z1-z0),m=mesh(box(L,h,.15),pw,(x0+x1)/2,h/2,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);g.add(m);if(h<1){const cp=mesh(box(L,.06,.24),wood,(x0+x1)/2,h+.02,(z0+z1)/2);cp.rotation.y=m.rotation.y;g.add(cp)}obs.push({x0:Math.min(x0,x1)-.1,x1:Math.max(x0,x1)+.1,z0:Math.min(z0,z1)-.1,z1:Math.max(z0,z1)+.1})};
+ const post=(x,z)=>g.add(mesh(box(.3,3.2,.3),wood,x,1.6,z));
+ const fp=(x,z,ry)=>{const f=new THREE.Group();f.add(mesh(box(2.0,1.5,.6),M('#7a4a3a'),0,.75,0),mesh(box(1.0,.8,.1),M('#1c1410'),0,.5,.31),mesh(box(2.2,.12,.7),wood,0,1.55,.05));const fl=new THREE.MeshBasicMaterial({color:'#ff9a3a'});for(const[dx,s2]of[[-.15,.8],[.12,1],[0,1.2]])f.add(mesh(new THREE.ConeGeometry(.12*s2,.36*s2,8),fl,dx,.3+.18*s2,.25));f.position.set(x,0,z);f.rotation.y=ry;g.add(f);const sw=Math.abs(Math.sin(ry))>.5;obs.push(sw?{x0:x-.4,x1:x+.4,z0:z-1.05,z1:z+1.05}:{x0:x-1.05,x1:x+1.05,z0:z-.35,z1:z+.4})};
+ const bed=(x,z,ry,qc)=>{const b=new THREE.Group();b.add(mesh(box(1.6,.4,2.0),wood,0,.2,0),mesh(box(1.5,.2,1.9),M('#fbf7ee'),0,.5,0),mesh(box(1.52,.08,1.2),M(qc),0,.62,.35),mesh(box(1.6,1.0,.12),wood,0,.6,-1.0));for(const s of[-1,1])b.add(mesh(box(.55,.14,.35),M('#ffffff'),s*.38,.68,-.72));b.position.set(x,0,z);b.rotation.y=ry;g.add(b);const sw=Math.abs(Math.sin(ry))>.5;obs.push(sw?{x0:x-1.1,x1:x+1.1,z0:z-.85,z1:z+.85}:{x0:x-.85,x1:x+.85,z0:z-1.1,z1:z+1.1})};
+ const stand=(x,z)=>{g.add(mesh(box(.5,.55,.45),wood,x,.28,z),mesh(cyl(.08,.12,.3,10),gold,x,.7,z),mesh(new THREE.CylinderGeometry(.12,.2,.22,12,1,true),M('#f4e2b8'),x,.95,z));circ.push({x,z,r:.35})};
+ /* front desk: a low counter (clerk stands on the far side) and a bell */const desk=(x,z,ry,len=2.6)=>{const d=new THREE.Group();d.add(mesh(box(len,.62,.75),wood,0,.31,0),mesh(box(len+.1,.08,.85),M('#c9a06a'),0,.66,0),mesh(sph(.08,10,8),gold,-len/2+.5,.76,.1));d.position.set(x,0,z);d.rotation.y=ry;g.add(d);const sw=Math.abs(Math.sin(ry))>.5;obs.push(sw?{x0:x-.42,x1:x+.42,z0:z-len/2-.05,z1:z+len/2+.05}:{x0:x-len/2-.05,x1:x+len/2+.05,z0:z-.42,z1:z+.42})};
+ const rack=(x,y,z,ry)=>{const r=new THREE.Group();r.add(mesh(box(1.6,.9,.08),wood,0,0,0));for(let a=0;a<2;a++)for(let i=0;i<5;i++)r.add(mesh(box(.06,.12,.03),gold,-.6+i*.3,-.2+a*.35,.06));r.position.set(x,y,z);r.rotation.y=ry;g.add(r)};
+ const cart=(x,z)=>{g.add(mesh(box(1.0,.08,.6),gold,x,.25,z));for(const sx of[-.45,.45])g.add(mesh(cyl(.03,.03,1.5,6),gold,x+sx,1.0,z));g.add(mesh(cyl(.03,.03,.95,6),gold,x,1.75,z).rotateZ(Math.PI/2));g.add(mesh(box(.5,.4,.3),M('#8a2a3a'),x-.2,.5,z),mesh(box(.35,.55,.28),M('#3a5a8a'),x+.25,.57,z),mesh(box(.3,.25,.25),M('#c9a06a'),x-.15,.82,z));circ.push({x,z,r:.6})};
+ const dining=(x,z,n=4)=>{table(x,z,.55);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;chair(x+Math.sin(a)*.85,z+Math.cos(a)*.85,a+Math.PI,'#6a4228')}};
+ const runner=(x,z,w,d)=>rug(w,d,x,z,'#8a2a3a','#c9a06a');
+ let wx=0,wz=0;const Wl=-W/2,Wr=W/2,Zb=-D/2,Zf=D/2;
+ if(V==='A'){/* Twin Wings: Room 1 and Room 2 in the back corners, the desk centred between them, lounge out front */
+  wall(-2.4,Zb,-2.4,-1.2);wall(Wl,-1.2,-3.9,-1.2);post(-2.4,-1.2);sign('Room 1',-2.32,2.2,-2.0,Math.PI/2);bed(-4.2,-3.4,0,'#3a5a8a');stand(-2.95,-4.15);
+  wall(2.4,Zb,2.4,-1.2);wall(3.9,-1.2,Wr,-1.2);post(2.4,-1.2);sign('Room 2',2.32,2.2,-2.0,-Math.PI/2);bed(4.2,-3.4,0,'#8a2a3a');stand(2.95,-4.15);
+  desk(0,-3.0,0,2.4);rack(0,2.0,Zb+.06,0);wx=0;wz=-3.75;
+  fp(Wl+.35,2.2,Math.PI/2);
+  rug(3,2.2,-2.6,2.2,'#c8463a','#e8d4a8');chair(-2.0,1.3,Math.PI,'#a8563f');chair(-2.0,3.1,0,'#a8563f');sofa(-1.0,2.2,-Math.PI/2,'#8a2a3a');table(-2.4,2.2,.4);
+  dining(3.4,2.4);plant(Wr-.5,.0,'fiddle');plant(-.9,-.6,'snake');plant(.9,-.6,'snake');cart(1.6,3.6)}
+ for(const o2 of g.children)if(o2.isPointLight){o2.intensity=.5;o2.color.set(0xffefd6)}
+ /* where each daily task's ! goes in this layout */const spots={beds:[-3.2,-2.5],keys:[1.0,-2.1],cushions:[-.1,1.5],mail:[-1.0,-2.1],vacuum:[-3.5,1.5],towels:[.1,-.5],fire:[-4.2,2.2],breakfast:[2.2,1.3]};
+ return{g,W,D,obs,circ,wx,wz,wy:0,spots}}
 
 /* ===== Movie Theater (new town): from the movie theater sheet =====
    L1 cozy cottage theater: cream planks, green gable roof, starry sign, striped awning, bench
@@ -6118,6 +6145,7 @@ function tkSpot(t,k){const I=INT[t];if(!I)return null;const key=t+k.id+I.lv;I._s
  const bx=I.W/2-1,bz=I.D/2-1;let x0=k.scr&&I.scr?I.scr[0]:k.at[0]*bx,z0=k.scr&&I.scr?I.scr[1]:k.at[1]*bz,_sn=k.snk&&I.snack?1:0,free=(x,z)=>Math.abs(x)<I.W/2-.6&&z>-I.D/2+.6&&z<I.D/2-.7&&!(I.obs||[]).some(o=>x>o.x0-.45&&x<o.x1+.45&&z>o.z0-.45&&z<o.z1+.45)&&!(I.circ||[]).some(c=>Math.hypot(x-c.x,z-c.z)<c.r+.45);
  /* bowling: jobs out by the pins go in the side aisle (the right one, which stays open at every level) so they're always reachable */
  if(I.lanes&&I.lanes.length&&z0<I.zF){const L=I.lanes,lx0=Math.min(...L.map(l=>l.x))-BWL.pitch/2,lx1=Math.max(...L.map(l=>l.x))+BWL.pitch/2;if(x0>lx0-.5&&x0<lx1+.5)x0=(lx1+I.W/2)/2}
+ if(I.spots&&I.spots[k.id]){x0=I.spots[k.id][0];z0=I.spots[k.id][1]}
  if(k.cool&&I.cooler&&!I.snack){x0=I.cooler.x;z0=I.cooler.z+.75}
  if(k.snk&&I.snack){/* by the snack bar counter */x0=I.snack.sx+1.3;z0=I.snack.sz+1.7}
  let best=[x0,z0];if(!free(x0,z0)){let f=null;for(let r=.3;r<5&&!f;r+=.3)for(let a=0;a<16&&!f;a++){const x=x0+Math.cos(a/16*Math.PI*2)*r,z=z0+Math.sin(a/16*Math.PI*2)*r;if(free(x,z))f=[x,z]}if(f)best=f}
